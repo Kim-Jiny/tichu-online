@@ -2894,7 +2894,7 @@ class L10nKo extends L10n {
 
   @override
   String mtRaiseBidConfirmBody(Object points) {
-    return '비딩을 $points로 올리시겠습니까?';
+    return '비딩을 $points(으)로 올리시겠습니까?';
   }
 
   @override

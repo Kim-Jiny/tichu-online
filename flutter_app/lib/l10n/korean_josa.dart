@@ -87,6 +87,9 @@ class L10nKoJosa extends L10nKo {
   String skGameCardViewRejected(String name) =>
       resolveKoreanJosa(super.skGameCardViewRejected(name));
   @override
+  String mtRaiseBidConfirmBody(Object points) =>
+      resolveKoreanJosa(super.mtRaiseBidConfirmBody(points));
+  @override
   String mtChangeTrumpConfirmBody(Object points, Object suit) =>
       resolveKoreanJosa(super.mtChangeTrumpConfirmBody(points, suit));
   @override

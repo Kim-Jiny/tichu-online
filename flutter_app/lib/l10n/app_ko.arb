@@ -933,7 +933,7 @@
   "mtSettingRevealBody": "{name}님이 세팅을 선언했습니다. 남은 트릭은 모두 {name}님이 가져갑니다.",
   "mtSettingTapToClose": "탭하면 닫힙니다",
   "mtRaiseBidConfirmTitle": "비딩 올리기",
-  "mtRaiseBidConfirmBody": "비딩을 {points}로 올리시겠습니까?",
+  "mtRaiseBidConfirmBody": "비딩을 {points}(으)로 올리시겠습니까?",
   "mtChangeTrumpConfirmTitle": "기루다 변경",
   "mtChangeTrumpConfirmBody": "기루다를 {suit}(으)로 바꾸고 비딩을 {points}(으)로 올리시겠습니까?",
   "mtChangeTrumpNoPenaltyBody": "기루다를 {suit}(으)로 바꾸시겠습니까?",

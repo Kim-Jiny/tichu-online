@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
-import 'game_symbols.dart';
 import '../theme/cartoon.dart';
 
 /// The colour that stands for each game.
@@ -23,40 +22,25 @@ Color gameTypeColor(String gameType) {
   }
 }
 
-/// The artwork that stands for each game.
-///
-/// Drawn symbols. They replaced Material glyphs — four borrowed shapes (an
-/// anchor, a heart, a medal, a card fan) standing in for four games none of
-/// them was made for — which had themselves replaced emoji ('🃏', '⚓', '❤️',
-/// '🃑'). The emoji were the real problem: the web engine carries no emoji
-/// glyphs, so the first paint fetched Noto Color Emoji (153KB) and Noto Sans
-/// Symbols (68KB) from fonts.gstatic.com and "새 방 만들기" showed labels
-/// before icons. These are bundled webp, ~4KB each, and paint on the first
-/// frame like the glyphs did.
-///
-/// Masters live in `assets_src/`; the recipe that produced these is in the
-/// README beside them.
-String gameTypeAsset(String gameType) {
-  switch (gameType) {
-    case 'skull_king':
-      return 'assets/icons/skSymbol.webp';
-    case 'love_letter':
-      return 'assets/icons/llSymbol.webp';
-    case 'mighty':
-      return 'assets/icons/mtSymbol.webp';
-    default:
-      return 'assets/icons/tichuSymbol.webp';
-  }
-}
+/// The painted picture that stands for each game; any other key, including
+/// null for "every game", gets the hand of cards.
+String gameTypeAsset(String? gameType) => switch (gameType) {
+  'tichu' ||
+  'skull_king' ||
+  'love_letter' ||
+  'mighty' => 'assets/icons/lobby_$gameType.webp',
+  _ => 'assets/icons/lobby_all.webp',
+};
 
-/// [gameTypeAsset] as a widget, sized like an [Icon] of the same [size].
-///
-/// The art is not square — Tichu is 112×144, Love Letter 144×131 — so it is
-/// fitted inside a square box the way an icon would be, and callers can go on
-/// laying out square slots. It carries its own colours, so unlike the glyph it
-/// takes no tint.
-Widget gameTypeSymbol(String gameType, {double size = 20}) =>
-    GameSymbol(gameType, size: size);
+/// [gameTypeAsset] as a widget, sized like an [Icon] of the same [size]. It
+/// carries its own colours, so unlike a glyph it takes no tint.
+Widget gameTypeSymbol(String? gameType, {double size = 20}) => Image.asset(
+  gameTypeAsset(gameType),
+  width: size,
+  height: size,
+  fit: BoxFit.contain,
+  excludeFromSemantics: true,
+);
 
 /// The game's name, in the player's language.
 String gameTypeLabel(L10n l10n, String gameType) {

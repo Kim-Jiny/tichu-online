@@ -104,6 +104,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
   /// on launch and turns a lobby with rooms in it into "방이 없어요".
   String? _roomGameFilter;
 
+  /// The room list is being read: the panel is raised over most of the art.
+  bool _lobbyRaised = false;
+
   // 채팅
   final TextEditingController _chatController = TextEditingController();
   final ScrollController _chatScrollController = ScrollController();
@@ -2010,6 +2013,27 @@ class _LobbyScreenState extends State<LobbyScreen> {
     if (game.errorMessage != null) _buildErrorBanner(game.errorMessage!),
   ];
 
+  /// Raises the panel when the list is dragged down it, and lowers it on a
+  /// pull at the top. Only a finger moves it: raising the panel makes the list
+  /// taller, and the scroll correction that follows must not undo it.
+  bool _onRoomScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    bool? raise;
+    if (n is ScrollUpdateNotification && n.dragDetails != null) {
+      final delta = n.scrollDelta ?? 0;
+      if (delta > 0 && n.metrics.pixels > 8) raise = true;
+      if (delta < 0 && n.metrics.pixels <= 0) raise = false;
+    } else if (n is OverscrollNotification &&
+        n.dragDetails != null &&
+        n.overscroll < 0) {
+      raise = false;
+    }
+    if (raise != null && raise != _lobbyRaised) {
+      setState(() => _lobbyRaised = raise!);
+    }
+    return false;
+  }
+
   Widget _buildScenicRooms(GameService game) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 12),
     child: RefreshIndicator(
@@ -2123,7 +2147,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 _buildScenicHud(game),
                 // The image shows through this gap. 72 is the HUD, 30 the
                 // half of the medals that sits above the panel.
-                SizedBox(height: _scenicSheetTop(context) - 72 - 30),
+                AnimatedContainer(
+                  key: const ValueKey('lobby-art-gap'),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  height: _lobbyRaised
+                      ? 8
+                      : _scenicSheetTop(context) - 72 - 30,
+                ),
                 Expanded(
                   child: Stack(
                     children: [
@@ -2143,7 +2176,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           _buildGameMedals(),
                           const SizedBox(height: 6),
                           ..._lobbyBanners(game),
-                          Expanded(child: _buildScenicRooms(game)),
+                          Expanded(
+                            child: NotificationListener<ScrollNotification>(
+                              onNotification: _onRoomScroll,
+                              child: _buildScenicRooms(game),
+                            ),
+                          ),
                           _buildCreateRow(game),
                         ],
                       ),
@@ -2255,9 +2293,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final l10n = L10n.of(context);
     Widget medal(String? type, String label) => Expanded(
       child: GameMedal(
-        asset: 'assets/dragon_head.webp',
-        // 전체 has no symbol of its own, so it keeps the mascot.
-        symbol: type == null ? null : gameTypeSymbol(type, size: 38),
+        asset: gameTypeAsset(type),
         label: label,
         selected: _roomGameFilter == type,
         // Tapping the selected game again goes back to 전체.
@@ -2279,13 +2315,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       ),
     );
   }
-
-  static String _gameArt(String gameType) => switch (gameType) {
-    'mighty' => 'assets/cards/joker.webp',
-    'skull_king' => 'assets/cards/sk_pirate1.webp',
-    'love_letter' => 'assets/cards/ll_Princess.webp',
-    _ => 'assets/cards/dragon.webp',
-  };
 
   String _withCommas(int n) => n.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -3048,34 +3077,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   children: [
                     // Left color strip — stretches to cell height. Square-cornered
                     // on purpose; the ClipRRect above gives it the card's curve.
-                    if (scenic)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
-                        child: Center(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: ColoredBox(
-                              color: const Color(0xFFFDF1DC),
-                              child: SizedBox(
-                                width: 44,
-                                height: 52,
-                                child: Transform.scale(
-                                  // The joker is a whole playing card; crop
-                                  // in on the dragon.
-                                  scale: room.gameType == 'mighty' ? 1.7 : 1,
-                                  child: Image.asset(
-                                    _gameArt(room.gameType),
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 180,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      Container(width: 7, color: stripColor),
+                    if (!scenic) Container(width: 7, color: stripColor),
                     Expanded(
                       child: Padding(
                         // Tightened again (was 11/9). What the padding gives

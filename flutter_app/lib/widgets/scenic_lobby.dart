@@ -188,16 +188,12 @@ class GameMedal extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.symbol,
   });
 
   final String asset;
   final String label;
   final bool selected;
   final VoidCallback onTap;
-
-  /// The game's drawn symbol, shown whole in place of a picture.
-  final Widget? symbol;
 
   @override
   Widget build(BuildContext context) {
@@ -232,9 +228,13 @@ class GameMedal extends StatelessWidget {
                 child: ColoredBox(
                   color: const Color(0xFFFFF4DC),
                   child: Center(
-                    child:
-                        symbol ??
-                        Image.asset(asset, fit: BoxFit.cover, cacheWidth: 240),
+                    child: Image.asset(
+                      asset,
+                      width: 38,
+                      height: 38,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
+                    ),
                   ),
                 ),
               ),

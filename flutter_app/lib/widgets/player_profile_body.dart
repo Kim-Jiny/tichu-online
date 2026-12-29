@@ -213,14 +213,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (isAllKey)
-                                Icon(
-                                  Icons.apps_rounded,
-                                  size: 20,
-                                  color: on ? Cartoon.inkOn(fill) : Cartoon.ink,
-                                )
-                              else
-                                gameTypeSymbol(key, size: 22),
+                              gameTypeSymbol(isAllKey ? null : key, size: 22),
                               const SizedBox(width: 6),
                               Text(
                                 label,
@@ -271,8 +264,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 title: l10n.lobbyTichuRecord,
                 accent: _cardAccent('tichu'),
                 background: _cardTint('tichu'),
-                icon: Icons.style,
-                iconColor: gameTypeColor('tichu'),
+                gameType: 'tichu',
                 mainText: '',
                 chips: [
                   _buildStatChip(
@@ -307,8 +299,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 title: l10n.lobbySkullKingRecord,
                 accent: _cardAccent('skull_king'),
                 background: _cardTint('skull_king'),
-                icon: Icons.anchor,
-                iconColor: gameTypeColor('skull_king'),
+                gameType: 'skull_king',
                 mainText: '',
                 chips: [
                   _buildStatChip(
@@ -350,8 +341,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 title: l10n.rankingMightyRecord,
                 accent: _cardAccent('mighty'),
                 background: _cardTint('mighty'),
-                icon: Icons.military_tech,
-                iconColor: gameTypeColor('mighty'),
+                gameType: 'mighty',
                 mainText: '',
                 chips: [
                   _buildStatChip(
@@ -373,8 +363,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 title: l10n.lobbyLoveLetterRecord,
                 accent: _cardAccent('love_letter'),
                 background: _cardTint('love_letter'),
-                icon: Icons.favorite,
-                iconColor: gameTypeColor('love_letter'),
+                gameType: 'love_letter',
                 mainText: '',
                 chips: [
                   _buildStatChip(
@@ -738,8 +727,9 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
     required String title,
     required Color accent,
     required Color background,
-    required IconData icon,
-    required Color iconColor,
+    IconData? icon,
+    Color? iconColor,
+    String? gameType,
     required String mainText,
     required List<Widget> chips,
   }) {
@@ -751,7 +741,10 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
         children: [
           Row(
             children: [
-              Icon(icon, color: iconColor, size: 22),
+              if (gameType != null)
+                gameTypeSymbol(gameType, size: 26)
+              else
+                Icon(icon, color: iconColor, size: 22),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

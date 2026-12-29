@@ -11,11 +11,10 @@ bundled path, so they stay in the repo without riding along in the build.
 | --- | --- | --- |
 | `allowBotReplacement.png` (1536×1024 RGBA) | `assets/icons/allowBotReplacement.webp` (144×115) | 1.2 MB → 7.6 KB |
 | `lankIcon.png` (1536×1024 RGBA) | `assets/icons/lankIcon.webp` (144×125) | 1.4 MB → 11 KB |
-| `tichuSymbol.png` (1536×1024 RGBA) | `assets/icons/tichuSymbol.webp` (112×144) | 1.1 MB → 6.4 KB |
-| `skSymbol.png` (1024×1536 RGBA) | `assets/icons/skSymbol.webp` (88×144) | 1.1 MB → 6.1 KB |
-| `mtSymbol.png` (1024×1536 RGBA) | `assets/icons/mtSymbol.webp` (114×144) | 1.1 MB → 3.6 KB |
-| `llSymbol.png` (1024×1536 RGBA) | `assets/icons/llSymbol.webp` (144×131) | 965 KB → 3.3 KB |
 | `coupon.png` (1254×1254 **RGB**) | `assets/icons/coupon.webp` (144×92) | 830 KB → 8.7 KB |
+
+게임 아이콘(`assets/icons/lobby_*.webp`, 256×256)의 원본은 `game_tabs/` 에 있습니다.
+예전 `*Symbol.png` 네 장은 더 이상 번들에 들어가지 않습니다.
 
 ## Converting a new one
 

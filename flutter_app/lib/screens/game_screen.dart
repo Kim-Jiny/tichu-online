@@ -2388,23 +2388,10 @@ class _GameScreenState extends State<GameScreen> {
           ),
           SizedBox(height: 8 * _s),
 
-          // Action buttons (stable layout)
+          // Action buttons (stable layout). Play on the left, pass on the right:
+          // where they have always been, and thumbs know it.
           Row(
             children: [
-              Expanded(
-                flex: 2,
-                child: ScenicGhostButton(
-                  label: L10n.of(context).gamePass,
-                  ink: _handInk(),
-                  onTap:
-                      (state.phase == 'playing' &&
-                          state.isMyTurn &&
-                          state.currentTrick.isNotEmpty)
-                      ? _passTurn
-                      : null,
-                ),
-              ),
-              SizedBox(width: 10 * _s),
               Expanded(
                 flex: 3,
                 child: ScenicPrimaryButton(
@@ -2415,6 +2402,20 @@ class _GameScreenState extends State<GameScreen> {
                           !state.dragonPending &&
                           _canPlaySelected(state))
                       ? _playCards
+                      : null,
+                ),
+              ),
+              SizedBox(width: 10 * _s),
+              Expanded(
+                flex: 2,
+                child: ScenicGhostButton(
+                  label: L10n.of(context).gamePass,
+                  ink: _handInk(),
+                  onTap:
+                      (state.phase == 'playing' &&
+                          state.isMyTurn &&
+                          state.currentTrick.isNotEmpty)
+                      ? _passTurn
                       : null,
                 ),
               ),

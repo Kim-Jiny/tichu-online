@@ -6,6 +6,8 @@ import '../l10n/app_localizations.dart';
 import '../models/missions.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/token_cosmetics.dart';
 import '../widgets/token_widgets.dart';
 
@@ -59,77 +61,12 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Consumer<GameService>(
-              builder: (context, game, _) {
-                return Column(
-                  children: [
-                    _topBar(context, game),
-                    Expanded(child: _body(context, game)),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _topBar(BuildContext context, GameService game) {
-    final l10n = L10n.of(context);
-    return CartoonEntrance(
-      from: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Row(
-          children: [
-            CartoonPressable(
-              scale: 0.88,
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Cartoon.paper,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
-                ),
-                child: Icon(Icons.arrow_back_rounded, color: Cartoon.ink),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Cartoon.outlinedText(
-                  l10n.tokenShopTitle,
-                  size: TypeScale.display,
-                  maxLines: 1,
-                ),
-              ),
-            ),
-            TokenBalanceChip(balance: game.tokenBalance),
-          ],
-        ),
-      ),
+    final game = context.watch<GameService>();
+    return ScenicPage(
+      title: L10n.of(context).tokenShopTitle,
+      trailing: [TokenBalanceChip(balance: game.tokenBalance)],
+      bottom: const SizedBox.shrink(),
+      child: _body(context, game),
     );
   }
 
@@ -180,25 +117,20 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
         ? _category
         : categories.first;
     final products = shop.products.where((p) => p.slot == current).toList();
+    final soft = Cartoon.userText(
+      size: TypeScale.caption,
+      color: Cartoon.ink.withValues(alpha: 0.78),
+    );
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 2.5),
-            child: Text(
-              l10n.tokenShopHint,
-              style: Cartoon.userText(
-                size: TypeScale.caption,
-                color: Cartoon.ink.withValues(alpha: 0.78),
-              ),
-            ),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: ScenicSegment(
+            labels: [for (final c in categories) tokenCategoryName(l10n, c)],
+            selected: categories.indexOf(current),
+            onSelect: (i) => setState(() => _category = categories[i]),
           ),
         ),
-        _categoryTabs(l10n, categories, current),
-        const SizedBox(height: 10),
         Expanded(
           child: ListView(
             // 아래 시스템 내비게이션 바(홈 바) 높이만큼 더 띄운다 — 마지막 줄이 가려지지 않게.
@@ -211,63 +143,19 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-                child: Text(
-                  tokenCategoryDesc(l10n, current),
-                  style: Cartoon.userText(
-                    size: TypeScale.caption,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
-                  ),
-                ),
+                child: Text(tokenCategoryDesc(l10n, current), style: soft),
               ),
               _grid(context, game, shop, products),
+              const SizedBox(height: 14),
+              Text(
+                l10n.tokenShopHint,
+                textAlign: TextAlign.center,
+                style: soft,
+              ),
             ],
           ),
         ),
       ],
-    );
-  }
-
-  /// 종류 탭 — 가로로 밀 수 있어서 종류가 늘어도 줄이 깨지지 않는다.
-  Widget _categoryTabs(L10n l10n, List<String> categories, String current) {
-    return SizedBox(
-      height: 46,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        itemCount: categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final c = categories[i];
-          final selected = c == current;
-          return CartoonPressable(
-            onTap: () => setState(() => _category = c),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              margin: const EdgeInsets.only(bottom: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? Cartoon.orange : Cartoon.paper,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Cartoon.ink, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Cartoon.ink,
-                    offset: Offset(0, selected ? 4 : 2),
-                  ),
-                ],
-              ),
-              child: Text(
-                tokenCategoryName(l10n, c),
-                style: Cartoon.text(
-                  size: TypeScale.bodyLarge,
-                  color: selected ? Colors.white : Cartoon.ink,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 
@@ -339,19 +227,32 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
   ) {
     final l10n = L10n.of(context);
     final canAfford = shop.balance >= p.price;
+    // 응답을 기다리는 동안 다시 누르면 같은 요청이 한 번 더 나가고, 서버는 둘 다
+    // 정상 구매로 처리한다 — 토큰이 두 번 빠지고 기간도 두 배가 된다.
+    final pending = game.isTokenShopPending(p.key);
+    // 판매가 내려간 상품은 서버가 거절한다. 눌리게 두면 왜 안 되는지 모른 채
+    // 오류만 본다.
+    final enabled = p.canBuy && canAfford && !pending;
+    final status = !p.canBuy
+        ? l10n.tokenShopNotForSale
+        : (pending ? l10n.tokenShopBuying : null);
+    final soft = Cartoon.userText(
+      size: TypeScale.caption,
+      color: Cartoon.ink.withValues(alpha: 0.78),
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 2.5),
+      decoration: scenicCard(),
+      // 테두리는 위에 덧그린다 — 장착해도 카드 크기가 변하지 않게.
+      foregroundDecoration: p.equipped
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: scenicGold, width: 2),
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            tokenProductName(l10n, p.key),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Cartoon.text(size: TypeScale.bodyLarge),
-          ),
-          const SizedBox(height: 8),
           // 미리보기 칸은 높이를 맞춰서 카드가 가지런히 서게 한다.
           Container(
             height: 52,
@@ -367,105 +268,85 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                   ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              const TokenCoin(size: 20),
-              const SizedBox(width: 4),
-              Text(
-                '${p.price}',
-                style: Cartoon.text(size: TypeScale.bodyLarge),
-              ),
-              const Spacer(),
-              Text(
-                l10n.tokenShopDays(p.days.toString()),
-                style: Cartoon.userText(
-                  size: TypeScale.caption,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
-                ),
-              ),
-            ],
+          Text(
+            tokenProductName(l10n, p.key),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Cartoon.text(size: TypeScale.body),
+          ),
+          // 높이를 고정해 가진 카드와 안 가진 카드가 같게.
+          SizedBox(
+            height: 18,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(l10n.tokenShopDays(p.days.toString()), style: soft),
+                // 가진 상품은 버튼이 연장·장착이라 값을 여기에 둔다.
+                if (p.owned) ...[
+                  const SizedBox(width: 6),
+                  const TokenCoin(size: 14),
+                  const SizedBox(width: 3),
+                  Text('${p.price}', style: soft),
+                ],
+              ],
+            ),
           ),
           // 보유 기간 줄은 안 가졌어도 자리를 비워 둔다 — 샀다고 카드 높이가 달라지지 않게.
           SizedBox(
             height: 16,
             child: p.owned
-                ? Text(
-                    l10n.tokenShopOwnedUntil(_date(p.ownedUntil!)),
-                    style: Cartoon.userText(
-                      size: TypeScale.caption,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.tokenShopOwnedUntil(_date(p.ownedUntil!)),
+                      style: soft,
                     ),
                   )
                 : null,
           ),
           const SizedBox(height: 6),
-          // 안 가진 상품은 구매 버튼 하나, 가진 상품은 연장 + 장착 두 개가 한 줄에 나란히 —
-          // 줄 높이가 같아서 사기 전후로 카드 크기는 변하지 않는다.
-          Row(
-            children: [
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    // 응답을 기다리는 동안 다시 누르면 같은 요청이 한 번 더
-                    // 나가고, 서버는 둘 다 정상 구매로 처리한다 — 토큰이 두
-                    // 번 빠지고 기간도 두 배가 된다.
-                    final pending = game.isTokenShopPending(p.key);
-                    // 판매가 내려간 상품은 서버가 거절한다. 눌리게 두면
-                    // 왜 안 되는지 모른 채 오류만 본다.
-                    final enabled = p.canBuy && canAfford && !pending;
-                    return CartoonButton(
-                      height: 36,
-                      radius: 12,
-                      color: enabled ? Cartoon.orange : const Color(0xFF9AA5B1),
-                      onPressed: enabled
-                          ? () => _confirmBuy(context, game, shop, p)
-                          : null,
-                      child: CartoonButton.label(
-                        !p.canBuy
-                            ? l10n.tokenShopNotForSale
-                            : pending
-                            ? l10n.tokenShopBuying
-                            : (p.owned
-                                  ? l10n.tokenShopExtend
-                                  : l10n.tokenShopBuy),
-                        size: TypeScale.body,
+          // 안 가진 상품은 값이 적힌 버튼 하나, 가진 상품은 연장 + 장착.
+          SizedBox(
+            height: 36,
+            child: p.owned
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: ScenicPill(
+                          label: status ?? l10n.tokenShopExtend,
+                          compact: true,
+                          outlined: true,
+                          onTap: enabled
+                              ? () => _confirmBuy(context, game, shop, p)
+                              : null,
+                        ),
                       ),
-                    );
-                  },
-                ),
-              ),
-              if (p.owned) ...[
-                const SizedBox(width: 6),
-                Expanded(child: _equipButton(l10n, game, p)),
-              ],
-            ],
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: ScenicPill(
+                          label: p.equipped
+                              ? l10n.tokenShopEquipped
+                              : l10n.tokenShopEquip,
+                          outlined: p.equipped,
+                          compact: true,
+                          onTap: () => game.equipTokenItem(
+                            p.slot,
+                            p.equipped ? null : p.key,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : ScenicPill(
+                    label: status ?? '${p.price}',
+                    leading: status == null ? const TokenCoin(size: 18) : null,
+                    onTap: enabled
+                        ? () => _confirmBuy(context, game, shop, p)
+                        : null,
+                  ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// 장착 버튼 — 가진 상품에만 나온다. 장착 중이면 초록, 아니면 크림색.
-  Widget _equipButton(L10n l10n, GameService game, TokenProduct p) {
-    return CartoonPressable(
-      scale: 0.95,
-      onTap: () => game.equipTokenItem(p.slot, p.equipped ? null : p.key),
-      child: Container(
-        height: 36,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: p.equipped ? const Color(0xFF3DBE6A) : Cartoon.paper,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Cartoon.ink, width: 1.8),
-        ),
-        child: Text(
-          p.equipped ? l10n.tokenShopEquipped : l10n.tokenShopEquip,
-          maxLines: 1,
-          style: Cartoon.text(
-            size: TypeScale.body,
-            color: p.equipped ? Colors.white : Cartoon.ink,
-          ),
-        ),
       ),
     );
   }

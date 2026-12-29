@@ -12,6 +12,7 @@ import 'package:tichu_online/l10n/app_localizations.dart';
 import 'package:tichu_online/app_navigation.dart';
 import 'package:tichu_online/models/missions.dart';
 import 'package:tichu_online/screens/missions_screen.dart';
+import 'package:tichu_online/widgets/scenic_page.dart';
 import 'package:tichu_online/screens/token_shop_screen.dart';
 import 'package:tichu_online/services/game_service.dart';
 import 'package:tichu_online/widgets/mission_toast.dart';
@@ -520,8 +521,9 @@ void main() {
     // 안 산 상품에는 장착 버튼이 아예 없다 — 가진 1개만 '장착 중'(장착 버튼 1개).
     expect(find.text('장착'), findsNothing);
     expect(find.text('연장'), findsWidgets);
-    // 구매 버튼: 5개(나머지 1개는 이미 가짐) × 외곽선 글자 2겹.
-    expect(find.text('구매'), findsNWidgets(10));
+    // 구매 버튼에는 값이 적힌다: 5개(나머지 1개는 이미 가짐).
+    expect(find.widgetWithText(ScenicPill, '60'), findsNWidgets(2));
+    expect(find.widgetWithText(ScenicPill, '100'), findsNWidgets(3));
     // 카드 크기: 가진 카드와 안 가진 카드의 높이가 같다(사도 크기가 변하지 않는다).
     final owned = t.getSize(
       find
@@ -536,7 +538,7 @@ void main() {
     expect(owned.height, notOwned.height);
     await _snap(t, key, 'token_shop');
 
-    await t.tap(find.text('구매').first);
+    await t.tap(find.widgetWithText(ScenicPill, '60').first);
     await t.pumpAndSettle();
     // 토큰은 확인을 거친 뒤에야 나간다.
     expect(game.calls, isNot(contains('buy:bubble_basic_1')));
@@ -554,7 +556,7 @@ void main() {
       expect(find.text(n), findsOneWidget, reason: n);
     }
     expect(find.text('빨간 하트'), findsNothing);
-    await t.tap(find.text('구매').first);
+    await t.tap(find.widgetWithText(ScenicPill, '50').first);
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(ElevatedButton, '구매'));
     await t.pumpAndSettle();
@@ -601,7 +603,10 @@ void main() {
     final game = _FakeGame(_state(), _shop(balance: 10));
     await t.pumpWidget(_app(game, const TokenShopScreen()));
     await t.pump(const Duration(milliseconds: 800));
-    await t.tap(find.text('구매').first, warnIfMissed: false);
+    await t.tap(
+      find.widgetWithText(ScenicPill, '60').first,
+      warnIfMissed: false,
+    );
     await t.pump();
     expect(game.calls.where((c) => c.startsWith('buy:')), isEmpty);
   });

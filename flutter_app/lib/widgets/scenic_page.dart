@@ -324,7 +324,15 @@ class ScenicPill extends StatelessWidget {
     required this.onTap,
     this.outlined = false,
     this.icon,
+    this.leading,
+    this.compact = false,
   });
+
+  /// Thin sides, for two pills sharing a narrow card.
+  final bool compact;
+
+  /// A picture before the label, such as a coin.
+  final Widget? leading;
 
   final String label;
   final VoidCallback? onTap;
@@ -336,7 +344,7 @@ class ScenicPill extends StatelessWidget {
     final ink = outlined ? Cartoon.onSurface(scenicAccentInk) : Colors.white;
     final button = Container(
       constraints: const BoxConstraints(minHeight: 34),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 14, vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         border: outlined ? Border.all(color: scenicAccent, width: 1.5) : null,
@@ -352,6 +360,7 @@ class ScenicPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 5)],
           if (icon != null) ...[
             Icon(icon, size: 16, color: ink),
             const SizedBox(width: 4),

@@ -2251,9 +2251,12 @@ class _GameScreenState extends State<GameScreen> {
   /// name/status line and padding drawn around them.
   double _handReserveHeight(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    // On a very short window 42% is under the floor, and clamp() throws when
+    // its limits cross.
+    final ceiling = screenHeight * 0.42;
     return (screenHeight * _handHeightShare + 76 * _s).clamp(
-      180.0,
-      screenHeight * 0.42,
+      math.min(180.0, ceiling),
+      ceiling,
     );
   }
 

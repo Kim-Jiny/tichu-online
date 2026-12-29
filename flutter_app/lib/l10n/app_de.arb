@@ -2409,5 +2409,8 @@
   "waitingLockSeatHint": "Hier kann niemand sitzen",
   "waitingViewProfile": "Profil ansehen",
   "waitingViewProfileHint": "Bilanz und letzte Spiele",
-  "waitingKickHint": "Entfernt die Person aus dem Raum"
+  "waitingKickHint": "Entfernt die Person aus dem Raum",
+  "gameMenuCards": "Karten",
+  "gameMenuSound": "Ton",
+  "gameMenuRules": "Regeln"
 }

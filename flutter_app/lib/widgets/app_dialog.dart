@@ -66,6 +66,8 @@ class AppDialog extends StatelessWidget {
             padding: padding,
             shape: pill,
             textStyle: label,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.standard,
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
@@ -123,7 +125,16 @@ class AppDialog extends StatelessWidget {
         children: [
           for (var i = 0; i < buttons.length; i++) ...[
             if (i > 0) const SizedBox(width: 10),
-            Expanded(child: buttons[i]),
+            Expanded(
+              // CartoonButton keeps 3pt under itself for its shadow. The
+              // theme's buttons do not, so without this they sit lower.
+              child: buttons[i] is ButtonStyleButton
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: buttons[i],
+                    )
+                  : buttons[i],
+            ),
           ],
         ],
       );

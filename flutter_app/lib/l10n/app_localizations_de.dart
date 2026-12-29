@@ -6366,4 +6366,13 @@ class L10nDe extends L10n {
 
   @override
   String get waitingKickHint => 'Entfernt die Person aus dem Raum';
+
+  @override
+  String get gameMenuCards => 'Karten';
+
+  @override
+  String get gameMenuSound => 'Ton';
+
+  @override
+  String get gameMenuRules => 'Regeln';
 }

@@ -11078,6 +11078,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Removes them from the room'**
   String get waitingKickHint;
+
+  /// No description provided for @gameMenuCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands'**
+  String get gameMenuCards;
+
+  /// No description provided for @gameMenuSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get gameMenuSound;
+
+  /// No description provided for @gameMenuRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get gameMenuRules;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

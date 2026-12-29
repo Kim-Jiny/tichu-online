@@ -6149,4 +6149,13 @@ class L10nKo extends L10n {
 
   @override
   String get waitingKickHint => '방에서 나가게 해요';
+
+  @override
+  String get gameMenuCards => '패 보기';
+
+  @override
+  String get gameMenuSound => '소리';
+
+  @override
+  String get gameMenuRules => '규칙';
 }

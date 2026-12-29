@@ -6313,4 +6313,13 @@ class L10nEn extends L10n {
 
   @override
   String get waitingKickHint => 'Removes them from the room';
+
+  @override
+  String get gameMenuCards => 'Hands';
+
+  @override
+  String get gameMenuSound => 'Sound';
+
+  @override
+  String get gameMenuRules => 'Rules';
 }

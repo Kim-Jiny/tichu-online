@@ -698,16 +698,20 @@ class _SKGameScreenState extends State<SKGameScreen> {
       top: game.isSpectator ? 96 : 58,
       right: 8,
       child: Container(
-        // Players see 4 actions (incl. card-view); spectators have no cards so
-        // the card-view button is hidden and the menu is narrower.
-        width: game.isSpectator ? 206 : 258,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xF2251B38),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0x59FFE6BE)),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: [
             _buildTopActionButton(
               icon: Icons.people_alt,
+              label: L10n.of(context).gameSpectator,
               active: false,
               badgeCount: game.spectators.length,
               onTap: () {
@@ -724,6 +728,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             if (!game.isSpectator)
               _buildTopActionButton(
                 icon: Icons.visibility,
+                label: L10n.of(context).gameMenuCards,
                 active: _viewersOpen,
                 badgeCount: hasViewers ? game.cardViewers.length : 0,
                 onTap: () {
@@ -736,6 +741,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               ),
             _buildTopActionButton(
               icon: game.sfxVolume <= 0.01 ? Icons.volume_off : Icons.volume_up,
+              label: L10n.of(context).gameMenuSound,
               active: _soundPanelOpen,
               onTap: () {
                 setState(() {
@@ -749,6 +755,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             ),
             _buildTopActionButton(
               icon: Icons.menu_book_rounded,
+              label: L10n.of(context).gameMenuRules,
               active: false,
               onTap: () {
                 setState(() {
@@ -766,6 +773,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             ),
             _buildTopActionButton(
               icon: Icons.exit_to_app,
+              label: L10n.of(context).gameLeave,
               active: false,
               iconColor: Cartoon.onSurface(const Color(0xFFE53935)),
               onTap: () {
@@ -788,7 +796,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
   Widget _buildSoundPanel(GameService game) {
     return Positioned(
-      top: 122,
+      top: 140,
       right: 8,
       child: SpectatorSoundPanel(game: game, width: 190),
     );
@@ -1233,6 +1241,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
     required bool active,
     int badgeCount = 0,
     Color? iconColor,
+    String? label,
   }) {
     return SpectatorActionButton(
       icon: icon,
@@ -1240,6 +1249,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       onTap: onTap,
       badgeCount: badgeCount,
       iconColor: iconColor,
+      label: label,
       glass: true,
     );
   }

@@ -573,7 +573,7 @@ class _GameScreenState extends State<GameScreen> {
                             if (_viewersOpen)
                               _buildViewersPanel(
                                 game,
-                                topOffset: _moreOpen ? 150 : 66,
+                                topOffset: _moreOpen ? 168 : 66,
                               ),
 
                             // Sound panel
@@ -714,6 +714,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget _buildMenuButton(GameService game) {
     return SpectatorActionButton(
       icon: Icons.exit_to_app,
+      label: L10n.of(context).gameLeave,
       active: false,
       iconColor: Cartoon.onSurface(const Color(0xFFE53935)),
       onTap: () => _showLeaveGameDialog(game),
@@ -753,6 +754,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget _buildSoundButton(GameService game) {
     return SpectatorActionButton(
       icon: game.sfxVolume <= 0.01 ? Icons.volume_off : Icons.volume_up,
+      label: L10n.of(context).gameMenuSound,
       active: _soundPanelOpen,
       onTap: () => setState(() => _soundPanelOpen = !_soundPanelOpen),
     );
@@ -794,17 +796,23 @@ class _GameScreenState extends State<GameScreen> {
             // Sized by its contents. It was a flat 150, then 150 * the text
             // scale, and neither had anything to do with how wide three
             // buttons and two gaps actually are.
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xF2251B38),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0x59FFE6BE)),
+              boxShadow: Cartoon.softShadow,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 6,
+              spacing: 2,
               children: [
                 _buildSpectatorButton(game),
                 _buildViewersButton(game),
                 _buildSoundButton(game),
                 SpectatorActionButton(
                   icon: Icons.menu_book_rounded,
+                  label: L10n.of(context).gameMenuRules,
                   active: false,
                   onTap: () {
                     setState(() {
@@ -830,7 +838,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Widget _buildSoundPanel(GameService game) {
     return Positioned(
-      top: _moreOpen ? 108 : 56,
+      top: _moreOpen ? 138 : 56,
       right: 10,
       // The shared panel. Four screens carried a byte-identical copy of this
       // container, slider and title — and Tichu's copy had lost the spectator
@@ -1037,6 +1045,7 @@ class _GameScreenState extends State<GameScreen> {
     // where the policy lives and which colours itself when there are viewers.
     return SpectatorActionButton(
       icon: Icons.people_alt,
+      label: L10n.of(context).gameSpectator,
       active: false,
       badgeCount: game.spectators.length,
       onTap: () {
@@ -1050,6 +1059,7 @@ class _GameScreenState extends State<GameScreen> {
     final hasViewers = game.cardViewers.isNotEmpty;
     return SpectatorActionButton(
       icon: Icons.visibility,
+      label: L10n.of(context).gameMenuCards,
       active: _viewersOpen,
       badgeCount: game.cardViewers.length,
       // Blue while someone can see the hand — the same signal Skull King's
@@ -2292,10 +2302,7 @@ class _GameScreenState extends State<GameScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ScenicTitle(
-            l10n.gameLargeTichuQuestion,
-            size: TypeScale.title * _ts,
-          ),
+          ScenicTitle(l10n.gameLargeTichuQuestion, size: TypeScale.title * _ts),
           SizedBox(height: 10 * _s),
           Row(
             children: [

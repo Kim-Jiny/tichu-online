@@ -2409,5 +2409,8 @@
   "waitingLockSeatHint": "아무도 앉지 못해요",
   "waitingViewProfile": "프로필 보기",
   "waitingViewProfileHint": "전적과 최근 경기",
-  "waitingKickHint": "방에서 나가게 해요"
+  "waitingKickHint": "방에서 나가게 해요",
+  "gameMenuCards": "패 보기",
+  "gameMenuSound": "소리",
+  "gameMenuRules": "규칙"
 }

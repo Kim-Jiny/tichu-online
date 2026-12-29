@@ -847,7 +847,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   Widget _buildSoundPanel(GameService game) {
     return Positioned(
-      top: 120,
+      top: 140,
       right: 8,
       child: SpectatorSoundPanel(game: game, width: 190),
     );
@@ -959,16 +959,20 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       top: 56,
       right: 8,
       child: Container(
-        // Players see 4 actions (incl. card-view); spectators have no cards so
-        // the card-view button is hidden and the menu is narrower.
-        width: game.isSpectator ? 206 : 258,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xF2251B38),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0x59FFE6BE)),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: [
             _buildTopActionButton(
               icon: Icons.people_alt,
+              label: L10n.of(context).gameSpectator,
               active: false,
               badgeCount: game.spectators.length,
               onTap: () {
@@ -984,6 +988,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             if (!game.isSpectator)
               _buildTopActionButton(
                 icon: Icons.visibility,
+                label: L10n.of(context).gameMenuCards,
                 active: _viewersOpen,
                 badgeCount: hasViewers ? game.cardViewers.length : 0,
                 onTap: () {
@@ -996,13 +1001,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ),
             _buildTopActionButton(
               icon: game.sfxVolume <= 0.01 ? Icons.volume_off : Icons.volume_up,
+              label: L10n.of(context).gameMenuSound,
               active: _soundPanelOpen,
               onTap: () {
                 setState(() {
                   _soundPanelOpen = !_soundPanelOpen;
                   // ⋯ 메뉴는 닫지 않는다. 소리를 줄이려고 누른 건데 방금 연
                   // 버튼들이 같이 사라지면, 조절을 마치고 다시 ⋯ 부터 눌러야
-                  // 한다. 조절바는 메뉴 아래(top 120 · 메뉴는 56~113)에
+                  // 한다. 조절바는 메뉴 아래(top 140 · 메뉴는 56~131)에
                   // 자리를 잡아 두 개가 같이 보인다.
                   if (_soundPanelOpen) {
                     _viewersOpen = false;
@@ -1012,6 +1018,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             ),
             _buildTopActionButton(
               icon: Icons.menu_book_rounded,
+              label: L10n.of(context).gameMenuRules,
               active: false,
               onTap: () {
                 setState(() {
@@ -1028,6 +1035,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             ),
             _buildTopActionButton(
               icon: Icons.exit_to_app,
+              label: L10n.of(context).gameLeave,
               active: false,
               iconColor: Cartoon.red,
               onTap: () {
@@ -1309,6 +1317,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     required bool active,
     int badgeCount = 0,
     Color? iconColor,
+    String? label,
   }) {
     return SpectatorActionButton(
       icon: icon,
@@ -1316,6 +1325,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       onTap: onTap,
       badgeCount: badgeCount,
       iconColor: iconColor,
+      label: label,
       glass: true,
     );
   }

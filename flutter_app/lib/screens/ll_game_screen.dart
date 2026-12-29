@@ -1,3 +1,4 @@
+import '../widgets/scenic_dialog.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
@@ -595,10 +596,16 @@ class _LLGameScreenState extends State<LLGameScreen> {
       top: gs.isSpectator ? 96 : 54,
       right: 8,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xF2251B38),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0x59FFE6BE)),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: [
             // Everyone gets the spectator list, the way Skull King and Mighty
             // do it. Love Letter gave it to spectators only, so a player had no
@@ -606,6 +613,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             // block or report them.
             _buildTopActionButton(
               icon: Icons.people_alt,
+              label: L10n.of(context).gameSpectator,
               active: false,
               badgeCount: gs.spectators.length,
               onTap: () {
@@ -613,10 +621,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 showSpectatorListDialog(context, gs);
               },
             ),
-            const SizedBox(width: 6),
             if (!gs.isSpectator)
               _buildTopActionButton(
                 icon: Icons.visibility,
+                label: L10n.of(context).gameMenuCards,
                 active: _viewersOpen,
                 badgeCount: gs.cardViewers.length,
                 iconColor: hasViewers ? Cartoon.blue : Cartoon.ink,
@@ -631,9 +639,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   });
                 },
               ),
-            const SizedBox(width: 6),
             _buildTopActionButton(
               icon: hasMuted ? Icons.volume_off : Icons.volume_up,
+              label: L10n.of(context).gameMenuSound,
               active: _soundPanelOpen,
               onTap: () {
                 setState(() {
@@ -646,9 +654,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 });
               },
             ),
-            const SizedBox(width: 6),
             _buildTopActionButton(
               icon: Icons.menu_book_rounded,
+              label: L10n.of(context).gameMenuRules,
               active: false,
               onTap: () {
                 setState(() {
@@ -664,9 +672,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 );
               },
             ),
-            const SizedBox(width: 6),
             _buildTopActionButton(
               icon: Icons.exit_to_app,
+              label: L10n.of(context).gameLeave,
               active: false,
               iconColor: Cartoon.red,
               onTap: () {
@@ -698,6 +706,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
     required VoidCallback onTap,
     int badgeCount = 0,
     Color? iconColor,
+    String? label,
   }) {
     return SpectatorActionButton(
       icon: icon,
@@ -705,6 +714,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       onTap: onTap,
       badgeCount: badgeCount,
       iconColor: iconColor,
+      label: label,
       glass: true,
     );
   }
@@ -1787,25 +1797,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
         RegExp(r'^\d+\s*·\s*[^:：]*[:：]\s*'),
         '',
       );
-      content = Container(
-        margin: const EdgeInsets.all(12),
-        padding: const EdgeInsets.all(16),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
+      content = _effectCard(
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: Cartoon.blue,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Cartoon.inkOn(Cartoon.blue),
-                  width: 1.8,
-                ),
-              ),
-              child: Icon(Icons.shield_rounded, color: Cartoon.paper, size: 26),
-            ),
+            const Icon(Icons.shield_rounded, color: scenicTeamUs, size: 34),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1814,7 +1809,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 children: [
                   Text(
                     title,
-                    style: Cartoon.userText(size: TypeScale.bodyLarge),
+                    style: Cartoon.userText(
+                      size: TypeScale.bodyLarge,
+                      color: scenicHudInk,
+                    ),
                   ),
                   if (reasonText != null && reasonText.isNotEmpty) ...[
                     const SizedBox(height: 2),
@@ -1822,7 +1820,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       reasonText,
                       style: Cartoon.userText(
                         size: TypeScale.body,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
+                        color: scenicHudInk.withValues(alpha: 0.75),
                         weight: FontWeight.w600,
                         height: 1.3,
                       ),
@@ -1837,26 +1835,13 @@ class _LLGameScreenState extends State<LLGameScreen> {
     }
     // Waiting for action
     else {
-      content = Container(
-        margin: const EdgeInsets.all(12),
-        padding: const EdgeInsets.all(16),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
+      content = _effectCard(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              _getEffectDescription(effect.type, actorName, l10n),
-              style: Cartoon.userText(size: TypeScale.bodyLarge),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.6,
-                color: Cartoon.orange,
-              ),
-            ),
+            ScenicMessage(_getEffectDescription(effect.type, actorName, l10n)),
+            const SizedBox(height: 10),
+            const _LLSpinner(),
           ],
         ),
       );
@@ -1877,6 +1862,146 @@ class _LLGameScreenState extends State<LLGameScreen> {
     );
   }
 
+  /// The glass pane every card effect is shown on.
+  Widget _effectCard({required Widget child}) => ScenicCard(
+    margin: const EdgeInsets.all(12),
+    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+    maxWidth: 440,
+    child: SizedBox(width: double.infinity, child: child),
+  );
+
+  Widget _namedCard(String cardId, String owner) {
+    final type = cardId.split('_').length > 1 ? cardId.split('_')[1] : cardId;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LoveLetterCard(
+          cardId: cardId,
+          width: 58,
+          height: 82,
+          borderRadius: 9,
+          compact: true,
+          isInteractive: false,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          owner,
+          style: Cartoon.userText(size: TypeScale.body, color: scenicHudInk),
+        ),
+        Text(
+          _getCardTypeName(type, L10n.of(context)),
+          style: Cartoon.userText(
+            size: TypeScale.caption,
+            color: scenicGold,
+            weight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _llAvatar(LLPlayer p, double size) {
+    final gs = _gameService!;
+    final blocked = gs.blockedUsers.contains(p.name);
+    return ProfileAvatar(
+      photoUrl: blocked ? null : gs.resolvePhotoUrl(p.photoUrl),
+      size: size,
+      borderRadius: size / 2,
+      blocked: blocked,
+      fallback: p.isBot
+          ? BotAvatar(size: size, name: p.name)
+          : DefaultAvatar(size: size),
+    );
+  }
+
+  /// Someone who can be picked: face and name. A protected player is shown,
+  /// shielded and dimmed, so the list still says who is there.
+  Widget _targetChip(
+    LLPlayer player, {
+    required bool enabled,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final ink = selected ? const Color(0xFF3A2A40) : scenicHudInk;
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? onTap : null,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.45,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 46),
+            padding: const EdgeInsets.fromLTRB(6, 5, 14, 5),
+            decoration: BoxDecoration(
+              color: selected ? scenicGold : const Color(0x2EFFF4DF),
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(
+                color: selected ? scenicGold : scenicGlassEdge,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _llAvatar(player, 34),
+                const SizedBox(width: 8),
+                if (!enabled) ...[
+                  const Icon(
+                    Icons.shield_rounded,
+                    size: 15,
+                    color: scenicTeamUs,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    player.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Cartoon.userText(
+                      size: TypeScale.bodyLarge,
+                      color: ink,
+                      weight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The heading of a guard panel, with the time left and the peek button.
+  Widget _guardHeader(BuildContext context, String title) {
+    final urgent = _remainingSeconds <= 5;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: Cartoon.text(size: TypeScale.title, color: scenicGold),
+          ),
+        ),
+        if (_remainingSeconds > 0)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Text(
+              '${_remainingSeconds}s',
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge,
+                color: urgent ? scenicTeamThem : scenicHudInk,
+              ),
+            ),
+          ),
+        _buildGuardPeekButton(context),
+      ],
+    );
+  }
+
   Widget _buildGuardTargetAndGuess(
     BuildContext context,
     GameService gs,
@@ -1888,130 +2013,43 @@ class _LLGameScreenState extends State<LLGameScreen> {
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 120),
       opacity: _guardPeekActive ? 0.34 : 1.0,
-      child: Container(
-        margin: const EdgeInsets.all(12),
-        padding: const EdgeInsets.all(12),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
+      child: _effectCard(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.llGuardSelectTarget,
-                    style: Cartoon.text(
-                      size: TypeScale.bodyLarge,
-                      color: Cartoon.red,
-                    ),
-                  ),
-                ),
-                if (_remainingSeconds > 0)
-                  Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    decoration: gamePillDecoration(
-                      radius: 99,
-                      color: _remainingSeconds <= 5
-                          ? Cartoon.surface(const Color(0xFFFFD9D6))
-                          : Cartoon.cream,
-                    ),
-                    child: Text(
-                      '${_remainingSeconds}s',
-                      style: Cartoon.text(
-                        size: TypeScale.body,
-                        color: _remainingSeconds <= 5
-                            ? Cartoon.red
-                            : Cartoon.ink,
-                      ),
-                    ),
-                  ),
-                _buildGuardPeekButton(context),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Target buttons
+            _guardHeader(context, l10n.llGuardSelectTarget),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
-              runSpacing: 6,
-              children: _targetCandidates(state, effect).map((c) {
-                final player = c.player;
-                final targetId = player.id;
-                final isSelected = c.enabled && _selectedTarget == targetId;
-                return GestureDetector(
-                  onTap: c.enabled
-                      ? () => setState(() => _selectedTarget = targetId)
-                      : null,
-                  child: Opacity(
-                    opacity: c.enabled ? 1.0 : 0.45,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 7,
-                      ),
-                      decoration:
-                          gamePillDecoration(
-                            radius: 20,
-                            color: isSelected ? Cartoon.yellow : Cartoon.cream,
-                          ).copyWith(
-                            border: Border.all(
-                              color: isSelected
-                                  ? Cartoon.ink
-                                  : Cartoon.ink.withValues(alpha: 0.4),
-                              width: isSelected ? 2.6 : 1.8,
-                            ),
-                          ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (!c.enabled) ...[
-                            const Icon(
-                              Icons.shield_rounded,
-                              size: 15,
-                              color: Cartoon.blue,
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Text(
-                            player.name,
-                            style: Cartoon.userText(
-                              size: TypeScale.body,
-                              weight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final c in _targetCandidates(state, effect))
+                  _targetChip(
+                    c.player,
+                    enabled: c.enabled,
+                    selected: c.enabled && _selectedTarget == c.player.id,
+                    onTap: () => setState(() => _selectedTarget = c.player.id),
                   ),
-                );
-              }).toList(),
+              ],
             ),
             const SizedBox(height: 12),
-            Text(
-              l10n.llGuardGuessCard,
-              style: Cartoon.text(
-                size: TypeScale.bodyLarge,
-                color: Cartoon.red,
-              ),
-            ),
+            ScenicMessage(l10n.llGuardGuessCard),
             const SizedBox(height: 8),
             _buildGuardGuessGrid(context, state),
             const SizedBox(height: 12),
-            gameButton(
-              l10n.llConfirm,
-              (_selectedTarget != null && _selectedGuess != null)
-                  ? () {
-                      gs.llGuardGuess(_selectedTarget!, _selectedGuess!);
-                      _selectedTarget = null;
-                      _selectedGuess = null;
-                    }
-                  : null,
-              color: Cartoon.orange,
-              height: 46,
-              size: TypeScale.title,
-              expand: true,
+            SizedBox(
+              width: double.infinity,
+              child: ScenicButton(
+                label: l10n.llConfirm,
+                onTap: (_selectedTarget != null && _selectedGuess != null)
+                    ? () {
+                        gs.llGuardGuess(_selectedTarget!, _selectedGuess!);
+                        _selectedTarget = null;
+                        _selectedGuess = null;
+                      }
+                    : null,
+              ),
             ),
           ],
         ),
@@ -2036,64 +2074,25 @@ class _LLGameScreenState extends State<LLGameScreen> {
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 120),
       opacity: _guardPeekActive ? 0.34 : 1.0,
-      child: Container(
-        margin: const EdgeInsets.all(12),
-        padding: const EdgeInsets.all(12),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
+      child: _effectCard(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l10n.llGuardGuessCard} ($targetName)',
-                    style: Cartoon.text(
-                      size: TypeScale.bodyLarge,
-                      color: Cartoon.red,
-                    ),
-                  ),
-                ),
-                if (_remainingSeconds > 0)
-                  Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    decoration: gamePillDecoration(
-                      radius: 99,
-                      color: _remainingSeconds <= 5
-                          ? Cartoon.surface(const Color(0xFFFFD9D6))
-                          : Cartoon.cream,
-                    ),
-                    child: Text(
-                      '${_remainingSeconds}s',
-                      style: Cartoon.text(
-                        size: TypeScale.body,
-                        color: _remainingSeconds <= 5
-                            ? Cartoon.red
-                            : Cartoon.ink,
-                      ),
-                    ),
-                  ),
-                _buildGuardPeekButton(context),
-              ],
-            ),
-            const SizedBox(height: 8),
+            _guardHeader(context, '${l10n.llGuardGuessCard} ($targetName)'),
+            const SizedBox(height: 10),
             _buildGuardGuessGrid(context, state),
             const SizedBox(height: 12),
-            gameButton(
-              l10n.llConfirm,
-              _selectedGuess != null
-                  ? () {
-                      gs.llGuardGuess(effect.targetId!, _selectedGuess!);
-                      _selectedGuess = null;
-                    }
-                  : null,
-              color: Cartoon.orange,
-              height: 46,
-              size: TypeScale.title,
-              expand: true,
+            SizedBox(
+              width: double.infinity,
+              child: ScenicButton(
+                label: l10n.llConfirm,
+                onTap: _selectedGuess != null
+                    ? () {
+                        gs.llGuardGuess(effect.targetId!, _selectedGuess!);
+                        _selectedGuess = null;
+                      }
+                    : null,
+              ),
             ),
           ],
         ),
@@ -2107,16 +2106,19 @@ class _LLGameScreenState extends State<LLGameScreen> {
       onPointerUp: (_) => setState(() => _guardPeekActive = false),
       onPointerCancel: (_) => setState(() => _guardPeekActive = false),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: gamePillDecoration(radius: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0x2EFFF4DF),
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.visibility_rounded, size: 15, color: Cartoon.ink),
+            const Icon(Icons.visibility_rounded, size: 15, color: scenicHudInk),
             const SizedBox(width: 6),
             Text(
               L10n.of(context).llGuardPeek,
-              style: Cartoon.text(size: TypeScale.body),
+              style: Cartoon.text(size: TypeScale.body, color: scenicHudInk),
             ),
           ],
         ),
@@ -2124,76 +2126,71 @@ class _LLGameScreenState extends State<LLGameScreen> {
     );
   }
 
+  /// The cards a guard can name, four to a row.
   Widget _buildGuardGuessGrid(BuildContext context, LLGameStateData state) {
     final l10n = L10n.of(context);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      children: state.guessableCards.map((type) {
-        final isSelected = _selectedGuess == type;
-        final color = LoveLetterCard.cardColors[type] ?? Colors.grey;
-        final value = LoveLetterCard.cardValues[type] ?? 0;
-        final name = _getCardTypeName(type, l10n);
-        final selectedTextColor = type == 'princess'
-            ? Colors.black87
-            : Colors.white;
-        return GestureDetector(
-          onTap: () => setState(() => _selectedGuess = type),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
-            width: 76,
-            padding: const EdgeInsets.fromLTRB(6, 6, 6, 7),
-            decoration:
-                gamePillDecoration(
-                  radius: 14,
-                  color: isSelected ? color : Cartoon.cream,
-                ).copyWith(
-                  border: Border.all(
-                    color: isSelected
-                        ? Cartoon.ink
-                        : Cartoon.ink.withValues(alpha: 0.4),
-                    width: isSelected ? 2.8 : 1.8,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = ((box.maxWidth - 3 * 8) / 4).floorToDouble();
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final type in state.guessableCards)
+              Semantics(
+                button: true,
+                selected: _selectedGuess == type,
+                child: GestureDetector(
+                  onTap: () => setState(() => _selectedGuess = type),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    width: width,
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      color: _selectedGuess == type
+                          ? const Color(0x40FFD86B)
+                          : const Color(0x1FFFF4DF),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _selectedGuess == type
+                            ? scenicGold
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        LoveLetterCard(
+                          cardId: 'll_$type',
+                          width: 44,
+                          height: 62,
+                          borderRadius: 8,
+                          compact: true,
+                          isInteractive: false,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          _getCardTypeName(type, l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Cartoon.userText(
+                            size: TypeScale.caption,
+                            weight: FontWeight.w700,
+                            color: _selectedGuess == type
+                                ? scenicGold
+                                : scenicHudInk,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LoveLetterCard(
-                  cardId: 'll_$type',
-                  width: 42,
-                  height: 60,
-                  borderRadius: 9,
-                  compact: true,
-                  isInteractive: false,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '$value',
-                  style: Cartoon.text(
-                    size: TypeScale.body,
-                    color: isSelected
-                        ? selectedTextColor
-                        : Cartoon.ink.withValues(alpha: 0.78),
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Cartoon.userText(
-                    size: TypeScale.caption,
-                    color: isSelected ? selectedTextColor : Cartoon.ink,
-                    weight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+          ],
         );
-      }).toList(),
+      },
     );
   }
 
@@ -2206,61 +2203,28 @@ class _LLGameScreenState extends State<LLGameScreen> {
     final l10n = L10n.of(context);
     final effectName = _getCardTypeName(effect.type, l10n);
 
-    return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.all(12),
-      decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
+    return _effectCard(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          ScenicTitle(
             '${l10n.llSelectTargetFor} $effectName',
-            style: Cartoon.text(size: TypeScale.bodyLarge, color: Cartoon.red),
+            size: TypeScale.title,
           ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _targetCandidates(state, effect).map((c) {
-              final player = c.player;
-              final button = CartoonButton(
-                expand: false,
-                height: 46,
-                color: c.enabled
-                    ? Cartoon.red
-                    : Cartoon.onSurface(const Color(0xFF9A8F86)),
-                onPressed: c.enabled
-                    ? () => gs.llSelectTarget(player.id)
-                    : null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!c.enabled) ...[
-                        const Icon(
-                          Icons.shield_rounded,
-                          size: 18,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Flexible(
-                        child: Text(
-                          player.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Cartoon.userText(
-                            size: TypeScale.bodyLarge,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+            alignment: WrapAlignment.center,
+            children: [
+              for (final c in _targetCandidates(state, effect))
+                _targetChip(
+                  c.player,
+                  enabled: c.enabled,
+                  selected: false,
+                  onTap: () => gs.llSelectTarget(c.player.id),
                 ),
-              );
-              return c.enabled ? button : Opacity(opacity: 0.6, child: button);
-            }).toList(),
+            ],
           ),
         ],
       ),
@@ -2298,12 +2262,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       case 'spy':
         if (isMyEffect && effect.result?['revealedCard'] != null) {
           resultText = l10n.llSpyReveal(targetName);
-          extraWidget = LoveLetterCard(
-            cardId: effect.result!['revealedCard'],
-            width: 56,
-            height: 80,
-            isInteractive: false,
-          );
+          extraWidget = _namedCard(effect.result!['revealedCard'], targetName);
         } else if (effect.targetId == gs.playerId &&
             effect.result?['revealedCard'] != null) {
           resultText = l10n.llSpySawYour(actorName);
@@ -2325,32 +2284,27 @@ class _LLGameScreenState extends State<LLGameScreen> {
         if (effect.result?['myCard'] != null &&
             effect.result?['targetCard'] != null &&
             (isMyEffect || effect.targetId == gs.playerId)) {
+          final iAmActor = isMyEffect;
           extraWidget = Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              LoveLetterCard(
-                cardId: effect.result!['myCard'],
-                width: 48,
-                height: 68,
-                compact: true,
-                isInteractive: false,
+              _namedCard(
+                effect.result!['myCard'],
+                iAmActor ? actorName : targetName,
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: Text(
                   'vs',
                   style: Cartoon.text(
-                    size: TypeScale.bodyLarge,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    size: TypeScale.title,
+                    color: scenicHudInk.withValues(alpha: 0.75),
                   ),
                 ),
               ),
-              LoveLetterCard(
-                cardId: effect.result!['targetCard'],
-                width: 48,
-                height: 68,
-                compact: true,
-                isInteractive: false,
+              _namedCard(
+                effect.result!['targetCard'],
+                iAmActor ? targetName : actorName,
               ),
             ],
           );
@@ -2365,13 +2319,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
           resultText = l10n.llPrinceDiscard(targetName);
         }
         if (discarded != null) {
-          extraWidget = LoveLetterCard(
-            cardId: discarded,
-            width: 48,
-            height: 68,
-            compact: true,
-            isInteractive: false,
-          );
+          extraWidget = _namedCard(discarded, targetName);
         }
         break;
       case 'king':
@@ -2379,38 +2327,28 @@ class _LLGameScreenState extends State<LLGameScreen> {
         break;
     }
 
-    return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.all(16),
-      decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
+    return _effectCard(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             resultText,
-            style: Cartoon.userText(size: TypeScale.bodyLarge),
+            style: Cartoon.userText(
+              size: TypeScale.title,
+              color: scenicHudInk,
+              height: 1.4,
+            ),
             textAlign: TextAlign.center,
           ),
-          if (extraWidget != null) ...[const SizedBox(height: 12), extraWidget],
-          if (isMyEffect) ...[
-            const SizedBox(height: 12),
-            gameButton(
-              l10n.llOk,
-              () => gs.llEffectAck(),
-              color: Cartoon.orange,
-              height: 44,
-              size: TypeScale.title,
-            ),
-          ] else ...[
-            const SizedBox(height: 8),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.6,
-                color: Cartoon.orange,
-              ),
-            ),
-          ],
+          if (extraWidget != null) ...[const SizedBox(height: 14), extraWidget],
+          const SizedBox(height: 14),
+          if (isMyEffect)
+            SizedBox(
+              width: double.infinity,
+              child: ScenicButton(label: l10n.llOk, onTap: gs.llEffectAck),
+            )
+          else
+            const _LLSpinner(),
         ],
       ),
     );
@@ -2418,9 +2356,24 @@ class _LLGameScreenState extends State<LLGameScreen> {
 
   // ====================== ROUND END ======================
 
-  // Shared "last round details" widgets used by both round end and game end.
-  // Contains: winner line, set-aside / face-up cards box, per-player final hand
-  // + discards rows. Caller wraps with surrounding header/standings UI.
+  /// Heart tokens: filled for the ones won, out of what the game needs.
+  Widget _tokens(int have, int of) => Wrap(
+    spacing: 1,
+    children: [
+      for (var i = 0; i < of; i++)
+        Icon(
+          Icons.favorite_rounded,
+          size: 13,
+          color: i < have
+              ? const Color(0xFFFF6B6B)
+              : scenicHudInk.withValues(alpha: 0.22),
+        ),
+    ],
+  );
+
+  /// How the last round ended, one line a player: who, their tokens, the card
+  /// they were left holding and what they had played. Used by the round end
+  /// and the game end.
   List<Widget> _buildRoundDetailsContent(
     BuildContext context,
     LLGameStateData state,
@@ -2433,166 +2386,143 @@ class _LLGameScreenState extends State<LLGameScreen> {
     final winnerText = lastRound.winnerNames.isNotEmpty
         ? lastRound.winnerNames.join(', ')
         : (lastRound.winnerName ?? '?');
+    Widget small(String cardId) => Padding(
+      padding: const EdgeInsets.only(right: 3),
+      child: LoveLetterCard(
+        cardId: cardId,
+        width: 30,
+        height: 43,
+        borderRadius: 5,
+        compact: true,
+        isInteractive: false,
+      ),
+    );
+    final aside = [
+      if (lastRound.setAside != null)
+        (l10n.llSetAsideHidden, [lastRound.setAside!]),
+      if (lastRound.faceUpCards.isNotEmpty)
+        (l10n.llSetAsideFaceUp, lastRound.faceUpCards),
+    ];
     return [
-      const SizedBox(height: 12),
+      const SizedBox(height: 4),
       Text(
         '$winnerLabel: $winnerText',
+        textAlign: TextAlign.center,
         style: Cartoon.userText(
           size: TypeScale.title,
-          weight: lastRound.isShared ? FontWeight.w800 : FontWeight.w700,
+          weight: FontWeight.w800,
+          color: scenicHudInk,
         ),
       ),
-      if (lastRound.setAside != null || lastRound.faceUpCards.isNotEmpty) ...[
-        const SizedBox(height: 10),
+      const SizedBox(height: 10),
+      for (final p in state.players)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           decoration: BoxDecoration(
-            color: Cartoon.cream,
+            color: const Color(0x1FFFF4DF),
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color:
+                  lastRound.winners.contains(p.id) ||
+                      lastRound.winnerNames.contains(p.name)
+                  ? scenicGold
+                  : Colors.transparent,
+              width: 1.5,
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (lastRound.setAside != null)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 110,
-                      child: Text(
-                        l10n.llSetAsideHidden,
-                        style: Cartoon.text(
-                          size: TypeScale.body,
-                          color: Cartoon.ink.withValues(alpha: 0.78),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    LoveLetterCard(
-                      cardId: lastRound.setAside!,
-                      width: 38,
-                      height: 54,
-                      borderRadius: 6,
-                      compact: true,
-                      isInteractive: false,
-                    ),
-                  ],
-                ),
-              if (lastRound.setAside != null &&
-                  lastRound.faceUpCards.isNotEmpty)
-                const SizedBox(height: 6),
-              if (lastRound.faceUpCards.isNotEmpty)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 110,
-                      child: Text(
-                        l10n.llSetAsideFaceUp,
-                        style: Cartoon.text(
-                          size: TypeScale.body,
-                          color: Cartoon.ink.withValues(alpha: 0.78),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    for (final cardId in lastRound.faceUpCards)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 3),
-                        child: LoveLetterCard(
-                          cardId: cardId,
-                          width: 38,
-                          height: 54,
-                          borderRadius: 6,
-                          compact: true,
-                          isInteractive: false,
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ],
-      const SizedBox(height: 12),
-      ...state.players.map((p) {
-        final lastHand = lastRound.finalHands[p.id];
-        final discards = p.discardPile;
-        if (lastHand == null && discards.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              Opacity(
+                opacity: p.eliminated ? 0.45 : 1,
+                child: _llAvatar(p, 32),
+              ),
+              const SizedBox(width: 8),
               SizedBox(
-                width: 76,
-                child: Text(
-                  '${p.name}:',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style:
-                      Cartoon.userText(
-                        size: TypeScale.body,
-                        color: p.eliminated
-                            ? Cartoon.ink.withValues(alpha: 0.35)
-                            : Cartoon.ink.withValues(alpha: 0.78),
-                      ).copyWith(
-                        decoration: p.eliminated
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
+                width: 68,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      p.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          Cartoon.userText(
+                            size: TypeScale.body,
+                            color: scenicHudInk.withValues(
+                              alpha: p.eliminated ? 0.75 : 1,
+                            ),
+                          ).copyWith(
+                            decoration: p.eliminated
+                                ? TextDecoration.lineThrough
+                                : null,
+                            decorationColor: scenicHudInk,
+                          ),
+                    ),
+                    _tokens(p.tokens, state.targetTokens),
+                  ],
                 ),
               ),
               const SizedBox(width: 6),
-              if (lastHand != null)
-                LoveLetterCard(
-                  cardId: lastHand,
-                  width: 44,
-                  height: 62,
-                  borderRadius: 8,
-                  compact: true,
-                  isInteractive: false,
-                )
-              else
-                const SizedBox(width: 44, height: 62),
-              if (discards.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                Container(
-                  width: 2,
-                  height: 48,
-                  color: Cartoon.ink.withValues(alpha: 0.15),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final cardId in discards)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 3),
-                            child: LoveLetterCard(
-                              cardId: cardId,
-                              width: 38,
-                              height: 54,
-                              borderRadius: 6,
-                              compact: true,
-                              isInteractive: false,
-                            ),
-                          ),
-                      ],
-                    ),
+              SizedBox(
+                width: 40,
+                height: 56,
+                child: lastRound.finalHands[p.id] == null
+                    ? null
+                    : LoveLetterCard(
+                        cardId: lastRound.finalHands[p.id]!,
+                        width: 40,
+                        height: 56,
+                        borderRadius: 7,
+                        compact: true,
+                        isInteractive: false,
+                      ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+                color: scenicGlassEdge,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [for (final c in p.discardPile) small(c)],
                   ),
                 ),
-              ],
+              ),
             ],
           ),
-        );
-      }),
+        ),
+      if (aside.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            for (final (label, cards) in aside)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: Cartoon.text(
+                      size: TypeScale.caption,
+                      color: scenicHudInk.withValues(alpha: 0.75),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  for (final c in cards) small(c),
+                ],
+              ),
+          ],
+        ),
+      ],
     ];
   }
 
@@ -2609,78 +2539,24 @@ class _LLGameScreenState extends State<LLGameScreen> {
     return Center(
       child: CartoonEntrance(
         from: const Offset(0, 28),
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 380),
-          margin: const EdgeInsets.all(24),
-          padding: const EdgeInsets.all(20),
-          decoration: Cartoon.panelDecoration(radius: 26, shadowOffset: 4),
-          // SingleChildScrollView lets the panel scroll on short screens
-          // where the round details + token rows + next-round notice would
-          // otherwise overflow the available height by a hair.
+        // Scrolls on short screens rather than overflowing.
+        child: ScenicCard(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+          maxWidth: 420,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  decoration: gamePillDecoration(
-                    radius: 16,
-                    color: Cartoon.yellow,
-                  ),
-                  child: Text(
-                    l10n.llRoundEnd,
-                    style: Cartoon.text(
-                      size: TypeScale.title,
-                      color: Cartoon.inkOn(Cartoon.yellow),
-                    ),
-                  ),
-                ),
+                ScenicTitle(l10n.llRoundEnd),
                 if (lastRound != null)
                   ..._buildRoundDetailsContent(context, state, lastRound, l10n),
-                const SizedBox(height: 16),
-                // Token status
-                ...state.players.map(
-                  (p) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 80,
-                          child: Text(
-                            p.name,
-                            style: Cartoon.userText(
-                              size: TypeScale.body,
-                              color: Cartoon.ink.withValues(alpha: 0.78),
-                            ),
-                          ),
-                        ),
-                        ...List.generate(
-                          state.targetTokens,
-                          (i) => Padding(
-                            padding: const EdgeInsets.only(right: 2),
-                            child: Icon(
-                              Icons.favorite_rounded,
-                              color: i < p.tokens
-                                  ? Cartoon.red
-                                  : Cartoon.ink.withValues(alpha: 0.18),
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   l10n.llNextRoundAuto,
                   style: Cartoon.text(
                     size: TypeScale.caption,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    color: scenicHudInk.withValues(alpha: 0.75),
                   ),
                 ),
               ],
@@ -2734,20 +2610,12 @@ class _LLGameScreenState extends State<LLGameScreen> {
       ],
       extra: lastRound == null
           ? null
-          : Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              decoration: BoxDecoration(
-                color: Cartoon.paper,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                children: _buildRoundDetailsContent(
-                  context,
-                  state,
-                  lastRound,
-                  l10n,
-                ),
+          : Column(
+              children: _buildRoundDetailsContent(
+                context,
+                state,
+                lastRound,
+                l10n,
               ),
             ),
       footer: _gameEndCountdown > 0
@@ -3752,4 +3620,16 @@ class _LLSeatLayout {
     required this.discardCardHeight,
     required this.compact,
   });
+}
+
+/// Waiting on someone else's tap.
+class _LLSpinner extends StatelessWidget {
+  const _LLSpinner();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: 22,
+    height: 22,
+    child: CircularProgressIndicator(strokeWidth: 2.6, color: scenicGold),
+  );
 }

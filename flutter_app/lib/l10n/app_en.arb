@@ -3725,5 +3725,8 @@
   "waitingLockSeatHint": "No one can sit here",
   "waitingViewProfile": "View profile",
   "waitingViewProfileHint": "Record and recent games",
-  "waitingKickHint": "Removes them from the room"
+  "waitingKickHint": "Removes them from the room",
+  "gameMenuCards": "Hands",
+  "gameMenuSound": "Sound",
+  "gameMenuRules": "Rules"
 }

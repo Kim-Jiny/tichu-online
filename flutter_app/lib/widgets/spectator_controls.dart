@@ -30,6 +30,9 @@ class SpectatorActionButton extends StatelessWidget {
   /// A dark translucent circle, for screens with art or felt behind it.
   final bool glass;
 
+  /// A name under the circle, used in the in-game more menu.
+  final String? label;
+
   const SpectatorActionButton({
     super.key,
     required this.icon,
@@ -38,20 +41,46 @@ class SpectatorActionButton extends StatelessWidget {
     this.badgeCount = 0,
     this.iconColor,
     this.glass = false,
+    this.label,
   });
 
   @override
   Widget build(BuildContext context) {
+    final surface = SpectatorActionSurface(
+      icon: icon,
+      active: active,
+      badgeCount: badgeCount,
+      iconColor: iconColor,
+      glass: glass || label != null,
+    );
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: SpectatorActionSurface(
-        icon: icon,
-        active: active,
-        badgeCount: badgeCount,
-        iconColor: iconColor,
-        glass: glass,
-      ),
+      child: label == null
+          ? surface
+          : SizedBox(
+              width: 56,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  surface,
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label!,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: Cartoon.font,
+                        fontSize: TypeScale.caption,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFFFF4DF),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

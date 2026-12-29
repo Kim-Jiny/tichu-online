@@ -98,7 +98,9 @@ class ScenicButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null dims the button and ignores taps.
+  final VoidCallback? onTap;
   final ScenicButtonKind kind;
   final double height;
 
@@ -111,8 +113,9 @@ class ScenicButton extends StatelessWidget {
       ScenicButtonKind.plain => scenicHudInk,
       ScenicButtonKind.rank => plumInk,
     };
-    return Semantics(
+    final button = Semantics(
       button: true,
+      enabled: onTap != null,
       child: CartoonPressable(
         onTap: onTap,
         child: Container(
@@ -153,6 +156,7 @@ class ScenicButton extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null ? Opacity(opacity: 0.45, child: button) : button;
   }
 }
 

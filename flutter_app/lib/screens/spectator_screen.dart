@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:math' as math;
 
-import 'dart:ui' show FontFeature, ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../services/game_service.dart';
 import '../services/session_service.dart';
+import '../services/app_assets_service.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_result.dart';
+import '../widgets/scenic_table.dart';
 import '../theme/cartoon.dart';
 import '../widgets/game_chrome.dart';
 import '../widgets/playing_card.dart';
@@ -22,7 +25,6 @@ import '../widgets/player_profile_dialog.dart';
 import '../widgets/seat_chat_bubble.dart';
 import '../widgets/spectator_controls.dart';
 import '../widgets/tichu_effects.dart';
-import '../widgets/turn_name_pill.dart';
 import '../widgets/tichu_fx_events.dart';
 import '../models/tichu_fx_detector.dart';
 
@@ -123,16 +125,16 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
         },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: context.watch<GameService>().themeGradient,
-              ),
-            ),
+          body: SizedBox.expand(
             child: Stack(
               children: [
+                Positioned.fill(
+                  child: ScenicGameBackground(
+                    image: context.watch<AppAssetsService>().backgroundImage,
+                    themeColors: context.watch<GameService>().themeGradient,
+                    themed: context.read<GameService>().equippedTheme != null,
+                  ),
+                ),
                 if (!isLandscape) SpectatorBottomFill(when: (_) => true),
                 Positioned.fill(
                   child: SafeArea(
@@ -564,9 +566,26 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
           }
         }
 
+        final tableTop = math.max(
+          0.0,
+          centerY - seatRadiusY - seatHeight * 0.2,
+        );
+        final tableBottom = math.min(
+          height - 2,
+          centerY + (centerY - tableTop),
+        );
+
         return Stack(
           clipBehavior: Clip.none,
           children: [
+            if (playerCount >= 4 && seatRadiusX > 0 && tableBottom > tableTop)
+              Positioned(
+                left: centerX - seatRadiusX,
+                width: seatRadiusX * 2,
+                top: tableTop,
+                height: tableBottom - tableTop,
+                child: const FeltTable(),
+              ),
             // 좌석 먼저 그리기 — 그래야 트릭이 프로필 사진 위로 얹힌다.
             for (int i = 0; i < playerCount && i < anglesDeg.length; i++) ...[
               () {
@@ -634,182 +653,46 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     final teamB = (scores['teamB'] as num?)?.toInt() ?? 0;
     final l10n = L10n.of(context);
     // 팀 이름을 "Team A/B" 로 노출하지 않고 팀 색으로. 파란=A, 빨간=B.
-    // 무승부는 별도 처리.
-    final aWins = teamA > teamB;
-    final bWins = teamB > teamA;
-    final winnerText = aWins
-        ? l10n.spectatorBlueTeamWin
-        : bWins
-        ? l10n.spectatorRedTeamWin
-        : l10n.spectatorDraw;
-    final winnerColor = aWins
-        ? Cartoon.blue
-        : bWins
-        ? Cartoon.red
-        : Cartoon.ink;
+    const size = 34.0;
+    final ordered = [
+      for (final team in ['A', 'B'])
+        ...players.whereType<Map>().where((p) => p['team']?.toString() == team),
+    ];
 
-    final teamAPlayers = players
-        .where((p) => p is Map && (p['team']?.toString() ?? '') == 'A')
-        .cast<Map>()
-        .toList();
-    final teamBPlayers = players
-        .where((p) => p is Map && (p['team']?.toString() ?? '') == 'B')
-        .cast<Map>()
-        .toList();
-
-    // 플레이어 화면의 결과 팝업과 같은 톤 — 판을 검게 덮는 대신 흐리게
-    // 하고, 상자를 겹쳐 그리는 대신 구분선으로 영역만 나눈다.
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-      child: Container(
-        color: const Color(0x40000000),
-        child: Center(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-            constraints: const BoxConstraints(maxWidth: 340),
-            decoration: Cartoon.panelDecoration(radius: 28, shadowOffset: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  aWins || bWins
-                      ? Icons.emoji_events_rounded
-                      : Icons.handshake_rounded,
-                  size: 38,
-                  color: winnerColor,
+    return Positioned.fill(
+      child: ScenicResult(
+        title: teamA > teamB
+            ? l10n.spectatorBlueTeamWin
+            : teamB > teamA
+            ? l10n.spectatorRedTeamWin
+            : l10n.spectatorDraw,
+        gameOver: true,
+        won: teamA != teamB,
+        usLabel: 'A',
+        themLabel: 'B',
+        us: teamA,
+        them: teamB,
+        rows: [
+          for (final p in ordered)
+            ResultRow(
+              name: (p['name'] ?? '').toString(),
+              mine: false,
+              avatar: ProfileAvatar(
+                photoUrl: game.resolvePhotoUrl(p['photoUrl'] as String?),
+                size: size,
+                borderRadius: size / 2,
+                blocked: game.blockedUsers.contains(p['name']),
+                border: Border.all(
+                  color: p['team'] == 'A' ? scenicTeamUs : scenicTeamThem,
+                  width: 2,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  winnerText,
-                  textAlign: TextAlign.center,
-                  style: Cartoon.text(size: 24, color: winnerColor),
-                ),
-                const SizedBox(height: 18),
-                // 두 팀을 상자 없이 나란히. 진 쪽은 살짝 덜어내는 것으로
-                // 충분하다 — 테두리를 굵게 두르면 축하가 아니라 경고처럼
-                // 보인다.
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _gameEndTeamColumn(
-                          game: game,
-                          teamPlayers: teamAPlayers,
-                          score: teamA,
-                          color: Cartoon.blue,
-                          dimmed: bWins,
-                        ),
-                      ),
-                      Container(
-                        width: 2,
-                        color: Cartoon.ink.withValues(alpha: 0.15),
-                      ),
-                      Expanded(
-                        child: _gameEndTeamColumn(
-                          game: game,
-                          teamPlayers: teamBPlayers,
-                          score: teamB,
-                          color: Cartoon.red,
-                          dimmed: aWins,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  height: 2,
-                  color: Cartoon.ink.withValues(alpha: 0.15),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.spectatorAutoReturn,
-                  textAlign: TextAlign.center,
-                  style: Cartoon.text(
-                    size: 14,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _gameEndTeamColumn({
-    required GameService game,
-    required List<Map> teamPlayers,
-    required int score,
-    required Color color,
-    required bool dimmed,
-  }) {
-    return Opacity(
-      opacity: dimmed ? 0.45 : 1.0,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Flexible 로 감싸 좁은 폰(320dp)에서도 두 멤버가 칸 폭에
-                // 균등하게 들어가도록.
-                for (int i = 0; i < teamPlayers.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Flexible(
-                    child: _buildGameEndMember(game, teamPlayers[i], color),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              '$score',
-              style: Cartoon.text(size: 34, color: color).copyWith(
-                // 자릿수가 달라도 두 칸이 흔들리지 않게.
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fallback: p['isBot'] == true
+                    ? BotAvatar(size: size, name: (p['name'] ?? '').toString())
+                    : const DefaultAvatar(size: size),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGameEndMember(GameService game, Map player, Color color) {
-    final name = (player['name'] ?? '').toString();
-    final isBot = player['isBot'] == true;
-    // 폭 상한만 잡고(52) 이름은 셀 폭에 맞춰 elipsize. 좁은 폰에서 두 멤버 +
-    // 간격이 팀 카드의 내부 폭을 넘지 않도록 40dp 아바타로.
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 52),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ProfileAvatar(
-            photoUrl: game.resolvePhotoUrl(player['photoUrl'] as String?),
-            size: 40,
-            blocked: game.blockedUsers.contains(name),
-            fallback: isBot
-                ? BotAvatar(size: 40, name: name)
-                : DefaultAvatar(size: 40),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            // 이름은 중립색. 팀 색은 아래 점수 하나로 충분하고, 넷이 다
-            // 색 글씨면 어느 쪽이 이겼는지가 오히려 안 보인다.
-            style: Cartoon.userText(size: 12, weight: FontWeight.w600),
-          ),
         ],
+        footer: l10n.spectatorAutoReturn,
       ),
     );
   }
@@ -1033,14 +916,19 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                         player['photoUrl'] as String?,
                       ),
                       size: avatarSize,
+                      borderRadius: avatarSize / 2,
                       blocked: game.blockedUsers.contains(name),
                       border: Border.all(
                         color: isViewing
                             ? Cartoon.blue
                             : isCurrentTurn
-                            ? Cartoon.yellow
-                            : Cartoon.ink,
-                        width: (isCurrentTurn || isViewing) ? 3.5 : 2.0,
+                            ? scenicGold
+                            : team == 'A'
+                            ? scenicTeamUs
+                            : team == 'B'
+                            ? scenicTeamThem
+                            : scenicHudInk,
+                        width: (isCurrentTurn || isViewing) ? 3.5 : 2.5,
                       ),
                       fallback: isBot
                           // showBadge 없이 봇 아바타만 (봇 마크 제거).
@@ -1113,7 +1001,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                 ),
               ),
               // Player name and status
-              TurnNamePill(
+              ScenicNamePill(
                 isTurn: isCurrentTurn && !hasFinished,
                 horizontal: compact ? 5 : 7,
                 vertical: 1,
@@ -1159,9 +1047,9 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: Cartoon.userText(
                           size: compact ? 12 : 13,
-                          color: connected
-                              ? Cartoon.ink
-                              : Cartoon.ink.withValues(alpha: 0.4),
+                          color: ScenicNamePill.ink(
+                            isCurrentTurn && !hasFinished,
+                          ).withValues(alpha: connected ? 1 : 0.5),
                         ),
                       ),
                     ),
@@ -1355,6 +1243,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
 
   Widget _buildSoundButton(GameService game) {
     return SpectatorActionButton(
+      glass: true,
       icon: game.sfxVolume <= 0.01 ? Icons.volume_off : Icons.volume_up,
       active: _soundPanelOpen,
       onTap: () => setState(() => _soundPanelOpen = !_soundPanelOpen),
@@ -1371,6 +1260,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
 
   Widget _buildSpectatorButton(GameService game) {
     return SpectatorActionButton(
+      glass: true,
       icon: Icons.people_alt,
       active: false,
       badgeCount: game.spectators.length,
@@ -1380,6 +1270,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
 
   Widget _buildChatButton(GameService game) {
     return SpectatorActionButton(
+      glass: true,
       icon: Icons.chat_bubble_outline_rounded,
       active: _chatOpen,
       badgeCount: _chatOpen
@@ -1523,7 +1414,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               L10n.of(context).spectatorNewTrick,
               style: Cartoon.text(
                 size: compact ? 14 : 16,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
             if (hasCall) ...[SizedBox(height: compact ? 4 : 6), callBadge()],
@@ -1552,7 +1443,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     }
     final isBlue = lastTeam != 'B';
     // 이름의 팀 색상만 유지, 배경/테두리 상자는 제거 — 게임 화면과 동일 톤.
-    final nameColor = isBlue ? Cartoon.blue : Cartoon.red;
+    final nameColor = isBlue ? scenicTeamUs : scenicTeamThem;
 
     // 외곽 Center 제거 — 부모 Align 이 위치를 잡도록.
     return Padding(

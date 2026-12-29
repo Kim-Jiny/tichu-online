@@ -3682,5 +3682,21 @@
   "recoverySend": "Send",
   "recoverySent": "Received. We will reply by email.",
   "recoveryFillAll": "Please enter your username, nickname and a valid email",
-  "recoveryFailed": "Could not send it. Please email the address below."
+  "recoveryFailed": "Could not send it. Please email the address below.",
+  "profileTabMatches": "Recent games",
+  "profileNoRecordYet": "No games yet",
+  "profileSeasonBadge": "Season {points}",
+  "@profileSeasonBadge": {"placeholders": {"points": {"type": "int"}}},
+  "profileSeasonRanked": "Ranked this season",
+  "profileSeasonPoints": "{points} pts",
+  "@profileSeasonPoints": {"placeholders": {"points": {"type": "int"}}},
+  "profileRankedRecord": "Ranked record",
+  "profileWinLoss": "{wins}W {losses}L",
+  "@profileWinLoss": {"placeholders": {"wins": {"type": "int"}, "losses": {"type": "int"}}},
+  "profileBlockDesc": "Hides their chat and messages",
+  "profileUnblockDesc": "Shows their chat and messages again",
+  "profileReportDesc": "Our team will review it",
+  "profileChangePhoto": "Change photo",
+  "profileChangeTitle": "Change title",
+  "profileManner": "Manner"
 }

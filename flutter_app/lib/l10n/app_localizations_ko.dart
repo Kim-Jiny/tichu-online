@@ -6025,4 +6025,49 @@ class L10nKo extends L10n {
 
   @override
   String get recoveryFailed => '보내지 못했어요. 아래 주소로 메일을 보내 주세요.';
+
+  @override
+  String get profileTabMatches => '최근 경기';
+
+  @override
+  String get profileNoRecordYet => '아직 기록이 없어요';
+
+  @override
+  String profileSeasonBadge(int points) {
+    return '시즌 $points';
+  }
+
+  @override
+  String get profileSeasonRanked => '이번 시즌 랭킹전';
+
+  @override
+  String profileSeasonPoints(int points) {
+    return '$points점';
+  }
+
+  @override
+  String get profileRankedRecord => '랭킹전 전적';
+
+  @override
+  String profileWinLoss(int wins, int losses) {
+    return '$wins승 $losses패';
+  }
+
+  @override
+  String get profileBlockDesc => '채팅과 쪽지가 보이지 않아요';
+
+  @override
+  String get profileUnblockDesc => '채팅과 쪽지가 다시 보여요';
+
+  @override
+  String get profileReportDesc => '운영팀이 확인해요';
+
+  @override
+  String get profileChangePhoto => '사진 바꾸기';
+
+  @override
+  String get profileChangeTitle => '칭호 바꾸기';
+
+  @override
+  String get profileManner => '매너';
 }

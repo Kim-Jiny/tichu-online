@@ -28,25 +28,40 @@ enum _MatchOutcome { win, loss, draw, desertion, midLeave }
 // 처음 읽힐 때 한 번 계산되고 그대로 굳는다.
 Color get _kMineColor => Cartoon.onSurface(const Color(0xFF0288D1));
 
-/// One game's line in the combined view.
-class _GameTally {
+/// One game's line: the all-time record, and the ranked season where the game
+/// has one.
+class _GameRecord {
   final String key;
   final String label;
   final int games;
   final int wins;
   final int losses;
+  final _Season? season;
 
-  const _GameTally({
+  const _GameRecord({
     required this.key,
     required this.label,
     required this.games,
     required this.wins,
     required this.losses,
+    this.season,
   });
+}
 
-  /// Rounded the same way the server rounds each game's own rate, so the
-  /// combined figure cannot disagree with the per-game ones by a decimal.
-  int get winRate => games == 0 ? 0 : ((wins * 100) / games).round();
+class _Season {
+  final int rating;
+  final int games;
+  final int wins;
+  final int losses;
+  final int winRate;
+
+  const _Season({
+    required this.rating,
+    required this.games,
+    required this.wins,
+    required this.losses,
+    required this.winRate,
+  });
 }
 
 /// Body of the player-profile popup: manner/desertion, a game selector, that
@@ -71,342 +86,163 @@ class PlayerProfileBody extends StatefulWidget {
   /// the old Tichu-only behaviour in reverse.
   final String initialGame;
 
+  /// True when the popup gives this a fixed height: the summary and the tabs
+  /// stay put and only the records scroll. False lays everything out at its own
+  /// height for the caller to scroll.
+  final bool fill;
+
   const PlayerProfileBody({
     super.key,
     required this.data,
     required this.game,
     this.initialGame = 'tichu',
+    this.fill = false,
   });
 
   @override
   State<PlayerProfileBody> createState() => _PlayerProfileBodyState();
 }
 
-// Stateful, not stateless, for two reasons: the selected game lives here so no
-// caller has to thread it through a StatefulBuilder, and the helpers below use
-// `context` the way they did as State methods in the lobby — keeping them
-// unchanged is what makes this a move rather than a rewrite.
+// Stateful, not stateless, for two reasons: which game is opened out and which
+// tab is showing live here so no caller has to thread them through, and the
+// helpers below use `context` the way they did as State methods in the lobby.
 class _PlayerProfileBodyState extends State<PlayerProfileBody> {
-  late String _tab = widget.initialGame;
+  /// The game card that is opened out, or null. The screen the popup was opened
+  /// from starts with its own game open.
+  late String? _open = widget.initialGame == kProfileAllGamesTab
+      ? null
+      : widget.initialGame;
 
-  /// 0 전적(요약·게임별 카드), 1 최근 전적. 한 화면에 다 늘어놓지 않고 나눈다.
+  /// 0 전적, 1 최근 경기.
   int _view = 0;
 
   @override
-  Widget build(BuildContext context) => _buildProfileContent(
-    widget.data,
-    widget.game,
-    dialogContext: context,
-    selectedTab: _tab,
-    onTabChanged: (g) => setState(() => _tab = g),
-  );
-
-  Widget _buildProfileContent(
-    Map<String, dynamic> data,
-    GameService game, {
-    required BuildContext dialogContext,
-    required String selectedTab,
-    required ValueChanged<String> onTabChanged,
-  }) {
-    final profile = data['profile'] as Map<String, dynamic>?;
-    final nickname = data['nickname'] as String? ?? '';
-
+  Widget build(BuildContext context) {
     final l10n = L10n.of(context);
+    final profile = widget.data['profile'] as Map<String, dynamic>?;
     if (profile == null) {
-      return Text(l10n.lobbyProfileNotFound);
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text(
+          l10n.lobbyProfileNotFound,
+          style: Cartoon.userText(size: TypeScale.body),
+        ),
+      );
     }
 
     // Privacy pass: the server sends identity and nothing that counts as a
     // record, so there is nothing here to lay out. Say why the numbers are
     // missing — an empty stats panel reads as a bug.
     if (profile['isPrivate'] == true) {
-      return _buildPrivateNotice(l10n);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+        child: _buildPrivateNotice(l10n),
+      );
     }
 
-    final totalGames = profile['totalGames'] ?? 0;
-    final wins = profile['wins'] ?? 0;
-    final losses = profile['losses'] ?? 0;
-    final winRate = profile['winRate'] ?? 0;
-    final seasonRating = profile['seasonRating'] ?? 1000;
-    final seasonGames = profile['seasonGames'] ?? 0;
-    final seasonWins = profile['seasonWins'] ?? 0;
-    final seasonLosses = profile['seasonLosses'] ?? 0;
-    final seasonWinRate = profile['seasonWinRate'] ?? 0;
-    final leaveCount = profile['leaveCount'] ?? 0;
-    final reportCount = profile['reportCount'] ?? 0;
-    final skGames = profile['skTotalGames'] ?? 0;
-    final skWins = profile['skWins'] ?? 0;
-    final skLosses = profile['skLosses'] ?? 0;
-    final skWinRate = profile['skWinRate'] ?? 0;
-    final skSeasonRating = profile['skSeasonRating'] ?? 1000;
-    final skSeasonGames = profile['skSeasonGames'] ?? 0;
-    final skSeasonWins = profile['skSeasonWins'] ?? 0;
-    final skSeasonLosses = profile['skSeasonLosses'] ?? 0;
-    final skSeasonWinRate = profile['skSeasonWinRate'] ?? 0;
-    final llGames = profile['llTotalGames'] ?? 0;
-    final llWins = profile['llWins'] ?? 0;
-    final llLosses = profile['llLosses'] ?? 0;
-    final llWinRate = profile['llWinRate'] ?? 0;
-    final recentMatches = data['recentMatches'] as List<dynamic>? ?? [];
-    final isAll = selectedTab == kProfileAllGamesTab;
-    final filteredMatches = isAll
-        ? recentMatches
-        : recentMatches.where((m) {
-            final gameType = m['gameType']?.toString() ?? 'tichu';
-            return gameType == selectedTab;
-          }).toList();
-    final profileNickname = data['nickname']?.toString() ?? nickname;
-    final isMe = profileNickname == game.playerName;
+    final nickname = widget.data['nickname']?.toString() ?? '';
+    final game = widget.game;
+    final isMe = nickname == game.playerName;
+    final records = Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isMe && profile['hasProfilePrivate'] == true) ...[
+            _buildPrivateOwnerPanel(l10n, game),
+            const SizedBox(height: 10),
+          ],
+          if (_view == 1)
+            _buildRecentMatches(
+              widget.data['recentMatches'] as List<dynamic>? ?? [],
+              nickname,
+            )
+          else
+            for (final record in _records(l10n, profile))
+              _buildGameCard(l10n, record),
+        ],
+      ),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (isMe && profile['hasProfilePrivate'] == true) ...[
-          _buildPrivateOwnerPanel(l10n, game),
-          const SizedBox(height: 10),
-        ],
-        _buildSummaryStrip(
-          l10n,
-          profile,
-          reportCount: reportCount as int,
-          leaveCount: leaveCount as int,
-        ),
-        const SizedBox(height: 12),
-        _buildViewToggle(l10n),
-        const SizedBox(height: 10),
-        // 게임 선택: 드롭다운 + 하단 시트 대신 한 줄 칩. 한 번에 바로 전환.
-        SizedBox(
-          height: 46,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final key in const [
-                kProfileAllGamesTab,
-                'tichu',
-                'mighty',
-                'skull_king',
-                'love_letter',
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(right: 8, bottom: 3),
-                  child: Builder(
-                    builder: (_) {
-                      final on = selectedTab == key;
-                      final isAllKey = key == kProfileAllGamesTab;
-                      final color = isAllKey ? Cartoon.ink : gameTypeColor(key);
-                      final label = isAllKey
-                          ? l10n.profileAllGames
-                          : gameTypeLabel(l10n, key);
-                      final fill = isAllKey ? Cartoon.ink : color;
-                      return CartoonPressable(
-                        onTap: () => onTabChanged(key),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: on
-                                ? fill
-                                : Cartoon.ink.withValues(alpha: 0.07),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              gameTypeSymbol(isAllKey ? null : key, size: 22),
-                              const SizedBox(width: 6),
-                              Text(
-                                label,
-                                style: Cartoon.text(
-                                  size: TypeScale.body,
-                                  color: on ? Cartoon.inkOn(fill) : Cartoon.ink,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-            ],
+        _buildSummary(l10n, profile),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+          child: ScenicSegment(
+            labels: [l10n.lobbyStatRecord, l10n.profileTabMatches],
+            selected: _view,
+            onSelect: (i) => setState(() => _view = i),
           ),
         ),
-        const SizedBox(height: 10),
-        if (_view == 1) ...[
-          _buildRecentMatches(filteredMatches, profileNickname),
-        ] else ...[
-          _statsPanel([
-            if (isAll) ...[
-              _buildAllGamesCards(l10n, profile),
-            ] else if (selectedTab == 'tichu') ...[
-              _buildProfileSectionCard(
-                title: l10n.lobbyTichuSeasonRanked,
-                accent: _cardAccent('tichu'),
-                background: _cardTint('tichu'),
-                icon: Icons.emoji_events,
-                iconColor: const Color(0xFFFFD54F),
-                mainText: '$seasonRating',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(
-                      seasonGames as int,
-                      seasonWins as int,
-                      seasonLosses as int,
-                    ),
-                  ),
-                  _buildStatChip(l10n.lobbyStatWinRate, '$seasonWinRate%'),
-                ],
-              ),
-              _flatDivider(),
-              _buildProfileSectionCard(
-                title: l10n.lobbyTichuRecord,
-                accent: _cardAccent('tichu'),
-                background: _cardTint('tichu'),
-                gameType: 'tichu',
-                mainText: '',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(totalGames, wins, losses),
-                  ),
-                  _buildStatChip(l10n.lobbyStatWinRate, '$winRate%'),
-                ],
-              ),
-            ] else if (selectedTab == 'skull_king') ...[
-              _buildProfileSectionCard(
-                title: l10n.lobbySkullKingSeasonRanked,
-                accent: _cardAccent('skull_king'),
-                background: _cardTint('skull_king'),
-                icon: Icons.emoji_events,
-                iconColor: const Color(0xFFFFD54F),
-                mainText: '$skSeasonRating',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(
-                      skSeasonGames as int,
-                      skSeasonWins as int,
-                      skSeasonLosses as int,
-                    ),
-                  ),
-                  _buildStatChip(l10n.lobbyStatWinRate, '$skSeasonWinRate%'),
-                ],
-              ),
-              _flatDivider(),
-              _buildProfileSectionCard(
-                title: l10n.lobbySkullKingRecord,
-                accent: _cardAccent('skull_king'),
-                background: _cardTint('skull_king'),
-                gameType: 'skull_king',
-                mainText: '',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(
-                      skGames,
-                      skWins as int,
-                      skLosses as int,
-                    ),
-                  ),
-                  _buildStatChip(l10n.lobbyStatWinRate, '$skWinRate%'),
-                ],
-              ),
-            ] else if (selectedTab == 'mighty') ...[
-              _buildProfileSectionCard(
-                title: l10n.rankingMightySeasonRanked,
-                accent: _cardAccent('mighty'),
-                background: _cardTint('mighty'),
-                icon: Icons.emoji_events,
-                iconColor: const Color(0xFFFFD54F),
-                mainText: '${profile['mightySeasonRating'] ?? 1000}',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(
-                      (profile['mightySeasonGames'] ?? 0) as int,
-                      (profile['mightySeasonWins'] ?? 0) as int,
-                      (profile['mightySeasonLosses'] ?? 0) as int,
-                    ),
-                  ),
-                  _buildStatChip(
-                    l10n.lobbyStatWinRate,
-                    '${profile['mightySeasonWinRate'] ?? 0}%',
-                  ),
-                ],
-              ),
-              _flatDivider(),
-              _buildProfileSectionCard(
-                title: l10n.rankingMightyRecord,
-                accent: _cardAccent('mighty'),
-                background: _cardTint('mighty'),
-                gameType: 'mighty',
-                mainText: '',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(
-                      (profile['mightyTotalGames'] ?? 0) as int,
-                      (profile['mightyWins'] ?? 0) as int,
-                      (profile['mightyLosses'] ?? 0) as int,
-                    ),
-                  ),
-                  _buildStatChip(
-                    l10n.lobbyStatWinRate,
-                    '${profile['mightyWinRate'] ?? 0}%',
-                  ),
-                ],
-              ),
-            ] else ...[
-              _buildProfileSectionCard(
-                title: l10n.lobbyLoveLetterRecord,
-                accent: _cardAccent('love_letter'),
-                background: _cardTint('love_letter'),
-                gameType: 'love_letter',
-                mainText: '',
-                chips: [
-                  _buildStatChip(
-                    l10n.lobbyStatRecord,
-                    l10n.lobbyRecordFormat(
-                      llGames,
-                      llWins as int,
-                      llLosses as int,
-                    ),
-                  ),
-                  _buildStatChip(l10n.lobbyStatWinRate, '$llWinRate%'),
-                ],
-              ),
-            ],
-          ]),
-        ],
+        if (widget.fill)
+          Expanded(
+            child: SingleChildScrollView(
+              // Each tab keeps its own place.
+              key: PageStorageKey('profile-view-$_view'),
+              child: records,
+            ),
+          )
+        else
+          records,
       ],
     );
   }
 
-  /// 한 게임의 시즌 랭크·전적을 상자 하나 안에 구분선으로 잇는다.
-  Widget _statsPanel(List<Widget> kids) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 3),
-      decoration: scenicCard(),
-      child: Column(children: kids),
-    );
+  /// The four games, in the order the lobby lists them.
+  List<_GameRecord> _records(L10n l10n, Map<String, dynamic> profile) {
+    int n(String key) => (profile[key] ?? 0) as int;
+    _Season season(String prefix) {
+      String k(String name) => prefix.isEmpty
+          ? name
+          : '$prefix${name[0].toUpperCase()}${name.substring(1)}';
+      return _Season(
+        rating: (profile[k('seasonRating')] ?? 1000) as int,
+        games: n(k('seasonGames')),
+        wins: n(k('seasonWins')),
+        losses: n(k('seasonLosses')),
+        winRate: n(k('seasonWinRate')),
+      );
+    }
+
+    return [
+      _GameRecord(
+        key: 'tichu',
+        label: l10n.lobbyTichu,
+        games: n('totalGames'),
+        wins: n('wins'),
+        losses: n('losses'),
+        season: season(''),
+      ),
+      _GameRecord(
+        key: 'mighty',
+        label: l10n.rankingMighty,
+        games: n('mightyTotalGames'),
+        wins: n('mightyWins'),
+        losses: n('mightyLosses'),
+        season: season('mighty'),
+      ),
+      _GameRecord(
+        key: 'skull_king',
+        label: l10n.lobbySkullKing,
+        games: n('skTotalGames'),
+        wins: n('skWins'),
+        losses: n('skLosses'),
+        season: season('sk'),
+      ),
+      _GameRecord(
+        key: 'love_letter',
+        label: l10n.lobbyLoveLetter,
+        games: n('llTotalGames'),
+        wins: n('llWins'),
+        losses: n('llLosses'),
+      ),
+    ];
   }
 
-  Widget _flatDivider() => Divider(
-    height: 1,
-    thickness: 1.5,
-    color: Cartoon.ink.withValues(alpha: 0.1),
-  );
-
-  /// 맨 위 한눈에: 승률 · 전적 · 매너. 예전엔 매너/탈주 줄이 따로 있고 승률은
-  /// 아래 카드 안에 있어서, 이 사람이 어떤 사람인지 알려면 스크롤해야 했다.
-  Widget _buildSummaryStrip(
-    L10n l10n,
-    Map<String, dynamic> profile, {
-    required int reportCount,
-    required int leaveCount,
-  }) {
+  /// 한 줄 요약: 전체 전적과 승률, 그리고 매너.
+  Widget _buildSummary(L10n l10n, Map<String, dynamic> profile) {
     int n(String key) => (profile[key] ?? 0) as int;
     final games =
         n('totalGames') +
@@ -416,278 +252,241 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
     final wins = n('wins') + n('skWins') + n('mightyWins') + n('llWins');
     final losses =
         n('losses') + n('skLosses') + n('mightyLosses') + n('llLosses');
-    // 분모는 games 다. _GameTally.winRate 가 같은 규칙을 쓰고(그 주석대로
-    // 서버 반올림과 맞추기 위해), 아래 표시 가드도 `games == 0` 이다.
-    // wins+losses 로 재면 합계 승률만 게임별 타일과 다른 값이 되고, 승패가
-    // 갈리지 않은 판(이탈 등)이 있을 때 둘이 눈에 띄게 어긋난다.
-    final winRate = games == 0 ? 0 : (wins * 100 / games).round();
-    final manner = _calcMannerScore(games, leaveCount, reportCount);
+    final leaveCount = n('leaveCount');
+    final manner = _calcMannerScore(games, leaveCount, n('reportCount'));
     final mannerColor = _mannerColor(manner);
+    final record = l10n.lobbyRecordFormat(games, wins, losses);
 
-    Widget cell({
-      required Widget top,
-      required String value,
-      required String label,
-      required String sub,
-      Color? valueColor,
-    }) {
-      // 세 칸 모두 같은 줄 수(아이콘·값·이름·보조)라 높이가 같다.
-      return Expanded(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 9, 14, 9),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Cartoon.ink.withValues(alpha: 0.1)),
+        ),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          Text(
+            games == 0
+                ? record
+                : '$record · ${l10n.lobbyStatWinRate} ${_rate(games, wins)}%',
+            style: Cartoon.text(size: TypeScale.body),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+            decoration: BoxDecoration(
+              color: mannerColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '${l10n.profileManner} $manner · '
+              '${l10n.lobbyDesertions(leaveCount)}',
+              style: Cartoon.text(
+                size: TypeScale.caption,
+                color: Color.lerp(mannerColor, Cartoon.ink, 0.45)!,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Rounded the same way the server rounds each game's own rate, so the
+  /// combined figure cannot disagree with the per-game ones by a decimal.
+  static int _rate(int games, int wins) =>
+      games == 0 ? 0 : ((wins * 100) / games).round();
+
+  /// One game: record, win rate and season score on the face; the ranked record
+  /// opens underneath. A game never played is still listed — "no record" is the
+  /// answer to "do they play Skull King".
+  Widget _buildGameCard(L10n l10n, _GameRecord r) {
+    final played = r.games > 0;
+    final season = r.season;
+    final expandable = played && season != null;
+    final open = expandable && _open == r.key;
+    final muted = Cartoon.ink.withValues(alpha: 0.78);
+    final rate = _rate(r.games, r.wins);
+
+    final face = Row(
+      children: [
+        Opacity(
+          opacity: played ? 1 : 0.4,
+          child: gameTypeSymbol(r.key, size: 44),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                r.label,
+                style: Cartoon.text(
+                  size: TypeScale.bodyLarge,
+                  color: played ? Cartoon.ink : muted,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                played
+                    ? l10n.lobbyRecordFormat(r.games, r.wins, r.losses)
+                    : l10n.profileNoRecordYet,
+                style: Cartoon.userText(
+                  size: TypeScale.caption,
+                  weight: FontWeight.w600,
+                  color: muted,
+                ),
+              ),
+              if (played) ...[
+                const SizedBox(height: 5),
+                _winBar(rate, gameTypeColor(r.key)),
+              ],
+            ],
+          ),
+        ),
+        if (played) ...[
+          const SizedBox(width: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 62),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('$rate%', style: Cartoon.text(size: TypeScale.headline)),
+                if (season != null && season.games > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Cartoon.surface(const Color(0xFFFFEFC2)),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Text(
+                      l10n.profileSeasonBadge(season.rating),
+                      style: Cartoon.text(
+                        size: TypeScale.micro,
+                        color: Cartoon.onSurface(const Color(0xFF7A4E00)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final card = Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: scenicCard(),
+      child: AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            top,
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                style: Cartoon.text(
-                  size: TypeScale.display,
-                  color: valueColor ?? Cartoon.ink,
-                ),
+            face,
+            if (open) ...[
+              const SizedBox(height: 9),
+              Divider(height: 1, color: Cartoon.ink.withValues(alpha: 0.12)),
+              const SizedBox(height: 9),
+              Row(
+                spacing: 8,
+                children: [
+                  _seasonTile(
+                    l10n.profileSeasonRanked,
+                    l10n.profileSeasonPoints(season.rating),
+                  ),
+                  _seasonTile(
+                    l10n.profileRankedRecord,
+                    season.games == 0
+                        ? '-'
+                        : '${l10n.profileWinLoss(season.wins, season.losses)}'
+                              ' · ${season.winRate}%',
+                  ),
+                ],
               ),
-            ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    if (!expandable) return card;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: GestureDetector(
+        key: ValueKey('profile-game-${r.key}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _open = open ? null : r.key),
+        child: card,
+      ),
+    );
+  }
+
+  /// 승률 막대: 승률만큼 게임 색이 차오른다.
+  Widget _winBar(int rate, Color color) {
+    return Container(
+      height: 5,
+      decoration: BoxDecoration(
+        color: Cartoon.ink.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.centerLeft,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: (rate / 100).clamp(0.0, 1.0).toDouble()),
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeOutCubic,
+        builder: (context, v, _) => FractionallySizedBox(
+          widthFactor: v,
+          child: Container(color: color),
+        ),
+      ),
+    );
+  }
+
+  Widget _seasonTile(String label, String value) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: Cartoon.cream,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.userText(
-                size: TypeScale.caption,
-                weight: FontWeight.w800,
-                color: Cartoon.ink.withValues(alpha: 0.78),
-              ),
-            ),
-            Text(
-              sub.isEmpty ? ' ' : sub,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Cartoon.userText(
                 size: TypeScale.micro,
-                weight: FontWeight.w500,
+                weight: FontWeight.w600,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
-          ],
-        ),
-      );
-    }
-
-    Widget divider() => Container(
-      width: 2,
-      height: 64,
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      color: Cartoon.ink.withValues(alpha: 0.12),
-    );
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-      decoration: scenicCard(),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            cell(
-              top: const Icon(
-                Icons.emoji_events_rounded,
-                size: 22,
-                color: Color(0xFFF5B301),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: Cartoon.text(size: TypeScale.bodyLarge),
               ),
-              value: games == 0 ? '-' : '$winRate%',
-              label: l10n.lobbyStatWinRate,
-              sub: '',
-            ),
-            divider(),
-            cell(
-              top: const Icon(
-                Icons.style_rounded,
-                size: 22,
-                color: Cartoon.blue,
-              ),
-              value: '$games',
-              label: l10n.lobbyStatRecord,
-              sub: games == 0 ? '' : '$wins/$losses',
-            ),
-            divider(),
-            cell(
-              top: Icon(_mannerIcon(manner), size: 22, color: mannerColor),
-              value: '$manner',
-              label: l10n.rankingMannerScore,
-              sub: l10n.lobbyDesertions(leaveCount),
-              valueColor: mannerColor,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  /// 전적 ↔ 최근 전적 토글.
-  Widget _buildViewToggle(L10n l10n) {
-    return ScenicSegment(
-      labels: [l10n.lobbyStatRecord, l10n.lobbyRecentMatchesTitle],
-      selected: _view,
-      onSelect: (i) => setState(() => _view = i),
-    );
-  }
-
-  /// The combined view: the four games added up, then each one on its own line.
-  ///
-  /// No season rating here. Each game keeps its own, on its own scale, and an
-  /// average of four ratings would be a number that means nothing — the tab is
-  /// for "how is this player doing overall", which is the win/loss record.
-  Widget _buildAllGamesCards(L10n l10n, Map<String, dynamic> profile) {
-    int n(String key) => (profile[key] ?? 0) as int;
-    final tallies = <_GameTally>[
-      _GameTally(
-        key: 'tichu',
-        label: l10n.lobbyTichu,
-        games: n('totalGames'),
-        wins: n('wins'),
-        losses: n('losses'),
-      ),
-      _GameTally(
-        key: 'skull_king',
-        label: l10n.lobbySkullKing,
-        games: n('skTotalGames'),
-        wins: n('skWins'),
-        losses: n('skLosses'),
-      ),
-      _GameTally(
-        key: 'mighty',
-        label: l10n.rankingMighty,
-        games: n('mightyTotalGames'),
-        wins: n('mightyWins'),
-        losses: n('mightyLosses'),
-      ),
-      _GameTally(
-        key: 'love_letter',
-        label: l10n.lobbyLoveLetter,
-        games: n('llTotalGames'),
-        wins: n('llWins'),
-        losses: n('llLosses'),
-      ),
-    ];
-    final total = _GameTally(
-      key: kProfileAllGamesTab,
-      label: l10n.profileAllGames,
-      games: tallies.fold(0, (a, t) => a + t.games),
-      wins: tallies.fold(0, (a, t) => a + t.wins),
-      losses: tallies.fold(0, (a, t) => a + t.losses),
-    );
-
-    return Column(
-      children: [
-        _buildProfileSectionCard(
-          title: l10n.gameOverallRecord,
-          accent: Cartoon.onSurface(const Color(0xFF4A3A32)),
-          background: Cartoon.surface(const Color(0xFFF7F2EF)),
-          icon: Icons.leaderboard_rounded,
-          iconColor: Cartoon.onSurface(const Color(0xFF8D6E63)),
-          // The rate is the headline, so it is not repeated as a chip beside
-          // the record the way the per-game cards do it.
-          mainText: total.games == 0 ? '' : '${total.winRate}%',
-          chips: [
-            _buildStatChip(
-              l10n.lobbyStatRecord,
-              l10n.lobbyRecordFormat(total.games, total.wins, total.losses),
-            ),
-          ],
-        ),
-        _flatDivider(),
-        for (final (i, t) in tallies.indexed) ...[
-          if (i > 0) _flatDivider(),
-          _buildGameTallyRow(l10n, t),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildGameTallyRow(L10n l10n, _GameTally t) {
-    // A game they have never played is still worth a line: "0전" is the answer
-    // to "do they play Skull King", and a missing row is not.
-    final faded = t.games == 0;
-    final color = gameTypeColor(t.key);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              // 한 번도 안 한 게임은 지우지 않고 흐리게 둔다.
-              Opacity(
-                opacity: faded ? 0.35 : 1,
-                child: gameTypeSymbol(t.key, size: 24),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 70,
-                child: Text(
-                  t.label,
-                  style: Cartoon.text(
-                    size: TypeScale.body,
-                    color: faded
-                        ? Cartoon.ink.withValues(alpha: 0.4)
-                        : Cartoon.ink,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  l10n.lobbyRecordFormat(t.games, t.wins, t.losses),
-                  textAlign: TextAlign.right,
-                  style: Cartoon.userText(
-                    size: TypeScale.caption,
-                    weight: FontWeight.w600,
-                    color: Cartoon.ink.withValues(alpha: faded ? 0.35 : 0.7),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 46,
-                child: Text(
-                  faded ? '-' : '${t.winRate}%',
-                  textAlign: TextAlign.right,
-                  style: Cartoon.text(
-                    size: TypeScale.bodyLarge,
-                    color: faded
-                        ? Cartoon.ink.withValues(alpha: 0.35)
-                        : Cartoon.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (!faded) ...[
-            const SizedBox(height: 6),
-            // 승률 막대: 승률만큼 게임 색이 차오른다.
-            Container(
-              height: 7,
-              decoration: BoxDecoration(
-                color: Cartoon.ink.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              clipBehavior: Clip.antiAlias,
-              alignment: Alignment.centerLeft,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(
-                  begin: 0,
-                  end: (t.winRate / 100).clamp(0.0, 1.0).toDouble(),
-                ),
-                duration: const Duration(milliseconds: 800),
-                curve: Curves.easeOutCubic,
-                builder: (context, v, _) => FractionallySizedBox(
-                  widthFactor: v,
-                  child: Container(color: color),
-                ),
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
@@ -706,157 +505,42 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
     return Cartoon.onSurface(const Color(0xFFE53935));
   }
 
-  static IconData _mannerIcon(int score) {
-    if (score >= 800) return Icons.sentiment_very_satisfied;
-    if (score >= 500) return Icons.sentiment_neutral;
-    return Icons.sentiment_very_dissatisfied;
-  }
-
-  /// A game's colour, dark enough to be read as text on its own tint.
-  static Color _cardAccent(String gameType) =>
-      Color.lerp(gameTypeColor(gameType), Cartoon.ink, 0.45)!;
-
-  /// The same colour as a wash behind the card.
-  static Color _cardTint(String gameType) => Color.alphaBlend(
-    gameTypeColor(gameType).withValues(alpha: 0.10),
-    Cartoon.paper,
-  );
-
-  /// 시즌 랭크·전적 한 줄. 상자는 없다 — 바깥 [_statsPanel] 안에서 구분선으로 이어진다.
-  Widget _buildProfileSectionCard({
-    required String title,
-    required Color accent,
-    required Color background,
-    IconData? icon,
-    Color? iconColor,
-    String? gameType,
-    required String mainText,
-    required List<Widget> chips,
-  }) {
-    // 시즌 레이팅처럼 정수면 0 에서 올라가며 센다.
-    final number = int.tryParse(mainText);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              if (gameType != null)
-                gameTypeSymbol(gameType, size: 26)
-              else
-                Icon(icon, color: iconColor, size: 22),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: Cartoon.text(size: TypeScale.bodyLarge),
-                ),
-              ),
-              if (mainText.isNotEmpty)
-                number != null
-                    ? TweenAnimationBuilder<int>(
-                        tween: IntTween(begin: 0, end: number),
-                        duration: const Duration(milliseconds: 900),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, v, _) => Text(
-                          '$v',
-                          style: Cartoon.text(
-                            size: TypeScale.display,
-                            color: accent,
-                          ),
-                        ),
-                      )
-                    : Text(
-                        mainText,
-                        style: Cartoon.text(
-                          size: TypeScale.display,
-                          color: accent,
-                        ),
-                      ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(spacing: 14, runSpacing: 4, children: chips),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// "전적 12전 7승 5패" 처럼 이름과 값을 한 줄 글자로. 칩 상자는 두르지 않는다.
-  Widget _buildStatChip(String label, String value) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label,
-          style: Cartoon.userText(
-            size: TypeScale.caption,
-            weight: FontWeight.w600,
-            color: Cartoon.ink.withValues(alpha: 0.78),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(value, style: Cartoon.text(size: TypeScale.bodyLarge)),
-      ],
-    );
-  }
-
   /// How many matches the popup itself lists before "더보기" takes over.
-  static const int _recentMatchesShown = 5;
+  static const int _recentMatchesShown = 10;
 
   Widget _buildRecentMatches(
     List<dynamic> recentMatches,
     String profileNickname,
   ) {
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                L10n.of(context).lobbyRecentMatches(_recentMatchesShown),
-                style: Cartoon.text(size: TypeScale.bodyLarge),
-              ),
-              const Spacer(),
-              if (recentMatches.length > _recentMatchesShown)
-                TextButton(
-                  onPressed: () =>
-                      _showRecentMatchesDialog(recentMatches, profileNickname),
-                  child: Text(L10n.of(context).lobbySeeMore),
-                ),
-            ],
+    final l10n = L10n.of(context);
+    if (recentMatches.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Text(
+          l10n.lobbyNoRecentMatches,
+          style: Cartoon.userText(
+            size: TypeScale.body,
+            color: Cartoon.ink.withValues(alpha: 0.78),
           ),
-          const SizedBox(height: 8),
-          if (recentMatches.isEmpty)
-            Text(
-              L10n.of(context).lobbyNoRecentMatches,
-              style: TextStyle(
-                fontSize: TypeScale.body,
-                color: Cartoon.onSurface(const Color(0xFF9A8E8A)),
-              ),
-            )
-          else
-            Column(
-              children: [
-                for (final (i, match)
-                    in recentMatches.take(_recentMatchesShown).indexed) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1.5,
-                      color: Cartoon.ink.withValues(alpha: 0.1),
-                    ),
-                  _buildMatchRow(match, profileNickname),
-                ],
-              ],
-            ),
-        ],
-      ),
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (final match in recentMatches.take(_recentMatchesShown))
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(11, 9, 11, 3),
+            decoration: scenicCard(),
+            child: _buildMatchRow(match, profileNickname),
+          ),
+        if (recentMatches.length > _recentMatchesShown)
+          TextButton(
+            onPressed: () =>
+                _showRecentMatchesDialog(recentMatches, profileNickname),
+            child: Text(l10n.lobbySeeMore),
+          ),
+      ],
     );
   }
 
@@ -873,7 +557,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
       context: context,
       builder: (ctx) => _MatchHistoryDialog(
         nickname: profileNickname,
-        gameType: _tab,
+        gameType: kProfileAllGamesTab,
         game: widget.game,
         initial: recentMatches,
         cardBuilder: (match) => _buildMatchCard(match, profileNickname),
@@ -1073,7 +757,10 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     // A filled pill, not coloured text. Pale green words on
                     // white were the least readable thing in the row, and the
@@ -1096,7 +783,6 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 7),
                     Text(
                       date,
                       style: TextStyle(
@@ -1104,7 +790,6 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                         color: Cartoon.onSurface(const Color(0xFF8A8A8A)),
                       ),
                     ),
-                    const SizedBox(width: 6),
                     if (!isLL)
                       Container(
                         padding: const EdgeInsets.symmetric(

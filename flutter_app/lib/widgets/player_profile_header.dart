@@ -17,20 +17,47 @@ import 'choice_pill.dart';
 import 'game_chrome.dart' show gameButton;
 import 'profile_avatar.dart';
 import 'title_chip.dart';
+import '../screens/shop_screen.dart';
 
-/// Header of the player-profile popup: avatar, nickname, and the friend /
-/// block / report actions.
+/// The server answered and there is no account by that name.
 ///
-/// Six screens open a profile popup — lobby, the four game screens, and the
-/// spectator screen — and each carried its own copy of this header. The bodies
-/// below it genuinely differ per screen (the stats panels share as little as
-/// 13% of their lines), but the headers were 73-75% identical, and that is
-/// where every profile-related change has to land. The copies had already
+/// Names outlive accounts — an old season's ranking, a match row, a chat line —
+/// and the popup opens on those too. There is nobody to add, block or report, so
+/// the actions come off rather than writing rows against a name that no longer
+/// belongs to anyone. Null means still loading, which is not a missing account.
+bool _accountMissing(Map<String, dynamic>? profile, String nickname) =>
+    profile != null &&
+    profile['nickname'] == nickname &&
+    profile['profile'] == null;
+
+/// Whether this viewer may swap the photo: their own, and only while the paid
+/// item is active and unexpired. The server re-checks at token issuance, so
+/// this only decides what is offered.
+bool _canEditPhoto(GameService game, String nickname, Map? inner) {
+  if (nickname != game.playerName) return false;
+  if (inner?['profilePhotoStatus'] != 'active') return false;
+  final expires = inner?['profilePhotoExpiresAt'] as String?;
+  if (expires == null) return true;
+  return DateTime.tryParse(expires)?.isAfter(DateTime.now()) ?? false;
+}
+
+/// Our own photo comes from the live value rather than the fetched profile:
+/// right after an upload the profile payload is still the old one.
+String? _photoOf(GameService game, String nickname, Map? inner) =>
+    game.resolvePhotoUrl(
+      nickname == game.playerName
+          ? (game.myPhotoUrl ?? inner?['photoUrl'] as String?)
+          : inner?['photoUrl'] as String?,
+    );
+
+/// Who the popup is about: photo, title, nickname and level.
+///
+/// One for all six screens that open a profile popup. The copies it replaced had
 /// drifted: the paid profile photo reached only the lobby's, and Skull King's
-/// lost its report button somewhere along the way.
+/// lost its report button somewhere along the way. The actions live in
+/// [PlayerProfileFooter] and [PlayerProfileMenuButton].
 ///
-/// Tapping the avatar enlarges it, or opens the change flow when it is your
-/// own — the reason this got extracted rather than pasted a sixth time.
+/// Tapping the avatar enlarges it, or opens the change flow when it is your own.
 class PlayerProfileHeader extends StatelessWidget {
   final String nickname;
 
@@ -52,10 +79,6 @@ class PlayerProfileHeader extends StatelessWidget {
   /// Bots have no account, so none of the actions apply.
   final bool isBot;
 
-  /// Closes the popup this header sits in. Adding a friend dismisses it, the
-  /// way every copy did.
-  final VoidCallback onCloseDialog;
-
   /// Placeholder colours behind the person icon when there is no photo.
   /// Mighty's popup is green where the others are blue.
   final Color? placeholderBackground;
@@ -70,13 +93,11 @@ class PlayerProfileHeader extends StatelessWidget {
   final Color? ink;
 
   const PlayerProfileHeader({
-    this.endInset = 0,
     super.key,
     required this.nickname,
     required this.profile,
     required this.game,
     required this.subtitle,
-    required this.onCloseDialog,
     this.subtitleBuilder,
     this.isBot = false,
     this.placeholderBackground,
@@ -86,158 +107,80 @@ class PlayerProfileHeader extends StatelessWidget {
 
   /// The photo is the one thing in this popup people look at first, and at 38
   /// it was smaller than the avatar in the room list it was opened from.
-  static const double _avatarSize = 68;
+  static const double _avatarSize = 80;
 
-  bool get _isMe => nickname == game.playerName;
-
-  /// The server answered and there is no account by that name.
-  ///
-  /// Names outlive accounts — an old season's ranking, a match row, a chat line
-  /// — and the popup opens on those too. There is nobody to add, block or
-  /// report, so the actions come off rather than writing rows against a name
-  /// that no longer belongs to anyone. Null means still loading, which is a
-  /// spinner, not a missing account.
-  bool get _accountMissing =>
-      profile != null &&
-      profile!['nickname'] == nickname &&
-      profile!['profile'] == null;
-
-  /// Whether this viewer may swap the photo: their own, and only while the
-  /// paid item is active and unexpired. The server re-checks at token
-  /// issuance, so this only decides what the tap offers.
-  bool _canEditPhoto(Map? inner) {
-    if (!_isMe) return false;
-    if (inner?['profilePhotoStatus'] != 'active') return false;
-    final expires = inner?['profilePhotoExpiresAt'] as String?;
-    if (expires == null) return true;
-    return DateTime.tryParse(expires)?.isAfter(DateTime.now()) ?? false;
-  }
-
-  /// Space kept free at the right of the name for a close button.
-  final double endInset;
+  /// A narrow phone gives some of it back to the name and level beside it.
+  static double _sizeFor(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 360 ? 68 : _avatarSize;
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final inner = profile?['profile'] as Map?;
-    // Our own photo comes from the live value rather than the fetched profile:
-    // right after an upload the profile payload is still the old one.
-    // Falls back to the fetched profile when the live value is missing: the
-    // live one exists so a fresh upload shows immediately, not as the only
-    // source.
-    final rawPhoto = _isMe
-        ? (game.myPhotoUrl ?? inner?['photoUrl'] as String?)
-        : inner?['photoUrl'] as String?;
-    final resolved = game.resolvePhotoUrl(rawPhoto);
+    final resolved = _photoOf(game, nickname, inner);
     final isBlockedUser = game.isBlocked(nickname);
-    final editable = _canEditPhoto(inner);
-    final onBanner = ink != null;
+    final editable = _canEditPhoto(game, nickname, inner);
     final nameColor = ink ?? Cartoon.onSurface(const Color(0xFF3E312A));
     final mutedColor =
         ink?.withValues(alpha: 0.78) ??
         Cartoon.onSurface(const Color(0xFF84766E));
     final titleName = isBot ? null : inner?['titleName'] as String?;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Row(
-          children: [
-            _buildAvatar(context, resolved, isBlockedUser, editable),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Above the nickname, the way the lobby seat and the four
-                  // game screens place it — a title read as part of the name
-                  // when it sat beside one.
-                  if (titleName != null && titleName.isNotEmpty) ...[
-                    _titleLine(inner?['titleKey'] as String?, titleName, ink),
-                  ],
-                  Text(
-                    nickname,
-                    style: TextStyle(
-                      fontSize: TypeScale.headline,
-                      fontWeight: FontWeight.w900,
-                      color: nameColor,
-                      // The title sits directly above with no gap of its own.
-                      // At the default line height the font's own leading put
-                      // a title's worth of air between the two, which read as
-                      // a stray label rather than as this person's title.
-                      height: titleName != null ? 1.15 : null,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  // Bots get the plain label in every screen: four of the six
-                  // build a level/exp strip here, and for a bot that strip is
-                  // rendered from a profile that will never arrive.
-                  if (isBot)
-                    Text(
-                      l10n.profileBotSubtitle,
-                      style: Cartoon.userText(
-                        size: TypeScale.body,
-                        weight: FontWeight.w500,
-                        color: mutedColor,
-                      ),
-                    )
-                  else if (subtitleBuilder != null)
-                    subtitleBuilder!(inner)
-                  else
-                    Text(
-                      subtitle,
-                      style: Cartoon.userText(
-                        size: TypeScale.body,
-                        weight: FontWeight.w500,
-                        color: mutedColor,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(width: endInset),
-          ],
-        ),
-        if (!isBot && !_isMe && !_accountMissing) ...[
-          const SizedBox(height: 12),
-          // Three equal columns rather than a Wrap: one-word labels fit on one
-          // line at any dialog width, and a row that sometimes wraps to two
-          // lines made the popup jump height between players.
-          Row(
-            spacing: 8,
+        _buildAvatar(context, resolved, isBlockedUser, editable),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 친구 추가가 주된 동작이라 넓게, 차단·신고는 아이콘만 작게.
-              Expanded(child: _friendButton(context, l10n, onBanner)),
-              SizedBox(
-                width: 50,
-                child: _blockButton(context, l10n, isBlockedUser, onBanner),
-              ),
-              SizedBox(
-                width: 50,
-                child: _iconButton(
-                  iconOnly: true,
-                  icon: Icons.report_outlined,
-                  color: Cartoon.onSurface(const Color(0xFFE57373)),
-                  tooltip: l10n.gameReport,
-                  onBanner: onBanner,
-                  onTap: () {
-                    // Closing the profile dialog takes this widget's context
-                    // down with it, so the report dialog has to be opened on the
-                    // navigator that outlives it — same reason the friend and
-                    // block buttons grab their messenger before closing.
-                    final navigator = Navigator.of(
-                      context,
-                      rootNavigator: true,
-                    );
-                    onCloseDialog();
-                    showProfileReportDialog(navigator.context, nickname, game);
-                  },
+              // Above the nickname, the way the lobby seat and the four
+              // game screens place it — a title read as part of the name
+              // when it sat beside one.
+              if (titleName != null && titleName.isNotEmpty) ...[
+                _titleLine(inner?['titleKey'] as String?, titleName, ink),
+              ],
+              Text(
+                nickname,
+                style: TextStyle(
+                  fontSize: TypeScale.headline,
+                  fontWeight: FontWeight.w900,
+                  color: nameColor,
+                  // The title sits directly above with no gap of its own.
+                  // At the default line height the font's own leading put
+                  // a title's worth of air between the two, which read as
+                  // a stray label rather than as this person's title.
+                  height: titleName != null ? 1.15 : null,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
+              const SizedBox(height: 3),
+              // Bots get the plain label in every screen: four of the six
+              // build a level/exp strip here, and for a bot that strip is
+              // rendered from a profile that will never arrive.
+              if (isBot)
+                Text(
+                  l10n.profileBotSubtitle,
+                  style: Cartoon.userText(
+                    size: TypeScale.body,
+                    weight: FontWeight.w500,
+                    color: mutedColor,
+                  ),
+                )
+              else if (subtitleBuilder != null)
+                subtitleBuilder!(inner)
+              else
+                Text(
+                  subtitle,
+                  style: Cartoon.userText(
+                    size: TypeScale.body,
+                    weight: FontWeight.w500,
+                    color: mutedColor,
+                  ),
+                ),
             ],
           ),
-        ],
+        ),
       ],
     );
   }
@@ -267,6 +210,7 @@ class PlayerProfileHeader extends StatelessWidget {
     bool blocked,
     bool editable,
   ) {
+    final size = _sizeFor(context);
     if (isBot) {
       // Bots never have a photo, so the shared placeholder left every bot popup
       // opening on the same anonymous person icon. Rounded square to match the
@@ -279,7 +223,7 @@ class PlayerProfileHeader extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(17),
-          child: BotAvatar(size: _avatarSize, name: nickname, borderRadius: 0),
+          child: BotAvatar(size: size, name: nickname, borderRadius: 0),
         ),
       );
     }
@@ -293,12 +237,12 @@ class PlayerProfileHeader extends StatelessWidget {
     );
     final avatar = ProfileAvatar(
       photoUrl: resolved,
-      size: _avatarSize,
+      size: size,
       borderRadius: 14,
       blocked: blocked,
       fallback: SizedBox(
-        width: _avatarSize,
-        height: _avatarSize,
+        width: size,
+        height: size,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color:
@@ -308,7 +252,7 @@ class PlayerProfileHeader extends StatelessWidget {
           ),
           child: Icon(
             Icons.person_outline,
-            size: _avatarSize * 0.55,
+            size: size * 0.55,
             color: placeholderForeground,
           ),
         ),
@@ -360,17 +304,90 @@ class PlayerProfileHeader extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _friendButton(BuildContext context, L10n l10n, bool onBanner) {
+/// The popup's bottom bar: add the person as a friend, or, on your own popup,
+/// change your photo and title.
+class PlayerProfileFooter extends StatelessWidget {
+  final String nickname;
+  final Map<String, dynamic>? profile;
+  final GameService game;
+  final bool isBot;
+
+  /// Closes the popup this sits in. Adding a friend dismisses it.
+  final VoidCallback onCloseDialog;
+
+  const PlayerProfileFooter({
+    super.key,
+    required this.nickname,
+    required this.profile,
+    required this.game,
+    required this.onCloseDialog,
+    this.isBot = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final buttons = <Widget>[];
+    if (isBot) {
+      // A bot has no account to act on.
+    } else if (nickname == game.playerName) {
+      final inner = profile?['profile'] as Map?;
+      if (_canEditPhoto(game, nickname, inner)) {
+        final photo = _photoOf(game, nickname, inner);
+        buttons.add(
+          _ActionButton(
+            icon: Icons.photo_camera_rounded,
+            label: l10n.profileChangePhoto,
+            onTap: () => changeProfilePhoto(
+              context,
+              game,
+              photoUrl: photo,
+              nickname: nickname,
+            ),
+          ),
+        );
+      }
+      // Titles are equipped in the shop's inventory. Not from inside a room:
+      // that would cover a table that may be waiting on this player's turn.
+      if (profile != null && game.currentRoomId.isEmpty) {
+        buttons.add(
+          _ActionButton(
+            icon: Icons.badge_rounded,
+            label: l10n.profileChangeTitle,
+            onTap: () {
+              final navigator = Navigator.of(context, rootNavigator: true);
+              onCloseDialog();
+              navigator.push(
+                MaterialPageRoute(
+                  builder: (_) => const ShopScreen(openTitles: true),
+                ),
+              );
+            },
+          ),
+        );
+      }
+    } else if (!_accountMissing(profile, nickname)) {
+      buttons.add(_friendButton(context, l10n));
+    }
+    if (buttons.isEmpty) return const SizedBox(height: 12);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 11),
+      child: Row(
+        spacing: 8,
+        children: [for (final b in buttons) Expanded(child: b)],
+      ),
+    );
+  }
+
+  Widget _friendButton(BuildContext context, L10n l10n) {
     if (game.friends.contains(nickname)) {
-      // Already friends: the button stays, in blue, and says so when tapped —
-      // a dead grey chip reads as "this is broken", and the three actions only
-      // fit on one line with one-word labels.
-      return _iconButton(
+      // Already friends: the button stays and says so when tapped — a dead grey
+      // chip reads as "this is broken".
+      return _ActionButton(
         icon: Icons.people_alt,
-        color: const Color(0xFF4FC3F7),
-        tooltip: l10n.gameAlreadyFriend,
-        onBanner: onBanner,
+        label: l10n.gameAlreadyFriend,
         onTap: () {
           final messenger = ScaffoldMessenger.of(context);
           messenger.hideCurrentSnackBar();
@@ -381,11 +398,9 @@ class PlayerProfileHeader extends StatelessWidget {
       );
     }
     if (game.sentFriendRequests.contains(nickname)) {
-      return _iconButton(
+      return _ActionButton(
         icon: Icons.hourglass_top,
-        color: const Color(0xFFBDBDBD),
-        tooltip: l10n.gameCancelFriendRequestTooltip,
-        onBanner: onBanner,
+        label: l10n.gameCancelFriendRequestTooltip,
         onTap: () {
           final messenger = ScaffoldMessenger.of(context);
           game.cancelFriendRequestAction(nickname);
@@ -395,12 +410,10 @@ class PlayerProfileHeader extends StatelessWidget {
         },
       );
     }
-    return _iconButton(
+    return _ActionButton(
       primary: true,
       icon: Icons.person_add,
-      color: Colors.white,
-      tooltip: l10n.gameAddFriend,
-      onBanner: onBanner,
+      label: l10n.friendsAddFriend,
       onTap: () {
         final messenger = ScaffoldMessenger.of(context);
         game.addFriendAction(nickname);
@@ -411,98 +424,33 @@ class PlayerProfileHeader extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _blockButton(
-    BuildContext context,
-    L10n l10n,
-    bool blocked,
-    bool onBanner,
-  ) {
-    return _iconButton(
-      iconOnly: true,
-      icon: blocked ? Icons.block : Icons.shield_outlined,
-      color: blocked ? const Color(0xFF64B5F6) : const Color(0xFFFF8A65),
-      tooltip: blocked ? l10n.gameUnblock : l10n.gameBlock,
-      onBanner: onBanner,
-      onTap: () {
-        final messenger = ScaffoldMessenger.of(context);
-        if (blocked) {
-          game.unblockUserAction(nickname);
-          messenger.showSnackBar(SnackBar(content: Text(l10n.gameUnblocked)));
-        } else {
-          showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text(l10n.blockConfirmTitle),
-              content: Text(l10n.blockConfirmBody(nickname)),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(l10n.commonCancel),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    game.blockUserAction(nickname);
-                    messenger.showSnackBar(
-                      SnackBar(content: Text(l10n.gameBlocked)),
-                    );
-                  },
-                  child: Text(l10n.gameBlock),
-                ),
-              ],
-            ),
-          );
-        }
-      },
-    );
-  }
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool primary;
 
-  /// Action button in the profile header.
-  ///
-  /// Icon AND label. As a 28dp icon square with a tooltip, "차단" was a shield
-  /// and "신고" a flag — neither reads as what it does at a glance, and a
-  /// tooltip needs a long-press nobody performs before deciding whether to tap.
-  /// These are three buttons in a row; there is room to say what they are.
-  Widget _iconButton({
-    required IconData icon,
-    required Color color,
-    required String tooltip,
-    required VoidCallback onTap,
-    bool onBanner = false,
-    bool iconOnly = false,
-    bool primary = false,
-  }) {
-    if (iconOnly) {
-      return Tooltip(
-        message: tooltip,
-        child: CartoonPressable(
-          scale: 0.9,
-          onTap: onTap,
-          child: Container(
-            height: 40,
-            margin: const EdgeInsets.only(bottom: 3),
-            decoration: BoxDecoration(
-              color: onBanner ? Cartoon.surface(Colors.white) : Cartoon.paper,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Cartoon.ink.withValues(alpha: 0.14)),
-            ),
-            child: Icon(icon, size: 21, color: color),
-          ),
-        ),
-      );
-    }
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = primary ? Colors.white : Cartoon.ink;
     return CartoonPressable(
-      scale: 0.93,
+      scale: 0.95,
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 3),
-        height: 40,
+        height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: primary
-              ? null
-              : (onBanner ? Cartoon.surface(Colors.white) : Cartoon.paper),
+          color: primary ? null : Cartoon.paper,
           gradient: primary
               ? const LinearGradient(
                   begin: Alignment.topCenter,
@@ -510,30 +458,161 @@ class PlayerProfileHeader extends StatelessWidget {
                   colors: [Color(0xFFFF8B4A), Color(0xFFE24A1F)],
                 )
               : null,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(23),
           border: primary
               ? null
-              : Border.all(color: Cartoon.ink.withValues(alpha: 0.14)),
+              : Border.all(color: Cartoon.ink.withValues(alpha: 0.18)),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 17, color: color),
-            const SizedBox(width: 5),
+            Icon(icon, size: 19, color: color),
+            const SizedBox(width: 7),
             Flexible(
               child: Text(
-                tooltip,
+                label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.text(
-                  size: TypeScale.body,
-                  color: primary ? Colors.white : Cartoon.ink,
-                ),
+                style: Cartoon.text(size: TypeScale.bodyLarge, color: color),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The "⋯" beside the close button: block and report, spelled out. They are
+/// rarely wanted, and as two bare icons beside the friend button nobody could
+/// say which was which.
+class PlayerProfileMenuButton extends StatelessWidget {
+  final String nickname;
+  final Map<String, dynamic>? profile;
+  final GameService game;
+  final VoidCallback onCloseDialog;
+
+  /// What to draw on: the header's text colour.
+  final Color color;
+
+  const PlayerProfileMenuButton({
+    super.key,
+    required this.nickname,
+    required this.profile,
+    required this.game,
+    required this.onCloseDialog,
+    required this.color,
+  });
+
+  /// Whether there is anybody to block or report.
+  static bool shows(
+    GameService game,
+    String nickname,
+    Map<String, dynamic>? profile,
+  ) => nickname != game.playerName && !_accountMissing(profile, nickname);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final blocked = game.isBlocked(nickname);
+    PopupMenuItem<String> item(
+      String value,
+      String title,
+      String description, {
+      Color? titleColor,
+    }) => PopupMenuItem<String>(
+      value: value,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: Cartoon.text(
+              size: TypeScale.bodyLarge,
+              color: titleColor ?? Cartoon.ink,
+            ),
+          ),
+          Text(
+            description,
+            style: Cartoon.userText(
+              size: TypeScale.caption,
+              weight: FontWeight.w500,
+              color: Cartoon.ink.withValues(alpha: 0.78),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return PopupMenuButton<String>(
+      tooltip: l10n.lobbySeeMore,
+      position: PopupMenuPosition.under,
+      color: Cartoon.paper,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      padding: EdgeInsets.zero,
+      onSelected: (value) =>
+          value == 'block' ? _toggleBlock(context, l10n) : _report(context),
+      itemBuilder: (_) => [
+        item(
+          'block',
+          blocked ? l10n.gameUnblock : l10n.gameBlock,
+          blocked ? l10n.profileUnblockDesc : l10n.profileBlockDesc,
+        ),
+        item(
+          'report',
+          l10n.gameReport,
+          l10n.profileReportDesc,
+          titleColor: Cartoon.onSurface(const Color(0xFFC62828)),
+        ),
+      ],
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(Icons.more_horiz_rounded, size: 22, color: color),
+      ),
+    );
+  }
+
+  void _report(BuildContext context) {
+    // Closing the profile dialog takes this widget's context down with it, so
+    // the report dialog has to be opened on the navigator that outlives it.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    onCloseDialog();
+    showProfileReportDialog(navigator.context, nickname, game);
+  }
+
+  void _toggleBlock(BuildContext context, L10n l10n) {
+    final messenger = ScaffoldMessenger.of(context);
+    if (game.isBlocked(nickname)) {
+      game.unblockUserAction(nickname);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.gameUnblocked)));
+      return;
+    }
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.blockConfirmTitle),
+        content: Text(l10n.blockConfirmBody(nickname)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonCancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              game.blockUserAction(nickname);
+              messenger.showSnackBar(SnackBar(content: Text(l10n.gameBlocked)));
+            },
+            child: Text(l10n.gameBlock),
+          ),
+        ],
       ),
     );
   }

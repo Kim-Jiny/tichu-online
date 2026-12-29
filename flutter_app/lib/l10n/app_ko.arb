@@ -2366,5 +2366,21 @@
   "recoverySend": "보내기",
   "recoverySent": "접수했어요. 확인 후 이메일로 답장드릴게요.",
   "recoveryFillAll": "아이디, 닉네임, 이메일을 정확히 적어 주세요",
-  "recoveryFailed": "보내지 못했어요. 아래 주소로 메일을 보내 주세요."
+  "recoveryFailed": "보내지 못했어요. 아래 주소로 메일을 보내 주세요.",
+  "profileTabMatches": "최근 경기",
+  "profileNoRecordYet": "아직 기록이 없어요",
+  "profileSeasonBadge": "시즌 {points}",
+  "@profileSeasonBadge": {"placeholders": {"points": {"type": "int"}}},
+  "profileSeasonRanked": "이번 시즌 랭킹전",
+  "profileSeasonPoints": "{points}점",
+  "@profileSeasonPoints": {"placeholders": {"points": {"type": "int"}}},
+  "profileRankedRecord": "랭킹전 전적",
+  "profileWinLoss": "{wins}승 {losses}패",
+  "@profileWinLoss": {"placeholders": {"wins": {"type": "int"}, "losses": {"type": "int"}}},
+  "profileBlockDesc": "채팅과 쪽지가 보이지 않아요",
+  "profileUnblockDesc": "채팅과 쪽지가 다시 보여요",
+  "profileReportDesc": "운영팀이 확인해요",
+  "profileChangePhoto": "사진 바꾸기",
+  "profileChangeTitle": "칭호 바꾸기",
+  "profileManner": "매너"
 }

@@ -6241,4 +6241,49 @@ class L10nDe extends L10n {
   @override
   String get recoveryFailed =>
       'Senden fehlgeschlagen. Bitte schreibe an die Adresse unten.';
+
+  @override
+  String get profileTabMatches => 'Letzte Spiele';
+
+  @override
+  String get profileNoRecordYet => 'Noch keine Spiele';
+
+  @override
+  String profileSeasonBadge(int points) {
+    return 'Saison $points';
+  }
+
+  @override
+  String get profileSeasonRanked => 'Rangliste diese Saison';
+
+  @override
+  String profileSeasonPoints(int points) {
+    return '$points Pkt.';
+  }
+
+  @override
+  String get profileRankedRecord => 'Ranglisten-Bilanz';
+
+  @override
+  String profileWinLoss(int wins, int losses) {
+    return '${wins}S ${losses}N';
+  }
+
+  @override
+  String get profileBlockDesc => 'Blendet Chat und Nachrichten aus';
+
+  @override
+  String get profileUnblockDesc => 'Zeigt Chat und Nachrichten wieder an';
+
+  @override
+  String get profileReportDesc => 'Unser Team prüft die Meldung';
+
+  @override
+  String get profileChangePhoto => 'Foto ändern';
+
+  @override
+  String get profileChangeTitle => 'Titel ändern';
+
+  @override
+  String get profileManner => 'Manieren';
 }

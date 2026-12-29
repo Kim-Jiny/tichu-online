@@ -2366,5 +2366,21 @@
   "recoverySend": "Senden",
   "recoverySent": "Angekommen. Wir antworten per E-Mail.",
   "recoveryFillAll": "Bitte Benutzername, Spitzname und gültige E-Mail eingeben",
-  "recoveryFailed": "Senden fehlgeschlagen. Bitte schreibe an die Adresse unten."
+  "recoveryFailed": "Senden fehlgeschlagen. Bitte schreibe an die Adresse unten.",
+  "profileTabMatches": "Letzte Spiele",
+  "profileNoRecordYet": "Noch keine Spiele",
+  "profileSeasonBadge": "Saison {points}",
+  "@profileSeasonBadge": {"placeholders": {"points": {"type": "int"}}},
+  "profileSeasonRanked": "Rangliste diese Saison",
+  "profileSeasonPoints": "{points} Pkt.",
+  "@profileSeasonPoints": {"placeholders": {"points": {"type": "int"}}},
+  "profileRankedRecord": "Ranglisten-Bilanz",
+  "profileWinLoss": "{wins}S {losses}N",
+  "@profileWinLoss": {"placeholders": {"wins": {"type": "int"}, "losses": {"type": "int"}}},
+  "profileBlockDesc": "Blendet Chat und Nachrichten aus",
+  "profileUnblockDesc": "Zeigt Chat und Nachrichten wieder an",
+  "profileReportDesc": "Unser Team prüft die Meldung",
+  "profileChangePhoto": "Foto ändern",
+  "profileChangeTitle": "Titel ändern",
+  "profileManner": "Manieren"
 }

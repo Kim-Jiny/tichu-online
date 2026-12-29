@@ -4210,7 +4210,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
       initialGame: 'skull_king',
       subtitle: L10n.of(context).skGamePlayerProfile,
       isBot: isBot,
-      maxHeight: 400,
       dismissWhen: (g) =>
           g.skGameState == null || g.skGameState!.phase == 'game_end',
     );

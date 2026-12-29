@@ -35,14 +35,19 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import '../widgets/store_link.dart';
 
 class ShopScreen extends StatefulWidget {
-  const ShopScreen({super.key});
+  const ShopScreen({super.key, this.openTitles = false});
+
+  /// Open on the inventory's title tab, for "change title" on a profile.
+  final bool openTitles;
 
   @override
   State<ShopScreen> createState() => _ShopScreenState();
 }
 
 class _ShopScreenState extends State<ShopScreen> {
-  final _inventoryTabController = ValueNotifier<int>(0);
+  late final _inventoryTabController = ValueNotifier<int>(
+    widget.openTitles ? 1 : 0,
+  );
   // 테마 탭 미리보기에 올려 둔 테마.
   String? _previewTheme;
   // Item keys with an in-flight use/equip action, to disable the button and
@@ -378,6 +383,7 @@ class _ShopScreenState extends State<ShopScreen> {
       data: cartoonTheme(Theme.of(context)),
       child: DefaultTabController(
         length: 2,
+        initialIndex: widget.openTitles ? 1 : 0,
         child: MediaQuery(
           data: MediaQuery.of(
             context,

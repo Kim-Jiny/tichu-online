@@ -10850,6 +10850,84 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Could not send it. Please email the address below.'**
   String get recoveryFailed;
+
+  /// No description provided for @profileTabMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent games'**
+  String get profileTabMatches;
+
+  /// No description provided for @profileNoRecordYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No games yet'**
+  String get profileNoRecordYet;
+
+  /// No description provided for @profileSeasonBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {points}'**
+  String profileSeasonBadge(int points);
+
+  /// No description provided for @profileSeasonRanked.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked this season'**
+  String get profileSeasonRanked;
+
+  /// No description provided for @profileSeasonPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts'**
+  String profileSeasonPoints(int points);
+
+  /// No description provided for @profileRankedRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranked record'**
+  String get profileRankedRecord;
+
+  /// No description provided for @profileWinLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'{wins}W {losses}L'**
+  String profileWinLoss(int wins, int losses);
+
+  /// No description provided for @profileBlockDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides their chat and messages'**
+  String get profileBlockDesc;
+
+  /// No description provided for @profileUnblockDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows their chat and messages again'**
+  String get profileUnblockDesc;
+
+  /// No description provided for @profileReportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team will review it'**
+  String get profileReportDesc;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profileChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change title'**
+  String get profileChangeTitle;
+
+  /// No description provided for @profileManner.
+  ///
+  /// In en, this message translates to:
+  /// **'Manner'**
+  String get profileManner;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

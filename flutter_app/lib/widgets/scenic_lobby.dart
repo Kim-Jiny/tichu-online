@@ -1,3 +1,4 @@
+import '../services/app_assets_service.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
@@ -51,7 +52,7 @@ class ScenicBackdrop extends StatelessWidget {
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => provider is AssetImage
           ? const SizedBox.shrink()
-          : picture(const AssetImage('assets/background.webp')),
+          : picture(AppAssetsService.bundledBackground()),
     );
     return SizedBox(
       height: height,

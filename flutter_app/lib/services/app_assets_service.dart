@@ -24,10 +24,20 @@ class AppAssetsService extends ChangeNotifier {
 
   static const background = 'background';
   static const splash = 'splash';
-  static const _bundled = {
-    background: AssetImage('assets/background.webp'),
-    splash: AssetImage('assets/splash.webp'),
-  };
+  static const _bundledSplash = AssetImage('assets/splash.webp');
+
+  /// The background the app ships for the time of year, by the phone's own
+  /// month. Anything the operator has uploaded wins over it.
+  static AssetImage bundledBackground([DateTime? now]) {
+    final season = switch ((now ?? DateTime.now()).month) {
+      3 || 4 || 5 => 'spring',
+      6 || 7 || 8 => 'summer',
+      9 || 10 || 11 => 'autumn',
+      _ => 'winter',
+    };
+    return AssetImage('assets/backgrounds/$season.webp');
+  }
+
   static const _maxBytes = 8 * 1024 * 1024;
 
   final http.Client _client;
@@ -41,7 +51,9 @@ class AppAssetsService extends ChangeNotifier {
 
   ImageProvider _image(String kind) {
     final source = _current[kind];
-    if (source == null) return _bundled[kind]!;
+    if (source == null) {
+      return kind == background ? bundledBackground() : _bundledSplash;
+    }
     return kIsWeb ? NetworkImage(source) : FileImage(File(source));
   }
 

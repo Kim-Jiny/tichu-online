@@ -100,4 +100,27 @@ void main() {
     expect(s.backgroundImage, isA<AssetImage>());
     expect(downloads, 0);
   });
+
+  test('앱에 든 배경은 달에 따라 바뀐다', () {
+    String at(int month) =>
+        AppAssetsService.bundledBackground(DateTime(2027, month, 15)).assetName;
+    expect(
+      [for (var m = 1; m <= 12; m++) at(m).split('/').last.split('.').first],
+      [
+        'winter', 'winter', 'spring', 'spring', 'spring', 'summer', //
+        'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter',
+      ],
+    );
+  });
+
+  test('운영자가 올린 배경이 계절 그림보다 우선한다', () async {
+    final s = service();
+    expect(s.backgroundImage, AppAssetsService.bundledBackground());
+    manifest = {'background': entry('background', 'aa'), 'splash': null};
+    await s.sync('http://x');
+    expect(s.backgroundImage, isNot(isA<AssetImage>()));
+    manifest = {'background': null, 'splash': null};
+    await s.sync('http://x');
+    expect(s.backgroundImage, AppAssetsService.bundledBackground());
+  });
 }

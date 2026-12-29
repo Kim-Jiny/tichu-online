@@ -16,7 +16,7 @@ class ScenicArtPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bundled = AssetImage('assets/background.webp');
+    final bundled = AppAssetsService.bundledBackground();
     final image =
         context.watch<AppAssetsService?>()?.backgroundImage ?? bundled;
     final short = MediaQuery.sizeOf(context).height < 640;
@@ -33,7 +33,7 @@ class ScenicArtPage extends StatelessWidget {
               gaplessPlayback: true,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) =>
-                  const Image(image: bundled, fit: BoxFit.cover),
+                  Image(image: bundled, fit: BoxFit.cover),
             ),
             SafeArea(
               child: LayoutBuilder(

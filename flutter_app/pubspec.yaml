@@ -147,7 +147,7 @@ flutter:
     - assets/dragon_head.webp
     - assets/dragon_full.webp
     - assets/splash.webp
-    - assets/background.webp
+    - assets/backgrounds/
     - assets/spinner.webp
     - assets/spinner_still.webp
     - assets/app_icons/

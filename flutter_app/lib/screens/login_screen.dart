@@ -464,7 +464,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   /// 운영자가 올린 배경 그림(없으면 앱에 든 것)과 글자를 위한 옅은 그늘.
   Widget _buildArt() {
-    const bundled = AssetImage('assets/background.webp');
+    final bundled = AppAssetsService.bundledBackground();
     final image =
         context.watch<AppAssetsService?>()?.backgroundImage ?? bundled;
     return Stack(
@@ -477,7 +477,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gaplessPlayback: true,
           excludeFromSemantics: true,
           errorBuilder: (_, _, _) =>
-              const Image(image: bundled, fit: BoxFit.cover),
+              Image(image: bundled, fit: BoxFit.cover),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(

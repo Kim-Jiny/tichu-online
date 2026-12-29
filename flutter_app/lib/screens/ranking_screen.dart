@@ -9,7 +9,9 @@ import '../services/game_service.dart';
 import '../services/ad_service.dart';
 import '../theme/cartoon.dart';
 import '../utils/banner_ink.dart';
-import '../widgets/game_type_icon.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/host_crown.dart';
 import '../widgets/player_profile_dialog.dart';
 import '../widgets/profile_avatar.dart';
@@ -67,56 +69,77 @@ class _RankingScreenState extends State<RankingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        // On the web the engine has already shrunk its canvas to the visual
-        // viewport by the time the keyboard is up, so letting the Scaffold
-        // subtract viewInsets on top of that takes the keyboard height off
-        // twice and leaves an empty band above the keyboard. Native keeps the
-        // default, where the inset is the only thing doing the resizing.
-        resizeToAvoidBottomInset: kIsWeb ? false : null,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
+    final l10n = L10n.of(context);
+    final game = context.watch<GameService>();
+    final rows = game.rankings;
+    final showPodium =
+        !game.rankingsLoading && game.rankingsError == null && rows.isNotEmpty;
+    final size = MediaQuery.sizeOf(context);
+    final seasons = game.seasons;
+    if (seasons.isNotEmpty) {
+      _selectedSeasonId ??=
+          seasons.firstWhere(
+                (s) => s['status'] == 'active',
+                orElse: () => seasons.first,
+              )['id']
+              as int;
+    }
+    // A landscape phone has no room above the list, so the podium scrolls
+    // with it there.
+    final pinPodium = size.height >= 500;
+    return ScenicPage(
+      title: l10n.rankingTitle,
+      // On the web the engine has already shrunk its canvas to the visual
+      // viewport by the time the keyboard is up, so letting the Scaffold
+      // subtract viewInsets on top of that takes the keyboard height off
+      // twice and leaves an empty band above the keyboard. Native keeps the
+      // default, where the inset is the only thing doing the resizing.
+      resizeToAvoidBottomInset: kIsWeb ? false : null,
+      trailing: [
+        if (seasons.isNotEmpty) _buildSeasonSelector(game),
+        ScenicRoundButton(
+          icon: Icons.refresh_rounded,
+          label: l10n.noticeRetry,
+          onTap: _refreshRankings,
+        ),
+      ],
+      hero: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildGameTypeToggle(game),
+          if (showPodium && pinPodium)
+            _buildPodium(rows.take(3).toList(), compact: size.height < 720)
+          else
+            SizedBox(height: pinPodium ? 14 : 8),
+        ],
+      ),
+      // 내 순위는 목록 맨 위 카드로 스크롤과 함께 사라지던 것을 아래에
+      // 붙박이로 — 어디를 보고 있든 내가 몇 등인지 보인다.
+      bottom: ColoredBox(
+        color: game.myRankData != null
+            ? scenicDock
+            : scenicPanelColors(game).last,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (game.myRankData != null) _buildMyRankBar(game),
+            if (_bannerAd != null && _bannerAdLoaded)
+              SizedBox(
+                height: _bannerAd!.size.height.toDouble(),
+                width: _bannerAd!.size.width.toDouble(),
+                child: AdWidget(
+                  ad: _bannerAd!,
+                  key: ValueKey(_bannerAd!.hashCode),
+                ),
+              ),
+            SizedBox(
+              width: double.infinity,
+              height: MediaQuery.viewPaddingOf(context).bottom,
             ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Consumer<GameService>(
-              builder: (context, game, _) {
-                return Column(
-                  children: [
-                    _buildTopBar(context),
-                    _buildGameTypeToggle(game),
-                    const SizedBox(height: 10),
-                    _buildSeasonSelector(game),
-                    const SizedBox(height: 8),
-                    Expanded(child: _buildBody(game)),
-                    // 내 순위는 목록 맨 위 카드로 스크롤과 함께 사라지던 것을 아래에
-                    // 붙박이로 — 어디를 보고 있든 내가 몇 등인지 보인다.
-                    if (game.myRankData != null) _buildMyRankBar(game),
-                    if (_bannerAd != null && _bannerAdLoaded)
-                      SizedBox(
-                        height: _bannerAd!.size.height.toDouble(),
-                        width: _bannerAd!.size.width.toDouble(),
-                        child: AdWidget(
-                          ad: _bannerAd!,
-                          key: ValueKey(_bannerAd!.hashCode),
-                        ),
-                      ),
-                    SizedBox(height: MediaQuery.viewPaddingOf(context).bottom),
-                  ],
-                );
-              },
-            ),
-          ),
+          ],
         ),
       ),
+      child: _buildBody(game, podiumInList: !pinPodium),
     );
   }
 
@@ -134,211 +157,114 @@ class _RankingScreenState extends State<RankingScreen> {
           for (final (i, (key, label)) in tabs.indexed) ...[
             if (i > 0) const SizedBox(width: 6),
             Expanded(
-              child: CartoonPressable(
-                onTap: () {
-                  setState(() {
-                    _rankingGameType = key;
-                    _selectedSeasonId = null;
-                  });
-                  if (key == 'skull_king') {
-                    game.requestSKRankings();
-                  } else if (key == 'mighty') {
-                    game.requestMightyRankings();
-                  } else {
-                    game.requestRankings();
-                  }
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  margin: const EdgeInsets.only(bottom: 4),
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  decoration: BoxDecoration(
-                    color: _rankingGameType == key
-                        ? gameTypeColor(key)
-                        : Cartoon.paper,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Cartoon.ink, width: 2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Cartoon.ink,
-                        offset: Offset(0, _rankingGameType == key ? 4 : 2),
+              child: Semantics(
+                button: true,
+                selected: _rankingGameType == key,
+                child: CartoonPressable(
+                  onTap: () {
+                    setState(() {
+                      _rankingGameType = key;
+                      _selectedSeasonId = null;
+                    });
+                    if (key == 'skull_king') {
+                      game.requestSKRankings();
+                    } else if (key == 'mighty') {
+                      game.requestMightyRankings();
+                    } else {
+                      game.requestRankings();
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    height: 36,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: _rankingGameType == key ? scenicGold : scenicGlass,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: _rankingGameType == key
+                            ? scenicGold
+                            : scenicGlassEdge,
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedScale(
-                        scale: _rankingGameType == key ? 1.15 : 1.0,
-                        duration: const Duration(milliseconds: 380),
-                        curve: Curves.elasticOut,
-                        child: gameTypeSymbol(key, size: 30),
+                    ),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Cartoon.text(
+                        size: TypeScale.body,
+                        color: _rankingGameType == key
+                            ? const Color(0xFF3A2410)
+                            : scenicHudInk,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(
-                          size: TypeScale.body,
-                          color: _rankingGameType == key
-                              ? Colors.white
-                              : Cartoon.ink,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _buildTopBar(BuildContext context) {
-    return CartoonEntrance(
-      from: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Row(
-          children: [
-            CartoonPressable(
-              scale: 0.88,
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Cartoon.paper,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
-                ),
-                child: Icon(Icons.arrow_back_rounded, color: Cartoon.ink),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Cartoon.outlinedText(
-                L10n.of(context).rankingTitle,
-                size: TypeScale.display,
-                maxLines: 1,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
 
   Widget _buildSeasonSelector(GameService game) {
     final seasons = game.seasons;
-    if (seasons.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final active = seasons.firstWhere(
-      (s) => s['status'] == 'active',
-      orElse: () => seasons.first,
-    );
-    _selectedSeasonId ??= active['id'] as int;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 3),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-              decoration: BoxDecoration(
-                color: Cartoon.paper,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Cartoon.ink, width: 1.6),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.calendar_month_rounded,
-                    size: 20,
-                    color: Cartoon.ink,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<int>(
-                        value: _selectedSeasonId,
-                        isExpanded: true,
-                        dropdownColor: Cartoon.paper,
-                        borderRadius: BorderRadius.circular(16),
-                        icon: Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Cartoon.ink,
-                        ),
-                        style: Cartoon.userText(size: TypeScale.bodyLarge),
-                        items: seasons.map((s) {
-                          final name = s['name']?.toString() ?? '';
-                          final id = s['id'] as int;
-                          return DropdownMenuItem(
-                            value: id,
-                            child: Text(name, overflow: TextOverflow.ellipsis),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value == null) return;
-                          setState(() => _selectedSeasonId = value);
-                          final isActive =
-                              seasons.firstWhere(
-                                (s) => s['id'] == value,
-                              )['status'] ==
-                              'active';
-                          if (_rankingGameType == 'skull_king') {
-                            if (isActive) {
-                              game.requestSKRankings();
-                            } else {
-                              game.requestSKRankingsForSeason(value);
-                            }
-                          } else if (_rankingGameType == 'mighty') {
-                            if (isActive) {
-                              game.requestMightyRankings();
-                            } else {
-                              game.requestMightyRankingsForSeason(value);
-                            }
-                          } else {
-                            if (isActive) {
-                              game.requestRankings();
-                            } else {
-                              game.requestRankingsForSeason(value);
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return Container(
+      height: 44,
+      constraints: const BoxConstraints(maxWidth: 170),
+      padding: const EdgeInsets.only(left: 14, right: 8),
+      decoration: BoxDecoration(
+        color: scenicGlass,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: scenicGlassEdge),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: _selectedSeasonId,
+          dropdownColor: scenicDock,
+          borderRadius: BorderRadius.circular(16),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: scenicHudInk,
           ),
-          const SizedBox(width: 8),
-          // 새로고침은 시즌 선택 옆 — 이 목록을 새로고침한다는 게 보이는 자리.
-          CartoonPressable(
-            scale: 0.88,
-            onTap: _refreshRankings,
-            child: Container(
-              width: 44,
-              height: 42,
-              margin: const EdgeInsets.only(bottom: 3),
-              decoration: BoxDecoration(
-                color: Cartoon.paper,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Cartoon.ink, width: 1.6),
-              ),
-              child: Icon(Icons.refresh_rounded, color: Cartoon.ink),
-            ),
+          style: Cartoon.userText(
+            size: TypeScale.body,
+            weight: FontWeight.w800,
+            color: scenicHudInk,
           ),
-        ],
+          selectedItemBuilder: (_) => [
+            for (final s in seasons)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 110),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 1,
+                  child: Text(
+                    s['name']?.toString() ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+          ],
+          items: [
+            for (final s in seasons)
+              DropdownMenuItem(
+                value: s['id'] as int,
+                child: Text(
+                  s['name']?.toString() ?? '',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            setState(() => _selectedSeasonId = value);
+            _refreshRankings();
+          },
+        ),
       ),
     );
   }
@@ -380,17 +306,17 @@ class _RankingScreenState extends State<RankingScreen> {
     );
   }
 
-  Widget _buildBody(GameService game) {
+  Widget _buildBody(GameService game, {required bool podiumInList}) {
     return RefreshIndicator(
       onRefresh: () async {
         _refreshRankings();
         await Future.delayed(const Duration(milliseconds: 500));
       },
-      child: _buildRankingContent(game),
+      child: _buildRankingContent(game, podiumInList: podiumInList),
     );
   }
 
-  Widget _buildRankingContent(GameService game) {
+  Widget _buildRankingContent(GameService game, {required bool podiumInList}) {
     final l10n = L10n.of(context);
     if (game.rankingsLoading) {
       return _fillScrollable(
@@ -453,49 +379,36 @@ class _RankingScreenState extends State<RankingScreen> {
         : const <Map<String, dynamic>>[];
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 20),
       children: [
-        _buildPodium(rows.take(3).toList()),
-        if (rest.isNotEmpty) ...[
-          const SizedBox(height: 14),
+        if (podiumInList) ...[
           Container(
-            decoration: Cartoon.panelDecoration(radius: 20, shadowOffset: 2.5),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, row) in rest.indexed) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1.5,
-                      color: Cartoon.ink.withValues(alpha: 0.1),
-                    ),
-                  _buildRankItem(i + 4, row),
-                ],
-              ],
+            padding: const EdgeInsets.only(top: 8),
+            decoration: BoxDecoration(
+              color: scenicDock,
+              borderRadius: BorderRadius.circular(18),
             ),
+            child: _buildPodium(rows.take(3).toList(), compact: true),
           ),
+          const SizedBox(height: 10),
+        ],
+        for (final (i, row) in rest.indexed) ...[
+          _buildRankItem(i + 4, row),
+          const SizedBox(height: 8),
         ],
       ],
     );
   }
 
   /// 1·2·3등 시상대: 가운데가 1등(왕관), 양옆이 2·3등. 막대 높이가 순위를 말한다.
-  Widget _buildPodium(List<Map<String, dynamic>> top) {
+  Widget _buildPodium(List<Map<String, dynamic>> top, {required bool compact}) {
     final order = <int>[1, 0, 2]; // 화면 왼쪽부터 2등, 1등, 3등
-    final heights = {0: 92.0, 1: 66.0, 2: 48.0};
-    final colors = {
-      0: const Color(0xFFFFD54F),
-      1: const Color(0xFFCFD8DC),
-      2: const Color(0xFFD9A07A),
-    };
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
-      decoration: Cartoon.panelDecoration(
-        color: Cartoon.surface(const Color(0xFFFFF6DD)),
-        radius: 22,
-        shadowOffset: 2.5,
-      ),
+    final heights = compact
+        ? {0: 58.0, 1: 46.0, 2: 40.0}
+        : {0: 88.0, 1: 66.0, 2: 52.0};
+    const rings = {0: scenicGold, 1: Color(0xFFDFE7F2), 2: Color(0xFFE0A877)};
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -506,7 +419,10 @@ class _RankingScreenState extends State<RankingScreen> {
                       rank: idx + 1,
                       row: top[idx],
                       height: heights[idx]!,
-                      color: colors[idx]!,
+                      ring: rings[idx]!,
+                      avatar: idx == 0
+                          ? (compact ? 56 : 74)
+                          : (compact ? 44 : 58),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -530,7 +446,8 @@ class _RankingScreenState extends State<RankingScreen> {
     required int rank,
     required Map<String, dynamic> row,
     required double height,
-    required Color color,
+    required Color ring,
+    required double avatar,
   }) {
     final nickname = row['nickname']?.toString() ?? '';
     final rating = row['rating'] ?? 0;
@@ -555,20 +472,25 @@ class _RankingScreenState extends State<RankingScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (rank == 1)
-              CartoonFloat(amplitude: 3, child: const HostCrown(size: 38))
-            else
-              const SizedBox(height: 34),
+              CartoonFloat(amplitude: 3, child: const HostCrown(size: 30)),
             Container(
+              padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Cartoon.ink, width: 2),
+                borderRadius: BorderRadius.circular(avatar * 0.34),
+                color: ring,
                 boxShadow: [
-                  BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
+                  BoxShadow(
+                    color: rank == 1
+                        ? const Color(0xB3FFB42E)
+                        : const Color(0x66000000),
+                    blurRadius: rank == 1 ? 24 : 12,
+                    offset: Offset(0, rank == 1 ? 0 : 5),
+                  ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(17),
-                child: _rankAvatar(game, row, rank == 1 ? 62 : 52),
+                borderRadius: BorderRadius.circular(avatar * 0.3),
+                child: _rankAvatar(game, row, avatar),
               ),
             ),
             const SizedBox(height: 6),
@@ -580,23 +502,54 @@ class _RankingScreenState extends State<RankingScreen> {
               style: Cartoon.userText(
                 size: TypeScale.body,
                 weight: FontWeight.w900,
-              ),
+                color: scenicHudInk,
+              ).copyWith(shadows: scenicTextShadows),
             ),
-            Text('$rating', style: Cartoon.text(size: TypeScale.title)),
             const SizedBox(height: 4),
             Container(
               height: height,
+              width: double.infinity,
               margin: const EdgeInsets.symmetric(horizontal: 4),
-              alignment: Alignment.topCenter,
-              padding: const EdgeInsets.only(top: 6),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
+              clipBehavior: Clip.antiAlias,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF8C5433), Color(0xFF5D3320)],
                 ),
-                border: Border.all(color: Cartoon.ink, width: 2),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+                border: Border(
+                  top: BorderSide(color: Color(0xFFE3A857), width: 3),
+                ),
               ),
-              child: Cartoon.outlinedText('$rank', size: TypeScale.display),
+              // Scales down rather than overflowing the shorter steps.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$rank',
+                        style: Cartoon.text(
+                          size: TypeScale.headline,
+                          color: const Color(0xFFFFE29A),
+                          height: 1.1,
+                        ),
+                      ),
+                      Text(
+                        '$rating',
+                        style: Cartoon.text(
+                          size: TypeScale.caption,
+                          color: scenicHudInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -627,32 +580,23 @@ class _RankingScreenState extends State<RankingScreen> {
                 initialGame: _rankingGameType,
               ),
         child: Container(
-          margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-          padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
-          decoration: Cartoon.panelDecoration(
-            color: Cartoon.surface(const Color(0xFFE9E1FF)),
-            radius: 20,
-            shadowOffset: 2.5,
+          padding: const EdgeInsets.fromLTRB(18, 12, 20, 12),
+          decoration: const BoxDecoration(
+            color: scenicDock,
+            border: Border(top: BorderSide(color: scenicGold, width: 2)),
           ),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Cartoon.onSurface(const Color(0xFF7E57C2)),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                ),
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: Center(
+                  child: FittedBox(
                     child: Text(
                       '$rank',
                       style: Cartoon.text(
-                        size: TypeScale.title,
-                        color: Cartoon.inkOn(Cartoon.ink),
+                        size: TypeScale.headline,
+                        color: scenicGold,
                       ),
                     ),
                   ),
@@ -673,6 +617,7 @@ class _RankingScreenState extends State<RankingScreen> {
                             style: Cartoon.userText(
                               size: TypeScale.bodyLarge,
                               weight: FontWeight.w900,
+                              color: scenicHudInk,
                             ),
                           ),
                         ),
@@ -683,15 +628,14 @@ class _RankingScreenState extends State<RankingScreen> {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: Cartoon.onSurface(const Color(0xFF7E57C2)),
+                            color: scenicGold,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Cartoon.ink, width: 1.4),
                           ),
                           child: Text(
                             'ME',
                             style: TextStyle(
                               fontSize: TypeScale.caption,
-                              color: Cartoon.inkOn(Cartoon.ink),
+                              color: const Color(0xFF3A2410),
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -706,7 +650,7 @@ class _RankingScreenState extends State<RankingScreen> {
                       style: Cartoon.userText(
                         size: TypeScale.caption,
                         weight: FontWeight.w600,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
+                        color: scenicDockInk.withValues(alpha: 0.75),
                       ),
                     ),
                   ],
@@ -720,12 +664,15 @@ class _RankingScreenState extends State<RankingScreen> {
                     style: Cartoon.userText(
                       size: TypeScale.caption,
                       weight: FontWeight.w600,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+                      color: scenicDockInk.withValues(alpha: 0.75),
                     ),
                   ),
                   Text(
                     '$rating',
-                    style: Cartoon.text(size: TypeScale.headline),
+                    style: Cartoon.text(
+                      size: TypeScale.headline,
+                      color: const Color(0xFFFFE29A),
+                    ),
                   ),
                 ],
               ),
@@ -736,7 +683,7 @@ class _RankingScreenState extends State<RankingScreen> {
     );
   }
 
-  /// 4등부터의 한 줄. 상자가 아니라 패널 안 구분선 목록의 한 칸이다.
+  /// 4등부터의 한 줄.
   Widget _buildRankItem(int rank, Map<String, dynamic> row) {
     final nickname = row['nickname']?.toString() ?? '';
     final rating = row['rating'] ?? 0;
@@ -766,7 +713,7 @@ class _RankingScreenState extends State<RankingScreen> {
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
         // 장착한 배너는 그 줄의 배경으로 — 내가 산 걸 남이 알아본다.
-        decoration: BoxDecoration(gradient: bannerGradient),
+        decoration: scenicCard().copyWith(gradient: bannerGradient),
         child: Row(
           children: [
             SizedBox(

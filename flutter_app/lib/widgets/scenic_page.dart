@@ -178,7 +178,10 @@ class ScenicHeader extends StatelessWidget {
     required this.title,
     required this.onBack,
     this.trailing = const [],
+    this.backIcon = Icons.arrow_back_rounded,
   });
+
+  final IconData backIcon;
 
   final String title;
   final VoidCallback onBack;
@@ -191,7 +194,7 @@ class ScenicHeader extends StatelessWidget {
       child: Row(
         children: [
           ScenicRoundButton(
-            icon: Icons.arrow_back_rounded,
+            icon: backIcon,
             onTap: onBack,
             label: MaterialLocalizations.of(context).backButtonTooltip,
           ),

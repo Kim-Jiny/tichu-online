@@ -1300,21 +1300,6 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     );
   }
 
-  /// The colour the game being spectated wears in the lobby and on its own
-  /// board.
-  Color _spectatorAccentColor(String? gameType) {
-    switch (gameType) {
-      case 'love_letter':
-        return Cartoon.onSurface(const Color(0xFFE91E63));
-      case 'mighty':
-        return Cartoon.onSurface(const Color(0xFF1565C0));
-      case 'skull_king':
-        return Cartoon.onSurface(const Color(0xFF21455F));
-      default:
-        return const Color(0xFF64B5F6);
-    }
-  }
-
   Widget _buildChatPanel(GameService game) {
     if (game.chatMessages.length != _lastChatMessageCount) {
       _lastChatMessageCount = game.chatMessages.length;
@@ -1325,10 +1310,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     }
     // One spectator screen serves all four games, so its chat has to take the
     // colour of the game being watched instead of Tichu's blue.
-    final accent = _spectatorAccentColor(game.currentGameType);
     return DraggableChatPanel(
-      accentColor: accent,
-      sendIconColor: accent,
       title: L10n.of(context).spectatorChat,
       hintText: L10n.of(context).spectatorMessageHint,
       controller: _chatController,
@@ -1358,9 +1340,6 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
       message: message,
       isMe: isMe,
       game: context.read<GameService>(),
-      mineColor: _spectatorAccentColor(
-        context.read<GameService>().currentGameType,
-      ),
       onTap: sender.isEmpty
           ? null
           : () => _showPlayerProfileDialog(sender, context.read<GameService>()),

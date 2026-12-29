@@ -2,20 +2,20 @@ import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
+import 'scenic_lobby.dart';
+import 'scenic_table.dart';
 
 /// The two halves every chat panel has in common: the reversed message list
 /// and the composer under it.
 ///
-/// Split out when the waiting room gained a docked chat. The docked and the
-/// floating panel differ only in their shell — one sits in the layout, the
-/// other drags and fades — and keeping two copies of the list and the input
+/// The floating panel of the game screens and the waiting room's expanding
+/// one differ only in their shell — and keeping two copies of the list and the input
 /// row is how the per-screen chat wrappers already drifted apart.
 class ChatPanelBody extends StatefulWidget {
   final ScrollController scrollController;
   final TextEditingController controller;
   final String hintText;
   final VoidCallback onSend;
-  final Color sendIconColor;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
 
@@ -38,7 +38,6 @@ class ChatPanelBody extends StatefulWidget {
     required this.controller,
     required this.hintText,
     required this.onSend,
-    required this.sendIconColor,
     required this.itemCount,
     required this.itemBuilder,
     required this.onTapMessages,
@@ -92,10 +91,7 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           decoration: BoxDecoration(
             border: Border(
-              top: BorderSide(
-                color: Cartoon.ink.withValues(alpha: 0.15),
-                width: 1.5,
-              ),
+              top: BorderSide(color: scenicGlassEdge.withValues(alpha: 0.25)),
             ),
           ),
           child: Row(
@@ -108,23 +104,23 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
                     hintText: widget.hintText,
                     isDense: true,
                     filled: true,
-                    fillColor: Cartoon.paper,
+                    fillColor: const Color(0x1FFFF4DF),
                     hintStyle: TextStyle(
-                      color: Cartoon.ink.withValues(alpha: 0.4),
+                      color: scenicHudInk.withValues(alpha: 0.7),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: Cartoon.hairline),
+                      borderSide: const BorderSide(color: scenicGlassEdge),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: Cartoon.hairline),
+                      borderSide: const BorderSide(color: scenicGlassEdge),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
                       borderSide: const BorderSide(
-                        color: Cartoon.orange,
-                        width: 2.6,
+                        color: scenicGold,
+                        width: 1.6,
                       ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -135,7 +131,9 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
                   style: Cartoon.userText(
                     size: TypeScale.body,
                     weight: FontWeight.w500,
+                    color: scenicHudInk,
                   ),
+                  cursorColor: scenicGold,
                   onSubmitted: (_) => _sendKeepingFocus(),
                 ),
               ),
@@ -154,15 +152,14 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
                   child: Container(
                     width: 42,
                     height: 42,
-                    decoration: BoxDecoration(
-                      color: widget.sendIconColor,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE8562A),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Cartoon.hairline),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.send_rounded,
                       size: 20,
-                      color: Cartoon.inkOn(Cartoon.ink),
+                      color: Colors.white,
                     ),
                   ),
                 ),

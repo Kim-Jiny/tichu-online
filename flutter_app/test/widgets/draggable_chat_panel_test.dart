@@ -22,8 +22,6 @@ Widget harness({
         body: Stack(
           children: [
             DraggableChatPanel(
-              accentColor: Colors.blue,
-              sendIconColor: Colors.blue,
               title: '채팅',
               hintText: '메시지 입력...',
               controller: TextEditingController(),

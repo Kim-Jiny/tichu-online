@@ -2458,11 +2458,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
     }
 
     return DraggableChatPanel(
-      accentColor: Cartoon.onSurface(const Color(0xFF21455F)),
-      // Skull King's own navy, not Tichu's blue — this panel sits on the SK
-      // board and the send icon was the one thing on it wearing another game's
-      // colour.
-      sendIconColor: Cartoon.onSurface(const Color(0xFF21455F)),
       title: L10n.of(context).skGameChat,
       hintText: L10n.of(context).skGameMessageHint,
       controller: _chatController,
@@ -2675,7 +2670,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
       onTap: sender.isEmpty
           ? null
           : () => _showPlayerProfileDialog(sender, game),
-      mineColor: Cartoon.onSurface(const Color(0xFF21455F)),
     );
   }
 

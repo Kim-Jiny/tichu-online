@@ -1424,12 +1424,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
       decoration: BoxDecoration(
-        color: Cartoon.cream,
         border: Border(
-          bottom: BorderSide(
-            color: Cartoon.ink.withValues(alpha: 0.25),
-            width: 1.6,
-          ),
+          bottom: BorderSide(color: scenicGlassEdge.withValues(alpha: 0.25)),
         ),
       ),
       child: Wrap(
@@ -1441,7 +1437,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               L10n.of(context).lobbySpectatorLabel,
               style: Cartoon.text(
                 size: TypeScale.caption,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHudInk.withValues(alpha: 0.75),
               ).copyWith(height: 1.35),
             ),
           ),
@@ -1454,7 +1450,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 '${shown[i]}${i < shown.length - 1 || hidden > 0 ? ', ' : ''}',
                 style: Cartoon.userText(
                   size: TypeScale.caption,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
+                  color: scenicHudInk.withValues(alpha: 0.75),
                   height: 1.35,
                 ),
               ),
@@ -1467,7 +1463,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 L10n.of(context).lobbySpectatorMore(hidden),
                 style: Cartoon.text(
                   size: TypeScale.caption,
-                  color: Cartoon.blue,
+                  color: scenicGold,
                 ).copyWith(height: 1.35),
               ),
             ),
@@ -1483,15 +1479,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       _scrollChatToBottom();
     }
     return DraggableChatPanel(
-      accentColor: Cartoon.onSurface(const Color(0xFF1565C0)),
-      sendIconColor: Cartoon.onSurface(const Color(0xFF1565C0)),
       title: L10n.of(context).mtChat,
       hintText: L10n.of(context).mtTypeMessage,
       controller: _chatController,
       scrollController: _chatScrollController,
       onSend: () => _sendChatMessage(game),
       onClose: () => setState(() => _chatOpen = false),
-      // 관전자 명단은 채팅창 상단에 붙인다 — 대기실 채팅창과 같은 곳
       // 이므로 관전 중 사용자도 여기서 누가 보고 있는지 한눈에 본다.
       banner: _buildSpectatorStrip(game),
       itemCount: game.chatMessages.length,
@@ -1526,7 +1519,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       message: message,
       isMe: isMe,
       game: game,
-      mineColor: Cartoon.onSurface(const Color(0xFF1565C0)),
       onTap: sender.isEmpty
           ? null
           : () => _showPlayerProfileDialog(

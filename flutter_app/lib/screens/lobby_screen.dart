@@ -33,7 +33,7 @@ import '../util/image_precache.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/bot_avatar.dart';
 import '../widgets/chat_bubble.dart';
-import '../widgets/draggable_chat_panel.dart';
+import '../widgets/chat_panel_body.dart';
 import '../widgets/seat_chat_bubble.dart';
 import '../widgets/waiting_room.dart';
 import '../widgets/player_profile_dialog.dart';
@@ -3396,10 +3396,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
     }
     return GestureDetector(
       onTap: () {
-        FocusScope.of(context).unfocus();
         // Tapping the room closes the drop menu, the way tapping outside a
-        // popup does.
-        if (_roomMoreOpen) setState(() => _roomMoreOpen = false);
+        // popup does, and folds the chat away once the keyboard is gone.
+        final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+        FocusScope.of(context).unfocus();
+        if (_roomMoreOpen || (_roomChatOpen && !typing)) {
+          setState(() {
+            _roomMoreOpen = false;
+            if (!typing) _roomChatOpen = false;
+          });
+        }
       },
       child: Stack(
         children: [
@@ -3410,7 +3416,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
               child: _buildRoomContent(game),
             ),
           ),
-          if (_roomChatOpen) _buildRoomChatPanel(game),
           if (_roomMoreOpen) _buildRoomMoreMenu(game, isKoreanUser),
         ],
       ),
@@ -3418,6 +3423,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   Widget _buildRoomContent(GameService game) {
+    // While typing into the chat, what sits below it gives up its room.
+    final typing =
+        _roomChatOpen && MediaQuery.viewInsetsOf(context).bottom > 0;
     return Column(
       children: [
         _buildRoomHeader(game),
@@ -3428,22 +3436,51 @@ class _LobbyScreenState extends State<LobbyScreen> {
         if (game.errorMessage != null) _buildErrorBanner(game.errorMessage!),
 
         _buildRoomBadges(game),
-        Expanded(child: _buildRoomTable(game)),
-        _buildRoomLegend(game),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-          child: _buildRoomChatStrip(game),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            12,
-            10,
-            12,
-            12 + MediaQuery.paddingOf(context).bottom,
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, area) => Stack(
+              children: [
+                Positioned.fill(
+                  child: Column(
+                    children: [
+                      Expanded(child: _buildRoomTable(game)),
+                      _buildRoomLegend(game),
+                      // The chat drawer lies over this gap.
+                      const SizedBox(height: WaitingChatDrawer.restHeight + 6),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 0,
+                  child: WaitingChatDrawer(
+                    open: _roomChatOpen,
+                    openHeight: math.max(
+                      180,
+                      math.min(440, area.maxHeight - 8),
+                    ),
+                    strip: _buildRoomChatStrip(game),
+                    panel: _buildRoomChatPanel(game),
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: _buildRoomActions(game),
         ),
-        if (_roomBannerAd != null && _roomBannerLoaded)
+        if (typing)
+          const SizedBox(height: 8)
+        else
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              12,
+              10,
+              12,
+              12 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: _buildRoomActions(game),
+          ),
+        if (!typing && _roomBannerAd != null && _roomBannerLoaded)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Center(
@@ -4440,23 +4477,31 @@ class _LobbyScreenState extends State<LobbyScreen> {
     );
   }
 
-  /// The same draggable panel the game screens use, so chat sits in the same
-  /// place and behaves the same way from the waiting room onwards.
+  /// The chat grown out of the strip at the foot of the room.
   Widget _buildRoomChatPanel(GameService game) {
-    _followNewChatMessages(game);
-    final accent = _gameAccentColor(game.currentGameType);
-    return DraggableChatPanel(
-      accentColor: accent,
-      sendIconColor: accent,
-      title: L10n.of(context).lobbyChat,
-      hintText: L10n.of(context).lobbyMessageHint,
-      controller: _chatController,
-      scrollController: _chatScrollController,
-      onSend: () => _sendRoomChatMessage(game),
-      onClose: () => setState(() => _roomChatOpen = false),
-      itemCount: game.chatMessages.length,
-      itemBuilder: (context, index) => _buildRoomChatItem(game, index),
-      banner: _buildSpectatorStrip(game),
+    if (_roomChatOpen) _followNewChatMessages(game);
+    final l10n = L10n.of(context);
+    return GestureDetector(
+      // Taps inside stay inside; only the room around it folds the chat.
+      behavior: HitTestBehavior.opaque,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: WaitingChatPanel(
+        title: l10n.lobbyChat,
+        onClose: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _roomChatOpen = false);
+        },
+        banner: _buildSpectatorStrip(game),
+        body: ChatPanelBody(
+          scrollController: _chatScrollController,
+          controller: _chatController,
+          hintText: l10n.lobbyMessageHint,
+          onSend: () => _sendRoomChatMessage(game),
+          itemCount: game.chatMessages.length,
+          itemBuilder: (context, index) => _buildRoomChatItem(game, index),
+          onTapMessages: () => FocusScope.of(context).unfocus(),
+        ),
+      ),
     );
   }
 
@@ -4488,12 +4533,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
       decoration: BoxDecoration(
-        color: Cartoon.cream,
         border: Border(
-          bottom: BorderSide(
-            color: Cartoon.ink.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
+          bottom: BorderSide(color: scenicGlassEdge.withValues(alpha: 0.25)),
         ),
       ),
       child: Wrap(
@@ -4507,7 +4548,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 fontSize: TypeScale.caption,
                 height: 1.35,
                 fontWeight: FontWeight.w800,
-                color: Cartoon.onSurface(const Color(0xFFA1887F)),
+                color: scenicHudInk.withValues(alpha: 0.75),
               ),
             ),
           ),
@@ -4523,7 +4564,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 style: TextStyle(
                   fontSize: TypeScale.caption,
                   height: 1.35,
-                  color: Cartoon.onSurface(const Color(0xFF8A7A72)),
+                  color: scenicHudInk,
                 ),
               ),
             ),
@@ -4537,7 +4578,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   fontSize: TypeScale.caption,
                   height: 1.35,
                   fontWeight: FontWeight.w700,
-                  color: Cartoon.onSurface(const Color(0xFF7E57C2)),
+                  color: scenicGold,
                 ),
               ),
             ),
@@ -4570,15 +4611,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
     return _buildChatMessage(sender, message, isMe, game);
   }
 
-  /// The colour that game wears everywhere else — the filter chip, the row
-  /// strip, the badge. The waiting-room chat was painted Tichu blue whatever
-  /// game the room was, so a Skull King room had a bright blue send button
-  /// sitting on its navy screen.
-  // The palette lives in game_type_icon.dart so the room-creation picker, this
-  // screen and the profile popup cannot drift to different colours for the
-  // same game — which is exactly what had happened.
-  Color _gameAccentColor(String? gameType) => gameTypeColor(gameType ?? '');
-
   Widget _buildChatMessage(
     String sender,
     String message,
@@ -4593,13 +4625,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
       onTap: sender.isEmpty ? null : () => _showUserProfileDialog(sender, game),
       bottomSpacing: 6,
       avatarRadius: 12,
-      avatarBackground: const Color(0xFFE0D8D4),
       senderFontSize: 10,
       messageFontSize: 13,
       bubbleRadius: 12,
-      mineColor: _gameAccentColor(game.currentGameType),
-      theirsColor: Colors.white,
-      theirsBorder: Border.all(color: const Color(0xFFE0D8D4)),
     );
   }
 

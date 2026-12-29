@@ -866,8 +866,6 @@ class _GameScreenState extends State<GameScreen> {
       _scrollChatToBottom();
     }
     return DraggableChatPanel(
-      accentColor: const Color(0xFF64B5F6),
-      sendIconColor: const Color(0xFF64B5F6),
       title: L10n.of(context).gameChat,
       hintText: L10n.of(context).gameMessageHint,
       controller: _chatController,

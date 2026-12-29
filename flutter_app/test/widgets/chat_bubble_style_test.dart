@@ -79,10 +79,10 @@ void main() {
   testWidgets('장착하지 않았거나 모르는 키면 기본 모양', (t) async {
     final game = _FakeGame({'모름': 'bubble_unknown_9'});
     await pumpLine(t, game, '평범이');
-    expect(bodyDecoration(t)!.color, Colors.white);
+    expect(bodyDecoration(t)!.color, ChatBubble.theirsColor);
     await pumpLine(t, game, '모름');
     await pumpLine(t, game, '평범이', isMe: true);
-    expect(bodyDecoration(t)!.color, const Color(0xFF64B5F6)); // 기본 내 말풍선 파랑
+    expect(bodyDecoration(t)!.color, ChatBubble.mineColor); // 기본 내 말풍선 금색
   });
 
   testWidgets('시스템 줄(보낸 사람 없음)에는 모양을 입히지 않는다', (t) async {

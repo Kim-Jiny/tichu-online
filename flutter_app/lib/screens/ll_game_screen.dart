@@ -3453,8 +3453,6 @@ class _LLGameScreenState extends State<LLGameScreen> {
     }
 
     return DraggableChatPanel(
-      accentColor: Cartoon.onSurface(const Color(0xFFE91E63)),
-      sendIconColor: Cartoon.onSurface(const Color(0xFFE91E63)),
       title: L10n.of(context).spectatorChat,
       hintText: L10n.of(context).spectatorMessageHint,
       controller: _chatController,
@@ -3484,9 +3482,6 @@ class _LLGameScreenState extends State<LLGameScreen> {
       message: message,
       isMe: isMe,
       game: _gameService!,
-      // Love Letter's pink, like the panel around it — the shared bubble
-      // defaults to Tichu blue.
-      mineColor: Cartoon.onSurface(const Color(0xFFE91E63)),
       onTap: sender.isEmpty
           ? null
           : () => _showPlayerProfileDialog(sender, _gameService!),

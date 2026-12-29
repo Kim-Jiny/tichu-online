@@ -19,7 +19,6 @@ Widget harness({
         controller: controller,
         hintText: '메시지 입력...',
         onSend: onSend,
-        sendIconColor: Colors.blue,
         itemCount: 0,
         itemBuilder: (_, _) => const SizedBox.shrink(),
         onTapMessages: () {},

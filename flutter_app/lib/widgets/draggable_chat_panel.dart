@@ -4,13 +4,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/cartoon.dart';
 import 'chat_panel_body.dart';
+import 'scenic_lobby.dart';
+import 'scenic_table.dart';
 
 /// A floating chat panel that the user can drag to reposition and resize,
 /// with its position/size persisted across app restarts via SharedPreferences.
 ///
 /// Shared by all game screens (Tichu / Love Letter / SK / spectator) so the
 /// drag/resize/keyboard behaviour stays consistent. Each screen supplies its
-/// own accent colour, strings and message-bubble builder.
+/// own strings and message-bubble builder.
 ///
 /// Keyboard: tapping anywhere outside the panel (or on the message list)
 /// dismisses the soft keyboard — fixing the "keyboard won't go down" issue on
@@ -18,8 +20,6 @@ import 'chat_panel_body.dart';
 ///
 /// Must be placed as a direct child of a [Stack] (it returns a [Positioned]).
 class DraggableChatPanel extends StatefulWidget {
-  final Color accentColor;
-  final Color sendIconColor;
   final String title;
   final String hintText;
   final TextEditingController controller;
@@ -35,19 +35,12 @@ class DraggableChatPanel extends StatefulWidget {
   /// message because it must not scroll away.
   final Widget? banner;
 
-  /// Put the chat back into the page layout. Supplied only where a docked
-  /// form exists (the waiting room); elsewhere the header has no pin button
-  /// because there would be nowhere to pin it to.
-  final VoidCallback? onDock;
-
   /// SharedPreferences namespace for persisted geometry. A single shared key
   /// keeps the chat in the same spot across every game screen.
   final String persistKey;
 
   const DraggableChatPanel({
     super.key,
-    required this.accentColor,
-    required this.sendIconColor,
     required this.title,
     required this.hintText,
     required this.controller,
@@ -57,7 +50,6 @@ class DraggableChatPanel extends StatefulWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.banner,
-    this.onDock,
     this.persistKey = 'chat',
   });
 
@@ -71,7 +63,7 @@ class DraggableChatPanel extends StatefulWidget {
 }
 
 /// Panel geometry as last left by the user.
-const double _defaultOpacity = 0.8;
+const double _defaultOpacity = 0.65;
 
 class _ChatGeometry {
   final double left;
@@ -138,10 +130,10 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
   double? _width;
   double? _height;
 
-  // Panel opacity (1.0 = opaque). Clamped to [_minOpacity, 1] so it can never
-  // become fully invisible/unreachable.
+  // How solid the glass behind the messages is. Only the background fades;
+  // the writing stays fully opaque so it can be read over the table.
   static const double _minOpacity = 0.3;
-  // 기본은 살짝 투명하게 — 열었을 때 뒤의 손패·판이 비쳐 보이게. 직접 바꾼 값은 저장돼 그대로 쓴다.
+  // 기본은 비치게 — 열었을 때 뒤의 손패·판이 보이게. 직접 바꾼 값은 저장돼 그대로 쓴다.
   double _opacity = _defaultOpacity;
   bool _showOpacitySlider = false;
 
@@ -323,14 +315,14 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
   Widget _buildPanel(double width, double height, double maxW, double maxH) {
     return Stack(
       children: [
-        Opacity(
-          opacity: _opacity,
+        // Material so the text field has one without the Scaffold's colours.
+        Material(
+          type: MaterialType.transparency,
           child: Container(
             decoration: BoxDecoration(
-              color: Cartoon.paper,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Cartoon.hairline),
-              boxShadow: Cartoon.softShadow,
+              color: const Color(0xFF201630).withValues(alpha: _opacity),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: scenicGlassEdge),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -344,7 +336,6 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
                     controller: widget.controller,
                     hintText: widget.hintText,
                     onSend: widget.onSend,
-                    sendIconColor: widget.sendIconColor,
                     itemCount: widget.itemCount,
                     itemBuilder: widget.itemBuilder,
                     onTapMessages: _dismissKeyboard,
@@ -400,14 +391,15 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
-          color: widget.accentColor,
-          border: Border(bottom: BorderSide(color: Cartoon.hairline)),
+          border: Border(
+            bottom: BorderSide(color: scenicGlassEdge.withValues(alpha: 0.25)),
+          ),
         ),
         child: Row(
           children: [
             Icon(
               Icons.drag_indicator,
-              color: Cartoon.inkOn(widget.accentColor).withValues(alpha: 0.72),
+              color: scenicHudInk.withValues(alpha: 0.7),
               size: 18,
             ),
             const SizedBox(width: 4),
@@ -415,33 +407,9 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
               child: Text(
                 widget.title,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.text(
-                  size: TypeScale.title,
-                  color: Cartoon.inkOn(widget.accentColor),
-                ),
+                style: Cartoon.text(size: TypeScale.title, color: scenicGold),
               ),
             ),
-            // Left of the opacity button: both are "how the panel sits", and
-            // pinning is the rarer of the two, so it takes the outer slot and
-            // leaves close where the thumb already expects it.
-            if (widget.onDock != null)
-              GestureDetector(
-                onTap: widget.onDock,
-                behavior: HitTestBehavior.opaque,
-                child: SizedBox(
-                  width: 36,
-                  height: 32,
-                  child: Center(
-                    child: Icon(
-                      Icons.push_pin_outlined,
-                      color: Cartoon.inkOn(
-                        widget.accentColor,
-                      ).withValues(alpha: 0.72),
-                      size: 19,
-                    ),
-                  ),
-                ),
-              ),
             GestureDetector(
               onTap: () =>
                   setState(() => _showOpacitySlider = !_showOpacitySlider),
@@ -453,10 +421,8 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
                   child: Icon(
                     Icons.opacity,
                     color: _showOpacitySlider
-                        ? Cartoon.inkOn(widget.accentColor)
-                        : Cartoon.inkOn(
-                            widget.accentColor,
-                          ).withValues(alpha: 0.72),
+                        ? scenicGold
+                        : scenicHudInk.withValues(alpha: 0.7),
                     size: 19,
                   ),
                 ),
@@ -470,11 +436,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
                 width: 36,
                 height: 32,
                 child: Center(
-                  child: Icon(
-                    Icons.close,
-                    color: Cartoon.inkOn(widget.accentColor),
-                    size: 20,
-                  ),
+                  child: Icon(Icons.close, color: scenicHudInk, size: 20),
                 ),
               ),
             ),
@@ -490,7 +452,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
       padding: const EdgeInsets.only(left: 12, right: 8),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Cartoon.ink.withValues(alpha: 0.15)),
+          bottom: BorderSide(color: scenicGlassEdge.withValues(alpha: 0.25)),
         ),
       ),
       child: Row(
@@ -498,7 +460,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
           Icon(
             Icons.opacity,
             size: 15,
-            color: Cartoon.ink.withValues(alpha: 0.55),
+            color: scenicHudInk.withValues(alpha: 0.7),
           ),
           Expanded(
             child: SliderTheme(
@@ -511,7 +473,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
                 value: _opacity,
                 min: _minOpacity,
                 max: 1.0,
-                activeColor: widget.accentColor,
+                activeColor: scenicGold,
                 onChanged: (v) => setState(() => _opacity = v),
                 onChangeEnd: (_) => _saveOpacity(),
               ),
@@ -522,10 +484,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
             child: Text(
               '${(_opacity * 100).round()}%',
               textAlign: TextAlign.end,
-              style: Cartoon.text(
-                size: TypeScale.caption,
-                color: Cartoon.ink.withValues(alpha: 0.78),
-              ),
+              style: Cartoon.text(size: TypeScale.caption, color: scenicHudInk),
             ),
           ),
         ],
@@ -563,7 +522,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
         child: Icon(
           Icons.open_in_full,
           size: 16,
-          color: Cartoon.ink.withValues(alpha: 0.45),
+          color: scenicHudInk.withValues(alpha: 0.7),
         ),
       ),
     );

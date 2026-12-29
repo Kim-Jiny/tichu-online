@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -618,6 +619,128 @@ class WaitingTeamToggle extends StatelessWidget {
   }
 }
 
+/// Both states of the waiting room chat are this see-through, so opening it
+/// reads as one pane growing rather than a window appearing.
+const waitingChatGlass = Color(0x8C201630);
+
+/// The chat strip at rest, stretching upwards into the full chat when opened.
+/// Its bottom edge stays where the strip was.
+class WaitingChatDrawer extends StatelessWidget {
+  const WaitingChatDrawer({
+    super.key,
+    required this.open,
+    required this.openHeight,
+    required this.strip,
+    required this.panel,
+  });
+
+  /// The strip's height at rest, and where the panel starts growing from.
+  static const double restHeight = 56;
+
+  final bool open;
+  final double openHeight;
+  final Widget strip;
+  final Widget panel;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: open ? 1 : 0),
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, _) {
+        if (t == 0) return strip;
+        return Container(
+          height: restHeight + (openHeight - restHeight) * t,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: waitingChatGlass,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          // Frosted: the room stays visible, but its faces and numbers no
+          // longer compete with the writing. Laid out at full height and
+          // clipped, so nothing squashes while the pane is on its way up.
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+            child: OverflowBox(
+              alignment: Alignment.bottomCenter,
+              minHeight: openHeight,
+              maxHeight: openHeight,
+              child: panel,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The open chat: a header that folds it away, then the messages and input.
+class WaitingChatPanel extends StatelessWidget {
+  const WaitingChatPanel({
+    super.key,
+    required this.title,
+    required this.onClose,
+    required this.body,
+    this.banner,
+  });
+
+  final String title;
+  final VoidCallback onClose;
+  final Widget body;
+
+  /// Pinned under the header: who is watching.
+  final Widget? banner;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: [
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onClose,
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: scenicGlassEdge.withValues(alpha: 0.25),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: Cartoon.text(
+                          size: TypeScale.bodyLarge,
+                          color: scenicGold,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: scenicHudInk,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          ?banner,
+          Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}
+
 /// The last two chat lines. Tapping opens the full chat.
 class WaitingChatStrip extends StatelessWidget {
   const WaitingChatStrip({
@@ -651,7 +774,7 @@ class WaitingChatStrip extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            color: scenicGlass,
+            color: waitingChatGlass,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Row(

@@ -3911,7 +3911,7 @@ async function getWallet(nickname) {
   const client = await pool.connect();
   try {
     const result = await client.query(
-      `SELECT gold, leave_count FROM tc_users WHERE nickname = $1`,
+      `SELECT gold, leave_count, level, exp_total FROM tc_users WHERE nickname = $1`,
       [nickname]
     );
     if (result.rows.length === 0) {

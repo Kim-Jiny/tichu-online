@@ -268,6 +268,9 @@ class GameService extends ChangeNotifier {
   /// "아직 모름" 이다 — 로비·팝업이 0 을 그대로 보여 주면 깜짝 놀란다.
   bool walletLoaded = false;
   int leaveCount = 0;
+  /// 로비 상단에 보이는 내 레벨. 지갑 응답에 실려 온다 (구버전 서버면 null).
+  int? level;
+  int expTotal = 0;
   List<Map<String, dynamic>> goldHistory = [];
   // IAP gold products (server-driven; product_ids resolved at runtime, never
   // hardcoded in the client). Keyed list of {product_id, gold_amount,
@@ -1530,6 +1533,7 @@ class GameService extends ChangeNotifier {
 
       case 'room_left':
         _clearRoomState(notify: false);
+        requestWallet(); // 판에서 얻은 경험치·골드를 로비에 반영
         notifyListeners();
         break;
 
@@ -2568,6 +2572,8 @@ class GameService extends ChangeNotifier {
           gold = wallet['gold'] ?? 0;
           walletLoaded = true;
           leaveCount = wallet['leave_count'] ?? 0;
+          level = wallet['level'] as int?;
+          expTotal = (wallet['exp_total'] as int?) ?? 0;
         }
         notifyListeners();
         break;
@@ -3758,6 +3764,8 @@ class GameService extends ChangeNotifier {
     _chatBubbleKeys.clear();
     gold = 0;
     walletLoaded = false;
+    level = null;
+    expTotal = 0;
     goldHistory = [];
     inventoryItems = [];
     inventoryLoadedOnce = false;
@@ -3785,6 +3793,8 @@ class GameService extends ChangeNotifier {
     adRewardUsedToday = null;
     gold = 0;
     walletLoaded = false;
+    level = null;
+    expTotal = 0;
     leaveCount = 0;
     equippedTitleName = null;
     equippedBanner = null;
@@ -3921,6 +3931,8 @@ class GameService extends ChangeNotifier {
     seasons = [];
     gold = 0;
     walletLoaded = false;
+    level = null;
+    expTotal = 0;
     leaveCount = 0;
     goldHistory = [];
     shopItems = [];

@@ -2170,15 +2170,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ),
                       const SizedBox(width: 8),
                       Flexible(
-                        child: Text(
-                          game.playerName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Cartoon.userText(
-                            size: 15,
-                            color: scenicHudInk,
-                            weight: FontWeight.w800,
-                          ),
+                        child: ScenicNameAndLevel(
+                          name: game.playerName,
+                          level: game.level,
+                          expTotal: game.expTotal,
                         ),
                       ),
                     ],

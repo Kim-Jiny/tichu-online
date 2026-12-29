@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
+import '../utils/level_curve.dart';
 
 /// Pieces of the portrait lobby: the operator's image on top, and a panel in
 /// the player's theme colour that slides over it.
@@ -106,6 +107,67 @@ class ScenicHudChip extends StatelessWidget {
           child: Center(widthFactor: 1, child: child),
         ),
       ),
+    );
+  }
+}
+
+/// Nickname, with level and experience under it once the server has sent them.
+class ScenicNameAndLevel extends StatelessWidget {
+  const ScenicNameAndLevel({
+    super.key,
+    required this.name,
+    required this.level,
+    required this.expTotal,
+  });
+
+  final String name;
+  final int? level;
+  final int expTotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final nickname = Text(
+      name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Cartoon.userText(
+        size: level == null ? 15 : 14,
+        color: scenicHudInk,
+        weight: FontWeight.w800,
+        height: 1.15,
+      ),
+    );
+    final lv = level;
+    if (lv == null) return nickname;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        nickname,
+        const SizedBox(height: 2),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Lv.$lv',
+              style: Cartoon.text(size: 11, color: const Color(0xFFFFD86B)),
+            ),
+            const SizedBox(width: 5),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: SizedBox(
+                width: 44,
+                height: 5,
+                child: LinearProgressIndicator(
+                  value: LevelCurve.progress(lv, expTotal).fraction,
+                  backgroundColor: const Color(0x40FFFFFF),
+                  color: const Color(0xFFFFC233),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

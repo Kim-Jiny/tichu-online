@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -125,6 +126,41 @@ class Cartoon {
 
   /// 모든 테두리와 단색 그림자의 색.
   static Color get ink => _palette.ink;
+
+  /// The equipped theme's colours, or null. Popups and sheets wear them.
+  static List<Color>? _tint;
+
+  static void useTint(List<Color>? tint) {
+    if (listEquals(_tint, tint)) return;
+    _tint = tint;
+    paletteRevision.value++;
+  }
+
+  /// The paper every popup and bottom sheet is made of.
+  static Color get popupPaper => _tint == null
+      ? surface(const Color(0xFFFFF5E4))
+      : Color.lerp(_tint![0], _tint![1], 0.7)!;
+
+  /// One step deeper: quiet buttons and unpicked chips on that paper.
+  static Color get popupSoft => _tint == null
+      ? surface(const Color(0xFFF4E4C8))
+      : Color.alphaBlend(ink.withValues(alpha: 0.09), _tint![1]);
+
+  /// A card or field lying on that paper.
+  static Color get popupCard => _tint == null || _palette.dark
+      ? paper
+      : Color.lerp(_tint![0], Colors.white, 0.6)!;
+
+  /// The theme's own colour, deep enough to carry white lettering: a popup's
+  /// main button. Orange without a theme.
+  static Color get popupAccent {
+    if (_tint == null) return orange;
+    final hsl = HSLColor.fromColor(_tint![1]);
+    return hsl
+        .withSaturation(hsl.saturation.clamp(0.4, 0.65))
+        .withLightness(0.46)
+        .toColor();
+  }
 
   static Color get cream => _palette.cream;
   static Color get paper => _palette.paper;
@@ -826,7 +862,7 @@ ThemeData cartoonTheme(ThemeData base) {
   );
   return base.copyWith(
     dialogTheme: DialogThemeData(
-      backgroundColor: Cartoon.surface(const Color(0xFFFFF5E4)),
+      backgroundColor: Cartoon.popupPaper,
       surfaceTintColor: Colors.transparent,
       shape: shape(28),
       titleTextStyle: themed(
@@ -839,7 +875,7 @@ ThemeData cartoonTheme(ThemeData base) {
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: Cartoon.surface(const Color(0xFFFFF5E4)),
+      backgroundColor: Cartoon.popupPaper,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

@@ -21,33 +21,15 @@ const scenicTeamThem = Color(0xFFFF9D8F);
 const scenicGlass = Color(0xC7201630);
 const scenicGlassEdge = Color(0x59FFE6BE);
 
-/// Behind the table. Without an equipped theme it is the operator's art,
-/// blurred and dimmed; an equipped theme paints its own gradient.
+/// Behind the table: the operator's art, blurred and dimmed. A theme colours
+/// the popups and the hand, not this.
 class ScenicGameBackground extends StatelessWidget {
-  const ScenicGameBackground({
-    super.key,
-    required this.image,
-    required this.themeColors,
-    required this.themed,
-  });
+  const ScenicGameBackground({super.key, required this.image});
 
   final ImageProvider image;
-  final List<Color> themeColors;
-  final bool themed;
 
   @override
   Widget build(BuildContext context) {
-    if (themed) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: themeColors,
-          ),
-        ),
-      );
-    }
     Widget picture(ImageProvider provider) => Image(
       image: provider,
       fit: BoxFit.cover,

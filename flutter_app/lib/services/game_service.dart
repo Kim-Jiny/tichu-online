@@ -268,6 +268,7 @@ class GameService extends ChangeNotifier {
   /// "아직 모름" 이다 — 로비·팝업이 0 을 그대로 보여 주면 깜짝 놀란다.
   bool walletLoaded = false;
   int leaveCount = 0;
+
   /// 로비 상단에 보이는 내 레벨. 지갑 응답에 실려 온다 (구버전 서버면 null).
   int? level;
   int expTotal = 0;
@@ -319,6 +320,7 @@ class GameService extends ChangeNotifier {
   set equippedTheme(String? key) {
     _equippedTheme = key;
     Cartoon.usePalette(isDarkThemeKey(key) ? cartoonDark : cartoonLight);
+    Cartoon.useTint(key == null ? null : themeGradientFor(key));
   }
 
   /// 어두운 색 한 벌을 쓰는 테마.

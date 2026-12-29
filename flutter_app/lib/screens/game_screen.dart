@@ -371,7 +371,6 @@ class _GameScreenState extends State<GameScreen> {
     // every label on a layout that was tuned at the smaller size. The app must
     // render exactly as it does today.
     _ts = kIsWeb ? 1 + (_s - 1) * 0.5 : _s;
-    final themeColors = context.watch<GameService>().themeGradient;
     final session = context.watch<SessionService>();
     return ConnectionOverlay(
       child: PopScope(
@@ -408,8 +407,6 @@ class _GameScreenState extends State<GameScreen> {
                 Positioned.fill(
                   child: ScenicGameBackground(
                     image: context.watch<AppAssetsService>().backgroundImage,
-                    themeColors: themeColors,
-                    themed: context.read<GameService>().equippedTheme != null,
                   ),
                 ),
                 SpectatorBottomFill(

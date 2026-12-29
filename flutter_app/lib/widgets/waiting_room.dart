@@ -17,19 +17,11 @@ import 'seat_chat_bubble.dart';
 /// Everything here draws what it is told. Who may do what lives in the screen.
 
 /// Behind the waiting room: the operator's art, sharp, under a light veil.
-/// An equipped theme washes its colours over the same art; a flat gradient in
-/// its place left an empty screen with the seats floating on it.
+/// A theme colours the popups, not this.
 class WaitingRoomBackground extends StatelessWidget {
-  const WaitingRoomBackground({
-    super.key,
-    required this.image,
-    required this.themeColors,
-    required this.themed,
-  });
+  const WaitingRoomBackground({super.key, required this.image});
 
   final ImageProvider image;
-  final List<Color> themeColors;
-  final bool themed;
 
   @override
   Widget build(BuildContext context) {
@@ -46,16 +38,6 @@ class WaitingRoomBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         picture(image),
-        if (themed)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [for (final c in themeColors) c.withValues(alpha: 0.3)],
-              ),
-            ),
-          ),
         const ColoredBox(color: Color(0x57160C26)),
       ],
     );
@@ -946,7 +928,7 @@ class WaitingSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Cartoon.surface(const Color(0xFFFFF3DF)),
+        color: Cartoon.popupPaper,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -1013,7 +995,7 @@ class WaitingSheetRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: Cartoon.surface(Colors.white),
+        color: Cartoon.popupCard,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -1085,7 +1067,7 @@ class WaitingSpeedChoices extends StatelessWidget {
           if (index > 0) const SizedBox(width: 8),
           Expanded(
             child: Material(
-              color: Cartoon.surface(const Color(0xFFF1E3CB)),
+              color: Cartoon.popupSoft,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),

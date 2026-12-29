@@ -14,6 +14,7 @@ import '../widgets/token_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../models/shop_visual.dart';
+import '../services/app_assets_service.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import '../utils/banner_ink.dart';
@@ -3686,10 +3687,9 @@ class _ShopScreenState extends State<ShopScreen> {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: colors,
+          image: DecorationImage(
+            image: AppAssetsService.bundledBackground(),
+            fit: BoxFit.cover,
           ),
         ),
         child: Column(

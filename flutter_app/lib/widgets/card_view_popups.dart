@@ -151,9 +151,7 @@ class CardViewPolicy extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 4),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: selected
-                ? Cartoon.accent
-                : Cartoon.surface(const Color(0xFFF4E4C8)),
+            color: selected ? Cartoon.accent : Cartoon.popupSoft,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(

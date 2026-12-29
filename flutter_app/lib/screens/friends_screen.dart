@@ -1017,8 +1017,6 @@ class _FriendsScreenState extends State<FriendsScreen>
               image:
                   context.watch<AppAssetsService?>()?.backgroundImage ??
                   AppAssetsService.bundledBackground(),
-              themeColors: themeColors,
-              themed: context.read<GameService>().equippedTheme != null,
             ),
           ),
           SafeArea(

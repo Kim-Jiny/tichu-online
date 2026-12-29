@@ -30,7 +30,7 @@ class AppDialog extends StatelessWidget {
   final bool scrollable;
 
   /// Paper the card is made of.
-  static Color get paper => Cartoon.surface(const Color(0xFFFFF5E4));
+  static Color get paper => Cartoon.popupPaper;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class AppDialog extends StatelessWidget {
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             foregroundColor: Cartoon.ink,
-            backgroundColor: Cartoon.surface(const Color(0xFFF4E4C8)),
+            backgroundColor: Cartoon.popupSoft,
             minimumSize: size,
             padding: padding,
             shape: pill,

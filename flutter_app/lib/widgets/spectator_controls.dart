@@ -386,7 +386,7 @@ Widget _historyShell(
   required List<Widget> children,
 }) {
   return Dialog(
-    backgroundColor: Cartoon.paper,
+    backgroundColor: Cartoon.popupPaper,
     surfaceTintColor: Colors.transparent,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),

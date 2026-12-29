@@ -766,7 +766,7 @@ Future<void> changeProfilePhoto(
 
   final choice = await showModalBottomSheet<Object>(
     context: context,
-    backgroundColor: Cartoon.paper,
+    backgroundColor: Cartoon.popupPaper,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),

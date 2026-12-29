@@ -132,8 +132,6 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                 Positioned.fill(
                   child: ScenicGameBackground(
                     image: context.watch<AppAssetsService>().backgroundImage,
-                    themeColors: context.watch<GameService>().themeGradient,
-                    themed: context.read<GameService>().equippedTheme != null,
                   ),
                 ),
                 if (!isLandscape) SpectatorBottomFill(when: (_) => true),

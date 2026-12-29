@@ -76,7 +76,7 @@ void showSkExpansionGuide(
   if (entries.isEmpty) return;
   showModalBottomSheet<void>(
     context: context,
-    backgroundColor: Cartoon.paper,
+    backgroundColor: Cartoon.popupPaper,
     isScrollControlled: true,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),

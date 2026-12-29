@@ -223,7 +223,7 @@ void showPlayerProfileDialog(
                 horizontal: 16,
                 vertical: 16,
               ),
-              backgroundColor: Cartoon.paper,
+              backgroundColor: Cartoon.popupPaper,
               surfaceTintColor: Colors.transparent,
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(

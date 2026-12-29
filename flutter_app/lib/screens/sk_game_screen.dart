@@ -179,7 +179,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
     final session = context.watch<SessionService>();
 
     return ConnectionOverlay(
@@ -213,8 +212,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 Positioned.fill(
                   child: ScenicGameBackground(
                     image: context.watch<AppAssetsService>().backgroundImage,
-                    themeColors: themeColors,
-                    themed: context.read<GameService>().equippedTheme != null,
                   ),
                 ),
                 // 손패 창 아래의 안전 영역(홈 바 자리)을 창과 같은 색으로
@@ -3643,7 +3640,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       context: context,
       barrierColor: Colors.black54,
       builder: (ctx) => Dialog(
-        backgroundColor: Cartoon.paper,
+        backgroundColor: Cartoon.popupPaper,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         child: Padding(

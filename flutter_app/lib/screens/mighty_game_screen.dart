@@ -208,8 +208,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
-
     return ConnectionOverlay(
       child: PopScope(
         canPop: false,
@@ -241,8 +239,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 Positioned.fill(
                   child: ScenicGameBackground(
                     image: context.watch<AppAssetsService>().backgroundImage,
-                    themeColors: themeColors,
-                    themed: context.read<GameService>().equippedTheme != null,
                   ),
                 ),
                 // 손패 창은 SafeArea 안에 그려지므로, 홈 바가 있는 기기에서는
@@ -2928,7 +2924,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       builder: (ctx) {
         final cards = p.pointCards;
         return Dialog(
-          backgroundColor: Cartoon.paper,
+          backgroundColor: Cartoon.popupPaper,
           surfaceTintColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 24,
@@ -6197,7 +6193,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       builder: (ctx) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         surfaceTintColor: Colors.transparent,
-        backgroundColor: Cartoon.paper,
+        backgroundColor: Cartoon.popupPaper,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
           child: Column(

@@ -190,8 +190,6 @@ class _LLGameScreenState extends State<LLGameScreen> {
             _selectedCard = null;
           }
 
-          final themeColors = gs.themeGradient;
-
           return Scaffold(
             // Pinned like the other three boards: the table must not jump
             // when the chat keyboard opens, and on the web the engine has
@@ -203,8 +201,6 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   Positioned.fill(
                     child: ScenicGameBackground(
                       image: context.watch<AppAssetsService>().backgroundImage,
-                      themeColors: themeColors,
-                      themed: context.read<GameService>().equippedTheme != null,
                     ),
                   ),
                   SpectatorBottomFill(
@@ -2638,7 +2634,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
     ];
     showModalBottomSheet(
       context: context,
-      backgroundColor: Cartoon.paper,
+      backgroundColor: Cartoon.popupPaper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),

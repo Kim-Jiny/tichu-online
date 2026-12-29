@@ -780,10 +780,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           dialogSetState = setState;
-          final themeColors = context.read<GameService>().themeGradient;
-          final accent = themeColors.length > 1
-              ? themeColors[1]
-              : themeColors.first;
 
           InputDecoration fieldDecoration(
             String hintText, {
@@ -802,7 +798,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               suffixText: suffixText,
               suffixStyle: Cartoon.text(size: TypeScale.body),
               filled: true,
-              fillColor: Cartoon.surface(const Color(0xFFFFF8EC)),
+              fillColor: Cartoon.popupCard,
               border: b(Cartoon.hairline, 1.4),
               enabledBorder: b(Cartoon.hairline, 1.4),
               focusedBorder: b(Cartoon.accent, 2),
@@ -823,7 +819,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           Widget group(List<Widget> children) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             decoration: BoxDecoration(
-              color: Cartoon.paper,
+              color: Cartoon.popupCard,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Cartoon.hairline),
             ),
@@ -1087,7 +1083,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                             decoration: BoxDecoration(
                                               color: selectedGameType == t
                                                   ? gameTypeColor(t)
-                                                  : Cartoon.paper,
+                                                  : Cartoon.popupCard,
                                               borderRadius:
                                                   BorderRadius.circular(14),
                                               border: Border.all(
@@ -1322,7 +1318,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   controller: controller,
                                   decoration: fieldDecoration(randomName)
                                       .copyWith(
-                                        fillColor: Cartoon.paper,
+                                        fillColor: Cartoon.popupCard,
                                         suffixIcon: IconButton(
                                           onPressed: () => setState(() {
                                             randomName =
@@ -1503,12 +1499,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             top: false,
                             child: CartoonButton(
                               height: 52,
-                              // A bought theme colours the button.
-                              color:
-                                  context.read<GameService>().equippedTheme ==
-                                      null
-                                  ? Cartoon.orange
-                                  : accent,
+                              color: Cartoon.popupAccent,
                               onPressed: () {
                                 final name = controller.text.trim().isEmpty
                                     ? randomName
@@ -1707,8 +1698,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             image: context
                                 .watch<AppAssetsService>()
                                 .backgroundImage,
-                            themeColors: themeColors,
-                            themed: game.equippedTheme != null,
                           ),
                         ),
                         Positioned.fill(

@@ -766,12 +766,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final timeLimitController = TextEditingController(text: '30');
     final targetScoreController = TextEditingController(text: '1000');
     String selectedGameType = 'tichu';
-    bool advancedOpen = false;
     final Set<String> skExpansionsSelected = <String>{};
     String? errorText;
     void Function(void Function())? dialogSetState;
-    showDialog(
+    showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      // Closed by the X or the barrier. A drag would skip the keyboard-first
+      // dismissal below.
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           dialogSetState = setState;
@@ -797,7 +802,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               suffixText: suffixText,
               suffixStyle: Cartoon.text(size: TypeScale.body),
               filled: true,
-              fillColor: Cartoon.paper,
+              fillColor: Cartoon.surface(const Color(0xFFFFF8EC)),
               border: b(Cartoon.hairline, 1.4),
               enabledBorder: b(Cartoon.hairline, 1.4),
               focusedBorder: b(Cartoon.accent, 2),
@@ -809,12 +814,82 @@ class _LobbyScreenState extends State<LobbyScreen> {
             );
           }
 
-          // Title only. Each section also carried a sentence restating what the
-          // controls under it obviously do ("플레이할 게임을 선택합니다" over a game
-          // picker), which is most of the dialog's height and none of its
-          // information. The parameter stays so call sites don't all change.
-          Widget sectionTitle(String title, String subtitle) {
-            return Text(title, style: Cartoon.text(size: TypeScale.bodyLarge));
+          Widget sectionTitle(String title) => Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+            child: Text(title, style: Cartoon.text(size: TypeScale.bodyLarge)),
+          );
+
+          // A white group the related rows share.
+          Widget group(List<Widget> children) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            decoration: BoxDecoration(
+              color: Cartoon.paper,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Cartoon.hairline),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: Cartoon.hairline),
+                  children[i],
+                ],
+              ],
+            ),
+          );
+
+          // A number with its name on the left, typed on the right.
+          Widget numberRow({
+            required String label,
+            required TextEditingController controller,
+            required int maxDigits,
+            required String hint,
+            required String suffix,
+            bool enabled = true,
+          }) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: Cartoon.text(size: TypeScale.bodyLarge),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          hint,
+                          style: Cartoon.text(
+                            size: TypeScale.caption,
+                            weight: FontWeight.w600,
+                            color: Cartoon.ink.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 116,
+                    child: TextField(
+                      style: Cartoon.text(size: TypeScale.bodyLarge),
+                      controller: controller,
+                      enabled: enabled,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(maxDigits),
+                      ],
+                      textAlign: TextAlign.center,
+                      scrollPadding: const EdgeInsets.all(80),
+                      decoration: fieldDecoration('', suffixText: suffix),
+                    ),
+                  ),
+                ],
+              ),
+            );
           }
 
           Widget optionCard({
@@ -840,11 +915,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
             // four near-identical text rows were easy to mix up.
             return Opacity(
               opacity: enabled ? 1 : 0.5,
-              child: Container(
+              child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Color(0x22000000))),
-                ),
                 child: Row(
                   children: [
                     if (icon != null || iconAsset != null) ...[
@@ -939,725 +1011,577 @@ class _LobbyScreenState extends State<LobbyScreen> {
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: AppDialog(
-                contentPadding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-                content: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: SingleChildScrollView(
-                    // No inner panel: the dialog already has a background, and a
-                    // gradient box inside it just drew a second edge around the
-                    // same content.
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      // Stack so the game picker can FLOAT over the options below
-                      // instead of pushing them down — expanding in place made the
-                      // whole dialog taller every time it opened.
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  decoration: BoxDecoration(
+                    color: AppDialog.paper,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(28),
+                    ),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 10, 8, 4),
+                          child: Row(
                             children: [
-                              // No title: you arrive here by pressing "새 방 만들기", and
-                              // the confirm button at the bottom says it again. Same for
-                              // the section captions above a game picker and a name
-                              // field — they named what was already visible.
-                              const SizedBox(height: 4),
-                              // 드롭다운 대신 네 게임을 한눈에 — 눌러서 바로 고른다.
-                              // 펼쳐지는 목록이 아래 옵션 위로 겹치던 문제가 없어진다.
-                              Row(
-                                children: [
-                                  for (final (i, t) in const [
-                                    'tichu',
-                                    'mighty',
-                                    'skull_king',
-                                    'love_letter',
-                                  ].indexed) ...[
-                                    if (i > 0) const SizedBox(width: 6),
-                                    Expanded(
-                                      child: CartoonPressable(
-                                        onTap: () => selectGame(t),
-                                        child: AnimatedContainer(
-                                          duration: const Duration(
-                                            milliseconds: 160,
-                                          ),
-                                          margin: const EdgeInsets.only(
-                                            bottom: 4,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 10,
-                                            horizontal: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: selectedGameType == t
-                                                ? gameTypeColor(t)
-                                                : Cartoon.paper,
-                                            borderRadius: BorderRadius.circular(
-                                              14,
-                                            ),
-                                            border: Border.all(
-                                              color: Cartoon.hairline,
-                                            ),
-                                            boxShadow: Cartoon.softShadow,
-                                          ),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              AnimatedScale(
-                                                scale: selectedGameType == t
-                                                    ? 1.18
-                                                    : 1.0,
-                                                duration: const Duration(
-                                                  milliseconds: 380,
-                                                ),
-                                                curve: Curves.easeOutCubic,
-                                                child: gameTypeSymbol(
-                                                  t,
-                                                  size: 34,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              Text(
-                                                gameTypeLabel(l10n, t),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Cartoon.text(
-                                                  size: TypeScale.body,
-                                                  color: selectedGameType == t
-                                                      ? Colors.white
-                                                      : Cartoon.ink,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              if (selectedGameType == 'skull_king') ...[
-                                const SizedBox(height: 14),
-                                Text(
-                                  l10n.lobbyExpansionOptional,
-                                  style: TextStyle(
-                                    color: Cartoon.ink,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: TypeScale.caption,
+                              Expanded(
+                                child: Text(
+                                  l10n.lobbyCreateRoom,
+                                  style: Cartoon.text(
+                                    size: TypeScale.headline,
+                                    weight: FontWeight.w800,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
-                                // One row, three equal buttons; pressed = filled. The
-                                // switch rows this replaces read as three settings —
-                                // these are a pick-any-of-three, which is a button
-                                // group. The one-line effect stays as the caption.
+                              ),
+                              IconButton(
+                                tooltip: l10n.commonCancel,
+                                onPressed: () => Navigator.pop(context),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  color: Cartoon.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // 드롭다운 대신 네 게임을 한눈에 — 눌러서 바로 고른다.
+                                // 펼쳐지는 목록이 아래 옵션 위로 겹치던 문제가 없어진다.
                                 Row(
                                   children: [
-                                    for (final (i, entry) in [
-                                      [
-                                        'kraken',
-                                        l10n.lobbyExpKraken,
-                                        l10n.lobbyExpKrakenDesc,
-                                      ],
-                                      [
-                                        'white_whale',
-                                        l10n.lobbyExpWhiteWhale,
-                                        l10n.lobbyExpWhiteWhaleDesc,
-                                      ],
-                                      [
-                                        'loot',
-                                        l10n.lobbyExpLoot,
-                                        l10n.lobbyExpLootDesc,
-                                      ],
-                                      [
-                                        'pirate_abilities',
-                                        l10n.lobbyExpPirate,
-                                        l10n.lobbyExpPirateDesc,
-                                      ],
+                                    for (final (i, t) in const [
+                                      'tichu',
+                                      'mighty',
+                                      'skull_king',
+                                      'love_letter',
                                     ].indexed) ...[
                                       if (i > 0) const SizedBox(width: 6),
                                       Expanded(
-                                        child: Builder(
-                                          builder: (_) {
-                                            final selected =
-                                                skExpansionsSelected.contains(
-                                                  entry[0],
-                                                );
-                                            // 확장팩마다 자기 테마 색: 크라켄 보라,
-                                            // 흰고래 하늘, 약탈 금색. 안 눌렀을 땐 회색,
-                                            // 누르면 그 확장팩의 색이 찬다.
-                                            final (
-                                              strong,
-                                              emoji,
-                                            ) = switch (entry[0]) {
-                                              'kraken' => (
-                                                Cartoon.onSurface(
-                                                  const Color(0xFF7B3FC4),
-                                                ),
-                                                '🐙',
-                                              ),
-                                              'white_whale' => (
-                                                Cartoon.onSurface(
-                                                  const Color(0xFF1E88D6),
-                                                ),
-                                                '🐳',
-                                              ),
-                                              'pirate_abilities' => (
-                                                Cartoon.onSurface(
-                                                  const Color(0xFFC0392B),
-                                                ),
-                                                '🏴‍☠️',
-                                              ),
-                                              _ => (
-                                                const Color(0xFFE29A00),
-                                                '💰',
-                                              ),
-                                            };
-                                            return CartoonPressable(
-                                              scale: 0.95,
-                                              onTap: () => setState(() {
-                                                if (selected) {
-                                                  skExpansionsSelected.remove(
-                                                    entry[0],
-                                                  );
-                                                } else {
-                                                  skExpansionsSelected.add(
-                                                    entry[0],
-                                                  );
-                                                }
-                                              }),
-                                              child: AnimatedContainer(
-                                                duration: const Duration(
-                                                  milliseconds: 150,
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 8,
-                                                      horizontal: 4,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  color: selected
-                                                      ? strong
-                                                      : Cartoon.surface(
-                                                          const Color(
-                                                            0xFFE6E1DB,
-                                                          ),
-                                                        ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(14),
-                                                  border: Border.all(
-                                                    color: Cartoon.hairline,
-                                                  ),
-                                                  boxShadow: selected
-                                                      ? Cartoon.softShadow
-                                                      : null,
-                                                ),
-                                                child: Column(
-                                                  children: [
-                                                    FittedBox(
-                                                      fit: BoxFit.scaleDown,
-                                                      child: Text(
-                                                        '$emoji ${entry[1]}',
-                                                        maxLines: 1,
-                                                        style: Cartoon.userText(
-                                                          size: TypeScale.body,
-                                                          weight:
-                                                              FontWeight.w800,
-                                                          color: selected
-                                                              ? Colors.white
-                                                              : Cartoon.ink
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.55,
-                                                                    ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 2),
-                                                    Text(
-                                                      entry[2],
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: Cartoon.userText(
-                                                        size: TypeScale.caption,
-                                                        weight: FontWeight.w600,
-                                                        color: selected
-                                                            ? Colors.white
-                                                                  .withValues(
-                                                                    alpha: 0.9,
-                                                                  )
-                                                            : Cartoon.ink
-                                                                  .withValues(
-                                                                    alpha: 0.45,
-                                                                  ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ],
-                              const SizedBox(height: 16),
-                              // Name field with the dice on the same line. The random
-                              // button was a low-contrast text button floating above the
-                              // field, easy to miss entirely.
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TextField(
-                                      style: Cartoon.userText(
-                                        size: TypeScale.bodyLarge,
-                                      ),
-                                      controller: controller,
-                                      decoration: fieldDecoration(randomName),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Material(
-                                    color: Cartoon.cream,
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(12),
-                                      onTap: () => setState(() {
-                                        randomName = _generateRandomRoomName(
-                                          gameType: selectedGameType,
-                                          l10n: l10n,
-                                        );
-                                        controller.text = randomName;
-                                      }),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(11),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          border: Border.all(
-                                            color: Cartoon.hairline,
-                                          ),
-                                        ),
-                                        // Dark, not the pale theme accent — it was
-                                        // nearly invisible against the white square.
-                                        child: Icon(
-                                          Icons.casino,
-                                          size: 20,
-                                          color: Cartoon.onSurface(
-                                            const Color(0xFF6A5A52),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              CartoonPressable(
-                                scale: 0.97,
-                                onTap: () => setState(
-                                  () => advancedOpen = !advancedOpen,
-                                ),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Cartoon.cream,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: Cartoon.hairline),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.tune, color: Cartoon.ink),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        l10n.lobbyGameSettings,
-                                        style: Cartoon.text(
-                                          size: TypeScale.bodyLarge,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          [
-                                            if (isPrivate)
-                                              l10n.lobbyPrivateRoom,
-                                            if (isRanked) l10n.lobbyRanked,
-                                            '${timeLimitController.text}${l10n.lobbySuffixSeconds}',
-                                          ].join(' · '),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          textAlign: TextAlign.end,
-                                          style: Cartoon.text(
-                                            size: TypeScale.body,
-                                            color: Cartoon.ink.withValues(
-                                              alpha: 0.78,
+                                        child: CartoonPressable(
+                                          onTap: () => selectGame(t),
+                                          child: AnimatedContainer(
+                                            duration: const Duration(
+                                              milliseconds: 160,
                                             ),
-                                          ),
-                                        ),
-                                      ),
-                                      AnimatedRotation(
-                                        turns: advancedOpen ? 0.5 : 0,
-                                        duration: const Duration(
-                                          milliseconds: 220,
-                                        ),
-                                        child: Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                          color: Cartoon.ink,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              AnimatedSize(
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOutCubic,
-                                alignment: Alignment.topCenter,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (advancedOpen) ...[
-                                      const SizedBox(height: 8),
-                                      optionCard(
-                                        iconAsset: 'assets/icons/private.webp',
-                                        iconColor: Cartoon.onSurface(
-                                          const Color(0xFF7A6A62),
-                                        ),
-                                        title: l10n.lobbyPrivateRoom,
-                                        description: isRanked
-                                            ? l10n.lobbyPrivateRoomDescRanked
-                                            : null,
-                                        value: isPrivate,
-                                        enabled: !isRanked,
-                                        onChanged: (v) =>
-                                            setState(() => isPrivate = v),
-                                      ),
-                                      if (isPrivate) ...[
-                                        const SizedBox(height: 10),
-                                        TextField(
-                                          style: Cartoon.userText(
-                                            size: TypeScale.bodyLarge,
-                                          ),
-                                          controller: passwordController,
-                                          obscureText: true,
-                                          decoration: fieldDecoration(
-                                            l10n.lobbyPasswordHint,
-                                          ),
-                                        ),
-                                      ],
-                                      optionCard(
-                                        iconAsset:
-                                            'assets/icons/allowSpectators.webp',
-                                        title: l10n.lobbyAllowSpectators,
-                                        value: allowSpectators,
-                                        onChanged: (v) => setState(() {
-                                          allowSpectators = v;
-                                          // Breaking in means breaking in from the
-                                          // spectator seat, so the option below cannot
-                                          // outlive spectating. The server enforces the
-                                          // same dependency; dropping it here keeps the
-                                          // switch from reading as on when it isn't.
-                                          if (!v) allowMidGameJoin = false;
-                                        }),
-                                      ),
-                                      optionCard(
-                                        iconAsset:
-                                            'assets/icons/allowBotReplacement.webp',
-                                        iconColor: Cartoon.onSurface(
-                                          const Color(0xFF4A4080),
-                                        ),
-                                        title: l10n.midJoinCreateOption,
-                                        description: isRanked
-                                            ? null
-                                            : l10n.midJoinCreateOptionHint,
-                                        value: allowMidGameJoin,
-                                        // Ranked rooms hold no bots, so there is never
-                                        // a seat to take over.
-                                        enabled: !isRanked && allowSpectators,
-                                        onChanged: (v) => setState(
-                                          () => allowMidGameJoin = v,
-                                        ),
-                                      ),
-                                      if (selectedGameType != 'love_letter' &&
-                                          context
-                                                  .read<GameService>()
-                                                  .authProvider !=
-                                              'local') ...[
-                                        optionCard(
-                                          iconAsset:
-                                              'assets/icons/lankIcon.webp',
-                                          iconColor: const Color(0xFFD9A036),
-                                          title: l10n.lobbyRanked,
-                                          description:
-                                              selectedGameType == 'skull_king'
-                                              ? l10n.lobbyRankedDescSk
-                                              : selectedGameType == 'mighty'
-                                              ? l10n.lobbyRankedDescMighty
-                                              : l10n.lobbyRankedDesc,
-                                          value: isRanked,
-                                          onChanged: (v) => setState(() {
-                                            isRanked = v;
-                                            if (isRanked) {
-                                              isPrivate = false;
-                                              passwordController.clear();
-                                              targetScoreController.text =
-                                                  selectedGameType == 'mighty'
-                                                  ? '50'
-                                                  : '1000';
-                                            }
-                                          }),
-                                        ),
-                                      ],
-                                      const SizedBox(height: 16),
-                                      sectionTitle(
-                                        l10n.lobbyGameSettings,
-                                        (selectedGameType == 'tichu' ||
-                                                selectedGameType == 'mighty')
-                                            ? l10n.lobbyGameSettingsDescTichu
-                                            : l10n.lobbyGameSettingsDescSk,
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Row(
-                                        children: [
-                                          Expanded(
+                                            margin: const EdgeInsets.only(
+                                              bottom: 4,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 10,
+                                              horizontal: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: selectedGameType == t
+                                                  ? gameTypeColor(t)
+                                                  : Cartoon.paper,
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              border: Border.all(
+                                                color: Cartoon.hairline,
+                                              ),
+                                              boxShadow: Cartoon.softShadow,
+                                            ),
                                             child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Text(
-                                                  l10n.lobbyTimeLimit,
-                                                  style: TextStyle(
-                                                    color: Cartoon.ink,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: TypeScale.caption,
+                                                AnimatedScale(
+                                                  scale: selectedGameType == t
+                                                      ? 1.18
+                                                      : 1.0,
+                                                  duration: const Duration(
+                                                    milliseconds: 380,
+                                                  ),
+                                                  curve: Curves.easeOutCubic,
+                                                  child: gameTypeSymbol(
+                                                    t,
+                                                    size: 34,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 6),
-                                                TextField(
+                                                const SizedBox(height: 5),
+                                                Text(
+                                                  gameTypeLabel(l10n, t),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: Cartoon.text(
-                                                    size: TypeScale.bodyLarge,
-                                                  ),
-                                                  controller:
-                                                      timeLimitController,
-                                                  keyboardType:
-                                                      TextInputType.number,
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly,
-                                                    LengthLimitingTextInputFormatter(
-                                                      3,
-                                                    ),
-                                                  ],
-                                                  textAlign: TextAlign.center,
-                                                  decoration: fieldDecoration(
-                                                    l10n.lobbyTimeLimitRange,
-                                                    suffixText:
-                                                        l10n.lobbySuffixSeconds,
+                                                    size: TypeScale.body,
+                                                    color: selectedGameType == t
+                                                        ? Colors.white
+                                                        : Cartoon.ink,
                                                   ),
                                                 ),
                                               ],
                                             ),
                                           ),
-                                          if (selectedGameType == 'tichu' ||
-                                              selectedGameType == 'mighty') ...[
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    l10n.lobbyTargetScore,
-                                                    style: TextStyle(
-                                                      color: Cartoon.ink,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      fontSize:
-                                                          TypeScale.caption,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 6),
-                                                  TextField(
-                                                    style: Cartoon.text(
-                                                      size: TypeScale.bodyLarge,
-                                                    ),
-                                                    controller:
-                                                        targetScoreController,
-                                                    enabled: !isRanked,
-                                                    keyboardType:
-                                                        TextInputType.number,
-                                                    inputFormatters: [
-                                                      FilteringTextInputFormatter
-                                                          .digitsOnly,
-                                                      LengthLimitingTextInputFormatter(
-                                                        5,
-                                                      ),
-                                                    ],
-                                                    textAlign: TextAlign.center,
-                                                    decoration: fieldDecoration(
-                                                      isRanked
-                                                          ? (selectedGameType ==
-                                                                    'mighty'
-                                                                ? l10n.lobbyTargetScoreFixedMighty
-                                                                : l10n.lobbyTargetScoreFixed)
-                                                          : (selectedGameType ==
-                                                                    'mighty'
-                                                                ? l10n.lobbyTargetScoreRangeMighty
-                                                                : l10n.lobbyTargetScoreRange),
-                                                      suffixText: l10n
-                                                          .lobbySuffixPoints,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ],
+                                        ),
                                       ),
                                     ],
                                   ],
                                 ),
-                              ),
-                              // The info box that sat here restated things already on
-                              // screen: the ranked rules are the ranked toggle's own
-                              // description, and the valid ranges are the fields'
-                              // placeholders (out-of-range input is clamped anyway).
-                              if (errorText != null) ...[
-                                const SizedBox(height: 12),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Cartoon.surface(
-                                      const Color(0xFFFFECEC),
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: const Color(0xFFF2B3B3),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    errorText!,
+                                if (selectedGameType == 'skull_king') ...[
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    l10n.lobbyExpansionOptional,
                                     style: TextStyle(
-                                      fontSize: TypeScale.caption,
-                                      color: Cartoon.onSurface(
-                                        const Color(0xFFB54A4A),
-                                      ),
+                                      color: Cartoon.ink,
                                       fontWeight: FontWeight.w700,
+                                      fontSize: TypeScale.caption,
                                     ),
                                   ),
+                                  const SizedBox(height: 8),
+                                  // One row, three equal buttons; pressed = filled. The
+                                  // switch rows this replaces read as three settings —
+                                  // these are a pick-any-of-three, which is a button
+                                  // group. The one-line effect stays as the caption.
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        for (final (i, entry) in [
+                                          [
+                                            'kraken',
+                                            l10n.lobbyExpKraken,
+                                            l10n.lobbyExpKrakenDesc,
+                                          ],
+                                          [
+                                            'white_whale',
+                                            l10n.lobbyExpWhiteWhale,
+                                            l10n.lobbyExpWhiteWhaleDesc,
+                                          ],
+                                          [
+                                            'loot',
+                                            l10n.lobbyExpLoot,
+                                            l10n.lobbyExpLootDesc,
+                                          ],
+                                          [
+                                            'pirate_abilities',
+                                            l10n.lobbyExpPirate,
+                                            l10n.lobbyExpPirateDesc,
+                                          ],
+                                        ].indexed) ...[
+                                          if (i > 0) const SizedBox(width: 6),
+                                          Expanded(
+                                            child: Builder(
+                                              builder: (_) {
+                                                final selected =
+                                                    skExpansionsSelected
+                                                        .contains(entry[0]);
+                                                // 확장팩마다 자기 테마 색: 크라켄 보라,
+                                                // 흰고래 하늘, 약탈 금색. 안 눌렀을 땐 회색,
+                                                // 누르면 그 확장팩의 색이 찬다.
+                                                final (
+                                                  strong,
+                                                  emoji,
+                                                ) = switch (entry[0]) {
+                                                  'kraken' => (
+                                                    Cartoon.onSurface(
+                                                      const Color(0xFF7B3FC4),
+                                                    ),
+                                                    '🐙',
+                                                  ),
+                                                  'white_whale' => (
+                                                    Cartoon.onSurface(
+                                                      const Color(0xFF1E88D6),
+                                                    ),
+                                                    '🐳',
+                                                  ),
+                                                  'pirate_abilities' => (
+                                                    Cartoon.onSurface(
+                                                      const Color(0xFFC0392B),
+                                                    ),
+                                                    '🏴‍☠️',
+                                                  ),
+                                                  _ => (
+                                                    const Color(0xFFE29A00),
+                                                    '💰',
+                                                  ),
+                                                };
+                                                return CartoonPressable(
+                                                  scale: 0.95,
+                                                  onTap: () => setState(() {
+                                                    if (selected) {
+                                                      skExpansionsSelected
+                                                          .remove(entry[0]);
+                                                    } else {
+                                                      skExpansionsSelected.add(
+                                                        entry[0],
+                                                      );
+                                                    }
+                                                  }),
+                                                  child: AnimatedContainer(
+                                                    duration: const Duration(
+                                                      milliseconds: 150,
+                                                    ),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 8,
+                                                          horizontal: 4,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: selected
+                                                          ? strong
+                                                          : Cartoon.surface(
+                                                              const Color(
+                                                                0xFFE6E1DB,
+                                                              ),
+                                                            ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            14,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: Cartoon.hairline,
+                                                      ),
+                                                      boxShadow: selected
+                                                          ? Cartoon.softShadow
+                                                          : null,
+                                                    ),
+                                                    child: Column(
+                                                      children: [
+                                                        FittedBox(
+                                                          fit: BoxFit.scaleDown,
+                                                          child: Text(
+                                                            '$emoji ${entry[1]}',
+                                                            maxLines: 1,
+                                                            style: Cartoon.userText(
+                                                              size: TypeScale
+                                                                  .body,
+                                                              weight: FontWeight
+                                                                  .w800,
+                                                              color: selected
+                                                                  ? Colors.white
+                                                                  : Cartoon.ink
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.55,
+                                                                        ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 2,
+                                                        ),
+                                                        Text(
+                                                          entry[2],
+                                                          maxLines: 2,
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: Cartoon.userText(
+                                                            size: TypeScale
+                                                                .caption,
+                                                            weight:
+                                                                FontWeight.w600,
+                                                            color: selected
+                                                                ? Colors.white
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.9,
+                                                                      )
+                                                                : Cartoon.ink
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.45,
+                                                                      ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 16),
+                                sectionTitle(l10n.lobbyRoomName),
+                                TextField(
+                                  style: Cartoon.userText(
+                                    size: TypeScale.bodyLarge,
+                                  ),
+                                  controller: controller,
+                                  decoration: fieldDecoration(randomName)
+                                      .copyWith(
+                                        fillColor: Cartoon.paper,
+                                        suffixIcon: IconButton(
+                                          onPressed: () => setState(() {
+                                            randomName =
+                                                _generateRandomRoomName(
+                                                  gameType: selectedGameType,
+                                                  l10n: l10n,
+                                                );
+                                            controller.text = randomName;
+                                          }),
+                                          icon: Icon(
+                                            Icons.casino,
+                                            color: Cartoon.onSurface(
+                                              const Color(0xFF6A5A52),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                 ),
+                                sectionTitle(l10n.lobbyRoomRules),
+                                group([
+                                  optionCard(
+                                    iconAsset: 'assets/icons/private.webp',
+                                    iconColor: Cartoon.onSurface(
+                                      const Color(0xFF7A6A62),
+                                    ),
+                                    title: l10n.lobbyPrivateRoom,
+                                    description: isRanked
+                                        ? l10n.lobbyPrivateRoomDescRanked
+                                        : null,
+                                    value: isPrivate,
+                                    enabled: !isRanked,
+                                    onChanged: (v) =>
+                                        setState(() => isPrivate = v),
+                                  ),
+                                  if (isPrivate)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      child: TextField(
+                                        style: Cartoon.userText(
+                                          size: TypeScale.bodyLarge,
+                                        ),
+                                        controller: passwordController,
+                                        obscureText: true,
+                                        decoration: fieldDecoration(
+                                          l10n.lobbyPasswordHint,
+                                        ),
+                                      ),
+                                    ),
+                                  optionCard(
+                                    iconAsset:
+                                        'assets/icons/allowSpectators.webp',
+                                    title: l10n.lobbyAllowSpectators,
+                                    value: allowSpectators,
+                                    onChanged: (v) => setState(() {
+                                      allowSpectators = v;
+                                      // Breaking in means breaking in from the
+                                      // spectator seat, so the option below cannot
+                                      // outlive spectating. The server enforces the
+                                      // same dependency; dropping it here keeps the
+                                      // switch from reading as on when it isn't.
+                                      if (!v) allowMidGameJoin = false;
+                                    }),
+                                  ),
+                                  optionCard(
+                                    iconAsset:
+                                        'assets/icons/allowBotReplacement.webp',
+                                    iconColor: Cartoon.onSurface(
+                                      const Color(0xFF4A4080),
+                                    ),
+                                    title: l10n.midJoinCreateOption,
+                                    description: isRanked
+                                        ? null
+                                        : l10n.midJoinCreateOptionHint,
+                                    value: allowMidGameJoin,
+                                    // Ranked rooms hold no bots, so there is never
+                                    // a seat to take over.
+                                    enabled: !isRanked && allowSpectators,
+                                    onChanged: (v) =>
+                                        setState(() => allowMidGameJoin = v),
+                                  ),
+                                  if (selectedGameType != 'love_letter' &&
+                                      context
+                                              .read<GameService>()
+                                              .authProvider !=
+                                          'local')
+                                    optionCard(
+                                      iconAsset: 'assets/icons/lankIcon.webp',
+                                      iconColor: const Color(0xFFD9A036),
+                                      title: l10n.lobbyRanked,
+                                      description:
+                                          selectedGameType == 'skull_king'
+                                          ? l10n.lobbyRankedDescSk
+                                          : selectedGameType == 'mighty'
+                                          ? l10n.lobbyRankedDescMighty
+                                          : l10n.lobbyRankedDesc,
+                                      value: isRanked,
+                                      onChanged: (v) => setState(() {
+                                        isRanked = v;
+                                        if (isRanked) {
+                                          isPrivate = false;
+                                          passwordController.clear();
+                                          targetScoreController.text =
+                                              selectedGameType == 'mighty'
+                                              ? '50'
+                                              : '1000';
+                                        }
+                                      }),
+                                    ),
+                                ]),
+                                sectionTitle(l10n.lobbyGameSettings),
+                                group([
+                                  numberRow(
+                                    label: l10n.lobbyTimeLimit,
+                                    controller: timeLimitController,
+                                    maxDigits: 3,
+                                    hint: l10n.lobbyTimeLimitRange,
+                                    suffix: l10n.lobbySuffixSeconds,
+                                  ),
+                                  if (selectedGameType == 'tichu' ||
+                                      selectedGameType == 'mighty')
+                                    numberRow(
+                                      label: l10n.lobbyTargetScore,
+                                      controller: targetScoreController,
+                                      maxDigits: 5,
+                                      enabled: !isRanked,
+                                      hint: isRanked
+                                          ? (selectedGameType == 'mighty'
+                                                ? l10n.lobbyTargetScoreFixedMighty
+                                                : l10n.lobbyTargetScoreFixed)
+                                          : (selectedGameType == 'mighty'
+                                                ? l10n.lobbyTargetScoreRangeMighty
+                                                : l10n.lobbyTargetScoreRange),
+                                      suffix: l10n.lobbySuffixPoints,
+                                    ),
+                                ]),
+                                // The info box that sat here restated things already on
+                                // screen: the ranked rules are the ranked toggle's own
+                                // description, and the valid ranges are the fields'
+                                // placeholders (out-of-range input is clamped anyway).
+                                if (errorText != null) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Cartoon.surface(
+                                        const Color(0xFFFFECEC),
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFFF2B3B3),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      errorText!,
+                                      style: TextStyle(
+                                        fontSize: TypeScale.caption,
+                                        color: Cartoon.onSurface(
+                                          const Color(0xFFB54A4A),
+                                        ),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
-                        ],
-                      ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          child: SafeArea(
+                            top: false,
+                            child: CartoonButton(
+                              height: 52,
+                              // A bought theme colours the button.
+                              color:
+                                  context.read<GameService>().equippedTheme ==
+                                      null
+                                  ? Cartoon.orange
+                                  : accent,
+                              onPressed: () {
+                                final name = controller.text.trim().isEmpty
+                                    ? randomName
+                                    : controller.text.trim();
+                                final password = passwordController.text.trim();
+                                if (name.isEmpty) {
+                                  dialogSetState?.call(
+                                    () => errorText = l10n.lobbyEnterRoomName,
+                                  );
+                                  return;
+                                }
+                                if (isPrivate && password.length < 4) {
+                                  dialogSetState?.call(
+                                    () =>
+                                        errorText = l10n.lobbyPasswordTooShort,
+                                  );
+                                  return;
+                                }
+                                final turnTimeLimit =
+                                    (int.tryParse(
+                                              timeLimitController.text.trim(),
+                                            ) ??
+                                            30)
+                                        .clamp(10, 999);
+                                final targetScore = isRanked
+                                    ? (selectedGameType == 'mighty' ? 50 : 1000)
+                                    : selectedGameType == 'mighty'
+                                    ? (int.tryParse(
+                                                targetScoreController.text
+                                                    .trim(),
+                                              ) ??
+                                              50)
+                                          .clamp(10, 500)
+                                    : (int.tryParse(
+                                                targetScoreController.text
+                                                    .trim(),
+                                              ) ??
+                                              1000)
+                                          .clamp(100, 20000);
+                                context.read<GameService>().createRoom(
+                                  name,
+                                  password: isPrivate ? password : '',
+                                  isRanked: isRanked,
+                                  turnTimeLimit: turnTimeLimit,
+                                  targetScore: targetScore,
+                                  gameType: selectedGameType,
+                                  maxPlayers: selectedGameType == 'skull_king'
+                                      ? 6
+                                      : selectedGameType == 'mighty'
+                                      ? 6
+                                      : selectedGameType == 'love_letter'
+                                      ? 4
+                                      : 4,
+                                  skExpansions: selectedGameType == 'skull_king'
+                                      ? skExpansionsSelected.toList()
+                                      : const [],
+                                  allowSpectators: allowSpectators,
+                                  allowMidGameJoin: allowMidGameJoin,
+                                );
+                                Navigator.pop(context);
+                                setState(() => _inRoom = true);
+                              },
+                              child: CartoonButton.label(
+                                l10n.lobbyCreateRoom,
+                                size: TypeScale.title,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(l10n.commonCancel),
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      final name = controller.text.trim().isEmpty
-                          ? randomName
-                          : controller.text.trim();
-                      final password = passwordController.text.trim();
-                      if (name.isEmpty) {
-                        dialogSetState?.call(
-                          () => errorText = l10n.lobbyEnterRoomName,
-                        );
-                        return;
-                      }
-                      if (isPrivate && password.length < 4) {
-                        dialogSetState?.call(
-                          () => errorText = l10n.lobbyPasswordTooShort,
-                        );
-                        return;
-                      }
-                      final turnTimeLimit =
-                          (int.tryParse(timeLimitController.text.trim()) ?? 30)
-                              .clamp(10, 999);
-                      final targetScore = isRanked
-                          ? (selectedGameType == 'mighty' ? 50 : 1000)
-                          : selectedGameType == 'mighty'
-                          ? (int.tryParse(targetScoreController.text.trim()) ??
-                                    50)
-                                .clamp(10, 500)
-                          : (int.tryParse(targetScoreController.text.trim()) ??
-                                    1000)
-                                .clamp(100, 20000);
-                      context.read<GameService>().createRoom(
-                        name,
-                        password: isPrivate ? password : '',
-                        isRanked: isRanked,
-                        turnTimeLimit: turnTimeLimit,
-                        targetScore: targetScore,
-                        gameType: selectedGameType,
-                        maxPlayers: selectedGameType == 'skull_king'
-                            ? 6
-                            : selectedGameType == 'mighty'
-                            ? 6
-                            : selectedGameType == 'love_letter'
-                            ? 4
-                            : 4,
-                        skExpansions: selectedGameType == 'skull_king'
-                            ? skExpansionsSelected.toList()
-                            : const [],
-                        allowSpectators: allowSpectators,
-                        allowMidGameJoin: allowMidGameJoin,
-                      );
-                      Navigator.pop(context);
-                      setState(() => _inRoom = true);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      // 테마를 산 사람은 테마색, 아니면 노을색.
-                      // 바탕이 테마 그라데이션에서 온다. 진한 색을 박아
-                      // 두면 어두운 테마에서 남색 위에 검정이 된다.
-                      backgroundColor:
-                          context.read<GameService>().equippedTheme == null
-                          ? Cartoon.accent
-                          : accent,
-                      foregroundColor:
-                          context.read<GameService>().equippedTheme == null
-                          ? Colors.white
-                          : Cartoon.inkOn(accent),
-                      textStyle: const TextStyle(
-                        fontFamily: Cartoon.font,
-                        fontSize: TypeScale.bodyLarge,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                    ),
-                    icon: const Icon(Icons.check_circle_outline, size: 18),
-                    label: Text(
-                      l10n.lobbyCreateRoom,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                    ),
-                  ),
-                ],
               ),
             ),
           );

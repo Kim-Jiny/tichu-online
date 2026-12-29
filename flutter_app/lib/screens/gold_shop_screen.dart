@@ -8,6 +8,8 @@ import '../l10n/app_localizations.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/game_chrome.dart' show gameButton;
 import '../services/iap_service.dart';
 import '../widgets/gold_icon.dart';
@@ -210,126 +212,35 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
-    // Same shape as the shop it opens from: theme gradient, transparent header,
-    // and one white sheet holding the list. It used to be a stock AppBar with a
-    // Material Card per tier, which looked like a different app.
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        // On the web the engine has already shrunk its canvas to the visual
-        // viewport by the time the keyboard is up, so letting the Scaffold
-        // subtract viewInsets on top of that takes the keyboard height off
-        // twice and leaves an empty band above the keyboard. Native keeps the
-        // default, where the inset is the only thing doing the resizing.
-        resizeToAvoidBottomInset: kIsWeb ? false : null,
-        body: Container(
+    final game = context.watch<GameService>();
+    return ScenicPage(
+      title: L10n.of(context).goldChargeTitle,
+      trailing: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(9, 6, 13, 6),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
-            ),
+            color: scenicGlass,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: scenicGlassEdge),
           ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _buildHeader(),
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Cartoon.paper,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(26),
-                      ),
-                      border: Border(
-                        top: BorderSide(color: Cartoon.ink, width: 2.2),
-                        left: BorderSide(color: Cartoon.ink, width: 2.2),
-                        right: BorderSide(color: Cartoon.ink, width: 2.2),
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Consumer<GameService>(
-                      builder: (context, game, _) => _buildBody(game),
-                    ),
-                  ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GoldIcon(size: 20, amount: game.gold),
+              const SizedBox(width: 6),
+              Text(
+                _fmt(game.gold),
+                style: Cartoon.text(
+                  size: TypeScale.bodyLarge,
+                  color: scenicGold,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return CartoonEntrance(
-      from: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Row(
-          children: [
-            CartoonPressable(
-              scale: 0.88,
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Cartoon.paper,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
-                ),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  color: Cartoon.ink,
-                  size: 24,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Cartoon.outlinedText(
-                  L10n.of(context).goldChargeTitle,
-                  size: TypeScale.display,
-                  maxLines: 1,
-                ),
-              ),
-            ),
-            Consumer<GameService>(
-              builder: (_, game, _) => Container(
-                padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
-                decoration: BoxDecoration(
-                  color: Cartoon.cream,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GoldIcon(size: 26, amount: game.gold),
-                    const SizedBox(width: 6),
-                    Text(
-                      _fmt(game.gold),
-                      style: Cartoon.text(size: TypeScale.title),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
+      bottom: const SizedBox.shrink(),
+      child: _buildBody(game),
     );
   }
 
@@ -390,29 +301,22 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
       }
     }
 
-    // On web the account panel is the header of the list, not a separate
-    // section: the tier buttons do nothing until the player has read it.
-    final header = kIsWeb ? 1 : 0;
+    // On web the account panel follows the tiers, ahead of the fine print.
+    const bank = kIsWeb ? 1 : 0;
     return ListView.builder(
       padding: EdgeInsets.only(
-        top: 10,
+        top: 14,
         bottom: 20 + MediaQuery.viewPaddingOf(context).bottom,
       ),
-      itemCount: products.length + header + 1,
+      itemCount: products.length + bank + 1,
       itemBuilder: (context, i) {
-        if (header == 1 && i == 0) return _buildBankPanel(game);
-        final index = i - header;
-        if (index == products.length) return _purchaseNotice();
+        if (bank == 1 && i == products.length) return _buildBankPanel(game);
+        if (i == products.length + bank) return _purchaseNotice();
         return CartoonEntrance(
-          key: ValueKey('gold-${products[index]['product_id']}'),
-          delay: Duration(milliseconds: 60 * index.clamp(0, 6)),
+          key: ValueKey('gold-${products[i]['product_id']}'),
+          delay: Duration(milliseconds: 60 * i.clamp(0, 6)),
           from: const Offset(0, 22),
-          child: _buildTierRow(
-            products[index],
-            bestPct,
-            index,
-            products.length,
-          ),
+          child: _buildTierRow(products[i], bestPct, i, products.length),
         );
       },
     );
@@ -435,16 +339,9 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
     // "you can't pay right now" — say so rather than showing a dead panel.
     if (info == null || info['enabled'] != true) {
       return Container(
-        margin: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+        margin: const EdgeInsets.fromLTRB(14, 4, 14, 12),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Cartoon.cream,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Cartoon.ink.withValues(alpha: 0.25),
-            width: 1.6,
-          ),
-        ),
+        decoration: scenicCard(),
         child: Text(
           l10n.goldBankUnavailable,
           style: Cartoon.userText(
@@ -463,16 +360,9 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
     final channelUrl = info['channelUrl']?.toString() ?? '';
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+      margin: const EdgeInsets.fromLTRB(14, 4, 14, 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: Cartoon.cream,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Cartoon.ink.withValues(alpha: 0.25),
-          width: 1.6,
-        ),
-      ),
+      decoration: scenicCard(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -741,15 +631,15 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
     final artSize = 34 + 12 * t;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: Cartoon.panelDecoration(
-        color: isBest
-            ? Cartoon.surface(const Color(0xFFFFF4D6))
-            : Cartoon.paper,
-        radius: 20,
-        shadowOffset: 2.5,
-      ),
+      decoration: scenicCard(),
+      foregroundDecoration: isBest
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: scenicGold, width: 2),
+            )
+          : null,
       child: Row(
         children: [
           SizedBox(
@@ -860,48 +750,84 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           // The price IS the button — there is nothing else to press on a row.
           SizedBox(
             width: kIsWeb ? 116 : 98,
-            child: CartoonButton(
-              height: 50,
-              radius: 16,
-              color: Cartoon.green,
-              onPressed: pending
-                  ? null
-                  : () => kIsWeb ? _claimDeposit(product) : _buy(product),
-              // Spinner both while the purchase is in-flight AND while the store
-              // price is still resolving (pd == null) — clearer than a disabled
-              // "..." that looks broken.
-              child: pending
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: Cartoon.ink,
-                      ),
-                    )
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Cartoon.outlinedText(
-                            priceLabel,
-                            size: TypeScale.title,
-                          ),
-                          // The price alone reads as "buy now" — on web it
-                          // isn't: the money moves in a banking app first, and
-                          // this button only tells us about it afterwards.
-                          if (kIsWeb)
-                            Cartoon.outlinedText(
-                              L10n.of(context).goldBankConfirm,
-                              size: TypeScale.caption,
-                            ),
-                        ],
-                      ),
-                    ),
+            child: _priceButton(
+              filled: isBest,
+              pending: pending,
+              priceLabel: priceLabel,
+              onTap: () => kIsWeb ? _claimDeposit(product) : _buy(product),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _priceButton({
+    required bool filled,
+    required bool pending,
+    required String? priceLabel,
+    required VoidCallback onTap,
+  }) {
+    final ink = filled ? Colors.white : scenicAccentInk;
+    return CartoonPressable(
+      onTap: pending ? null : onTap,
+      child: Container(
+        height: 46,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(23),
+          color: filled && !pending ? null : Cartoon.paper,
+          gradient: filled && !pending
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFF08A4B), Color(0xFFCE4A2A)],
+                )
+              : null,
+          border: Border.all(
+            color: scenicAccent.withValues(alpha: pending ? 0.4 : 1),
+            width: 1.6,
+          ),
+        ),
+        // Spinner both while the purchase is in-flight AND while the store
+        // price is still resolving (pd == null) — clearer than a disabled
+        // "..." that looks broken.
+        child: pending
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: scenicAccent,
+                ),
+              )
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      priceLabel!,
+                      style: Cartoon.text(
+                        size: TypeScale.bodyLarge,
+                        color: ink,
+                      ),
+                    ),
+                    // The price alone reads as "buy now" — on web it isn't:
+                    // the money moves in a banking app first, and this button
+                    // only tells us about it afterwards.
+                    if (kIsWeb)
+                      Text(
+                        L10n.of(context).goldBankConfirm,
+                        style: Cartoon.text(
+                          size: TypeScale.caption,
+                          color: ink,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -921,16 +847,9 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
       height: 1.5,
     );
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-      decoration: BoxDecoration(
-        color: Cartoon.cream,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Cartoon.ink.withValues(alpha: 0.25),
-          width: 1.6,
-        ),
-      ),
+      decoration: scenicCard(),
       child: Theme(
         // Strips the ExpansionTile's own divider lines, which fight the border.
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),

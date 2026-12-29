@@ -211,6 +211,12 @@ class ScenicGhostButton extends StatelessWidget {
   }
 }
 
+/// Keeps light text readable where it falls off the felt onto a pale theme.
+const scenicTextShadows = [
+  Shadow(color: Color(0xCC201630), blurRadius: 4),
+  Shadow(color: Color(0x99201630), offset: Offset(0, 1), blurRadius: 1),
+];
+
 /// The hand panel: plum without a theme, the theme's colour with one.
 Color scenicHandColor(
   GameService game, {

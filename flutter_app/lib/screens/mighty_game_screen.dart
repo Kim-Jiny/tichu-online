@@ -4,7 +4,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'rules_screen.dart';
+import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_result.dart';
+import '../widgets/scenic_table.dart';
 import '../services/game_service.dart';
 import '../models/mighty_game_state.dart';
 import '../widgets/afk_kick_badge.dart';
@@ -20,7 +24,6 @@ import '../widgets/spectator_controls.dart';
 import '../utils/spectator_line.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
-import '../widgets/turn_name_pill.dart';
 import '../widgets/game_chrome.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import '../widgets/mid_game_join.dart';
@@ -229,16 +232,16 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: themeColors,
-              ),
-            ),
+          body: SizedBox.expand(
             child: Stack(
               children: [
+                Positioned.fill(
+                  child: ScenicGameBackground(
+                    image: context.watch<AppAssetsService>().backgroundImage,
+                    themeColors: themeColors,
+                    themed: context.read<GameService>().equippedTheme != null,
+                  ),
+                ),
                 // 손패 창은 SafeArea 안에 그려지므로, 홈 바가 있는 기기에서는
                 // 창 아래 안전 영역에 배경 그라데이션이 그대로 비친다 — 창이
                 // 거기서 잘린 것처럼 보인다.
@@ -257,10 +260,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   when: (g) =>
                       g.mightyGameState != null &&
                       g.mightyGameState!.phase != 'game_end',
-                  // 마이티 손패 창은 늘 종이색이다(티츄·스컬킹처럼 차례에
-                  // 따라 바뀌지 않는다). 그래도 넘겨 두면 창 색이 바뀔 때
-                  // 띠가 따라오지 않는 일이 생기지 않는다.
-                  color: (_) => Cartoon.paper,
+                  // 창과 같은 함수에서 색을 받는다.
+                  color: _bottomAreaColor,
                 ),
                 SafeArea(child: _buildMainContent()),
                 // Edge-to-edge dim + result UI for round_end / game_end so the
@@ -611,6 +612,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     final isRoundEnd = state.phase == 'round_end';
     final isGameEnd = state.phase == 'game_end';
     if (!isRoundEnd && !isGameEnd) return const SizedBox.shrink();
+    if (isGameEnd) return _buildGameEndUI(state, game);
     return Stack(
       children: [
         // Full-bleed dim (extends into status bar / nav bar regions).
@@ -622,14 +624,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         // Result UI inside its own SafeArea so the content stays readable.
         SafeArea(
           child: Align(
-            alignment: isRoundEnd ? Alignment.bottomCenter : Alignment.center,
+            alignment: Alignment.bottomCenter,
             child: SingleChildScrollView(
-              padding: isRoundEnd
-                  ? const EdgeInsets.fromLTRB(12, 20, 12, 20)
-                  : const EdgeInsets.fromLTRB(12, 20, 12, 24),
-              child: isRoundEnd
-                  ? _buildRoundEndUI(state)
-                  : _buildGameEndUI(state, game),
+              padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
+              child: _buildRoundEndUI(state),
             ),
           ),
         ),
@@ -644,6 +642,20 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   /// 손패에서 기루다 카드 바탕에 까는 연한 형광 노랑(문양과 무관).
   static const Color _trumpCardTint = Color(0xFFF2FF4D);
+
+  /// 관전자와 킬당한 사람은 크림색 패 보기 창, 나머지는 손패 창.
+  Color _bottomAreaColor(GameService g) {
+    final state = g.mightyGameState;
+    if (g.isSpectator ||
+        (g.playerId.isNotEmpty &&
+            (state?.excludedPlayers.contains(g.playerId) ?? false))) {
+      return Cartoon.paper;
+    }
+    return scenicHandColor(
+      g,
+      myTurn: state?.phase == 'playing' && state!.isMyTurn,
+    );
+  }
 
   // ── Top Bar (SK-style) ──
   Widget _buildTopBar(MightyGameStateData state, GameService game) {
@@ -744,11 +756,15 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   horizontal: 12,
                   vertical: 5,
                 ),
-                decoration: gamePillDecoration(),
+                decoration: BoxDecoration(
+                  color: scenicGlass,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: scenicGlassEdge),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.style, size: 15, color: Cartoon.ink),
+                    const Icon(Icons.style, size: 15, color: scenicHudInk),
                     const SizedBox(width: 5),
                     Text(
                       state.phase == 'round_end'
@@ -757,7 +773,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                               state.round.toString(),
                               _phaseLabel(state.phase),
                             ),
-                      style: Cartoon.text(size: 14),
+                      style: Cartoon.text(size: 14, color: scenicHudInk),
                     ),
                   ],
                 ),
@@ -1183,8 +1199,13 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               16
         : 0.0;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 4, 8, 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: Cartoon.paper.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
@@ -1352,6 +1373,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       onTap: onTap,
       badgeCount: badgeCount,
       iconColor: iconColor,
+      glass: true,
     );
   }
 
@@ -1778,9 +1800,27 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             math.max(bottomMostOpponentCardTop + 40, centerLowerBound),
           );
 
+          // 상대 자리를 잇는 타원. 맨 위 자리의 사진이 위 끝에 온다.
+          final tableTop = math.max(
+            0.0,
+            centerY - seatRadiusY - seatHeight / 2 + seatMetrics.photoCentre,
+          );
+          final tableBottom = math.min(
+            height - 2,
+            centerY + (centerY - tableTop),
+          );
+
           return Stack(
             clipBehavior: Clip.none,
             children: [
+              if (seatRadiusX > 0 && tableBottom > tableTop)
+                Positioned(
+                  left: centerX - seatRadiusX,
+                  width: seatRadiusX * 2,
+                  top: tableTop,
+                  height: tableBottom - tableTop,
+                  child: const FeltTable(),
+                ),
               Positioned.fill(
                 child: Align(
                   alignment: Alignment(
@@ -2195,6 +2235,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                 player.photoUrl,
                                               ),
                                               size: avatarDiameter,
+                                              borderRadius: avatarDiameter / 2,
                                               blocked: game.blockedUsers
                                                   .contains(player.name),
                                               // 테두리를 아바타에 직접 넘겨서 사진의
@@ -2209,8 +2250,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                     : highlighted
                                                     ? Cartoon.blue
                                                     : isCurrentTurn
-                                                    ? Cartoon.yellow
-                                                    : Cartoon.ink,
+                                                    ? scenicGold
+                                                    : scenicHudInk,
                                                 width:
                                                     (isDeclarer ||
                                                         isPartner ||
@@ -2307,7 +2348,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                   Opacity(
                                     opacity: overlayOn ? 1.0 : 0.0,
                                     // 지금 차례면 이름에 노란 알약 — 티츄 판과 같은 표시.
-                                    child: TurnNamePill(
+                                    child: ScenicNamePill(
                                       isTurn: isCurrentTurn,
                                       horizontal: compact ? 5 : 7,
                                       vertical: 1,
@@ -2336,8 +2377,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                               style: Cartoon.userText(
                                                 size: nameFontSize,
                                                 color: player.connected
-                                                    ? Cartoon.ink
-                                                    : Cartoon.red,
+                                                    ? ScenicNamePill.ink(
+                                                        isCurrentTurn,
+                                                      )
+                                                    : scenicTeamThem,
                                               ),
                                             ),
                                           ),
@@ -2350,7 +2393,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                     opacity: overlayOn ? 1.0 : 0.0,
                                     child: Text(
                                       '${state.scores[player.id] ?? 0}',
-                                      style: Cartoon.text(size: scoreFontSize),
+                                      style: Cartoon.text(
+                                        size: scoreFontSize,
+                                        color: scenicHudInk,
+                                      ).copyWith(shadows: scenicTextShadows),
                                     ),
                                   ),
                                   // Only when there is a count: the always-
@@ -3036,10 +3082,16 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   // place instead of scattered around the table.
   // Centre indicator during bidding — mainly for spectators, who have no
   // bidding panel of their own and otherwise wouldn't see the turn timer.
+  BoxDecoration _centerCard() => BoxDecoration(
+    color: Cartoon.paper.withValues(alpha: 0.93),
+    borderRadius: BorderRadius.circular(16),
+  );
+
   Widget _buildBiddingCenterInfo(MightyGameStateData state) {
     // Center 감싸면 부모 Align 이 무효화 (trick 위젯들과 같은 이유).
-    return Padding(
+    return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: _centerCard(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -3122,6 +3174,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         // 길어져서, 좌석이 바깥으로 벌어진 뒤로는 서로 겹쳤다.
         constraints: const BoxConstraints(minWidth: 116, maxWidth: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: _centerCard(),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -3181,11 +3234,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         minHeight: 74,
       ),
       clipBehavior: Clip.antiAlias,
-      // 배경은 없지만 워터마크가 라운드 코너 밖으로 새지 않도록
-      // clip 은 유지 — clipBehavior 는 decoration 이 있어야 살아난다.
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-      ),
+      // 워터마크가 라운드 코너 밖으로 새지 않는다.
+      decoration: _centerCard(),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -4419,11 +4469,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           state.phase == 'round_end';
       return Container(
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
-        ),
+        decoration: scenicHandDecoration(_bottomAreaColor(game), myTurn: false),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -4455,7 +4501,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 L10n.of(context).mtWaiting,
                 style: Cartoon.text(
                   size: 15,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
+                  color: scenicHandInk(game).withValues(alpha: 0.78),
                 ),
               ),
             ),
@@ -4484,15 +4530,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
       // 내 차례엔 노란 바탕과 두꺼운 윗줄, 아니면 크림 바탕(티츄와 같은 규칙).
-      decoration: BoxDecoration(
-        color: (isPlaying && state.isMyTurn) ? Cartoon.myTurn : Cartoon.paper,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(
-            color: Cartoon.ink,
-            width: (isPlaying && state.isMyTurn) ? 3.2 : 2.2,
-          ),
-        ),
+      decoration: scenicHandDecoration(
+        _bottomAreaColor(game),
+        myTurn: isPlaying,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -4658,7 +4698,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                             _jokerSuitChoice == null)
                         ? L10n.of(context).mtJokerSelectSuit
                         : L10n.of(context).mtSelectCard,
-                    style: Cartoon.text(size: 16),
+                    style: Cartoon.text(size: 16, color: scenicHandInk(game)),
                   ),
                   if (_remainingSeconds > 0) ...[
                     const SizedBox(width: 8),
@@ -4667,8 +4707,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       style: Cartoon.text(
                         size: 15,
                         color: _remainingSeconds <= 5
-                            ? Cartoon.red
-                            : Cartoon.ink.withValues(alpha: 0.78),
+                            ? scenicTeamThem
+                            : scenicHandInk(game).withValues(alpha: 0.78),
                       ),
                     ),
                   ],
@@ -5652,135 +5692,39 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   // ── Game End ──
   Widget _buildGameEndUI(MightyGameStateData state, GameService game) {
+    final l10n = L10n.of(context);
+    int scoreOf(MightyPlayer p) => state.scores[p.id] ?? 0;
     final sorted = List<MightyPlayer>.from(state.players)
-      ..sort(
-        (a, b) => (state.scores[b.id] ?? 0).compareTo(state.scores[a.id] ?? 0),
-      );
-    Color rankColor(int r) => switch (r) {
-      1 => Cartoon.yellow,
-      2 => Cartoon.surface(const Color(0xFFE3E3E3)),
-      3 => const Color(0xFFE0A877),
-      _ => Cartoon.surface(const Color(0xFFF1EADF)),
-    };
+      ..sort((a, b) => scoreOf(b).compareTo(scoreOf(a)));
+    const size = 34.0;
 
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        CartoonEntrance(
-          from: const Offset(0, 28),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.all(16),
-            decoration: Cartoon.panelDecoration(radius: 26, shadowOffset: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 7,
-                  ),
-                  decoration: gamePillDecoration(
-                    radius: 18,
-                    color: Cartoon.yellow,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.emoji_events_rounded,
-                        size: 22,
-                        color: Cartoon.orangeDeep,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        L10n.of(context).mtGameOver,
-                        style: Cartoon.text(size: 20),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                ...sorted.asMap().entries.map((entry) {
-                  final rank = entry.key + 1;
-                  final p = entry.value;
-                  final score = state.scores[p.id] ?? 0;
-                  final isWinner = rank == 1;
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 6,
-                      horizontal: 8,
-                    ),
-                    margin: const EdgeInsets.only(bottom: 5),
-                    decoration: isWinner
-                        ? gamePillDecoration(radius: 16, color: Cartoon.myTurn)
-                        : BoxDecoration(
-                            color: Cartoon.cream,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: rankColor(rank),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Cartoon.ink, width: 1.8),
-                          ),
-                          child: Center(
-                            child: Text('$rank', style: Cartoon.text(size: 15)),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            p.name,
-                            overflow: TextOverflow.ellipsis,
-                            style: Cartoon.userText(
-                              size: isWinner ? 17 : 15,
-                              weight: isWinner
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '$score',
-                          style: Cartoon.text(
-                            size: isWinner ? 20 : 17,
-                            color: score < 0 ? Cartoon.red : Cartoon.ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: gamePillDecoration(
-                    radius: 16,
-                    color: Cartoon.surface(const Color(0xFFDDEEFF)),
-                  ),
-                  child: Text(
-                    _gameEndCountdown > 0
-                        ? L10n.of(context).mtReturningIn(_gameEndCountdown)
-                        : L10n.of(context).mtReturningToRoom,
-                    textAlign: TextAlign.center,
-                    style: Cartoon.text(size: 15),
-                  ),
-                ),
-              ],
+    return ScenicResult(
+      title: l10n.mtGameOver,
+      gameOver: true,
+      won: sorted.isNotEmpty && sorted.first.id == game.playerId,
+      rows: [
+        for (final (i, p) in sorted.indexed)
+          ResultRow(
+            name: p.name,
+            mine: p.id == game.playerId,
+            rankLabel: l10n.gameFinishRank(i + 1),
+            score: '${scoreOf(p)}',
+            avatar: ProfileAvatar(
+              photoUrl: game.blockedUsers.contains(p.name)
+                  ? null
+                  : game.resolvePhotoUrl(p.photoUrl),
+              size: size,
+              borderRadius: size / 2,
+              blocked: game.blockedUsers.contains(p.name),
+              fallback: p.isBot
+                  ? BotAvatar(size: size, name: p.name)
+                  : const DefaultAvatar(size: size),
             ),
           ),
-        ),
-        const Positioned.fill(child: CartoonConfetti(seed: 5, count: 48)),
       ],
+      footer: _gameEndCountdown > 0
+          ? l10n.mtReturningIn(_gameEndCountdown)
+          : l10n.mtReturningToRoom,
     );
   }
 

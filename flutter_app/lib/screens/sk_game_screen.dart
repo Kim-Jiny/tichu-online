@@ -1915,7 +1915,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                               style: Cartoon.text(
                                 size: scoreFontSize,
                                 color: scenicHudInk,
-                              ),
+                              ).copyWith(shadows: scenicTextShadows),
                             ),
                             SizedBox(
                               height: bidHeight,
@@ -2107,7 +2107,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         style: Cartoon.text(
                           size: scoreFontSize + 3,
                           color: scenicHudInk,
-                        ),
+                        ).copyWith(shadows: scenicTextShadows),
                       ),
                       SizedBox(
                         height: bidHeight,

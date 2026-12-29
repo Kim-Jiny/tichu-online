@@ -52,7 +52,10 @@ void main() {
   });
 
   test('downloads a change once and keeps it for the next launch', () async {
-    manifest = {'background': entry('background', 'aa'), 'splash': entry('splash', 'bb')};
+    manifest = {
+      'background': entry('background', 'aa'),
+      'splash': entry('splash', 'bb'),
+    };
     final first = service();
     var notified = 0;
     first.addListener(() => notified++);
@@ -71,21 +74,24 @@ void main() {
     expect(path(next.splashImage), endsWith('splash-bb.webp'));
   });
 
-  test('replaces the old file and goes back when the operator resets', () async {
-    manifest = {'background': entry('background', 'aa'), 'splash': null};
-    final s = service();
-    await s.sync('http://x');
-    final old = File(path(s.backgroundImage));
+  test(
+    'replaces the old file and goes back when the operator resets',
+    () async {
+      manifest = {'background': entry('background', 'aa'), 'splash': null};
+      final s = service();
+      await s.sync('http://x');
+      final old = File(path(s.backgroundImage));
 
-    manifest = {'background': entry('background', 'cc'), 'splash': null};
-    await s.sync('http://x');
-    expect(old.existsSync(), isFalse);
+      manifest = {'background': entry('background', 'cc'), 'splash': null};
+      await s.sync('http://x');
+      expect(old.existsSync(), isFalse);
 
-    manifest = {'background': null, 'splash': null};
-    await s.sync('http://x');
-    expect(s.backgroundImage, isA<AssetImage>());
-    expect(Directory('${dir.path}/app_assets').listSync(), isEmpty);
-  });
+      manifest = {'background': null, 'splash': null};
+      await s.sync('http://x');
+      expect(s.backgroundImage, isA<AssetImage>());
+      expect(Directory('${dir.path}/app_assets').listSync(), isEmpty);
+    },
+  );
 
   test('a hash that is not a hash never becomes a file name', () async {
     manifest = {'background': entry('background', '../x'), 'splash': null};

@@ -1,5 +1,6 @@
 import '../services/app_assets_service.dart';
 import '../theme/type_scale.dart';
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import 'scenic_lobby.dart' show scenicHudInk;
 
-/// Pieces of the game table: the room behind it, the felt, and the controls
+/// Pieces of the game table: the room behind it, the table, and the controls
 /// that sit on top of them.
 
 const scenicPlum = Color(0xF2241832);
@@ -78,9 +79,10 @@ class ScenicGameBackground extends StatelessWidget {
   }
 }
 
-/// The round table the players sit around.
-class FeltTable extends StatelessWidget {
-  const FeltTable({super.key});
+/// The lacquered wooden table the players sit around. Kept dark enough for the
+/// gold and cream writing that goes on top of it.
+class SobanTable extends StatelessWidget {
+  const SobanTable({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -89,42 +91,89 @@ class FeltTable extends StatelessWidget {
         // On a short, wide board (landscape) the oval flattens into a stripe
         // across the seats, so there is no table there.
         if (box.maxHeight < box.maxWidth * 0.45) return const SizedBox.shrink();
-        BorderRadius oval(double inset) => BorderRadius.all(
-          Radius.elliptical(
-            box.maxWidth / 2 - inset,
-            box.maxHeight / 2 - inset,
-          ),
-        );
-        const rim = Color(0xFFDDAA55);
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: oval(0),
-            color: const Color(0xFF7A4526),
-            border: Border.all(color: rim, width: 3),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x73000000),
-                blurRadius: 24,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: oval(12),
-              gradient: const RadialGradient(
-                center: Alignment(0, -0.2),
-                radius: 0.75,
-                colors: [Color(0xFF2F8C6E), Color(0xFF14503F)],
-              ),
-              border: Border.all(color: rim, width: 2),
-            ),
-          ),
+        return const RepaintBoundary(
+          child: CustomPaint(painter: _SobanPainter(), size: Size.infinite),
         );
       },
     );
   }
+}
+
+class _SobanPainter extends CustomPainter {
+  const _SobanPainter();
+
+  /// How far the side of the table shows under its top.
+  static const _depth = 14.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = Rect.fromLTWH(0, 0, size.width, size.height - _depth);
+    Paint line(Color color, double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = color;
+
+    canvas.drawOval(
+      top.shift(const Offset(0, _depth + 10)),
+      Paint()
+        ..color = const Color(0x8C000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+    );
+    final side = Paint()..color = const Color(0xFF341710);
+    for (var d = _depth; d > 0; d--) {
+      canvas.drawOval(top.shift(Offset(0, d)), side);
+    }
+    canvas.drawOval(
+      top,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF9C5732), Color(0xFF572617)],
+        ).createShader(top),
+    );
+
+    final face = top.deflate(10);
+    canvas.drawOval(
+      face,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -0.25),
+          radius: 0.8,
+          colors: [Color(0xFFA2663A), Color(0xFF82482A), Color(0xFF5F2E1B)],
+          stops: [0, 0.6, 1],
+        ).createShader(face),
+    );
+
+    // The grain.
+    canvas.save();
+    canvas.clipPath(Path()..addOval(face));
+    final planks = (face.width / 13).round();
+    for (var i = 0; i < planks; i++) {
+      final x = face.left + face.width * (i + 0.5) / planks;
+      final grain = Path()..moveTo(x, face.top);
+      for (var y = face.top; y <= face.bottom; y += 12) {
+        grain.lineTo(
+          x + math.sin(y / 37 + i * 1.7) * 4 + math.sin(y / 13 + i) * 1.2,
+          y,
+        );
+      }
+      canvas.drawPath(
+        grain,
+        line(
+          i.isEven ? const Color(0x2A2A0E04) : const Color(0x12FFE0B0),
+          i % 3 == 0 ? 2.4 : 1.1,
+        ),
+      );
+    }
+    canvas.restore();
+
+    canvas.drawOval(face, line(const Color(0x73301004), 2));
+    canvas.drawOval(face.deflate(11), line(const Color(0x80FFD98A), 1.3));
+  }
+
+  @override
+  bool shouldRepaint(_SobanPainter oldDelegate) => false;
 }
 
 /// Seconds left as a ring that empties.

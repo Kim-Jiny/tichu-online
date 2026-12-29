@@ -1369,7 +1369,7 @@ class _GameScreenState extends State<GameScreen> {
                 width: seatRadiusX * 2,
                 top: partnerY,
                 height: tableBottom - partnerY,
-                child: const FeltTable(),
+                child: const SobanTable(),
               ),
             // 좌석 먼저 — 트릭이 프로필 위로 얹히도록 뒤에 그린다 (관전과 동일).
             for (int i = 0; i < positions.length; i++) ...[

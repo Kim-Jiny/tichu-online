@@ -1041,7 +1041,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   width: seatRadiusX * 2,
                   top: tableTop,
                   height: tableBottom - tableTop,
-                  child: const FeltTable(),
+                  child: const SobanTable(),
                 ),
               Positioned(
                 left: 0,

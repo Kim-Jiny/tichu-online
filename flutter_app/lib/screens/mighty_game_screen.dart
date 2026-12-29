@@ -1832,7 +1832,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   width: seatRadiusX * 2,
                   top: tableTop,
                   height: tableBottom - tableTop,
-                  child: const FeltTable(),
+                  child: const SobanTable(),
                 ),
               Positioned.fill(
                 child: Align(

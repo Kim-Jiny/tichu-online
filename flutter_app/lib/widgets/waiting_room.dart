@@ -116,7 +116,7 @@ class WaitingSeatData {
   final String? bubbleStyle;
 }
 
-/// The seats round the felt, the first one at the bottom and the rest in turn
+/// The seats round a ring of lantern light, the first one at the bottom and the rest in turn
 /// order, the same way round as the game board.
 class WaitingTable extends StatelessWidget {
   const WaitingTable({
@@ -181,7 +181,7 @@ class WaitingTable extends StatelessWidget {
                     right: seatWidth / 2 + 4,
                     top: top + 4,
                     bottom: height - bottom + 4,
-                    child: const FeltTable(),
+                    child: const CustomPaint(painter: _LanternRing()),
                   ),
                   Positioned(
                     left: seatWidth + 4,
@@ -215,6 +215,39 @@ class WaitingTable extends StatelessWidget {
       },
     );
   }
+}
+
+/// No furniture in the waiting room, so the art stays in view: a pool of shade
+/// for the writing and a thin gold ring to sit round.
+class _LanternRing extends CustomPainter {
+  const _LanternRing();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawOval(
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xB31E1234), Color(0x801E1234), Color(0x331E1234)],
+          stops: [0, 0.7, 1],
+        ).createShader(rect),
+    );
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = const Color(0xB3FFD98A);
+    canvas.drawOval(rect, ring);
+    canvas.drawOval(
+      rect.deflate(8),
+      ring
+        ..strokeWidth = 1
+        ..color = const Color(0x40FFD98A),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LanternRing oldDelegate) => false;
 }
 
 class _Seat extends StatelessWidget {
@@ -547,7 +580,7 @@ class WaitingTeamToggle extends StatelessWidget {
             style: Cartoon.userText(
               size: TypeScale.body,
               weight: FontWeight.w900,
-              color: on ? const Color(0xFF14503F) : const Color(0xFFCFE6DB),
+              color: on ? const Color(0xFF3A2A40) : const Color(0xFFE9DFF2),
             ),
           ),
         ),
@@ -574,7 +607,7 @@ class WaitingTeamToggle extends StatelessWidget {
                     style: Cartoon.userText(
                       size: TypeScale.body,
                       weight: FontWeight.w900,
-                      color: const Color(0xFFCFE6DB),
+                      color: const Color(0xFFE9DFF2),
                     ),
                   ),
                 ),

@@ -585,7 +585,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                 width: seatRadiusX * 2,
                 top: tableTop,
                 height: tableBottom - tableTop,
-                child: const FeltTable(),
+                child: const SobanTable(),
               ),
             // 좌석 먼저 그리기 — 그래야 트릭이 프로필 사진 위로 얹힌다.
             for (int i = 0; i < playerCount && i < anglesDeg.length; i++) ...[

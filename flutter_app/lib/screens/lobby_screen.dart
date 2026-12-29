@@ -3982,10 +3982,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           Text(
             status,
             textAlign: TextAlign.center,
-            style: Cartoon.userText(
-              size: TypeScale.body,
-              color: const Color(0xFFE8F5EE),
-            ),
+            style: Cartoon.userText(size: TypeScale.body, color: scenicHudInk),
           ),
           if (game.currentGameType == 'tichu') ...[
             const SizedBox(height: 10),

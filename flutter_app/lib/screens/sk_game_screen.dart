@@ -868,7 +868,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   width: seatRadiusX * 2,
                   top: tableTop,
                   height: tableBottom - tableTop,
-                  child: const FeltTable(),
+                  child: const SobanTable(),
                 ),
               Positioned.fill(
                 child: Align(
@@ -1417,7 +1417,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   width: seatRadiusX * 2,
                   top: tableTop,
                   height: tableBottom - tableTop,
-                  child: const FeltTable(),
+                  child: const SobanTable(),
                 ),
               Positioned.fill(
                 child: Align(

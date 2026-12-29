@@ -70,6 +70,7 @@ class PlayerProfileHeader extends StatelessWidget {
   final Color? ink;
 
   const PlayerProfileHeader({
+    this.endInset = 0,
     super.key,
     required this.nickname,
     required this.profile,
@@ -111,6 +112,9 @@ class PlayerProfileHeader extends StatelessWidget {
     if (expires == null) return true;
     return DateTime.tryParse(expires)?.isAfter(DateTime.now()) ?? false;
   }
+
+  /// Space kept free at the right of the name for a close button.
+  final double endInset;
 
   @override
   Widget build(BuildContext context) {
@@ -192,6 +196,7 @@ class PlayerProfileHeader extends StatelessWidget {
                 ],
               ),
             ),
+            SizedBox(width: endInset),
           ],
         ),
         if (!isBot && !_isMe && !_accountMissing) ...[
@@ -269,8 +274,8 @@ class PlayerProfileHeader extends StatelessWidget {
       return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Cartoon.ink, width: 2.2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8)],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(17),
@@ -281,8 +286,8 @@ class PlayerProfileHeader extends StatelessWidget {
     Widget framed(Widget child) => Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Cartoon.ink, width: 2.2),
-        boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8)],
       ),
       child: ClipRRect(borderRadius: BorderRadius.circular(17), child: child),
     );
@@ -391,8 +396,9 @@ class PlayerProfileHeader extends StatelessWidget {
       );
     }
     return _iconButton(
+      primary: true,
       icon: Icons.person_add,
-      color: const Color(0xFF81C784),
+      color: Colors.white,
       tooltip: l10n.gameAddFriend,
       onBanner: onBanner,
       onTap: () {
@@ -465,6 +471,7 @@ class PlayerProfileHeader extends StatelessWidget {
     required VoidCallback onTap,
     bool onBanner = false,
     bool iconOnly = false,
+    bool primary = false,
   }) {
     if (iconOnly) {
       return Tooltip(
@@ -477,8 +484,8 @@ class PlayerProfileHeader extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 3),
             decoration: BoxDecoration(
               color: onBanner ? Cartoon.surface(Colors.white) : Cartoon.paper,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Cartoon.ink, width: 1.6),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Cartoon.ink.withValues(alpha: 0.14)),
             ),
             child: Icon(icon, size: 21, color: color),
           ),
@@ -490,11 +497,23 @@ class PlayerProfileHeader extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: onBanner ? Cartoon.surface(Colors.white) : Cartoon.paper,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.ink, width: 1.6),
+          color: primary
+              ? null
+              : (onBanner ? Cartoon.surface(Colors.white) : Cartoon.paper),
+          gradient: primary
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFF8B4A), Color(0xFFE24A1F)],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(20),
+          border: primary
+              ? null
+              : Border.all(color: Cartoon.ink.withValues(alpha: 0.14)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -507,7 +526,10 @@ class PlayerProfileHeader extends StatelessWidget {
                 tooltip,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.text(size: TypeScale.body, color: Cartoon.ink),
+                style: Cartoon.text(
+                  size: TypeScale.body,
+                  color: primary ? Colors.white : Cartoon.ink,
+                ),
               ),
             ),
           ],
@@ -1280,7 +1302,6 @@ Widget profileLevelStrip(int level, int expTotal, {Color? ink}) {
         decoration: BoxDecoration(
           color: Cartoon.yellow,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Cartoon.inkOn(Cartoon.yellow), width: 1.5),
         ),
         child: Text(
           'Lv.$level',
@@ -1293,11 +1314,10 @@ Widget profileLevelStrip(int level, int expTotal, {Color? ink}) {
       const SizedBox(width: 8),
       Expanded(
         child: Container(
-          height: 12,
+          height: 8,
           decoration: BoxDecoration(
-            color: Cartoon.paper,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: Cartoon.ink, width: 1.5),
+            color: (ink ?? Cartoon.ink).withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(4),
           ),
           clipBehavior: Clip.antiAlias,
           alignment: Alignment.centerLeft,

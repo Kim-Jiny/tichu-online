@@ -1,3 +1,4 @@
+import 'scenic_page.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
@@ -195,56 +196,40 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                       final label = isAllKey
                           ? l10n.profileAllGames
                           : gameTypeLabel(l10n, key);
+                      final fill = isAllKey ? Cartoon.ink : color;
                       return CartoonPressable(
                         onTap: () => onTabChanged(key),
-                        child: AnimatedScale(
-                          scale: on ? 1.05 : 1.0,
-                          duration: const Duration(milliseconds: 380),
-                          curve: Curves.elasticOut,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: on ? color : Cartoon.paper,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: Cartoon.ink,
-                                width: 1.6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: on
+                                ? fill
+                                : Cartoon.ink.withValues(alpha: 0.07),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isAllKey)
+                                Icon(
+                                  Icons.apps_rounded,
+                                  size: 20,
+                                  color: on ? Cartoon.inkOn(fill) : Cartoon.ink,
+                                )
+                              else
+                                gameTypeSymbol(key, size: 22),
+                              const SizedBox(width: 6),
+                              Text(
+                                label,
+                                style: Cartoon.text(
+                                  size: TypeScale.body,
+                                  color: on ? Cartoon.inkOn(fill) : Cartoon.ink,
+                                ),
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Cartoon.ink,
-                                  offset: Offset(0, on ? 3 : 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (isAllKey)
-                                  Icon(
-                                    Icons.apps_rounded,
-                                    size: 20,
-                                    color: on
-                                        ? Cartoon.inkOn(color)
-                                        : Cartoon.ink,
-                                  )
-                                else
-                                  gameTypeSymbol(key, size: 22),
-                                const SizedBox(width: 6),
-                                Text(
-                                  label,
-                                  style: Cartoon.text(
-                                    size: TypeScale.body,
-                                    color: on
-                                        ? Cartoon.inkOn(color)
-                                        : Cartoon.ink,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
                         ),
                       );
@@ -414,14 +399,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
   Widget _statsPanel(List<Widget> kids) {
     return Container(
       margin: const EdgeInsets.only(bottom: 3),
-      decoration: BoxDecoration(
-        color: Cartoon.paper,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Cartoon.ink.withValues(alpha: 0.35),
-          width: 1.8,
-        ),
-      ),
+      decoration: scenicCard(),
       child: Column(children: kids),
     );
   }
@@ -516,11 +494,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
     return Container(
       margin: const EdgeInsets.only(bottom: 3),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-      decoration: Cartoon.panelDecoration(
-        color: Cartoon.paper,
-        radius: 20,
-        shadowOffset: 2,
-      ),
+      decoration: scenicCard(),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -562,59 +536,10 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
 
   /// 전적 ↔ 최근 전적 토글.
   Widget _buildViewToggle(L10n l10n) {
-    Widget seg(int i, String label, IconData icon) {
-      final on = _view == i;
-      return Expanded(
-        child: CartoonPressable(
-          scale: 0.95,
-          onTap: () => setState(() => _view = i),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 38,
-            decoration: BoxDecoration(
-              color: on ? Cartoon.orange : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: on ? Cartoon.ink : Colors.transparent,
-                width: 2.2,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 19,
-                  color: on ? Cartoon.inkOn(Cartoon.orange) : Cartoon.ink,
-                ),
-                const SizedBox(width: 5),
-                on
-                    ? Cartoon.outlinedText(label, size: TypeScale.bodyLarge)
-                    : Text(
-                        label,
-                        style: Cartoon.text(size: TypeScale.bodyLarge),
-                      ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Cartoon.cream,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
-      ),
-      child: Row(
-        children: [
-          seg(0, l10n.lobbyStatRecord, Icons.bar_chart_rounded),
-          const SizedBox(width: 4),
-          seg(1, l10n.lobbyRecentMatchesTitle, Icons.history_rounded),
-        ],
-      ),
+    return ScenicSegment(
+      labels: [l10n.lobbyStatRecord, l10n.lobbyRecentMatchesTitle],
+      selected: _view,
+      onSelect: (i) => setState(() => _view = i),
     );
   }
 
@@ -752,11 +677,10 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             const SizedBox(height: 6),
             // 승률 막대: 승률만큼 게임 색이 차오른다.
             Container(
-              height: 9,
+              height: 7,
               decoration: BoxDecoration(
-                color: Cartoon.paper,
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(color: Cartoon.ink, width: 1.6),
+                color: Cartoon.ink.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(4),
               ),
               clipBehavior: Clip.antiAlias,
               alignment: Alignment.centerLeft,

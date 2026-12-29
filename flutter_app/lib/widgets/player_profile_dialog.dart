@@ -119,123 +119,151 @@ void showPlayerProfileDialog(
               ),
               backgroundColor: Colors.transparent,
               elevation: 0,
+              // The theme's dialog outline is not wanted here.
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28),
+              ),
               child: Container(
                 width: dialogWidth,
                 decoration: BoxDecoration(
                   gradient: banner,
                   color: banner == null ? Cartoon.paper : null,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: Cartoon.ink, width: 2.2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 3)),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x663C141E),
+                      blurRadius: 28,
+                      offset: Offset(0, 10),
+                    ),
                   ],
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                child: Stack(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                      // The header sits on the dialog itself. It used to be a
-                      // bordered card inside the dialog — a frame drawn inside a
-                      // frame, costing 28dp of width for no information.
-                      child: PlayerProfileHeader(
-                        nickname: nickname,
-                        profile: profile,
-                        game: game,
-                        subtitle: subtitle ?? l10n.lobbyPlayerProfile,
-                        // A private profile sends no level, and the strip's
-                        // fallback ("Lv.1 0/100") reads as a real level rather
-                        // than as a blank.
-                        subtitleBuilder: (p) => p?['level'] == null
-                            ? Text(
-                                subtitle ?? l10n.lobbyPlayerProfile,
-                                style: TextStyle(
-                                  fontSize: TypeScale.body,
-                                  color:
-                                      ink?.withValues(alpha: 0.78) ??
-                                      Cartoon.onSurface(
-                                        const Color(0xFF84766E),
-                                      ),
-                                ),
-                              )
-                            : profileLevelStrip(
-                                p!['level'] as int,
-                                (p['expTotal'] as int?) ?? 0,
-                                ink: ink,
-                              ),
-                        isBot: isBot,
-                        onCloseDialog: () => Navigator.pop(ctx),
-                        placeholderBackground: placeholderBackground,
-                        placeholderForeground:
-                            placeholderForeground ??
-                            Cartoon.onSurface(const Color(0xFF4F6B7A)),
-                        ink: ink,
-                      ),
-                    ),
-                    Flexible(
-                      child: Container(
-                        margin: sheetInset,
-                        padding: sheetPadding,
-                        decoration: BoxDecoration(
-                          color: banner == null
-                              ? null
-                              : bannerSheet(banner).withValues(alpha: 0.95),
-                          borderRadius: BorderRadius.circular(16),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                          // The header sits on the dialog itself. It used to be a
+                          // bordered card inside the dialog — a frame drawn inside a
+                          // frame, costing 28dp of width for no information.
+                          child: PlayerProfileHeader(
+                            nickname: nickname,
+                            profile: profile,
+                            game: game,
+                            subtitle: subtitle ?? l10n.lobbyPlayerProfile,
+                            // A private profile sends no level, and the strip's
+                            // fallback ("Lv.1 0/100") reads as a real level rather
+                            // than as a blank.
+                            subtitleBuilder: (p) => p?['level'] == null
+                                ? Text(
+                                    subtitle ?? l10n.lobbyPlayerProfile,
+                                    style: TextStyle(
+                                      fontSize: TypeScale.body,
+                                      color:
+                                          ink?.withValues(alpha: 0.78) ??
+                                          Cartoon.onSurface(
+                                            const Color(0xFF84766E),
+                                          ),
+                                    ),
+                                  )
+                                : profileLevelStrip(
+                                    p!['level'] as int,
+                                    (p['expTotal'] as int?) ?? 0,
+                                    ink: ink,
+                                  ),
+                            isBot: isBot,
+                            onCloseDialog: () => Navigator.pop(ctx),
+                            placeholderBackground: placeholderBackground,
+                            placeholderForeground:
+                                placeholderForeground ??
+                                Cartoon.onSurface(const Color(0xFF4F6B7A)),
+                            ink: ink,
+                            // Room for the close button in the corner.
+                            endInset: 34,
+                          ),
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Without a banner there is no sheet edge to separate
-                            // the header from the records, so the hairline that
-                            // used to do it stays.
-                            if (banner == null) ...[
-                              Container(
-                                height: 2,
-                                color: Cartoon.ink.withValues(alpha: 0.12),
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            if (isBot)
-                              botProfileBody(ctx)
-                            else if (isLoading)
-                              const SizedBox(
-                                height: 140,
-                                child: Center(
-                                  child: CircularProgressIndicator(
-                                    color: Cartoon.orange,
-                                    strokeWidth: 4,
+                        Flexible(
+                          child: Container(
+                            margin: sheetInset,
+                            padding: sheetPadding,
+                            decoration: BoxDecoration(
+                              color: banner == null
+                                  ? null
+                                  : bannerSheet(banner).withValues(alpha: 0.95),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Without a banner there is no sheet edge to separate
+                                // the header from the records, so the hairline that
+                                // used to do it stays.
+                                if (banner == null) ...[
+                                  Container(
+                                    height: 2,
+                                    color: Cartoon.ink.withValues(alpha: 0.12),
                                   ),
-                                ),
-                              )
-                            else
-                              Flexible(
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxHeight: contentMaxHeight,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: PlayerProfileBody(
-                                      data: profile!,
-                                      game: game,
-                                      initialGame:
-                                          initialGame ?? kProfileAllGamesTab,
+                                  const SizedBox(height: 12),
+                                ],
+                                if (isBot)
+                                  botProfileBody(ctx)
+                                else if (isLoading)
+                                  const SizedBox(
+                                    height: 140,
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        color: Cartoon.orange,
+                                        strokeWidth: 4,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Flexible(
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxHeight: contentMaxHeight,
+                                      ),
+                                      child: SingleChildScrollView(
+                                        child: PlayerProfileBody(
+                                          data: profile!,
+                                          game: game,
+                                          initialGame:
+                                              initialGame ??
+                                              kProfileAllGamesTab,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
-                              child: CartoonButton(
-                                height: 48,
-                                color: Cartoon.orange,
-                                onPressed: () => Navigator.pop(ctx),
-                                child: CartoonButton.label(
-                                  l10n.commonClose,
-                                  size: TypeScale.title,
-                                ),
-                              ),
+                                const SizedBox(height: 10),
+                              ],
                             ),
-                          ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: Semantics(
+                        button: true,
+                        label: l10n.commonClose,
+                        child: CartoonPressable(
+                          scale: 0.9,
+                          onTap: () => Navigator.pop(ctx),
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: const BoxDecoration(
+                              color: Color(0x80281828),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 20,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),

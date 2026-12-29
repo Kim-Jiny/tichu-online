@@ -176,8 +176,8 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Cartoon.ink, width: 2.8),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 4))],
+          border: Border.all(color: Cartoon.hairline),
+          boxShadow: Cartoon.softShadow,
         ),
         child: SingleChildScrollView(
           child: Column(

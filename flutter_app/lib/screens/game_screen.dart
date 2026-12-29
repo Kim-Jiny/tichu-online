@@ -259,7 +259,6 @@ class _GameScreenState extends State<GameScreen> {
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(26),
-            side: BorderSide(color: Cartoon.ink, width: 2.5),
           ),
           titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
@@ -952,10 +951,7 @@ class _GameScreenState extends State<GameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           L10n.of(context).gameLeaveTitle,
           style: Cartoon.text(size: TypeScale.headline),
@@ -1759,7 +1755,7 @@ class _GameScreenState extends State<GameScreen> {
                 decoration: BoxDecoration(
                   color: Cartoon.surface(const Color(0xFFFFD9D6)),
                   borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: Cartoon.ink, width: 1.8),
+                  border: Border.all(color: Cartoon.hairline),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -2638,7 +2634,6 @@ class _GameScreenState extends State<GameScreen> {
                 surfaceTintColor: Colors.transparent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(26),
-                  side: BorderSide(color: Cartoon.ink, width: 2.5),
                 ),
                 title: Text(
                   L10n.of(context).gameSmallTichuConfirmTitle,
@@ -2682,10 +2677,7 @@ class _GameScreenState extends State<GameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           L10n.of(context).gameLargeTichuConfirmTitle,
           style: Cartoon.text(size: TypeScale.headline),
@@ -2973,7 +2965,7 @@ class _GameScreenState extends State<GameScreen> {
       decoration: BoxDecoration(
         color: Cartoon.surface(const Color(0xFFD9F3E0)),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Cartoon.ink, width: 1.8),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -3230,7 +3222,7 @@ class _GameScreenState extends State<GameScreen> {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         children: [
@@ -3315,7 +3307,7 @@ class _GameScreenState extends State<GameScreen> {
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Cartoon.ink, width: 1.2),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -3598,7 +3590,7 @@ class _GameScreenState extends State<GameScreen> {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Text(
         label,

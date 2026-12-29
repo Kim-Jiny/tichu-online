@@ -37,10 +37,8 @@ class ChoicePill extends StatelessWidget {
               ? (accent ?? Cartoon.onSurface(const Color(0xFF7E57C2)))
               : Cartoon.paper,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.ink, width: 1.6),
-          boxShadow: [
-            BoxShadow(color: Cartoon.ink, offset: Offset(0, selected ? 3 : 2)),
-          ],
+          border: Border.all(color: Cartoon.hairline),
+          boxShadow: Cartoon.softShadow,
         ),
         child: Text(
           label,
@@ -85,8 +83,8 @@ InputDecoration formFieldDecoration(String hint, {int? maxLines}) {
     fillColor: Cartoon.paper,
     counterText: '',
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-    border: b(Cartoon.ink, 2.5),
-    enabledBorder: b(Cartoon.ink, 2.5),
+    border: b(Cartoon.hairline, 1.4),
+    enabledBorder: b(Cartoon.hairline, 1.4),
     focusedBorder: b(Cartoon.orange, 3),
   );
 }

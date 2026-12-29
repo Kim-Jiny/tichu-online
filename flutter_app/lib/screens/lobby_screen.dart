@@ -808,8 +808,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
         decoration: BoxDecoration(
           color: Cartoon.tint(accent, 0.55),
           borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+          border: Border.all(color: Cartoon.hairline),
+          boxShadow: Cartoon.softShadow,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(r - 1),
@@ -887,8 +887,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
         decoration: BoxDecoration(
           color: Cartoon.tint(color, 0.55),
           borderRadius: BorderRadius.circular(_headerRadiusFor(box)),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+          border: Border.all(color: Cartoon.hairline),
+          boxShadow: Cartoon.softShadow,
         ),
         child: Icon(icon, color: Cartoon.ink, size: _headerGlyphFor(box)),
       ),
@@ -965,8 +965,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
               suffixStyle: Cartoon.text(size: TypeScale.body),
               filled: true,
               fillColor: Cartoon.paper,
-              border: b(Cartoon.ink, 2.5),
-              enabledBorder: b(Cartoon.ink, 2.5),
+              border: b(Cartoon.hairline, 1.4),
+              enabledBorder: b(Cartoon.hairline, 1.4),
               focusedBorder: b(Cartoon.orange, 3),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
@@ -1118,7 +1118,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
               child: AlertDialog(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
-                  side: BorderSide(color: Cartoon.ink, width: 2.2),
                 ),
                 backgroundColor: Cartoon.paper,
                 contentPadding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
@@ -1178,18 +1177,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                               14,
                                             ),
                                             border: Border.all(
-                                              color: Cartoon.ink,
-                                              width: 2,
+                                              color: Cartoon.hairline,
                                             ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Cartoon.ink,
-                                                offset: Offset(
-                                                  0,
-                                                  selectedGameType == t ? 4 : 2,
-                                                ),
-                                              ),
-                                            ],
+                                            boxShadow: Cartoon.softShadow,
                                           ),
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
@@ -1464,10 +1454,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   decoration: BoxDecoration(
                                     color: Cartoon.cream,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: Cartoon.ink,
-                                      width: 2,
-                                    ),
+                                    border: Border.all(color: Cartoon.hairline),
                                   ),
                                   child: Row(
                                     children: [
@@ -1822,17 +1809,23 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       setState(() => _inRoom = true);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: accent,
+                      // 테마를 산 사람은 테마색, 아니면 노을색.
                       // 바탕이 테마 그라데이션에서 온다. 진한 색을 박아
                       // 두면 어두운 테마에서 남색 위에 검정이 된다.
-                      foregroundColor: Cartoon.inkOn(accent),
+                      backgroundColor:
+                          context.read<GameService>().equippedTheme == null
+                          ? Cartoon.accent
+                          : accent,
+                      foregroundColor:
+                          context.read<GameService>().equippedTheme == null
+                          ? Colors.white
+                          : Cartoon.inkOn(accent),
                       textStyle: const TextStyle(
                         fontFamily: Cartoon.font,
                         fontSize: TypeScale.bodyLarge,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: Cartoon.ink, width: 2),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
@@ -2496,10 +2489,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   decoration: BoxDecoration(
                     color: Cartoon.cream,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Cartoon.ink, width: 2),
-                    boxShadow: [
-                      BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                    ],
+                    border: Border.all(color: Cartoon.hairline),
+                    boxShadow: Cartoon.softShadow,
                   ),
                   child: Badge(
                     label: Text(
@@ -2527,10 +2518,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 decoration: BoxDecoration(
                   color: Cartoon.cream,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
+                  border: Border.all(color: Cartoon.hairline),
+                  boxShadow: Cartoon.softShadow,
                 ),
                 child: const RulebookIcon(size: 30),
               ),
@@ -2544,10 +2533,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 decoration: BoxDecoration(
                   color: Cartoon.cream,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
+                  border: Border.all(color: Cartoon.hairline),
+                  boxShadow: Cartoon.softShadow,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -3010,7 +2997,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       decoration: BoxDecoration(
         color: Cartoon.tint(color, 0.75),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         children: [
@@ -3020,7 +3007,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: Cartoon.ink, width: 1.6),
+              border: Border.all(color: Cartoon.hairline),
             ),
             child: Icon(icon, color: Cartoon.ink, size: 20),
           ),
@@ -3277,10 +3264,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 decoration: BoxDecoration(
                   color: _roomGameFilter == type ? color : Cartoon.paper,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Cartoon.ink, width: 2),
+                  border: Border.all(color: Cartoon.hairline),
                   boxShadow: _roomGameFilter == type
                       ? null
-                      : [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+                      : Cartoon.softShadow,
                 ),
                 child: Text(
                   label,
@@ -3632,8 +3619,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   border: Border.all(
-                                                    color: Cartoon.ink,
-                                                    width: 1.4,
+                                                    color: Cartoon.hairline,
                                                   ),
                                                 ),
                                                 child: Text(
@@ -3895,10 +3881,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       builder: (ctx) => AlertDialog(
         scrollable: true,
         backgroundColor: Cartoon.paper,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: Cartoon.ink, width: 2.2),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         title: Row(
           children: [
@@ -4387,7 +4370,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     decoration: BoxDecoration(
                       color: Cartoon.cream,
                       borderRadius: BorderRadius.circular(13),
-                      border: Border.all(color: Cartoon.ink, width: 1.6),
+                      border: Border.all(color: Cartoon.hairline),
                     ),
                     child: Icon(icon, size: 21, color: Cartoon.ink),
                   ),
@@ -4672,7 +4655,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Cartoon.outlinedText(label, size: TypeScale.bodyLarge),
     );
@@ -4692,7 +4675,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               decoration: BoxDecoration(
                 color: Cartoon.surface(const Color(0xFFFFE9B8)),
                 borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: Cartoon.ink, width: 1.6),
+                border: Border.all(color: Cartoon.hairline),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -5210,7 +5193,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               decoration: BoxDecoration(
                 color: Cartoon.paper,
                 borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: Cartoon.ink, width: 1.5),
+                border: Border.all(color: Cartoon.hairline),
               ),
               child: Icon(icon, size: 19, color: color),
             ),
@@ -5294,7 +5277,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       decoration: BoxDecoration(
         color: _skExpansionStrongColor(expansionKey),
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Cartoon.ink, width: 1.5),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Text(
         label,
@@ -5324,7 +5307,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       decoration: BoxDecoration(
         color: Cartoon.surface(const Color(0xFFE8E0F8)),
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: Cartoon.ink, width: 1.5),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -5363,7 +5346,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         decoration: BoxDecoration(
           color: Cartoon.cream,
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: Cartoon.ink, width: 1.5),
+          border: Border.all(color: Cartoon.hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -5434,7 +5417,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       decoration: BoxDecoration(
         color: Cartoon.cream,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -5644,10 +5627,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             final avatar = Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Cartoon.ink,
-                                  width: 1.5,
-                                ),
+                                border: Border.all(color: Cartoon.hairline),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
@@ -6000,10 +5980,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             decoration: BoxDecoration(
                               color: Cartoon.surface(const Color(0xFFE9EEFF)),
                               borderRadius: BorderRadius.circular(11),
-                              border: Border.all(
-                                color: Cartoon.ink,
-                                width: 1.5,
-                              ),
+                              border: Border.all(color: Cartoon.hairline),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -6046,10 +6023,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             decoration: BoxDecoration(
                               color: Cartoon.surface(const Color(0xFFFFE9B8)),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: Cartoon.ink,
-                                width: 1.5,
-                              ),
+                              border: Border.all(color: Cartoon.hairline),
                             ),
                             child: Text(
                               '${player.seasonRating}',
@@ -6083,10 +6057,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               decoration: BoxDecoration(
                                 color: Cartoon.surface(const Color(0xFFFFE3E3)),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Cartoon.ink,
-                                  width: 1.5,
-                                ),
+                                border: Border.all(color: Cartoon.hairline),
                               ),
                               child: Icon(
                                 Icons.close_rounded,
@@ -6307,7 +6278,7 @@ class _SeatDotsState extends State<_SeatDots>
         color: filled
             ? (full ? Cartoon.green : widget.color)
             : Color.lerp(Colors.white, Cartoon.yellow, glow),
-        border: Border.all(color: Cartoon.ink, width: 1.4),
+        border: Border.all(color: Cartoon.hairline),
         boxShadow: blink
             ? [
                 BoxShadow(
@@ -6413,8 +6384,8 @@ class _RefreshChipState extends State<_RefreshChip>
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+          border: Border.all(color: Cartoon.hairline),
+          boxShadow: Cartoon.softShadow,
         ),
         child: RotationTransition(
           turns: CurvedAnimation(parent: _c, curve: Curves.easeInOutCubic),

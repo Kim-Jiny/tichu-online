@@ -1553,10 +1553,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           L10n.of(context).mtLeaveGame,
           style: Cartoon.text(size: TypeScale.headline),
@@ -2301,8 +2298,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                   color: Cartoon.cream,
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
-                                                    color: Cartoon.ink,
-                                                    width: 1.6,
+                                                    color: Cartoon.hairline,
                                                   ),
                                                 ),
                                                 child: Icon(
@@ -3012,7 +3008,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(26),
-            side: BorderSide(color: Cartoon.ink, width: 2.5),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
@@ -3472,10 +3467,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(title, style: Cartoon.text(size: TypeScale.headline)),
         content: DefaultTextStyle.merge(
           style: Cartoon.userText(
@@ -3512,10 +3504,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           l10n.mtDealMiss,
           style: Cartoon.text(size: TypeScale.headline),
@@ -4365,7 +4354,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       decoration: BoxDecoration(
         color: Cartoon.paper,
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+        border: Border(top: BorderSide(color: Cartoon.hairline)),
       ),
       child: child,
     );
@@ -4423,7 +4412,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: Cartoon.ink, width: 1.8),
+          border: Border.all(color: Cartoon.hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -4457,7 +4446,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       decoration: BoxDecoration(
         color: Cartoon.paper,
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+        border: Border(top: BorderSide(color: Cartoon.hairline)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -6329,10 +6318,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         surfaceTintColor: Colors.transparent,
         backgroundColor: Cartoon.paper,
         child: Padding(
@@ -6911,10 +6897,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
         titlePadding: const EdgeInsets.fromLTRB(18, 18, 18, 0),

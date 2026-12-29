@@ -347,7 +347,7 @@ class PlayerProfileHeader extends StatelessWidget {
                     ? Cartoon.blue
                     : Colors.black.withValues(alpha: 0.55),
                 shape: BoxShape.circle,
-                border: Border.all(color: Cartoon.ink, width: 1.5),
+                border: Border.all(color: Cartoon.hairline),
               ),
               child: Icon(
                 editable ? Icons.edit : Icons.zoom_in,
@@ -610,10 +610,7 @@ Future<void> confirmDeleteProfilePhoto(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: Cartoon.ink, width: 2.5),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       backgroundColor: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
       titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
@@ -697,7 +694,6 @@ Future<void> changeProfilePhoto(
     backgroundColor: Cartoon.paper,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      side: BorderSide(color: Cartoon.ink, width: 2.5),
     ),
     builder: (sheetCtx) => SafeArea(
       child: Column(
@@ -870,10 +866,7 @@ Future<void> _promptOpenSettings(
   final go = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: Cartoon.ink, width: 2.5),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       backgroundColor: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
       title: Text(title, style: Cartoon.text(size: TypeScale.title)),
@@ -937,8 +930,8 @@ class _UploadingNotice extends StatelessWidget {
             decoration: BoxDecoration(
               color: Cartoon.cream,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Cartoon.ink, width: 2),
-              boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+              border: Border.all(color: Cartoon.hairline),
+              boxShadow: Cartoon.softShadow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1013,7 +1006,6 @@ void showProfileReportDialog(
           child: AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(26),
-              side: BorderSide(color: Cartoon.ink, width: 2.5),
             ),
             backgroundColor: Cartoon.paper,
             surfaceTintColor: Colors.transparent,

@@ -1451,10 +1451,8 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
           decoration: BoxDecoration(
             color: on ? color : Cartoon.paper,
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Cartoon.ink, width: 1.6),
-            boxShadow: [
-              BoxShadow(color: Cartoon.ink, offset: Offset(0, on ? 3 : 2)),
-            ],
+            border: Border.all(color: Cartoon.hairline),
+            boxShadow: Cartoon.softShadow,
           ),
           child: Text(
             label,
@@ -1485,10 +1483,8 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
                     decoration: BoxDecoration(
                       color: Cartoon.cream,
                       borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: Cartoon.ink, width: 2),
-                      boxShadow: [
-                        BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                      ],
+                      border: Border.all(color: Cartoon.hairline),
+                      boxShadow: Cartoon.softShadow,
                     ),
                     child: Icon(
                       Icons.history_rounded,
@@ -1514,10 +1510,8 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
                       decoration: BoxDecoration(
                         color: Cartoon.paper,
                         borderRadius: BorderRadius.circular(13),
-                        border: Border.all(color: Cartoon.ink, width: 2),
-                        boxShadow: [
-                          BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                        ],
+                        border: Border.all(color: Cartoon.hairline),
+                        boxShadow: Cartoon.softShadow,
                       ),
                       child: Icon(Icons.close_rounded, color: Cartoon.ink),
                     ),

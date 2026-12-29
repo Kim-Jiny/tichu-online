@@ -331,7 +331,7 @@ class _ShopScreenState extends State<ShopScreen> {
                         decoration: BoxDecoration(
                           color: Cartoon.paper,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Cartoon.ink, width: 2),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Text(
                           text,
@@ -699,7 +699,7 @@ class _ShopScreenState extends State<ShopScreen> {
               decoration: BoxDecoration(
                 color: Cartoon.cream,
                 shape: BoxShape.circle,
-                border: Border.all(color: Cartoon.ink, width: 2),
+                border: Border.all(color: Cartoon.hairline),
               ),
               child: Icon(icon, size: 32, color: color),
             ),
@@ -1265,7 +1265,7 @@ class _ShopScreenState extends State<ShopScreen> {
       decoration: BoxDecoration(
         color: Cartoon.surface(const Color(0xFFFFE3E3)),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Cartoon.ink, width: 2),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Row(
         children: [
@@ -2937,9 +2937,9 @@ class _ShopScreenState extends State<ShopScreen> {
               color: Cartoon.paper,
               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               border: Border(
-                top: BorderSide(color: Cartoon.ink, width: 2.2),
-                left: BorderSide(color: Cartoon.ink, width: 2.2),
-                right: BorderSide(color: Cartoon.ink, width: 2.2),
+                top: BorderSide(color: Cartoon.hairline),
+                left: BorderSide(color: Cartoon.hairline),
+                right: BorderSide(color: Cartoon.hairline),
               ),
             ),
             // Price and CTA are pinned below the scroll area. Inside it they sat
@@ -3153,7 +3153,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   decoration: BoxDecoration(
                     color: Cartoon.cream,
                     border: Border(
-                      top: BorderSide(color: Cartoon.ink, width: 2.2),
+                      top: BorderSide(color: Cartoon.hairline),
                     ),
                   ),
                   child: Column(
@@ -3973,7 +3973,7 @@ class _ShopScreenState extends State<ShopScreen> {
       decoration: BoxDecoration(
         color: Cartoon.cream,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Cartoon.ink, width: 1.5),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: Text(
         label,
@@ -4587,7 +4587,6 @@ class _ShopScreenState extends State<ShopScreen> {
             child: Dialog(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(26),
-                side: BorderSide(color: Cartoon.ink, width: 2.2),
               ),
               // Capped, not free-sizing. Dialog lets its child take whatever
               // width is on offer, and the rows inside are Expanded — so on a
@@ -4642,16 +4641,8 @@ class _ShopScreenState extends State<ShopScreen> {
                               decoration: BoxDecoration(
                                 color: Cartoon.paper,
                                 borderRadius: BorderRadius.circular(13),
-                                border: Border.all(
-                                  color: Cartoon.ink,
-                                  width: 2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Cartoon.ink,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
+                                border: Border.all(color: Cartoon.hairline),
+                                boxShadow: Cartoon.softShadow,
                               ),
                               child: Icon(
                                 Icons.close_rounded,
@@ -4687,10 +4678,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                 decoration: BoxDecoration(
                                   color: Cartoon.paper,
                                   borderRadius: BorderRadius.circular(9),
-                                  border: Border.all(
-                                    color: Cartoon.ink,
-                                    width: 1.6,
-                                  ),
+                                  border: Border.all(color: Cartoon.hairline),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 alignment: Alignment.centerLeft,
@@ -4745,7 +4733,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           decoration: BoxDecoration(
                             color: Cartoon.surface(const Color(0xFFD8F5DF)),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Cartoon.ink, width: 2),
+                            border: Border.all(color: Cartoon.hairline),
                           ),
                           child: Text(
                             l.attendanceDoneToday,
@@ -4871,9 +4859,7 @@ class _ShopScreenState extends State<ShopScreen> {
         color: bg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Cartoon.ink, width: today ? 3 : 2.2),
-        boxShadow: [
-          BoxShadow(color: Cartoon.ink, offset: Offset(0, today ? 4 : 2)),
-        ],
+        boxShadow: Cartoon.softShadow,
       ),
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       // Narrow phones can squeeze the cell below the content's natural

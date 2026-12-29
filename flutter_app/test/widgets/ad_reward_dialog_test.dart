@@ -67,8 +67,8 @@ void main() {
     await t.tap(find.text('다시 시도'));
     await t.pumpAndSettle();
     expect(calls, 2);
-    expect(watchButton(), findsNWidgets(2));
-    await t.tap(watchButton().last);
+    expect(watchButton(), findsOneWidget);
+    await t.tap(watchButton());
     await t.pumpAndSettle();
     expect(watched, 1);
   });

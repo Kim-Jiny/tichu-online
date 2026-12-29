@@ -29,8 +29,8 @@ class GameNoticeBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Cartoon.tint(color, 0.8),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Cartoon.ink, width: 2),
-        boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+        border: Border.all(color: Cartoon.hairline),
+        boxShadow: Cartoon.softShadow,
       ),
       child: Row(
         children: [
@@ -40,7 +40,7 @@ class GameNoticeBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Cartoon.ink, width: 1.6),
+              border: Border.all(color: Cartoon.hairline),
             ),
             child: Icon(icon, color: Cartoon.ink, size: 21 * scale),
           ),
@@ -65,7 +65,7 @@ BoxDecoration gamePillDecoration({double radius = 20, Color? color}) =>
     BoxDecoration(
       color: color ?? Cartoon.cream,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: Cartoon.ink, width: 1.8),
+      border: Border.all(color: Cartoon.hairline),
     );
 
 /// 게임 화면 팝업 버튼(작은 카툰 버튼).

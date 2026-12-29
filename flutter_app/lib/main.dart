@@ -369,72 +369,13 @@ ThemeData _buildTheme() {
     seedColor: const Color(0xFFF28C26),
     brightness: Brightness.light,
   );
-  return ThemeData(
-    colorScheme: colorScheme,
-    useMaterial3: true,
-    // Only on web; native keeps the platform's own font.
-    fontFamily: Cartoon.font,
-    dialogTheme: DialogThemeData(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      // An explicit TextStyle REPLACES the theme's font — fontFamily above
-      // does not merge into it. Left off, every dialog title and snackbar on
-      // web fell back to the engine's default font, which has no Korean and
-      // fetches Noto subsets from gstatic one block at a time: the text drew
-      // as ▯ until (and unless) the right subset arrived. Any TextStyle set
-      // on a *Theme here has to name the family again.
-      titleTextStyle: TextStyle(
-        fontFamily: Cartoon.font,
-        fontSize: TypeScale.title,
-        fontWeight: FontWeight.bold,
-        color: colorScheme.onSurface,
-      ),
-      contentTextStyle: TextStyle(
-        fontFamily: Cartoon.font,
-        fontSize: TypeScale.body,
-        color: colorScheme.onSurfaceVariant,
-      ),
-    ),
-    bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-    ),
-    popupMenuTheme: PopupMenuThemeData(
-      color: colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-    snackBarTheme: SnackBarThemeData(
-      backgroundColor: Cartoon.paper,
-      contentTextStyle: Cartoon.text(size: TypeScale.bodyLarge),
-      behavior: SnackBarBehavior.floating,
-      elevation: 0,
-      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: Cartoon.ink, width: 2.2),
-      ),
-    ),
-    dividerTheme: DividerThemeData(color: colorScheme.outlineVariant),
-    listTileTheme: ListTileThemeData(
-      iconColor: colorScheme.onSurfaceVariant,
-      textColor: colorScheme.onSurface,
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: colorScheme.primary),
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: colorScheme.primary,
-        side: BorderSide(color: colorScheme.outline),
-      ),
+  // The same popups, buttons and fields as every screen, so a dialog opened
+  // from outside a screen's own theme looks no different.
+  return cartoonTheme(
+    ThemeData(
+      colorScheme: colorScheme,
+      useMaterial3: true,
+      fontFamily: Cartoon.font,
     ),
   );
 }

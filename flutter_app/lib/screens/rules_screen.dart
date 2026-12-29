@@ -1655,8 +1655,8 @@ class _GuideCardImage extends StatelessWidget {
         height: 118,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+          border: Border.all(color: Cartoon.hairline),
+          boxShadow: Cartoon.softShadow,
         ),
         clipBehavior: Clip.antiAlias,
         child: TichuSpecialArt(asset),

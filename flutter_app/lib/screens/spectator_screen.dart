@@ -326,7 +326,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     BoxDecoration panelBg() => BoxDecoration(
       color: Cartoon.paper,
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+      border: Border(top: BorderSide(color: Cartoon.hairline)),
     );
 
     final viewingId = _viewingPlayerId;
@@ -948,7 +948,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                         decoration: BoxDecoration(
                           color: Cartoon.cream,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Cartoon.ink, width: 1.6),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Icon(
                           isPending
@@ -979,7 +979,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                           decoration: BoxDecoration(
                             color: Cartoon.cream,
                             borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: Cartoon.ink, width: 1.2),
+                            border: Border.all(color: Cartoon.hairline),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,

@@ -175,10 +175,7 @@ AlertDialog _marketingShell({
     backgroundColor: Cartoon.paper,
     surfaceTintColor: Colors.transparent,
     scrollable: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(26),
-      side: BorderSide(color: Cartoon.ink, width: 2.5),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
     titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
     contentPadding: const EdgeInsets.fromLTRB(22, 14, 22, 8),
     actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -343,7 +340,7 @@ class _ConfirmConsentDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: Cartoon.blue.withValues(alpha: 1),
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Cartoon.ink, width: 2),
+            border: Border.all(color: Cartoon.hairline),
           ),
           child: Icon(
             Icons.notifications_active_rounded,

@@ -167,7 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           decoration: BoxDecoration(
             color: Cartoon.tint(tone, 0.75),
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Cartoon.ink, width: 1.6),
+            border: Border.all(color: Cartoon.hairline),
           ),
           child: Icon(icon, size: 22, color: tone),
         ),
@@ -237,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         decoration: BoxDecoration(
           color: isSelected ? Cartoon.blue : Cartoon.surface(Colors.white),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.ink, width: 1.6),
+          border: Border.all(color: Cartoon.hairline),
           boxShadow: [
             BoxShadow(
               color: Cartoon.ink,
@@ -315,7 +315,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     decoration: BoxDecoration(
                       color: Cartoon.surface(const Color(0xFFFFE3E3)),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Cartoon.ink, width: 1.6),
+                      border: Border.all(color: Cartoon.hairline),
                     ),
                     child: Text(
                       l10n.settingsDeleteTypeNickname(nickname),
@@ -773,7 +773,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         decoration: BoxDecoration(
                           color: Cartoon.paper,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Cartoon.ink, width: 1.6),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Row(
                           children: [
@@ -787,10 +787,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ? Cartoon.surface(const Color(0xFFD8F5DF))
                                     : Cartoon.surface(const Color(0xFFFFE9B8)),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Cartoon.ink,
-                                  width: 1.4,
-                                ),
+                                border: Border.all(color: Cartoon.hairline),
                               ),
                               child: Text(
                                 isResolved
@@ -918,7 +915,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ? Cartoon.surface(const Color(0xFFD8F5DF))
                         : Cartoon.surface(const Color(0xFFFFE9B8)),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Cartoon.ink, width: 1.4),
+                    border: Border.all(color: Cartoon.hairline),
                   ),
                   child: Text(
                     isResolved
@@ -1143,7 +1140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? Cartoon.tint(color, 0.8)
                           : Cartoon.surface(Colors.white),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Cartoon.ink, width: 1.6),
+                      border: Border.all(color: Cartoon.hairline),
                       boxShadow: [
                         BoxShadow(
                           color: Cartoon.ink,
@@ -1297,8 +1294,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Cartoon.ink, width: 2),
-              boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+              border: Border.all(color: Cartoon.hairline),
+              boxShadow: Cartoon.softShadow,
             ),
             child: Row(
               children: [

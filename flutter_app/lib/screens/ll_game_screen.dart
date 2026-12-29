@@ -1756,10 +1756,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           L10n.of(context).llDiscardedCardsTitle(playerName),
           style: Cartoon.userText(
@@ -2896,7 +2893,6 @@ class _LLGameScreenState extends State<LLGameScreen> {
       backgroundColor: Cartoon.paper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        side: BorderSide(color: Cartoon.ink, width: 2.5),
       ),
       builder: (context) => SafeArea(
         child: Padding(
@@ -2964,8 +2960,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                         color: color,
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Cartoon.ink,
-                                          width: 1.6,
+                                          color: Cartoon.hairline,
                                         ),
                                       ),
                                       child: Text(
@@ -3360,7 +3355,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+          border: Border(top: BorderSide(color: Cartoon.hairline)),
         ),
         child: Text(
           L10n.of(context).skGameTapToRequestCards,
@@ -3379,7 +3374,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+          border: Border(top: BorderSide(color: Cartoon.hairline)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -3414,7 +3409,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
           decoration: BoxDecoration(
             color: Cartoon.paper,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+            border: Border(top: BorderSide(color: Cartoon.hairline)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -3523,10 +3518,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           l10n.skGameLeaveTitle,
           style: Cartoon.text(size: TypeScale.headline),

@@ -114,11 +114,11 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: Cartoon.ink, width: 1.6),
+                      borderSide: BorderSide(color: Cartoon.hairline),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: Cartoon.ink, width: 1.6),
+                      borderSide: BorderSide(color: Cartoon.hairline),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
@@ -157,7 +157,7 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
                     decoration: BoxDecoration(
                       color: widget.sendIconColor,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Cartoon.ink, width: 1.6),
+                      border: Border.all(color: Cartoon.hairline),
                     ),
                     child: Icon(
                       Icons.send_rounded,

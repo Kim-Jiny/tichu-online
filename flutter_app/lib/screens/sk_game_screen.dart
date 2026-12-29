@@ -1001,7 +1001,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+          border: Border(top: BorderSide(color: Cartoon.hairline)),
         ),
         child: Text(
           L10n.of(context).skGameTapToRequestCards,
@@ -1021,7 +1021,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         decoration: BoxDecoration(
           color: Cartoon.paper,
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+          border: Border(top: BorderSide(color: Cartoon.hairline)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1057,7 +1057,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
           decoration: BoxDecoration(
             color: Cartoon.paper,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+            border: Border(top: BorderSide(color: Cartoon.hairline)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1093,7 +1093,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       decoration: BoxDecoration(
         color: Cartoon.paper,
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
+        border: Border(top: BorderSide(color: Cartoon.hairline)),
       ),
       child: Text(
         L10n.of(context).skGameCardViewRejected(viewingPlayer.name),
@@ -1262,10 +1262,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         title: Text(
           L10n.of(context).skGameLeaveTitle,
           style: Cartoon.text(size: TypeScale.headline),
@@ -1866,10 +1863,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                   decoration: BoxDecoration(
                                     color: Cartoon.cream,
                                     shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Cartoon.ink,
-                                      width: 1.6,
-                                    ),
+                                    border: Border.all(color: Cartoon.hairline),
                                   ),
                                   child: Icon(
                                     isPending
@@ -2217,7 +2211,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             decoration: BoxDecoration(
               color: Cartoon.onSurface(const Color(0xFF7E57C2)),
               shape: BoxShape.circle,
-              border: Border.all(color: Cartoon.ink, width: 1.6),
+              border: Border.all(color: Cartoon.hairline),
             ),
             child: Icon(
               Icons.check,
@@ -2693,10 +2687,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
         titlePadding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
@@ -3099,7 +3090,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Cartoon.ink, width: 1.4),
+        border: Border.all(color: Cartoon.hairline),
       ),
       child: text == null
           ? Icon(Icons.check_rounded, size: size + 2, color: Cartoon.ink)
@@ -3518,7 +3509,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: Cartoon.ink, width: 1.8),
+          border: Border.all(color: Cartoon.hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -3778,10 +3769,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       builder: (ctx) => Dialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
@@ -3801,7 +3789,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         decoration: BoxDecoration(
                           color: Cartoon.paper,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Cartoon.ink, width: 2),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Column(
                           children: [
@@ -3833,7 +3821,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         decoration: BoxDecoration(
                           color: Cartoon.surface(const Color(0xFFFFE3E0)),
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Cartoon.ink, width: 2),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Column(
                           children: [
@@ -4332,8 +4320,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
         // 구분이 안 된다.
         color: badgeFill,
         shape: BoxShape.circle,
-        border: Border.all(color: Cartoon.ink, width: 1.8),
-        boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 1.6))],
+        border: Border.all(color: Cartoon.hairline),
+        boxShadow: Cartoon.softShadow,
       ),
       child: Icon(
         isWin ? Icons.emoji_events_rounded : Icons.south_rounded,
@@ -4380,7 +4368,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               decoration: BoxDecoration(
                 color: Cartoon.cream,
                 borderRadius: BorderRadius.circular(size * 0.1),
-                border: Border.all(color: Cartoon.ink, width: 1.3),
+                border: Border.all(color: Cartoon.hairline),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,

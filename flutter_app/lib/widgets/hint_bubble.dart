@@ -35,7 +35,7 @@ class HintBubble extends StatelessWidget {
         color: Cartoon.paper,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Cartoon.ink, width: _border),
-        boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+        boxShadow: Cartoon.softShadow,
       ),
       child: Text(
         text,

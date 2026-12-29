@@ -1012,7 +1012,7 @@ Widget _signupCard({
                         decoration: BoxDecoration(
                           color: iconColor,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Cartoon.ink, width: 2),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Icon(icon, color: Cartoon.ink, size: 26),
                       ),

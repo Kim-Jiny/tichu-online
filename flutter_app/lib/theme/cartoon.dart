@@ -368,6 +368,17 @@ class Cartoon {
     height: height,
   );
 
+  /// The sunset accent: buttons, focus rings, switches.
+  static const accent = Color(0xFFE8562A);
+
+  /// The faint edge that replaced the ink outline.
+  static Color get hairline => ink.withValues(alpha: 0.10);
+
+  /// The warm, blurred shadow that replaced the hard ink one.
+  static const softShadow = [
+    BoxShadow(color: Color(0x2E78461E), blurRadius: 10, offset: Offset(0, 3)),
+  ];
+
   static BoxDecoration panelDecoration({
     Color? color,
     double radius = 24,
@@ -375,8 +386,8 @@ class Cartoon {
   }) => BoxDecoration(
     color: color ?? paper,
     borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: ink, width: border),
-    boxShadow: [BoxShadow(color: ink, offset: Offset(0, shadowOffset))],
+    border: Border.all(color: hairline),
+    boxShadow: shadowOffset <= 0 ? null : softShadow,
   );
 
   static InputDecoration inputDecoration({
@@ -394,9 +405,9 @@ class Cartoon {
       prefixIcon: icon == null ? null : Icon(icon, color: ink),
       filled: true,
       fillColor: paper,
-      enabledBorder: b(ink, 2.5),
-      focusedBorder: b(orange, 3),
-      border: b(ink, 2.5),
+      enabledBorder: b(hairline, 1.4),
+      focusedBorder: b(accent, 2),
+      border: b(hairline, 1.4),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
     );
   }
@@ -490,9 +501,21 @@ class CartoonButton extends StatefulWidget {
   final double radius;
   final bool expand;
 
-  /// 버튼 안에 넣을 기본 글자: 외곽선.
+  /// 버튼 안에 넣을 기본 글자. 색은 버튼이 바탕에 맞춰 정한다.
   static Widget label(String text, {double size = TypeScale.headline}) =>
-      Cartoon.outlinedText(text, size: size, maxLines: 1);
+      Builder(
+        builder: (context) => Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(
+            color: DefaultTextStyle.of(context).style.color,
+            fontFamily: Cartoon.font,
+            fontWeight: FontWeight.w700,
+            fontSize: size,
+            height: 1.1,
+          ),
+        ),
+      );
 
   @override
   State<CartoonButton> createState() => _CartoonButtonState();
@@ -505,7 +528,18 @@ class _CartoonButtonState extends State<CartoonButton> {
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
     final color = enabled ? widget.color : Cartoon.disabledFill;
-    final depth = _down ? 1.0 : Cartoon.shadow;
+    final depth = _down ? 1.0 : 3.0;
+    // Pale fills take ink lettering, deep ones white.
+    final light = color.computeLuminance() > 0.55;
+    final (top, bottom) = color == Cartoon.orange
+        ? (const Color(0xFFF08A4B), const Color(0xFFCE4A2A))
+        : light
+        ? (color, color)
+        : (
+            Color.lerp(color, Colors.white, 0.10)!,
+            Color.lerp(color, Colors.black, 0.16)!,
+          );
+    final radius = BorderRadius.circular(widget.height / 2);
     final button = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: enabled ? (_) => setState(() => _down = true) : null,
@@ -515,12 +549,25 @@ class _CartoonButtonState extends State<CartoonButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 70),
         height: widget.height,
-        margin: EdgeInsets.only(top: Cartoon.shadow - depth),
+        margin: EdgeInsets.only(top: 3 - depth),
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(widget.radius),
-          border: Border.all(color: Cartoon.ink, width: Cartoon.border),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, depth))],
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [top, bottom],
+          ),
+          borderRadius: radius,
+          border: light ? Border.all(color: Cartoon.hairline) : null,
+          boxShadow: [
+            BoxShadow(
+              color: Color.lerp(
+                bottom,
+                Colors.black,
+                0.35,
+              )!.withValues(alpha: light ? 0.18 : 0.7),
+              offset: Offset(0, depth),
+            ),
+          ],
         ),
         // alignment 로 가운데에 두고 자식은 그대로 쓴다. 예전에는 Center 로 감쌌는데, Center 는
         // 폭이 정해진 자리(ListTile.trailing 처럼)에서 남는 폭을 전부 차지해 expand:false 버튼이
@@ -529,28 +576,18 @@ class _CartoonButtonState extends State<CartoonButton> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // 위쪽 하이라이트 띠: 빛을 받은 통통한 느낌
-            Positioned(
-              left: 10,
-              right: 10,
-              top: 5,
-              height: widget.height * 0.22,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Cartoon.inkOn(
-                    Cartoon.ink,
-                  ).withValues(alpha: enabled ? 0.35 : 0.2),
-                  borderRadius: BorderRadius.circular(widget.height),
-                ),
+            DefaultTextStyle.merge(
+              style: TextStyle(
+                color: light ? Cartoon.inkOn(color) : Colors.white,
               ),
+              child: widget.child,
             ),
-            widget.child,
           ],
         ),
       ),
     );
     final padded = Padding(
-      padding: const EdgeInsets.only(bottom: Cartoon.shadow),
+      padding: const EdgeInsets.only(bottom: 3),
       child: button,
     );
     return widget.expand
@@ -760,11 +797,9 @@ ThemeData cartoonTheme(ThemeData base) {
   final ink = Cartoon.ink;
   TextStyle themed(double size, {Color? color}) =>
       TextStyle(fontFamily: Cartoon.font, fontSize: size, color: color ?? ink);
-  final side = BorderSide(color: ink, width: 2.5);
-  RoundedRectangleBorder shape(double r) => RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(r),
-    side: side,
-  );
+  final side = BorderSide(color: Cartoon.accent, width: 1.6);
+  RoundedRectangleBorder shape(double r) =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
   OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
     borderSide: BorderSide(color: c, width: w),
@@ -773,11 +808,10 @@ ThemeData cartoonTheme(ThemeData base) {
     dialogTheme: DialogThemeData(
       backgroundColor: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: ink, width: 3),
-      ),
-      titleTextStyle: themed(TypeScale.headline),
+      shape: shape(28),
+      titleTextStyle: themed(
+        TypeScale.headline,
+      ).copyWith(fontWeight: FontWeight.w800),
       contentTextStyle: base.textTheme.bodyMedium?.copyWith(
         color: ink,
         fontSize: TypeScale.bodyLarge,
@@ -788,18 +822,17 @@ ThemeData cartoonTheme(ThemeData base) {
       backgroundColor: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        side: BorderSide(color: ink, width: 3),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: Cartoon.orange,
+        backgroundColor: Cartoon.accent,
         foregroundColor: Colors.white,
         elevation: 0,
         textStyle: themed(TypeScale.bodyLarge, color: Colors.white),
         padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        shape: shape(14),
+        shape: shape(22),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -810,12 +843,12 @@ ThemeData cartoonTheme(ThemeData base) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Cartoon.orange,
+        backgroundColor: Cartoon.accent,
         foregroundColor: Colors.white,
         elevation: 0,
         textStyle: themed(TypeScale.bodyLarge, color: Colors.white),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        shape: shape(14),
+        shape: shape(22),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -829,40 +862,38 @@ ThemeData cartoonTheme(ThemeData base) {
         foregroundColor: ink,
         textStyle: themed(TypeScale.bodyLarge),
         side: side,
-        shape: shape(14),
+        shape: shape(22),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Cartoon.paper,
       hintStyle: TextStyle(color: ink.withValues(alpha: 0.4)),
-      border: border(ink, 2.5),
-      enabledBorder: border(ink, 2.5),
-      focusedBorder: border(Cartoon.orange, 3),
-      errorBorder: border(Cartoon.red, 2.5),
-      focusedErrorBorder: border(Cartoon.red, 3),
+      border: border(Cartoon.hairline, 1.4),
+      enabledBorder: border(Cartoon.hairline, 1.4),
+      focusedBorder: border(Cartoon.accent, 2),
+      errorBorder: border(Cartoon.red, 1.6),
+      focusedErrorBorder: border(Cartoon.red, 2),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Colors.white : ink,
+        (s) => s.contains(WidgetState.selected) ? Colors.white : Cartoon.paper,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Cartoon.green : Colors.white,
+        (s) => s.contains(WidgetState.selected)
+            ? Cartoon.accent
+            : ink.withValues(alpha: 0.12),
       ),
-      trackOutlineColor: WidgetStatePropertyAll(ink),
-      trackOutlineWidth: WidgetStatePropertyAll(2.5),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: Cartoon.paper,
       contentTextStyle: themed(TypeScale.bodyLarge),
       behavior: SnackBarBehavior.floating,
-      elevation: 0,
+      elevation: 4,
       insetPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: ink, width: 2.2),
-      ),
+      shape: shape(18),
     ),
     dividerTheme: DividerThemeData(
       color: ink.withValues(alpha: 0.12),

@@ -74,7 +74,7 @@ class SpectatorHandWithChip extends StatelessWidget {
             decoration: BoxDecoration(
               color: Cartoon.paper,
               borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: Cartoon.ink, width: 1.8),
+              border: Border.all(color: Cartoon.hairline),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

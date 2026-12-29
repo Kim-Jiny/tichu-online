@@ -669,10 +669,7 @@ class MissionsHelpDialog extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: color,
                                   borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(
-                                    color: Cartoon.ink,
-                                    width: 1.8,
-                                  ),
+                                  border: Border.all(color: Cartoon.hairline),
                                 ),
                                 child: Icon(
                                   icon,

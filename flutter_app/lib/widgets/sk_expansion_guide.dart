@@ -80,7 +80,6 @@ void showSkExpansionGuide(
     isScrollControlled: true,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      side: BorderSide(color: Cartoon.ink, width: 2.5),
     ),
     builder: (ctx) => SafeArea(
       child: ConstrainedBox(
@@ -219,8 +218,8 @@ class _SkGuideCard extends StatelessWidget {
       height: 86,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Cartoon.ink, width: 2),
-        boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+        border: Border.all(color: Cartoon.hairline),
+        boxShadow: Cartoon.softShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Image.asset(

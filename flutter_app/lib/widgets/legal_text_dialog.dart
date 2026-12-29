@@ -181,7 +181,7 @@ class _LegalBodyState extends State<_LegalBody> {
                         decoration: BoxDecoration(
                           color: Cartoon.cream,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Cartoon.ink, width: 1.6),
+                          border: Border.all(color: Cartoon.hairline),
                         ),
                         child: Text(
                           s.heading!,
@@ -217,10 +217,8 @@ class _LegalBodyState extends State<_LegalBody> {
                     0.75,
                   ),
                   borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
+                  border: Border.all(color: Cartoon.hairline),
+                  boxShadow: Cartoon.softShadow,
                 ),
                 child: Icon(
                   widget.isTermsOfService
@@ -248,10 +246,8 @@ class _LegalBodyState extends State<_LegalBody> {
                   decoration: BoxDecoration(
                     color: Cartoon.paper,
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: Cartoon.ink, width: 2),
-                    boxShadow: [
-                      BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                    ],
+                    border: Border.all(color: Cartoon.hairline),
+                    boxShadow: Cartoon.softShadow,
                   ),
                   child: Icon(Icons.close_rounded, color: Cartoon.ink),
                 ),
@@ -265,7 +261,7 @@ class _LegalBodyState extends State<_LegalBody> {
             decoration: BoxDecoration(
               color: Cartoon.paper,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Cartoon.ink, width: 1.5),
+              border: Border.all(color: Cartoon.hairline),
             ),
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.centerLeft,
@@ -295,7 +291,7 @@ class _LegalBodyState extends State<_LegalBody> {
                           decoration: BoxDecoration(
                             color: Cartoon.paper,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Cartoon.ink, width: 1.5),
+                            border: Border.all(color: Cartoon.hairline),
                           ),
                           child: Text(
                             s.heading!,

@@ -112,10 +112,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -521,10 +518,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Cartoon.paper,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: Cartoon.ink, width: 2.5),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         scrollable: true,
         title: Text(
           l10n.goldBankDialogTitle,

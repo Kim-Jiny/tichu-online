@@ -255,10 +255,8 @@ class _SeatHandoffBanner extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Cartoon.cream,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Cartoon.ink, width: 2),
-                boxShadow: [
-                  BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                ],
+                border: Border.all(color: Cartoon.hairline),
+                boxShadow: Cartoon.softShadow,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

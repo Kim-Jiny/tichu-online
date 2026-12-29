@@ -92,7 +92,7 @@ class SpectatorActionSurface extends StatelessWidget {
             borderRadius: BorderRadius.circular(glass ? 22 : 13),
             border: glass
                 ? Border.all(color: const Color(0x59FFE6BE))
-                : Border.all(color: Cartoon.ink, width: 1.8),
+                : Border.all(color: Cartoon.hairline),
           ),
           child: Icon(
             icon,
@@ -203,7 +203,6 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
             surfaceTintColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(26),
-              side: BorderSide(color: Cartoon.ink, width: 2.5),
             ),
             titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
             contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
@@ -371,10 +370,7 @@ Widget _historyShell(
     backgroundColor: Cartoon.paper,
     surfaceTintColor: Colors.transparent,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(26),
-      side: BorderSide(color: Cartoon.ink, width: 2.5),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 360, maxHeight: 560),
       child: Padding(
@@ -824,7 +820,7 @@ class SpectatorHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Cartoon.paper,
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: Cartoon.ink, width: 1.8),
+                    border: Border.all(color: Cartoon.hairline),
                   ),
                   child: Icon(
                     Icons.arrow_back_rounded,

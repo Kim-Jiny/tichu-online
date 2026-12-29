@@ -65,10 +65,7 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
     return AlertDialog(
       backgroundColor: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: Cartoon.ink, width: 2.5),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       title: Row(
         children: [
           Icon(

@@ -203,6 +203,26 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return ConnectionOverlay(
       child: PopScope(
         canPop: false,
+        // Android back: close an open panel first, otherwise leave the same
+        // way the exit button does.
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (_chatOpen || _viewersOpen || _soundPanelOpen || _moreOpen) {
+            setState(() {
+              _chatOpen = false;
+              _viewersOpen = false;
+              _soundPanelOpen = false;
+              _moreOpen = false;
+            });
+            return;
+          }
+          final game = context.read<GameService>();
+          if (game.isSpectator) {
+            game.leaveRoom();
+          } else {
+            _showExitConfirmDialog(game);
+          }
+        },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
           body: Container(
@@ -552,6 +572,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               _buildCardViewRequestPopup(game),
             if (game.timeoutPlayerName != null)
               _buildTimeoutBanner(game.timeoutPlayerName!),
+            if (game.desertedPlayerName != null)
+              _buildDesertionBanner(
+                game.desertedPlayerName!,
+                game.desertedReason ?? 'leave',
+              ),
             if (game.errorMessage != null)
               _buildErrorBanner(game.errorMessage!),
             if (state.lastDealMissEvent != null &&
@@ -5847,6 +5872,20 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         icon: Icons.timer_off_rounded,
         color: Cartoon.yellow,
         text: L10n.of(context).gameTimeout(playerName),
+      ),
+    );
+  }
+
+  Widget _buildDesertionBanner(String playerName, String reason) {
+    return Positioned(
+      bottom: 240,
+      left: 20,
+      right: 20,
+      child: GameNoticeBar(
+        icon: Icons.person_off_rounded,
+        text: reason == 'timeout'
+            ? L10n.of(context).gameDesertionTimeout(playerName)
+            : L10n.of(context).gameDesertionLeave(playerName),
       ),
     );
   }

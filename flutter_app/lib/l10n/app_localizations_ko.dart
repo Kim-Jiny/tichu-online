@@ -5891,4 +5891,7 @@ class L10nKo extends L10n {
   String skAbilityEventHarryKeep(String name, String pirate) {
     return '$name님은 $pirate의 능력을 썼지만 입찰을 그대로 뒀어요';
   }
+
+  @override
+  String get llCountessMustPlay => '백작부인을 내야 해요';
 }

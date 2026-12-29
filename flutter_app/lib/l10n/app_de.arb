@@ -2324,5 +2324,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "llCountessMustPlay": "Du musst die Gräfin spielen"
 }

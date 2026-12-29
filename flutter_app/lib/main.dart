@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
@@ -789,6 +790,7 @@ class _EntryScreenState extends State<_EntryScreen> {
   bool _agreed = false;
   bool _loading = false;
   String? _eulaText;
+  Timer? _eulaTimeout;
   GameService? _gameService;
   bool _eulaListenerAttached = false;
   bool _forceUpdate = false;
@@ -876,6 +878,13 @@ class _EntryScreenState extends State<_EntryScreen> {
 
     _attachEulaListener();
 
+    // A server that never answers must not leave the spinner up forever. The
+    // listener stays attached, so a late reply still fills the text in.
+    _eulaTimeout?.cancel();
+    _eulaTimeout = Timer(const Duration(seconds: 10), () {
+      if (mounted && _loading) setState(() => _loading = false);
+    });
+
     if (network.isConnected) {
       game.requestAppConfig(locale: locale);
     } else {
@@ -889,11 +898,17 @@ class _EntryScreenState extends State<_EntryScreen> {
             if (mounted) {
               setState(() {
                 _loading = false;
-                _eulaText = '';
+                _eulaText = null;
               });
             }
           });
     }
+  }
+
+  void _retryEula() {
+    _detachEulaListener();
+    setState(() => _loading = true);
+    _fetchEula();
   }
 
   void _onEulaReceived() {
@@ -946,6 +961,7 @@ class _EntryScreenState extends State<_EntryScreen> {
 
   @override
   void dispose() {
+    _eulaTimeout?.cancel();
     _detachEulaListener();
     _detachForceUpdateListener();
     super.dispose();
@@ -1101,9 +1117,30 @@ class _EntryScreenState extends State<_EntryScreen> {
                   ),
                   child: _loading
                       ? const Center(child: CircularProgressIndicator())
+                      : _eulaText == null
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                L10n.of(context).appEulaLoadFailed,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: _retryEula,
+                                child: Text(L10n.of(context).noticeRetry),
+                              ),
+                            ],
+                          ),
+                        )
                       : SingleChildScrollView(
                           child: Text(
-                            _eulaText ?? L10n.of(context).appEulaLoadFailed,
+                            _eulaText!,
                             style: const TextStyle(
                               fontSize: 13,
                               height: 1.6,
@@ -1116,7 +1153,9 @@ class _EntryScreenState extends State<_EntryScreen> {
               const SizedBox(height: 12),
               // Checkbox
               GestureDetector(
-                onTap: () => setState(() => _agreed = !_agreed),
+                onTap: _eulaText == null
+                    ? null
+                    : () => setState(() => _agreed = !_agreed),
                 child: Row(
                   children: [
                     SizedBox(
@@ -1124,7 +1163,9 @@ class _EntryScreenState extends State<_EntryScreen> {
                       height: 24,
                       child: Checkbox(
                         value: _agreed,
-                        onChanged: (v) => setState(() => _agreed = v ?? false),
+                        onChanged: _eulaText == null
+                            ? null
+                            : (v) => setState(() => _agreed = v ?? false),
                         activeColor: const Color(0xFFF28C26),
                       ),
                     ),
@@ -1142,7 +1183,7 @@ class _EntryScreenState extends State<_EntryScreen> {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: _agreed ? _acceptEula : null,
+                  onPressed: _agreed && _eulaText != null ? _acceptEula : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFF28C26),
                     foregroundColor: Colors.white,

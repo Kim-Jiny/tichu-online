@@ -108,6 +108,19 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     return ConnectionOverlay(
       child: PopScope(
         canPop: false,
+        // Android back: close an open panel first, otherwise leave the same
+        // way the exit button does.
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (_chatOpen || _soundPanelOpen) {
+            setState(() {
+              _chatOpen = false;
+              _soundPanelOpen = false;
+            });
+            return;
+          }
+          context.read<GameService>().leaveRoom();
+        },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
           body: Container(

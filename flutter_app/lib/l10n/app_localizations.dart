@@ -10598,6 +10598,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{name} used {pirate}\'s ability but kept their bid'**
   String skAbilityEventHarryKeep(String name, String pirate);
+
+  /// No description provided for @llCountessMustPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'You must play the Countess'**
+  String get llCountessMustPlay;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

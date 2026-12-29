@@ -2324,5 +2324,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "llCountessMustPlay": "백작부인을 내야 해요"
 }

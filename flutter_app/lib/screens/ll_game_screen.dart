@@ -105,6 +105,26 @@ class _LLGameScreenState extends State<LLGameScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
+      // Android back: close an open panel first, otherwise leave the same
+      // way the exit button does.
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_chatOpen || _viewersOpen || _soundPanelOpen || _moreOpen) {
+          setState(() {
+            _chatOpen = false;
+            _viewersOpen = false;
+            _soundPanelOpen = false;
+            _moreOpen = false;
+          });
+          return;
+        }
+        final gs = context.read<GameService>();
+        if (gs.isSpectator) {
+          gs.leaveRoom();
+        } else {
+          _showExitDialog(context, gs);
+        }
+      },
       child: Consumer<GameService>(
         builder: (context, gs, _) {
           final llState = gs.llGameState;
@@ -246,6 +266,36 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                   llState,
                                 ),
                               ),
+                            if (gs.timeoutPlayerName != null)
+                              _buildNotice(
+                                bottom: 250,
+                                icon: Icons.timer_off_rounded,
+                                color: Cartoon.yellow,
+                                text: L10n.of(
+                                  context,
+                                ).gameTimeout(gs.timeoutPlayerName!),
+                              ),
+                            if (gs.desertedPlayerName != null)
+                              _buildNotice(
+                                bottom: 250,
+                                icon: Icons.person_off_rounded,
+                                text: gs.desertedReason == 'timeout'
+                                    ? L10n.of(context).gameDesertionTimeout(
+                                        gs.desertedPlayerName!,
+                                      )
+                                    : L10n.of(context).gameDesertionLeave(
+                                        gs.desertedPlayerName!,
+                                      ),
+                              ),
+                            if (gs.errorMessage != null)
+                              _buildNotice(
+                                bottom: 210,
+                                icon: Icons.warning_rounded,
+                                text: localizeServiceMessage(
+                                  gs.errorMessage!,
+                                  L10n.of(context),
+                                ),
+                              ),
                             if (gs.hasIncomingCardViewRequests)
                               _buildCardViewRequestPopup(gs),
                             if (_viewersOpen) _buildViewersPanel(gs),
@@ -262,6 +312,22 @@ class _LLGameScreenState extends State<LLGameScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildNotice({
+    required double bottom,
+    required IconData icon,
+    required String text,
+    Color color = Cartoon.red,
+  }) {
+    return Positioned(
+      bottom: bottom,
+      left: 20,
+      right: 20,
+      child: IgnorePointer(
+        child: GameNoticeBar(icon: icon, color: color, text: text),
       ),
     );
   }
@@ -3176,27 +3242,44 @@ class _LLGameScreenState extends State<LLGameScreen> {
 
           // Card description
           if (_selectedCard != null) _buildCardDescription(context),
+          if (state.isMyTurn &&
+              state.phase == 'playing' &&
+              state.myCards.any((c) => _blockedByCountess(c, state.myCards)))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                L10n.of(context).llCountessMustPlay,
+                textAlign: TextAlign.center,
+                style: Cartoon.text(size: 13, color: Cartoon.red),
+              ),
+            ),
           // My cards
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ...state.myCards.map((cardId) {
                 final isSelected = _selectedCard == cardId;
+                final playable = state.isMyTurn && state.phase == 'playing';
+                final blocked =
+                    playable && _blockedByCountess(cardId, state.myCards);
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: LoveLetterCard(
-                    cardId: cardId,
-                    width: 80,
-                    height: 115,
-                    isSelected: isSelected,
-                    isInteractive: state.isMyTurn && state.phase == 'playing',
-                    onTap: () {
-                      if (state.isMyTurn && state.phase == 'playing') {
-                        setState(() {
-                          _selectedCard = isSelected ? null : cardId;
-                        });
-                      }
-                    },
+                  child: Opacity(
+                    opacity: blocked ? 0.4 : 1,
+                    child: LoveLetterCard(
+                      cardId: cardId,
+                      width: 80,
+                      height: 115,
+                      isSelected: isSelected,
+                      isInteractive: playable && !blocked,
+                      onTap: () {
+                        if (playable && !blocked) {
+                          setState(() {
+                            _selectedCard = isSelected ? null : cardId;
+                          });
+                        }
+                      },
+                    ),
                   ),
                 );
               }),
@@ -3221,6 +3304,14 @@ class _LLGameScreenState extends State<LLGameScreen> {
         ],
       ),
     );
+  }
+
+  /// Mirrors the server rule: King and Prince cannot be played while the
+  /// Countess is in the same hand (LoveLetterGame.playCard).
+  bool _blockedByCountess(String cardId, List<String> hand) {
+    final type = LoveLetterCard.getCardType(cardId);
+    if (type != 'king' && type != 'prince') return false;
+    return hand.any((c) => LoveLetterCard.getCardType(c) == 'countess');
   }
 
   Widget _buildSpectatorHandArea(LLGameStateData state, GameService game) {

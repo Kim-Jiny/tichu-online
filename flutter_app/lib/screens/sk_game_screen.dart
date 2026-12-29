@@ -175,6 +175,26 @@ class _SKGameScreenState extends State<SKGameScreen> {
     return ConnectionOverlay(
       child: PopScope(
         canPop: false,
+        // Android back: close an open panel first, otherwise leave the same
+        // way the exit button does.
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (_chatOpen || _viewersOpen || _soundPanelOpen || _moreOpen) {
+            setState(() {
+              _chatOpen = false;
+              _viewersOpen = false;
+              _soundPanelOpen = false;
+              _moreOpen = false;
+            });
+            return;
+          }
+          final game = context.read<GameService>();
+          if (game.isSpectator) {
+            game.leaveRoom();
+          } else {
+            _showExitConfirmDialog(game);
+          }
+        },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
           body: Container(

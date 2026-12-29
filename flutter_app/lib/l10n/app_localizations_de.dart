@@ -6099,4 +6099,7 @@ class L10nDe extends L10n {
   String skAbilityEventHarryKeep(String name, String pirate) {
     return '$name hat ${pirate}s Fähigkeit genutzt, das Gebot aber behalten';
   }
+
+  @override
+  String get llCountessMustPlay => 'Du musst die Gräfin spielen';
 }

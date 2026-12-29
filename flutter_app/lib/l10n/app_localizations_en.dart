@@ -6049,4 +6049,7 @@ class L10nEn extends L10n {
   String skAbilityEventHarryKeep(String name, String pirate) {
     return '$name used $pirate\'s ability but kept their bid';
   }
+
+  @override
+  String get llCountessMustPlay => 'You must play the Countess';
 }

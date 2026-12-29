@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
+import '../l10n/l10n_helpers.dart';
 import '../theme/cartoon.dart';
 import '../utils/gold_format.dart';
 import '../utils/mail_status.dart';
@@ -234,6 +235,34 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           child: CircularProgressIndicator(
                             color: Cartoon.orange,
                             strokeWidth: 4,
+                          ),
+                        );
+                      }
+                      // A failed load is not an empty box.
+                      if (game.mailbox.isEmpty && game.mailboxError != null) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 32),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  localizeServiceMessage(
+                                    game.mailboxError!,
+                                    l10n,
+                                  ),
+                                  style: Cartoon.userText(size: 15),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 14),
+                                CartoonButton(
+                                  height: 48,
+                                  color: Cartoon.orange,
+                                  onPressed: game.loadMailbox,
+                                  child: CartoonButton.label(l10n.noticeRetry),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       }

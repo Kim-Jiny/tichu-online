@@ -3637,5 +3637,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "llCountessMustPlay": "You must play the Countess"
 }

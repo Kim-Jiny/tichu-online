@@ -23,6 +23,7 @@ import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
 import '../widgets/scenic_lobby.dart';
 import '../widgets/scenic_result.dart';
+import '../widgets/scenic_dialog.dart';
 import '../widgets/scenic_table.dart';
 import '../widgets/tichu_fx_events.dart';
 import '../widgets/playing_card.dart';
@@ -248,86 +249,60 @@ class _GameScreenState extends State<GameScreen> {
 
   void _showBirdCallDialog() {
     _birdCallDialogOpen = true;
-    final lowRanks = ['2', '3', '4', '5', '6', '7', '8'];
-    final highRanks = ['9', '10', 'J', 'Q', 'K', 'A'];
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: Cartoon.paper,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-          ),
-          titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-          contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-          title: Row(
-            children: [
-              const Text('🐦', style: TextStyle(fontSize: TypeScale.display)),
-              const SizedBox(width: 8),
-              Text(
-                L10n.of(context).gameSparrowCall,
-                style: Cartoon.text(size: TypeScale.headline),
-              ),
-            ],
-          ),
-          content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
+        final l10n = L10n.of(context);
+        void call(String rank) {
+          _birdCallDialogOpen = false;
+          Navigator.pop(ctx);
+          context.read<GameService>().playCards(
+            _selectedCards.toList(),
+            callRank: rank,
+          );
+          setState(() => _selectedCards.clear());
+        }
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.all(20),
+          child: ScenicCard(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ScenicTitle('🐦 ${l10n.gameSparrowCall}'),
+                  const SizedBox(height: 6),
+                  ScenicMessage(l10n.gameSelectNumberToCall),
+                  const SizedBox(height: 14),
+                  _buildCallRankGrid(call),
+                  const SizedBox(height: 12),
+                  ScenicButton(
+                    label: l10n.gameNoCall,
+                    kind: ScenicButtonKind.plain,
+                    onTap: () => call('none'),
                   ),
-                  decoration: BoxDecoration(
-                    color: Cartoon.cream,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    L10n.of(context).gameSelectNumberToCall,
-                    textAlign: TextAlign.center,
-                    style: Cartoon.text(size: TypeScale.bodyLarge),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildBirdCallRankRow(ctx, lowRanks),
-                _buildBirdCallRankRow(ctx, highRanks),
-                const SizedBox(height: 6),
-                gameButton(
-                  L10n.of(context).gameNoCall,
-                  () {
-                    _birdCallDialogOpen = false;
-                    Navigator.pop(ctx);
-                    context.read<GameService>().playCards(
-                      _selectedCards.toList(),
-                      callRank: 'none',
-                    );
-                    setState(() => _selectedCards.clear());
-                  },
-                  color: Cartoon.neutralFill,
-                  height: 46,
-                  size: TypeScale.title,
-                ),
-                const SizedBox(height: 2),
-                Center(
-                  child: TextButton(
+                  const SizedBox(height: 4),
+                  TextButton(
                     onPressed: () {
                       _birdCallDialogOpen = false;
                       Navigator.pop(ctx);
                       setState(() => _selectedCards.clear());
                     },
-                    style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
+                    style: TextButton.styleFrom(foregroundColor: scenicHudInk),
                     child: Text(
-                      L10n.of(context).gameCancelPickAnother,
-                      style: Cartoon.text(size: TypeScale.bodyLarge),
+                      l10n.gameCancelPickAnother,
+                      style: Cartoon.text(
+                        size: TypeScale.bodyLarge,
+                        color: scenicHudInk,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -335,32 +310,34 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  Widget _buildBirdCallRankRow(BuildContext ctx, List<String> ranks) {
-    return Row(
-      children: ranks.map((rank) {
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: gameButton(
-              rank,
-              () {
-                _birdCallDialogOpen = false;
-                Navigator.pop(ctx);
-                context.read<GameService>().playCards(
-                  _selectedCards.toList(),
-                  callRank: rank,
-                );
-                setState(() => _selectedCards.clear());
-              },
-              color: Cartoon.blue,
-              height: 42,
-              size: TypeScale.title,
-              expand: true,
-              hPad: 0,
-            ),
+  /// The thirteen ranks as little cards: the low ones above the high ones.
+  Widget _buildCallRankGrid(void Function(String rank) onPick) {
+    Widget row(List<String> ranks) => Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        // Six or seven to a row, all the same width.
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: i < ranks.length
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                    child: ScenicButton(
+                      label: ranks[i],
+                      kind: ScenicButtonKind.rank,
+                      height: 48,
+                      onTap: () => onPick(ranks[i]),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
-        );
-      }).toList(),
+      ],
+    );
+    return Column(
+      children: [
+        row(const ['2', '3', '4', '5', '6', '7', '8']),
+        const SizedBox(height: 8),
+        row(const ['9', '10', 'J', 'Q', 'K', 'A']),
+      ],
     );
   }
 
@@ -2425,37 +2402,37 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _buildLargeTichuDialog(GameService game) {
-    return Container(
+    final l10n = L10n.of(context);
+    return ScenicCard(
       margin: EdgeInsets.symmetric(horizontal: 20 * _s),
-      padding: EdgeInsets.symmetric(horizontal: 16 * _s, vertical: 12 * _s),
-      decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      padding: EdgeInsets.fromLTRB(16 * _s, 12 * _s, 16 * _s, 14 * _s),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: Text(
-              L10n.of(context).gameLargeTichuQuestion,
-              style: Cartoon.text(size: TypeScale.title * _ts, height: 1.2),
-            ),
+          ScenicTitle(
+            l10n.gameLargeTichuQuestion,
+            size: TypeScale.title * _ts,
           ),
-          SizedBox(width: 12 * _s),
-          gameButton(
-            L10n.of(context).gameDeclare,
-            () => _confirmLargeTichu(game),
-            color: Cartoon.orange,
-            height: 42,
-            size: TypeScale.title,
-            hPad: 14,
-          ),
-          SizedBox(width: 8 * _s),
-          gameButton(
-            L10n.of(context).gamePass,
-            () => game.passLargeTichu(),
-            color: Cartoon.neutralFill,
-            height: 42,
-            size: TypeScale.title,
-            hPad: 14,
+          SizedBox(height: 10 * _s),
+          Row(
+            children: [
+              Expanded(
+                child: ScenicButton(
+                  label: l10n.gamePass,
+                  kind: ScenicButtonKind.plain,
+                  height: 42,
+                  onTap: () => game.passLargeTichu(),
+                ),
+              ),
+              SizedBox(width: 10 * _s),
+              Expanded(
+                child: ScenicButton(
+                  label: l10n.gameDeclare,
+                  height: 42,
+                  onTap: () => _confirmLargeTichu(game),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -2629,37 +2606,15 @@ class _GameScreenState extends State<GameScreen> {
         child: gameButton(
           L10n.of(context).gameSmallTichuDeclare,
           () {
+            final l10n = L10n.of(context);
             showDialog(
               context: context,
-              builder: (ctx) => AlertDialog(
-                backgroundColor: Cartoon.paper,
-                surfaceTintColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
-                ),
-                title: Text(
-                  L10n.of(context).gameSmallTichuConfirmTitle,
-                  style: Cartoon.text(size: TypeScale.headline),
-                ),
-                content: Text(
-                  L10n.of(context).gameSmallTichuConfirmContent,
-                  style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
-                ),
-                actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-                    child: Text(
-                      L10n.of(context).gameCancel,
-                      style: Cartoon.text(size: TypeScale.title),
-                    ),
-                  ),
-                  gameButton(L10n.of(context).gameDeclareButton, () {
-                    Navigator.of(ctx).pop();
-                    game.declareSmallTichu();
-                  }),
-                ],
+              builder: (ctx) => ScenicConfirmDialog(
+                title: l10n.gameSmallTichuConfirmTitle,
+                message: l10n.gameSmallTichuConfirmContent,
+                cancelLabel: l10n.gameCancel,
+                confirmLabel: l10n.gameDeclareButton,
+                onConfirm: game.declareSmallTichu,
               ),
             );
           },
@@ -2674,35 +2629,15 @@ class _GameScreenState extends State<GameScreen> {
 
   /// The bigger bet gets the same second look as the small one.
   void _confirmLargeTichu(GameService game) {
+    final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Cartoon.paper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-        title: Text(
-          L10n.of(context).gameLargeTichuConfirmTitle,
-          style: Cartoon.text(size: TypeScale.headline),
-        ),
-        content: Text(
-          L10n.of(context).gameLargeTichuConfirmContent,
-          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-            child: Text(
-              L10n.of(context).gameCancel,
-              style: Cartoon.text(size: TypeScale.title),
-            ),
-          ),
-          gameButton(L10n.of(context).gameDeclareButton, () {
-            Navigator.of(ctx).pop();
-            game.declareLargeTichu();
-          }),
-        ],
+      builder: (ctx) => ScenicConfirmDialog(
+        title: l10n.gameLargeTichuConfirmTitle,
+        message: l10n.gameLargeTichuConfirmContent,
+        cancelLabel: l10n.gameCancel,
+        confirmLabel: l10n.gameDeclareButton,
+        onConfirm: game.declareLargeTichu,
       ),
     );
   }
@@ -2937,15 +2872,11 @@ class _GameScreenState extends State<GameScreen> {
       );
     }
 
-    return _buildDialog(
+    return _buildScenicDialog(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            l10n.gameDragonQuestion,
-            style: Cartoon.text(size: TypeScale.headline, height: 1.3),
-            textAlign: TextAlign.center,
-          ),
+          ScenicTitle(l10n.gameDragonQuestion),
           const SizedBox(height: 18),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2990,57 +2921,20 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _buildCallRankDialog(GameService game) {
-    final ranks = [
-      '2',
-      '3',
-      '4',
-      '5',
-      '6',
-      '7',
-      '8',
-      '9',
-      '10',
-      'J',
-      'Q',
-      'K',
-      'A',
-    ];
-    return _buildDialog(
+    final l10n = L10n.of(context);
+    return _buildScenicDialog(
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            L10n.of(context).gameSelectCallRank,
-            style: Cartoon.text(size: TypeScale.headline),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 6,
-            runSpacing: 2,
-            alignment: WrapAlignment.center,
-            children: ranks.map((rank) {
-              return SizedBox(
-                width: 56,
-                child: gameButton(
-                  rank,
-                  () => game.callRank(rank),
-                  color: Cartoon.blue,
-                  height: 44,
-                  size: TypeScale.title,
-                  expand: true,
-                  hPad: 0,
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 10),
-          gameButton(
-            L10n.of(context).gameNoCall,
-            () => game.callRank('none'),
-            color: Cartoon.neutralFill,
-            height: 44,
-            size: TypeScale.title,
+          ScenicTitle(l10n.gameSelectCallRank),
+          const SizedBox(height: 14),
+          _buildCallRankGrid(game.callRank),
+          const SizedBox(height: 12),
+          ScenicButton(
+            label: l10n.gameNoCall,
+            kind: ScenicButtonKind.plain,
+            onTap: () => game.callRank('none'),
           ),
         ],
       ),
@@ -3232,6 +3126,18 @@ class _GameScreenState extends State<GameScreen> {
           SizedBox(width: 4 * _s),
           Text(label, style: Cartoon.text(size: TypeScale.body * _ts)),
         ],
+      ),
+    );
+  }
+
+  /// [_buildDialog]'s veil with the in-game glass card on it.
+  Widget _buildScenicDialog({required Widget child}) {
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: Container(
+        color: const Color(0x40000000),
+        alignment: Alignment.center,
+        child: ScenicCard(margin: EdgeInsets.all(20 * _s), child: child),
       ),
     );
   }

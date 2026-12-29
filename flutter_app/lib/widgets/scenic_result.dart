@@ -76,24 +76,42 @@ class ScenicResult extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final dragon = math.min(size.height * 0.24, 210.0);
     final still = MediaQuery.disableAnimationsOf(context);
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-      child: ColoredBox(
-        color: const Color(0xD11A0F2B),
-        child: Stack(
-          children: [
-            if (won)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: still ? 1 : 0, end: 1),
-                    duration: const Duration(milliseconds: 2800),
-                    curve: Curves.easeOutCubic,
-                    builder: (_, t, _) => CustomPaint(painter: _Rays(t)),
-                  ),
-                ),
+    // The dim reaches past the safe area even when a screen places this
+    // inside one; the content below stays within it.
+    final view = View.of(context);
+    final safe = EdgeInsets.fromViewPadding(
+      view.padding,
+      view.devicePixelRatio,
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -safe.left,
+          top: -safe.top,
+          right: -safe.right,
+          bottom: -safe.bottom,
+          child: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: const ColoredBox(color: Color(0xD11A0F2B)),
+            ),
+          ),
+        ),
+        if (won)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: still ? 1 : 0, end: 1),
+                duration: const Duration(milliseconds: 2800),
+                curve: Curves.easeOutCubic,
+                builder: (_, t, _) => CustomPaint(painter: _Rays(t)),
               ),
-            Center(
+            ),
+          ),
+        Positioned.fill(
+          child: SafeArea(
+            child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -140,9 +158,9 @@ class ScenicResult extends StatelessWidget {
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 

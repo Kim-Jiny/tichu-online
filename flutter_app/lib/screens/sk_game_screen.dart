@@ -374,13 +374,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                         state,
                                         game,
                                       ),
-                                      bottomOverlay:
-                                          _buildSpectatorBottomOverlay(
-                                            _buildGameEndUI(state, game),
-                                          ),
                                     ),
                                 ],
                               ),
+                              if (state.phase == 'game_end')
+                                Positioned.fill(
+                                  child: _buildGameEndUI(state, game),
+                                ),
                               if (state.phase == 'pirate_ability')
                                 _buildAbilityWaitingBanner(state),
                               if (_abilityToast != null)

@@ -578,7 +578,13 @@ class _CartoonButtonState extends State<CartoonButton> {
           children: [
             DefaultTextStyle.merge(
               style: TextStyle(
-                color: light ? Cartoon.inkOn(color) : Colors.white,
+                // A button that cannot be pressed reads in ink: white on the
+                // pale grey all but vanished.
+                color: !enabled
+                    ? Cartoon.ink
+                    : light
+                    ? Cartoon.inkOn(color)
+                    : Colors.white,
               ),
               child: widget.child,
             ),
@@ -894,6 +900,10 @@ ThemeData cartoonTheme(ThemeData base) {
       elevation: 4,
       insetPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
       shape: shape(18),
+    ),
+    sliderTheme: const SliderThemeData(
+      activeTrackColor: Cartoon.accent,
+      thumbColor: Cartoon.accent,
     ),
     dividerTheme: DividerThemeData(
       color: ink.withValues(alpha: 0.12),

@@ -71,8 +71,20 @@ class ScenicPage extends StatelessWidget {
         const AssetImage('assets/splash.webp');
     final top = MediaQuery.paddingOf(context).top;
     final short = MediaQuery.sizeOf(context).height < 500;
+    final theme = cartoonTheme(Theme.of(context));
     return Theme(
-      data: cartoonTheme(Theme.of(context)),
+      data: theme.copyWith(
+        // Flat switches: no ink outline on this side of the app.
+        switchTheme: SwitchThemeData(
+          thumbColor: const WidgetStatePropertyAll(Colors.white),
+          trackColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? const Color(0xFF2FBF7A)
+                : Cartoon.ink.withValues(alpha: 0.22),
+          ),
+          trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        ),
+      ),
       child: Scaffold(
         resizeToAvoidBottomInset: resizeToAvoidBottomInset,
         backgroundColor: panel.last,

@@ -16,7 +16,7 @@ class ScenicArtPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bundled = AssetImage('assets/splash.webp');
+    const bundled = AssetImage('assets/background.webp');
     final image =
         context.watch<AppAssetsService?>()?.backgroundImage ?? bundled;
     final short = MediaQuery.sizeOf(context).height < 640;

@@ -24,7 +24,10 @@ class AppAssetsService extends ChangeNotifier {
 
   static const background = 'background';
   static const splash = 'splash';
-  static const _bundled = AssetImage('assets/splash.webp');
+  static const _bundled = {
+    background: AssetImage('assets/background.webp'),
+    splash: AssetImage('assets/splash.webp'),
+  };
   static const _maxBytes = 8 * 1024 * 1024;
 
   final http.Client _client;
@@ -38,7 +41,7 @@ class AppAssetsService extends ChangeNotifier {
 
   ImageProvider _image(String kind) {
     final source = _current[kind];
-    if (source == null) return _bundled;
+    if (source == null) return _bundled[kind]!;
     return kIsWeb ? NetworkImage(source) : FileImage(File(source));
   }
 

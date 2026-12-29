@@ -53,7 +53,7 @@ class ScenicGameBackground extends StatelessWidget {
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => provider is AssetImage
           ? const ColoredBox(color: Color(0xFF2B1D3B))
-          : picture(const AssetImage('assets/splash.webp')),
+          : picture(const AssetImage('assets/background.webp')),
     );
     // Its own layer, so the blur is not redone when the table changes.
     return RepaintBoundary(

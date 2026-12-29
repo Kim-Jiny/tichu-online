@@ -68,7 +68,7 @@ class ScenicPage extends StatelessWidget {
     final panel = scenicPanelColors(context.watch<GameService>());
     final image =
         context.watch<AppAssetsService?>()?.backgroundImage ??
-        const AssetImage('assets/splash.webp');
+        const AssetImage('assets/background.webp');
     final top = MediaQuery.paddingOf(context).top;
     final short = MediaQuery.sizeOf(context).height < 500;
     final theme = cartoonTheme(Theme.of(context));

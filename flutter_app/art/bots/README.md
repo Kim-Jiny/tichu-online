@@ -9,14 +9,18 @@
 
 ## 수정하거나 추가할 때
 
-원본을 이 디렉터리에서 고친 뒤 축소판을 다시 만듭니다:
+원본을 이 디렉터리에서 고친 뒤 축소판(256px webp)을 다시 만듭니다:
 
 ```sh
-cd flutter_app
-for i in 1 2 3 4 5 6; do
-  sips -Z 256 art/bots/bot$i.png --out assets/bots/bot$i.png
-done
+cd server && node -e "
+const sharp=require('sharp');
+for (let i=1;i<=6;i++)
+  sharp('../flutter_app/art/bots/bot'+i+'.png').resize(256,256)
+    .webp({quality:92,alphaQuality:100}).toFile('../flutter_app/assets/bots/bot'+i+'.webp');
+"
 ```
+
+원본은 배경이 투명합니다. 뒤에 까는 색은 `lib/widgets/bot_avatar.dart` 가 정합니다.
 
 - 정사각 PNG, 주요 요소는 가운데 — 원형으로 잘립니다
 - 장수를 바꾸면 `lib/widgets/bot_avatar.dart` 의 `_artCount` 도 맞춰야 합니다.

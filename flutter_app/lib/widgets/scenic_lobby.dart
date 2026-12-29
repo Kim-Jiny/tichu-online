@@ -51,7 +51,7 @@ class ScenicBackdrop extends StatelessWidget {
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => provider is AssetImage
           ? const SizedBox.shrink()
-          : picture(const AssetImage('assets/splash.webp')),
+          : picture(const AssetImage('assets/background.webp')),
     );
     return SizedBox(
       height: height,

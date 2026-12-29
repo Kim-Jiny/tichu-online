@@ -146,6 +146,7 @@ flutter:
     - assets/dragon_head.webp
     - assets/dragon_full.webp
     - assets/splash.webp
+    - assets/background.webp
     - assets/dragon_icon.webp
     # fonts: 가 아니라 일반 에셋이다 — main.dart 의 _loadFonts 가 읽는다
     # (assets/fonts/README.md)

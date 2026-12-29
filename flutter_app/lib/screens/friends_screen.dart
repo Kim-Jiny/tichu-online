@@ -1015,7 +1015,7 @@ class _FriendsScreenState extends State<FriendsScreen>
             child: ScenicGameBackground(
               image:
                   context.watch<AppAssetsService?>()?.backgroundImage ??
-                  const AssetImage('assets/splash.webp'),
+                  const AssetImage('assets/background.webp'),
               themeColors: themeColors,
               themed: context.read<GameService>().equippedTheme != null,
             ),

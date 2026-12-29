@@ -98,14 +98,18 @@ class BotAvatar extends StatelessWidget {
       width: size,
       height: size,
       child: _clip(
-        child: Image.asset(
-          'assets/bots/bot${_slot + 1}.webp',
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          // A file that failed to decode: show the glyph rather than Flutter's
-          // broken-image box.
-          errorBuilder: (_, _, _) => glyph,
+        // The art is cut out, so it needs something behind it.
+        child: ColoredBox(
+          color: Cartoon.surface(const Color(0xFFFFEBC8)),
+          child: Image.asset(
+            'assets/bots/bot${_slot + 1}.webp',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            // A file that failed to decode: show the glyph rather than
+            // Flutter's broken-image box.
+            errorBuilder: (_, _, _) => glyph,
+          ),
         ),
       ),
     );

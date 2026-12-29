@@ -6162,4 +6162,31 @@ class L10nDe extends L10n {
 
   @override
   String get loginForgotPasswordMail => 'E-Mail senden';
+
+  @override
+  String get settingsChangePassword => 'Passwort ändern';
+
+  @override
+  String get changePasswordCurrent => 'Aktuelles Passwort';
+
+  @override
+  String get changePasswordNew => 'Neues Passwort';
+
+  @override
+  String get changePasswordAgain => 'Neues Passwort bestätigen';
+
+  @override
+  String get changePasswordTooShort =>
+      'Das neue Passwort braucht mindestens 4 Zeichen';
+
+  @override
+  String get changePasswordMismatch =>
+      'Die neuen Passwörter stimmen nicht überein';
+
+  @override
+  String get changePasswordDone => 'Passwort geändert';
+
+  @override
+  String get changePasswordFailed =>
+      'Ändern fehlgeschlagen. Bitte versuche es erneut';
 }

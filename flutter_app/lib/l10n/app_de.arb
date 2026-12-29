@@ -2342,5 +2342,13 @@
   "settingsBlockedEmpty": "Du hast niemanden blockiert.",
   "loginForgotPassword": "Passwort vergessen?",
   "loginForgotPasswordBody": "Schicke uns deinen Benutzernamen und Spitznamen per E-Mail an die Adresse unten, dann helfen wir dir.",
-  "loginForgotPasswordMail": "E-Mail senden"
+  "loginForgotPasswordMail": "E-Mail senden",
+  "settingsChangePassword": "Passwort ändern",
+  "changePasswordCurrent": "Aktuelles Passwort",
+  "changePasswordNew": "Neues Passwort",
+  "changePasswordAgain": "Neues Passwort bestätigen",
+  "changePasswordTooShort": "Das neue Passwort braucht mindestens 4 Zeichen",
+  "changePasswordMismatch": "Die neuen Passwörter stimmen nicht überein",
+  "changePasswordDone": "Passwort geändert",
+  "changePasswordFailed": "Ändern fehlgeschlagen. Bitte versuche es erneut"
 }

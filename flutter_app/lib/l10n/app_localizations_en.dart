@@ -6112,4 +6112,29 @@ class L10nEn extends L10n {
 
   @override
   String get loginForgotPasswordMail => 'Send email';
+
+  @override
+  String get settingsChangePassword => 'Change password';
+
+  @override
+  String get changePasswordCurrent => 'Current password';
+
+  @override
+  String get changePasswordNew => 'New password';
+
+  @override
+  String get changePasswordAgain => 'Confirm new password';
+
+  @override
+  String get changePasswordTooShort =>
+      'The new password needs at least 4 characters';
+
+  @override
+  String get changePasswordMismatch => 'The new passwords do not match';
+
+  @override
+  String get changePasswordDone => 'Password changed';
+
+  @override
+  String get changePasswordFailed => 'Could not change it. Please try again';
 }

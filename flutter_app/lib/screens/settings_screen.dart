@@ -1715,6 +1715,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 height: 1,
                                 color: Cartoon.surface(const Color(0xFFEAE2DE)),
                               ),
+                              if (game.authProvider == 'local') ...[
+                                _buildRow(
+                                  icon: Icons.lock_outline,
+                                  iconColor: Cartoon.onSurface(
+                                    const Color(0xFF8A7A72),
+                                  ),
+                                  title: l10n.settingsChangePassword,
+                                  onTap: () => showDialog(
+                                    context: context,
+                                    builder: (_) =>
+                                        const _ChangePasswordDialog(),
+                                  ),
+                                  trailing: Icon(
+                                    Icons.chevron_right,
+                                    color: Cartoon.ink.withValues(alpha: 0.55),
+                                  ),
+                                ),
+                                Divider(
+                                  height: 1,
+                                  color: Cartoon.surface(
+                                    const Color(0xFFEAE2DE),
+                                  ),
+                                ),
+                              ],
                               _buildRow(
                                 icon: Icons.link,
                                 iconColor: Cartoon.onSurface(
@@ -2430,6 +2454,103 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _again = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _again.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l10n = L10n.of(context);
+    if (_next.text.length < 4) {
+      setState(() => _error = l10n.changePasswordTooShort);
+      return;
+    }
+    if (_next.text != _again.text) {
+      setState(() => _error = l10n.changePasswordMismatch);
+      return;
+    }
+    final game = context.read<GameService>();
+    final session = context.read<SessionService>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final result = await game.changePassword(_current.text, _next.text);
+    if (result.ok) await session.updateSavedPassword(_next.text);
+    if (!mounted) return;
+    if (result.ok) {
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.changePasswordDone)));
+      return;
+    }
+    final message = result.message;
+    setState(() {
+      _busy = false;
+      _error = message == null || message.isEmpty
+          ? l10n.changePasswordFailed
+          : localizeServiceMessage(message, l10n);
+    });
+  }
+
+  Widget _field(TextEditingController controller, String label) => TextField(
+    controller: controller,
+    obscureText: true,
+    style: Cartoon.userText(size: 16),
+    decoration: InputDecoration(labelText: label),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return AlertDialog(
+      title: Text(l10n.settingsChangePassword),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _field(_current, l10n.changePasswordCurrent),
+            _field(_next, l10n.changePasswordNew),
+            _field(_again, l10n.changePasswordAgain),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(_error!, style: const TextStyle(color: Cartoon.red)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.commonCancel),
+        ),
+        ElevatedButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(l10n.commonConfirm),
+        ),
+      ],
     );
   }
 }

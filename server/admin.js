@@ -16,7 +16,7 @@ const {
   reserveCampaignRecipients, openCampaignForClaims, recordCampaignSend, getCampaignRecipients,
   scheduleCampaign, cancelCampaignSchedule, claimCampaignForSend, failCampaignSend,
   listPushTemplates, getPushTemplate, createPushTemplate, updatePushTemplate, deletePushTemplate,
-  deleteUser, getDashboardStats, getDashboardActivityTopPlayers, getAdminRecentMatches, setChatBan, setAdminMemo, adminClearProfilePhoto, getRecentMatches, MATCH_HISTORY_MAX_DEPTH, adminAdjustGold, adminAdjustExp, setUserAdmin,
+  deleteUser, getDashboardStats, getDashboardActivityTopPlayers, getAdminRecentMatches, setChatBan, setAdminMemo, resetPasswordByAdmin, adminClearProfilePhoto, getRecentMatches, MATCH_HISTORY_MAX_DEPTH, adminAdjustGold, adminAdjustExp, setUserAdmin,
   getBankDeposits, countPendingBankDepositsAll, approveBankDeposit, rejectBankDeposit,
   getAttendanceDashboardStats, listAttendanceLog, getAttendanceBreakdown, getAttendanceForNickname,
   getDetailedAdminStats, getAdminNavBadges,
@@ -4842,7 +4842,12 @@ async function handleAdminRoute(req, res, url, pathname, method, lobby, wss, mai
               <button type="submit" class="btn btn-secondary" style="font-size:11px;padding:4px 10px">${user.is_admin ? '권한 해제' : '관리자 지정'}</button>
             </form>
           </div>
-          <div class="label">계정명</div><div class="value">${escapeHtml(user.username)}</div>
+          <div class="label">계정명</div><div class="value">${escapeHtml(user.username)}
+            ${user.is_deleted ? '' : `<form method="POST" action="/tc-backstage/users/${encodeURIComponent(user.nickname)}/reset-password" style="display:inline-flex;margin-left:12px"
+              onsubmit="return confirm('${jsEscape(user.nickname)} 유저의 비밀번호를 임시 비밀번호로 바꿉니다. 기존 비밀번호는 더 이상 쓸 수 없습니다.')">
+              <button type="submit" class="btn btn-secondary" style="font-size:11px;padding:4px 10px">임시 비밀번호 발급</button>
+            </form>`}
+          </div>
           <div class="label">레벨 / 경험치</div><div class="value">Lv.${user.level || 1} <span style="color:#888;font-size:12px;font-weight:400">(${(user.exp_total || 0).toLocaleString()} XP)</span>
             <form method="POST" action="/tc-backstage/users/${encodeURIComponent(user.nickname)}/exp" style="display:inline-flex;align-items:center;gap:4px;margin-left:12px">
               <input type="number" name="amount" placeholder="±XP" style="width:80px;padding:4px 8px;border-radius:6px;border:1px solid #ddd;font-size:12px" required>
@@ -5171,6 +5176,26 @@ async function handleAdminRoute(req, res, url, pathname, method, lobby, wss, mai
     const duration = parseInt(body.duration) || 0;
     await setChatBan(nickname, duration);
     return redirect(res, `/tc-backstage/users/${encodeURIComponent(nickname)}`);
+  }
+
+  // Temporary password for someone who wrote to support. Rendered in the POST
+  // response rather than redirected to, so it never lands in a URL or a log.
+  const resetPwMatch = pathname.match(/^\/tc-backstage\/users\/([^/]+)\/reset-password$/);
+  if (resetPwMatch && method === 'POST') {
+    const nickname = decodeURIComponent(resetPwMatch[1]);
+    const result = await resetPasswordByAdmin(nickname);
+    const back = `<a href="/tc-backstage/users/${encodeURIComponent(nickname)}" class="btn btn-secondary">유저 상세로</a>`;
+    const content = result.success
+      ? `<div class="card">
+          <h3>임시 비밀번호</h3>
+          <p>계정명 <strong>${escapeHtml(result.username)}</strong></p>
+          <p style="font-size:24px;font-weight:700;font-family:monospace;user-select:all">${escapeHtml(result.password)}</p>
+          <p style="color:#888;font-size:13px">이 화면을 벗어나면 다시 볼 수 없습니다. 본인에게 전달하고, 로그인 후 설정에서 바꾸라고 안내해 주세요.</p>
+        </div>${back}`
+      : `<div class="card"><p>${result.reason === 'no_password'
+          ? '소셜 로그인 전용 계정이라 비밀번호가 없습니다.'
+          : '유저를 찾을 수 없습니다.'}</p></div>${back}`;
+    return html(res, layout('비밀번호 재발급', content, 'users'));
   }
 
   // Admin memo

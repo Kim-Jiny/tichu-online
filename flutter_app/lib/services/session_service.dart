@@ -411,6 +411,15 @@ class SessionService extends ChangeNotifier {
     }
   }
 
+  /// Keep auto-login working after a password change. Social sessions have
+  /// nothing saved and stay that way.
+  Future<void> updateSavedPassword(String password) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString('saved_password') != null) {
+      await prefs.setString('saved_password', password);
+    }
+  }
+
   Future<void> _saveCredentials(String username, String password) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('saved_username', username);

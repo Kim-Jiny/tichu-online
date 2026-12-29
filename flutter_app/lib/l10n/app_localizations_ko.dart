@@ -5953,4 +5953,28 @@ class L10nKo extends L10n {
 
   @override
   String get loginForgotPasswordMail => '메일 보내기';
+
+  @override
+  String get settingsChangePassword => '비밀번호 변경';
+
+  @override
+  String get changePasswordCurrent => '현재 비밀번호';
+
+  @override
+  String get changePasswordNew => '새 비밀번호';
+
+  @override
+  String get changePasswordAgain => '새 비밀번호 확인';
+
+  @override
+  String get changePasswordTooShort => '새 비밀번호는 4글자 이상이어야 합니다';
+
+  @override
+  String get changePasswordMismatch => '새 비밀번호가 서로 다릅니다';
+
+  @override
+  String get changePasswordDone => '비밀번호를 바꿨어요';
+
+  @override
+  String get changePasswordFailed => '바꾸지 못했어요. 잠시 후 다시 시도해 주세요';
 }

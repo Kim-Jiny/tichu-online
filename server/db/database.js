@@ -1,5 +1,6 @@
 const { Pool, types: pgTypes } = require('pg');
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 const { VISUAL_BACKFILL } = require('./shop_visuals_seed');
 
 const SALT_ROUNDS = 10;
@@ -1991,6 +1992,50 @@ async function registerUser(username, password, nickname) {
 }
 
 // Login user
+// A temporary password typed off an e-mail: no look-alikes (0/O, 1/l/I).
+function makeTemporaryPassword(length = 10) {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let out = '';
+  for (let i = 0; i < length; i++) out += chars[crypto.randomInt(chars.length)];
+  return out;
+}
+
+// Support console: give a locked-out account a new password. Accounts that sign
+// in only through a social provider have none, and get none here — that would
+// open a second way into them.
+async function resetPasswordByAdmin(nickname) {
+  const found = await pool.query(
+    'SELECT id, username, password_hash FROM tc_users WHERE nickname = $1 AND is_deleted IS NOT TRUE',
+    [nickname]
+  );
+  if (found.rows.length === 0) return { success: false, reason: 'not_found' };
+  if (!found.rows[0].password_hash) return { success: false, reason: 'no_password' };
+  const password = makeTemporaryPassword();
+  await pool.query('UPDATE tc_users SET password_hash = $1 WHERE id = $2', [
+    await bcrypt.hash(password, SALT_ROUNDS),
+    found.rows[0].id,
+  ]);
+  return { success: true, password, username: found.rows[0].username };
+}
+
+async function changePassword(userId, currentPassword, newPassword) {
+  if (!newPassword || String(newPassword).length < 4) {
+    return { success: false, messageKey: 'db_password_too_short' };
+  }
+  const found = await pool.query('SELECT password_hash FROM tc_users WHERE id = $1', [userId]);
+  if (found.rows.length === 0) return { success: false, messageKey: 'db_user_not_found' };
+  const hash = found.rows[0].password_hash;
+  if (!hash) return { success: false, messageKey: 'db_password_not_set' };
+  if (!(await bcrypt.compare(String(currentPassword || ''), hash))) {
+    return { success: false, messageKey: 'db_wrong_password' };
+  }
+  await pool.query('UPDATE tc_users SET password_hash = $1 WHERE id = $2', [
+    await bcrypt.hash(String(newPassword), SALT_ROUNDS),
+    userId,
+  ]);
+  return { success: true };
+}
+
 async function loginUser(username, password) {
   if (!username || !password) {
     return { success: false, messageKey: 'db_login_required_fields' };
@@ -13658,6 +13703,8 @@ module.exports = {
   initDatabase,
   registerUser,
   loginUser,
+  resetPasswordByAdmin,
+  changePassword,
   checkNickname,
   deleteUser,
   blockUser,

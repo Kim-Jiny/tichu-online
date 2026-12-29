@@ -22,7 +22,7 @@ const seoPages = require('./seo_pages');
 const missions = require('./missions/missions');
 const missionDefs = require('./missions/defs');
 const {
-  initDatabase, registerUser, loginUser, checkNickname, deleteUser,
+  initDatabase, registerUser, loginUser, changePassword, checkNickname, deleteUser,
   blockUser, unblockUser, getBlockedUsers, reportUser, getReportedNicknames,
   addFriend, getFriends, getFriendsWithLastSeen, touchLastSeen, getPendingFriendRequests, getPendingFriendRequestsDetailed, getSentFriendRequests, setProfilePrivateHidePhoto,
   unequipCategory, setCustomTitle, clearCustomTitle, setFeatureEnabled,
@@ -3664,6 +3664,9 @@ async function handleMessage(ws, data) {
     case 'delete_account':
       await handleDeleteAccount(ws);
       break;
+    case 'change_password':
+      await handleChangePassword(ws, data);
+      break;
     case 'room_list':
       sendTo(ws, {
         type: 'room_list',
@@ -4147,6 +4150,31 @@ async function handleCheckNickname(ws, data) {
     available: result.available,
     message: resultMessage(result, ws.locale),
   });
+}
+
+async function handleChangePassword(ws, data) {
+  const reply = (success, message) =>
+    sendTo(ws, { type: 'change_password_result', success, message });
+  if (!ws.userId) {
+    reply(false, t(ws.locale, 'login_required'));
+    return;
+  }
+  // Same brake as login: an unlocked phone must not be a place to guess from.
+  const throttleKeys = [loginThrottleKey('pw', ws.nickname)];
+  if (loginBlockedFor(throttleKeys) > 0) {
+    reply(false, t(ws.locale, 'login_throttled'));
+    return;
+  }
+  const result = await changePassword(ws.userId, data.currentPassword, data.newPassword);
+  if (!result.success) {
+    if (result.messageKey === 'db_wrong_password') {
+      noteLoginFailure(throttleKeys, [LOGIN_MAX_FAILS]);
+    }
+    reply(false, resultMessage(result, ws.locale));
+    return;
+  }
+  clearLoginFailures(throttleKeys);
+  reply(true);
 }
 
 async function handleDeleteAccount(ws) {

@@ -3658,5 +3658,13 @@
   "settingsBlockedEmpty": "You have not blocked anyone.",
   "loginForgotPassword": "Forgot your password?",
   "loginForgotPasswordBody": "Email us your username and nickname at the address below and we will help you.",
-  "loginForgotPasswordMail": "Send email"
+  "loginForgotPasswordMail": "Send email",
+  "settingsChangePassword": "Change password",
+  "changePasswordCurrent": "Current password",
+  "changePasswordNew": "New password",
+  "changePasswordAgain": "Confirm new password",
+  "changePasswordTooShort": "The new password needs at least 4 characters",
+  "changePasswordMismatch": "The new passwords do not match",
+  "changePasswordDone": "Password changed",
+  "changePasswordFailed": "Could not change it. Please try again"
 }

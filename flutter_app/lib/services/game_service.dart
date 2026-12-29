@@ -76,6 +76,8 @@ class GameService extends ChangeNotifier {
   final Map<String, DateTime> _roomInviteCooldowns = {};
   Completer<String?>? _shareInviteLinkCompleter;
 
+  Completer<({bool ok, String? message})>? _changePasswordCompleter;
+
   /// 탈퇴 요청의 서버 응답(account_deleted)을 기다리는 곳.
   Completer<({bool ok, String? message})>? _deleteAccountCompleter;
   GameStateData? _prevGameState;
@@ -2431,6 +2433,14 @@ class GameService extends ChangeNotifier {
         _shareInviteLinkCompleter?.complete(data['url'] as String?);
         _shareInviteLinkCompleter = null;
         break;
+      case 'change_password_result':
+        _changePasswordCompleter?.complete((
+          ok: data['success'] == true,
+          message: data['message'] as String?,
+        ));
+        _changePasswordCompleter = null;
+        break;
+
       case 'account_deleted':
         _deleteAccountCompleter?.complete((
           ok: data['success'] == true,
@@ -4003,6 +4013,32 @@ class GameService extends ChangeNotifier {
 
   void requestMaintenanceStatus() {
     _network.send({'type': 'get_maintenance_status'});
+  }
+
+  /// 로그인한 계정의 비밀번호를 바꾼다. 서버가 바꿨다고 답할 때만 ok.
+  Future<({bool ok, String? message})> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) {
+    final existing = _changePasswordCompleter;
+    if (existing != null && !existing.isCompleted) return existing.future;
+
+    final completer = Completer<({bool ok, String? message})>();
+    _changePasswordCompleter = completer;
+    _network.send({
+      'type': 'change_password',
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+    });
+    return completer.future.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        if (identical(_changePasswordCompleter, completer)) {
+          _changePasswordCompleter = null;
+        }
+        return (ok: false, message: null);
+      },
+    );
   }
 
   /// 계정을 지운다. 서버가 실제로 지웠는지까지 확인하고 돌려준다.
@@ -5855,6 +5891,11 @@ class GameService extends ChangeNotifier {
     _finishAdRewardStatus(null);
     _dropAdClaim();
     _matchIncomingTimer?.cancel();
+    if (_changePasswordCompleter != null &&
+        !_changePasswordCompleter!.isCompleted) {
+      _changePasswordCompleter!.complete((ok: false, message: null));
+    }
+    _changePasswordCompleter = null;
     if (_deleteAccountCompleter != null &&
         !_deleteAccountCompleter!.isCompleted) {
       _deleteAccountCompleter!.complete((ok: false, message: null));

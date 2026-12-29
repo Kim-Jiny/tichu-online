@@ -21,6 +21,7 @@ import '../widgets/tichu_effects.dart';
 import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
 import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_result.dart';
 import '../widgets/scenic_table.dart';
 import '../widgets/tichu_fx_events.dart';
 import '../widgets/playing_card.dart';
@@ -3075,115 +3076,61 @@ class _GameScreenState extends State<GameScreen> {
         ? state.lastRoundScores['teamB']
         : state.lastRoundScores['teamA'];
 
-    return _buildDialog(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: Cartoon.text(size: 30, height: 1.1),
-          ),
-          const SizedBox(height: 18),
-          // 총점을 크게 두 칸으로. 결과 화면에서 눈이 먼저 가는 건 누가
-          // 몇 점인가지, "총점:" 이라는 글자가 아니다.
-          Row(
-            children: [
-              Expanded(
-                child: _scoreColumn(l10n.gameScoreUs, myTotal, Cartoon.blue),
-              ),
-              Container(
-                width: 1.5,
-                height: 48,
-                color: Cartoon.ink.withValues(alpha: 0.15),
-              ),
-              Expanded(
-                child: _scoreColumn(
-                  l10n.gameScoreThem,
-                  theirTotal,
-                  Cartoon.red,
-                ),
-              ),
-            ],
-          ),
-          if (state.lastRoundScores.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            _dialogHairline(),
-            const SizedBox(height: 12),
-            // 이번 라운드는 총점 아래 한 줄로. 문구의 콜론은 이 배치에서
-            // 군더더기라 떼고 쓴다.
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.gameThisRound.replaceAll(RegExp(r'[:\s]+$'), ''),
-                    style: Cartoon.text(
-                      size: 16,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
-                    ),
-                  ),
-                ),
-                Text(
-                  '$myRound',
-                  style: Cartoon.text(size: 19, color: Cartoon.blue),
-                ),
-                Text(
-                  '  :  ',
-                  style: Cartoon.text(
-                    size: 16,
-                    color: Cartoon.ink.withValues(alpha: 0.35),
-                  ),
-                ),
-                Text(
-                  '$theirRound',
-                  style: Cartoon.text(size: 19, color: Cartoon.red),
-                ),
-              ],
-            ),
-          ],
-          if (isGameEnd && game.isRankedRoom) ...[
-            const SizedBox(height: 14),
-            _buildRankedResult(game),
-          ],
-          const SizedBox(height: 18),
-          _dialogHairline(),
-          const SizedBox(height: 12),
-          Text(
-            isGameEnd ? l10n.gameAutoReturnLobby : l10n.gameAutoNextRound,
-            textAlign: TextAlign.center,
-            style: Cartoon.text(
-              size: 14,
-              color: Cartoon.ink.withValues(alpha: 0.78),
-            ),
-          ),
-        ],
-      ),
+    return ScenicResult(
+      title: title,
+      gameOver: isGameEnd,
+      won: isGameEnd && myTotal > theirTotal,
+      usLabel: l10n.gameScoreUs,
+      themLabel: l10n.gameScoreThem,
+      us: myTotal,
+      them: theirTotal,
+      // 문구의 콜론은 이 배치에서 군더더기라 떼고 쓴다.
+      roundLabel: state.lastRoundScores.isEmpty
+          ? null
+          : l10n.gameThisRound.replaceAll(RegExp(r'[:\s]+$'), ''),
+      roundUs: myRound,
+      roundThem: theirRound,
+      rows: _resultRows(state, game),
+      extra: isGameEnd && game.isRankedRoom ? _buildRankedResult(game) : null,
+      footer: isGameEnd ? l10n.gameAutoReturnLobby : l10n.gameAutoNextRound,
     );
   }
 
-  /// 결과 팝업의 점수 한 칸 — 작은 라벨 위, 큰 숫자 아래.
-  Widget _scoreColumn(String label, int score, Color color) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: Cartoon.text(
-            size: 15,
-            color: Cartoon.ink.withValues(alpha: 0.78),
+  /// 먼저 나간 순서대로. 끝까지 남은 사람은 뒤에 둔다.
+  List<ResultRow> _resultRows(GameStateData state, GameService game) {
+    final l10n = L10n.of(context);
+    int order(Player p) => p.finishPosition > 0 ? p.finishPosition : 9;
+    final players = [...state.players]
+      ..sort((a, b) => order(a).compareTo(order(b)));
+    const size = 34.0;
+    return [
+      for (final p in players)
+        ResultRow(
+          name: p.name,
+          mine: p.position == 'self' || p.position == 'partner',
+          rankLabel: p.finishPosition > 0
+              ? l10n.gameFinishRank(p.finishPosition)
+              : null,
+          tichuLabel: p.hasLargeTichu
+              ? l10n.gameBadgeLarge
+              : (p.hasSmallTichu ? l10n.gameBadgeSmall : null),
+          tichuSucceeded: p.finishPosition == 1,
+          avatar: ProfileAvatar(
+            photoUrl: game.blockedUsers.contains(p.name)
+                ? null
+                : game.resolvePhotoUrl(
+                    p.position == 'self' ? game.myPhotoUrl : p.photoUrl,
+                  ),
+            size: size,
+            borderRadius: size / 2,
+            blocked: game.blockedUsers.contains(p.name),
+            fallback: p.isBot
+                ? BotAvatar(size: size, name: p.name)
+                : const DefaultAvatar(size: size),
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          '$score',
-          style: Cartoon.text(size: 44, color: color, height: 1.1),
-        ),
-      ],
-    );
+    ];
   }
-
-  /// 머리카락 굵기 구분선. 상자를 또 만들지 않고 영역만 나눈다.
-  Widget _dialogHairline() =>
-      Container(height: 1.5, color: Cartoon.ink.withValues(alpha: 0.12));
 
   Widget _buildRankedResult(GameService game) {
     final profile = game.profileFor(game.playerName);

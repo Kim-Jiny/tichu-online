@@ -345,12 +345,21 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
     final products = game.goldProducts;
     if (products.isEmpty) {
       return Center(
-        child: Text(
-          L10n.of(context).goldNoProducts,
-          style: Cartoon.userText(
-            size: 14,
-            color: Cartoon.ink.withValues(alpha: 0.78),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              L10n.of(context).goldNoProducts,
+              style: Cartoon.userText(
+                size: 14,
+                color: Cartoon.ink.withValues(alpha: 0.78),
+              ),
+            ),
+            TextButton(
+              onPressed: game.requestGoldProducts,
+              child: Text(L10n.of(context).noticeRetry),
+            ),
+          ],
         ),
       );
     }

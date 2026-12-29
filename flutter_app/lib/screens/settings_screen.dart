@@ -666,7 +666,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 10, weight: FontWeight.w500),
+                    style: Cartoon.userText(size: 11, weight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -1519,6 +1519,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   int _sectionIndex = 0;
 
+  void _showBlockedUsers(GameService game) {
+    game.requestBlockedUsers();
+    final l10n = L10n.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settingsBlockedUsers),
+        content: SizedBox(
+          width: 320,
+          child: Consumer<GameService>(
+            builder: (context, game, _) {
+              final names = game.blockedUsers.toList()..sort();
+              if (names.isEmpty) return Text(l10n.settingsBlockedEmpty);
+              return ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final name in names)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(name, overflow: TextOverflow.ellipsis),
+                      trailing: TextButton(
+                        onPressed: () => game.unblockUserAction(name),
+                        child: Text(l10n.gameUnblock),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonOk),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSection(String title, List<Widget> children) {
     final index = _sectionIndex++;
     return CartoonEntrance(
@@ -1749,7 +1789,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                               ? '9+'
                                               : '${game.unreadNoticeCount}',
                                           style: Cartoon.text(
-                                            size: 10,
+                                            size: 11,
                                             color: Colors.white,
                                           ),
                                           textAlign: TextAlign.center,
@@ -1805,7 +1845,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                               ? '9+'
                                               : '${game.unreadMailCount}',
                                           style: Cartoon.text(
-                                            size: 10,
+                                            size: 11,
                                             color: Colors.white,
                                           ),
                                           textAlign: TextAlign.center,
@@ -2320,6 +2360,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ],
                             const SizedBox(height: 12),
                             _buildSection(l10n.settingsAccountManagement, [
+                              _buildRow(
+                                icon: Icons.block,
+                                iconColor: Cartoon.onSurface(
+                                  const Color(0xFF8A7A72),
+                                ),
+                                title: l10n.settingsBlockedUsers,
+                                onTap: () => _showBlockedUsers(game),
+                                trailing: Icon(
+                                  Icons.chevron_right,
+                                  color: Cartoon.ink.withValues(alpha: 0.55),
+                                ),
+                              ),
+                              Divider(
+                                height: 1,
+                                color: Cartoon.surface(const Color(0xFFEAE2DE)),
+                              ),
                               _buildRow(
                                 icon: Icons.logout,
                                 iconColor: Cartoon.onSurface(

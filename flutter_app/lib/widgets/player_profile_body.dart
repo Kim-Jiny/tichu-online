@@ -1187,7 +1187,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                               ? l10n.lobbyMatchTypeRanked
                               : l10n.lobbyMatchTypeNormal,
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: isRanked
                                 ? Cartoon.onSurface(const Color(0xFFE65100))

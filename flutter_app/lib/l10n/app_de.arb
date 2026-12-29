@@ -2335,5 +2335,9 @@
   "shopBuyConfirmTitle": "Kauf bestätigen",
   "shopBuyConfirm": "{name}\n\nPreis: {price} Gold\nGuthaben: {gold} → {after} Gold",
   "shopBuyAction": "Kaufen",
-  "tokenShopBuyConfirm": "{name}\n\nPreis: {price} Token\nGuthaben: {balance} → {after}"
+  "tokenShopBuyConfirm": "{name}\n\nPreis: {price} Token\nGuthaben: {balance} → {after}",
+  "blockConfirmTitle": "Spieler blockieren?",
+  "blockConfirmBody": "Du siehst keine Chats und Nachrichten mehr von {name}. Unter Einstellungen → Blockierte Spieler kannst du das rückgängig machen.",
+  "settingsBlockedUsers": "Blockierte Spieler",
+  "settingsBlockedEmpty": "Du hast niemanden blockiert."
 }

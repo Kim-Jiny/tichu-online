@@ -686,7 +686,7 @@ class _RankingScreenState extends State<RankingScreen> {
                           child: Text(
                             'ME',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: Cartoon.inkOn(Cartoon.ink),
                               fontWeight: FontWeight.w900,
                             ),

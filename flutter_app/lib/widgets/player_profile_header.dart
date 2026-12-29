@@ -423,8 +423,29 @@ class PlayerProfileHeader extends StatelessWidget {
           game.unblockUserAction(nickname);
           messenger.showSnackBar(SnackBar(content: Text(l10n.gameUnblocked)));
         } else {
-          game.blockUserAction(nickname);
-          messenger.showSnackBar(SnackBar(content: Text(l10n.gameBlocked)));
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text(l10n.blockConfirmTitle),
+              content: Text(l10n.blockConfirmBody(nickname)),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(l10n.commonCancel),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    game.blockUserAction(nickname);
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.gameBlocked)),
+                    );
+                  },
+                  child: Text(l10n.gameBlock),
+                ),
+              ],
+            ),
+          );
         }
       },
     );

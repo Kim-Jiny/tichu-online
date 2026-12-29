@@ -2335,5 +2335,9 @@
   "shopBuyConfirmTitle": "구매 확인",
   "shopBuyConfirm": "{name}\n\n비용: {price} 골드\n보유: {gold} → {after} 골드",
   "shopBuyAction": "구매",
-  "tokenShopBuyConfirm": "{name}\n\n비용: 토큰 {price}개\n보유: {balance} → {after}개"
+  "tokenShopBuyConfirm": "{name}\n\n비용: 토큰 {price}개\n보유: {balance} → {after}개",
+  "blockConfirmTitle": "차단할까요?",
+  "blockConfirmBody": "{name}님의 채팅과 쪽지가 보이지 않게 됩니다. 설정 → 차단 목록에서 언제든 해제할 수 있어요.",
+  "settingsBlockedUsers": "차단 목록",
+  "settingsBlockedEmpty": "차단한 사용자가 없어요."
 }

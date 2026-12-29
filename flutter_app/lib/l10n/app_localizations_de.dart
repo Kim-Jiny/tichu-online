@@ -6138,4 +6138,18 @@ class L10nDe extends L10n {
   String tokenShopBuyConfirm(String name, int price, int balance, int after) {
     return '$name\n\nPreis: $price Token\nGuthaben: $balance → $after';
   }
+
+  @override
+  String get blockConfirmTitle => 'Spieler blockieren?';
+
+  @override
+  String blockConfirmBody(String name) {
+    return 'Du siehst keine Chats und Nachrichten mehr von $name. Unter Einstellungen → Blockierte Spieler kannst du das rückgängig machen.';
+  }
+
+  @override
+  String get settingsBlockedUsers => 'Blockierte Spieler';
+
+  @override
+  String get settingsBlockedEmpty => 'Du hast niemanden blockiert.';
 }

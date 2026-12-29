@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'mailbox_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../services/game_service.dart';
@@ -1349,7 +1350,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: Cartoon.userText(
-                                                        size: 10,
+                                                        size: 11,
                                                         weight: FontWeight.w600,
                                                         color: selected
                                                             ? Colors.white
@@ -1946,7 +1947,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       isLandscape: isLandscape,
                     );
                     // 세로는 하단 탭이 안전영역까지 덮고, 가로는 탭이 없으니 여기서 띄운다.
-                    return isLandscape
+                    final content = isLandscape
                         ? Padding(
                             padding: EdgeInsets.only(
                               bottom: MediaQuery.paddingOf(context).bottom,
@@ -1954,6 +1955,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             child: lobby,
                           )
                         : lobby;
+                    if (!kIsWeb) return content;
+                    return Center(
+                      child: SizedBox(
+                        width: math.min(MediaQuery.sizeOf(context).width, 720),
+                        child: content,
+                      ),
+                    );
                   },
                 ),
               ),
@@ -2174,6 +2182,38 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 ),
               ),
             ),
+            // Only while something is waiting; otherwise the header stays calm.
+            if (game.unreadMailCount > 0) ...[
+              CartoonPressable(
+                scale: 0.9,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MailboxScreen()),
+                ),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Cartoon.cream,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Cartoon.ink, width: 2),
+                    boxShadow: [
+                      BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
+                    ],
+                  ),
+                  child: Badge(
+                    label: Text(
+                      game.unreadMailCount > 9
+                          ? '9+'
+                          : '${game.unreadMailCount}',
+                    ),
+                    child: Icon(Icons.mail_rounded, color: Cartoon.ink),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             // 룰북 — 골드 왼쪽 빈자리에. 설정 안에도 그대로 있다.
             CartoonPressable(
               scale: 0.9,
@@ -2423,7 +2463,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   '${game.pendingFriendRequestCount + game.totalUnreadDmCount}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
                   textAlign: TextAlign.center,
@@ -2489,7 +2529,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         : '${game.missionBadgeCount}',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
                     textAlign: TextAlign.center,
@@ -2573,7 +2613,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       : '${game.unreadNoticeCount + game.unreadInquiryReplyCount + game.unreadMailCount}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
                   textAlign: TextAlign.center,
@@ -3821,7 +3861,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   badge > 99 ? '99+' : '$badge',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 9.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -3959,7 +3999,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 8,
+                            fontSize: 11,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -3974,7 +4014,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: Cartoon.userText(
-                  size: 10,
+                  size: 11,
                   weight: FontWeight.w800,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
@@ -5256,7 +5296,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               child: Text(
                                 _shortStrategyLabel(strategy),
                                 style: TextStyle(
-                                  fontSize: 9,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: Cartoon.onSurface(
                                     const Color(0xFF6A1B9A),

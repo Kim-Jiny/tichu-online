@@ -296,7 +296,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                         child: const Text(
                           'NEW',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
                           ),

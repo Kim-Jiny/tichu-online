@@ -10664,6 +10664,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{name}\n\nPrice: {price} tokens\nBalance: {balance} → {after}'**
   String tokenShopBuyConfirm(String name, int price, int balance, int after);
+
+  /// No description provided for @blockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this player?'**
+  String get blockConfirmTitle;
+
+  /// No description provided for @blockConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t see chat or messages from {name}. You can undo this in Settings → Blocked players.'**
+  String blockConfirmBody(String name);
+
+  /// No description provided for @settingsBlockedUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked players'**
+  String get settingsBlockedUsers;
+
+  /// No description provided for @settingsBlockedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone.'**
+  String get settingsBlockedEmpty;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -2272,6 +2272,7 @@ class GameService extends ChangeNotifier {
         break;
 
       case 'search_users_result':
+        searchingUsers = false;
         final users = data['users'] as List? ?? [];
         searchResults = users
             .map((u) => Map<String, dynamic>.from(u as Map))
@@ -5481,6 +5482,16 @@ class GameService extends ChangeNotifier {
   }
 
   // DM / Search actions
+  /// True from the first keystroke until the server answers, so the screen
+  /// does not claim "no results" before there is a result to have.
+  bool searchingUsers = false;
+
+  void markSearchingUsers() {
+    if (searchingUsers) return;
+    searchingUsers = true;
+    notifyListeners();
+  }
+
   void searchUsersAction(String query) {
     _network.send({'type': 'search_users', 'query': query});
   }
@@ -5519,6 +5530,7 @@ class GameService extends ChangeNotifier {
   }
 
   void clearSearchResults() {
+    searchingUsers = false;
     searchResults = [];
     notifyListeners();
   }

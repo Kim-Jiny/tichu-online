@@ -76,6 +76,7 @@ class _FriendsScreenState extends State<FriendsScreen>
       context.read<GameService>().clearSearchResults();
       return;
     }
+    context.read<GameService>().markSearchingUsers();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
       context.read<GameService>().searchUsersAction(query.trim());
     });
@@ -603,7 +604,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                               child: Text(
                                 l10n.friendsRestrictedDuringGame,
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   color: Cartoon.onSurface(
                                     const Color(0xFFB45309),
                                   ),
@@ -688,7 +689,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                                     child: Text(
                                       unread > 99 ? '99+' : '$unread',
                                       style: const TextStyle(
-                                        fontSize: 9.5,
+                                        fontSize: 11,
                                         color: Colors.white,
                                         fontWeight: FontWeight.w900,
                                       ),
@@ -894,7 +895,9 @@ class _FriendsScreenState extends State<FriendsScreen>
               ),
             ),
             Expanded(
-              child: game.searchResults.isEmpty
+              child: game.searchResults.isEmpty && game.searchingUsers
+                  ? const Center(child: CircularProgressIndicator())
+                  : game.searchResults.isEmpty
                   ? Center(
                       child: _emptyState(
                         _searchController.text.isEmpty

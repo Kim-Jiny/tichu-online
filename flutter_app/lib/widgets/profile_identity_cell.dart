@@ -269,7 +269,7 @@ class ProfileIdentityCell extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: Cartoon.onSurface(const Color(0xFF8A7A72)),
             ),

@@ -2781,7 +2781,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
           child: Text(
             '+$extra',
-            style: Cartoon.text(size: 9, color: Cartoon.surface(Colors.white)),
+            style: Cartoon.text(size: 11, color: Cartoon.surface(Colors.white)),
           ),
         ),
     ];
@@ -2888,7 +2888,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
           child: Text(
             '+$extra',
-            style: Cartoon.text(size: 10, color: Cartoon.surface(Colors.white)),
+            style: Cartoon.text(size: 11, color: Cartoon.surface(Colors.white)),
           ),
         ),
     ];
@@ -6413,7 +6413,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                             child: Text(
                                               l10n.mtLead,
                                               style: Cartoon.text(
-                                                size: 8,
+                                                size: 11,
                                                 color: Colors.white,
                                               ),
                                             ),
@@ -6441,7 +6441,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                     textAlign: TextAlign.center,
                                     overflow: TextOverflow.ellipsis,
                                     style: Cartoon.userText(
-                                      size: 10,
+                                      size: 11,
                                       weight: isWinner
                                           ? FontWeight.w800
                                           : FontWeight.w500,
@@ -7132,7 +7132,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                 '+$bonus',
                                                 textAlign: TextAlign.center,
                                                 style: const TextStyle(
-                                                  fontSize: 10,
+                                                  fontSize: 11,
                                                   fontWeight: FontWeight.w700,
                                                   color: Cartoon.orangeDeep,
                                                   height: 1.1,

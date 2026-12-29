@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'token_shop_screen.dart';
+import '../widgets/token_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../models/shop_visual.dart';
@@ -365,7 +367,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final isAndroid = Theme.of(context).platform == TargetPlatform.android;
     final baseScale = MediaQuery.of(context).textScaler.scale(1.0);
     final adjustedScale = isAndroid
-        ? (baseScale * 0.92).clamp(0.9, 1.0)
+        ? (baseScale * 0.92).clamp(0.9, 1.15)
         : baseScale;
     return Theme(
       data: cartoonTheme(Theme.of(context)),
@@ -604,6 +606,28 @@ class _ShopScreenState extends State<ShopScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
+                CartoonPressable(
+                  scale: 0.95,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TokenShopScreen()),
+                  ),
+                  child: Tooltip(
+                    message: l10n.tokenShopTitle,
+                    child: Container(
+                      height: 50,
+                      width: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Cartoon.cream,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Cartoon.ink, width: 2),
+                      ),
+                      child: const TokenCoin(size: 28),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: CartoonPressable(
                     scale: 0.97,
@@ -845,6 +869,7 @@ class _ShopScreenState extends State<ShopScreen> {
     IconData icon = Icons.info_outline_rounded,
     String text = '',
     Color? color,
+    VoidCallback? onRetry,
   }) {
     if (loading) return const Center(child: CartoonLoader());
     return Center(
@@ -874,6 +899,22 @@ class _ShopScreenState extends State<ShopScreen> {
                     : color,
               ),
             ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 14),
+              CartoonButton(
+                expand: false,
+                height: 44,
+                color: Cartoon.orange,
+                onPressed: onRetry,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: CartoonButton.label(
+                    L10n.of(context).noticeRetry,
+                    size: 15,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -889,6 +930,7 @@ class _ShopScreenState extends State<ShopScreen> {
         icon: Icons.error_outline_rounded,
         color: Cartoon.red,
         text: localizeServiceMessage(game.shopError!, L10n.of(context)),
+        onRetry: game.requestShopItems,
       );
     }
     if (game.shopItems.isEmpty) {
@@ -1649,7 +1691,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 child: const Text(
                   'NEW',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,
                     letterSpacing: 0.3,
@@ -1672,7 +1714,7 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       child: Text(
         text,
-        style: TextStyle(fontSize: 10, color: fg, fontWeight: FontWeight.w700),
+        style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -1789,6 +1831,7 @@ class _ShopScreenState extends State<ShopScreen> {
         icon: Icons.error_outline_rounded,
         color: Cartoon.red,
         text: localizeServiceMessage(game.inventoryError!, L10n.of(context)),
+        onRetry: game.requestInventory,
       );
     }
     if (game.inventoryItems.isEmpty) {

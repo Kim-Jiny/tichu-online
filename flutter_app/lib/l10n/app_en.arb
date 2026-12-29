@@ -3650,5 +3650,10 @@
   "shopBuyAction": "Buy",
   "tokenShopBuyConfirm": "{name}\n\nPrice: {price} tokens\nBalance: {balance} → {after}",
   "@shopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "gold": {"type": "int"}, "after": {"type": "int"}}},
-  "@tokenShopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "balance": {"type": "int"}, "after": {"type": "int"}}}
+  "@tokenShopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "balance": {"type": "int"}, "after": {"type": "int"}}},
+  "blockConfirmTitle": "Block this player?",
+  "blockConfirmBody": "You won't see chat or messages from {name}. You can undo this in Settings → Blocked players.",
+  "@blockConfirmBody": {"placeholders": {"name": {"type": "String"}}},
+  "settingsBlockedUsers": "Blocked players",
+  "settingsBlockedEmpty": "You have not blocked anyone."
 }

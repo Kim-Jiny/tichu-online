@@ -5929,4 +5929,18 @@ class L10nKo extends L10n {
   String tokenShopBuyConfirm(String name, int price, int balance, int after) {
     return '$name\n\n비용: 토큰 $price개\n보유: $balance → $after개';
   }
+
+  @override
+  String get blockConfirmTitle => '차단할까요?';
+
+  @override
+  String blockConfirmBody(String name) {
+    return '$name님의 채팅과 쪽지가 보이지 않게 됩니다. 설정 → 차단 목록에서 언제든 해제할 수 있어요.';
+  }
+
+  @override
+  String get settingsBlockedUsers => '차단 목록';
+
+  @override
+  String get settingsBlockedEmpty => '차단한 사용자가 없어요.';
 }

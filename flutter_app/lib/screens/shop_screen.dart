@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -331,7 +332,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           text,
                           textAlign: TextAlign.center,
                           style: Cartoon.userText(
-                            size: 13,
+                            size: TypeScale.body,
                             weight: FontWeight.w800,
                             height: 1.25,
                           ),
@@ -504,7 +505,10 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
                   child: Text(
                     badge,
-                    style: Cartoon.text(size: 11, color: Colors.white),
+                    style: Cartoon.text(
+                      size: TypeScale.caption,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               )
@@ -542,7 +546,10 @@ class _ShopScreenState extends State<ShopScreen> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Cartoon.outlinedText(l10n.shopTitle, size: 28),
+                    child: Cartoon.outlinedText(
+                      l10n.shopTitle,
+                      size: TypeScale.display,
+                    ),
                   ),
                 ),
                 const Spacer(),
@@ -651,7 +658,7 @@ class _ShopScreenState extends State<ShopScreen> {
                               child: Text(
                                 l10n.shopGoldAmount(game.gold),
                                 maxLines: 1,
-                                style: Cartoon.text(size: 22),
+                                style: Cartoon.text(size: TypeScale.headline),
                               ),
                             ),
                           ),
@@ -689,7 +696,10 @@ class _ShopScreenState extends State<ShopScreen> {
                             color: Colors.white,
                             size: 26,
                           ),
-                          CartoonButton.label(l10n.shopChargeGold, size: 17),
+                          CartoonButton.label(
+                            l10n.shopChargeGold,
+                            size: TypeScale.title,
+                          ),
                         ],
                       ),
                     ),
@@ -832,8 +842,11 @@ class _ShopScreenState extends State<ShopScreen> {
                         ),
                         const SizedBox(width: 6),
                         selected
-                            ? Cartoon.outlinedText(label, size: 18)
-                            : Text(label, style: Cartoon.text(size: 18)),
+                            ? Cartoon.outlinedText(label, size: TypeScale.title)
+                            : Text(
+                                label,
+                                style: Cartoon.text(size: TypeScale.title),
+                              ),
                         if (dot) ...[const SizedBox(width: 6), _newDot()],
                       ],
                     ),
@@ -893,7 +906,7 @@ class _ShopScreenState extends State<ShopScreen> {
               text,
               textAlign: TextAlign.center,
               style: Cartoon.userText(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: (color ?? Cartoon.ink) == Cartoon.ink
                     ? Cartoon.ink.withValues(alpha: 0.78)
                     : color,
@@ -910,7 +923,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: CartoonButton.label(
                     L10n.of(context).noticeRetry,
-                    size: 15,
+                    size: TypeScale.bodyLarge,
                   ),
                 ),
               ),
@@ -1182,7 +1195,7 @@ class _ShopScreenState extends State<ShopScreen> {
             isWorn ? l10n.shopButtonUnequip : l10n.shopButtonEquip,
             textAlign: TextAlign.center,
             style: Cartoon.text(
-              size: 15,
+              size: TypeScale.bodyLarge,
               color: isWorn ? Cartoon.ink : Colors.white,
             ),
           ),
@@ -1205,7 +1218,7 @@ class _ShopScreenState extends State<ShopScreen> {
             Text(
               formatGold(price),
               style: Cartoon.text(
-                size: 16,
+                size: TypeScale.bodyLarge,
                 color: onSale
                     ? Cartoon.onSurface(const Color(0xFFD32F2F))
                     : Cartoon.ink,
@@ -1239,7 +1252,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 14.5, height: 1.2),
+                    style: Cartoon.userText(size: TypeScale.body, height: 1.2),
                   ),
                   const SizedBox(height: 2),
                   Row(
@@ -1257,7 +1270,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Cartoon.userText(
-                            size: 11.5,
+                            size: TypeScale.caption,
                             weight: FontWeight.w500,
                             color: Cartoon.ink.withValues(alpha: 0.78),
                           ),
@@ -1271,7 +1284,7 @@ class _ShopScreenState extends State<ShopScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Cartoon.userText(
-                        size: 11,
+                        size: TypeScale.caption,
                         color: Cartoon.onSurface(const Color(0xFF2E8B57)),
                       ),
                     ),
@@ -1281,7 +1294,7 @@ class _ShopScreenState extends State<ShopScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Cartoon.userText(
-                        size: 10.5,
+                        size: TypeScale.micro,
                         color: onSale
                             ? Cartoon.onSurface(const Color(0xFFD32F2F))
                             : Cartoon.ink.withValues(alpha: 0.78),
@@ -1314,7 +1327,7 @@ class _ShopScreenState extends State<ShopScreen> {
           Expanded(
             child: Text(
               l10n.shopNeedMoreGold(formatGold(lack)),
-              style: Cartoon.text(size: 16),
+              style: Cartoon.text(size: TypeScale.bodyLarge),
             ),
           ),
           CartoonButton(
@@ -1331,7 +1344,10 @@ class _ShopScreenState extends State<ShopScreen> {
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: CartoonButton.label(l10n.shopChargeGold, size: 15),
+              child: CartoonButton.label(
+                l10n.shopChargeGold,
+                size: TypeScale.bodyLarge,
+              ),
             ),
           ),
         ],
@@ -1382,21 +1398,21 @@ class _ShopScreenState extends State<ShopScreen> {
                       extended
                           ? l10n.shopExtendComplete
                           : l10n.shopPurchaseComplete,
-                      size: 30,
+                      size: TypeScale.display,
                       fill: Cartoon.yellow,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       name,
                       textAlign: TextAlign.center,
-                      style: Cartoon.userText(size: 17),
+                      style: Cartoon.userText(size: TypeScale.title),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       message,
                       textAlign: TextAlign.center,
                       style: Cartoon.userText(
-                        size: 13.5,
+                        size: TypeScale.body,
                         weight: FontWeight.w500,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                         height: 1.45,
@@ -1412,7 +1428,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             onPressed: () => Navigator.pop(ctx),
                             child: CartoonButton.label(
                               l10n.commonClose,
-                              size: 17,
+                              size: TypeScale.title,
                             ),
                           ),
                         ),
@@ -1430,7 +1446,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                 },
                                 child: CartoonButton.label(
                                   l10n.shopEquipNow,
-                                  size: 18,
+                                  size: TypeScale.title,
                                 ),
                               ),
                             ),
@@ -1462,7 +1478,7 @@ class _ShopScreenState extends State<ShopScreen> {
         child: Text(
           text,
           style: Cartoon.userText(
-            size: 10.5,
+            size: TypeScale.micro,
             color: Cartoon.inkOn(Cartoon.ink),
             weight: FontWeight.w900,
           ),
@@ -1537,7 +1553,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     baseName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 14.5, height: 1.2),
+                    style: Cartoon.userText(size: TypeScale.body, height: 1.2),
                   ),
                   if (ownedActive) ...[
                     const SizedBox(height: 3),
@@ -1549,7 +1565,7 @@ class _ShopScreenState extends State<ShopScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Cartoon.userText(
-                        size: 11,
+                        size: TypeScale.caption,
                         color: Cartoon.onSurface(const Color(0xFF2E8B57)),
                       ),
                     ),
@@ -1602,7 +1618,10 @@ class _ShopScreenState extends State<ShopScreen> {
         children: [
           Text(
             durationLabel,
-            style: Cartoon.userText(size: 13, weight: FontWeight.w900),
+            style: Cartoon.userText(
+              size: TypeScale.body,
+              weight: FontWeight.w900,
+            ),
           ),
           const Spacer(),
           GoldIcon(size: 16, amount: price is int ? price : null),
@@ -1610,7 +1629,7 @@ class _ShopScreenState extends State<ShopScreen> {
           Text(
             formatGold(price),
             style: Cartoon.text(
-              size: 15,
+              size: TypeScale.bodyLarge,
               color: onSale
                   ? Cartoon.onSurface(const Color(0xFFD32F2F))
                   : Cartoon.ink,
@@ -1691,7 +1710,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 child: const Text(
                   'NEW',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: TypeScale.caption,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,
                     letterSpacing: 0.3,
@@ -1714,7 +1733,11 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       child: Text(
         text,
-        style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          fontSize: TypeScale.caption,
+          color: fg,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -2001,7 +2024,7 @@ class _ShopScreenState extends State<ShopScreen> {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Cartoon.userText(size: 14.5),
+                              style: Cartoon.userText(size: TypeScale.body),
                             ),
                           ),
                           if (equipped)
@@ -2032,7 +2055,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             titleKey:
                                 'custom:${game.myCustomTitleColor ?? 'rose'}',
                             titleName: game.myCustomTitleText,
-                            fontSize: 12,
+                            fontSize: TypeScale.caption,
                           ),
                         ),
                       ],
@@ -2044,7 +2067,7 @@ class _ShopScreenState extends State<ShopScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Cartoon.userText(
-                          size: 11.5,
+                          size: TypeScale.caption,
                           weight: FontWeight.w500,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                           height: 1.3,
@@ -2090,7 +2113,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             featureOn
                                 ? l10n.shopFeatureInUse
                                 : l10n.shopFeatureOff,
-                            style: Cartoon.text(size: 14),
+                            style: Cartoon.text(size: TypeScale.body),
                           ),
                         ),
                       )
@@ -2150,7 +2173,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                         true
                                     ? l10n.shopButtonUnequip
                                     : l10n.shopButtonEquip,
-                                style: Cartoon.text(size: 14),
+                                style: Cartoon.text(size: TypeScale.body),
                               ),
                             ),
                           ),
@@ -2174,7 +2197,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           ),
                           child: Text(
                             l10n.customTitleButton,
-                            style: Cartoon.text(size: 14),
+                            style: Cartoon.text(size: TypeScale.body),
                           ),
                         ),
                       ),
@@ -2248,7 +2271,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                       : (equipped
                                             ? l10n.shopButtonUnequip
                                             : l10n.shopButtonEquip),
-                                  style: Cartoon.text(size: 14),
+                                  style: Cartoon.text(size: TypeScale.body),
                                 ),
                         ),
                       ),
@@ -3097,7 +3120,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: Cartoon.userText(
-                                      size: 21,
+                                      size: TypeScale.headline,
                                       weight: FontWeight.w900,
                                       height: 1.2,
                                     ),
@@ -3164,7 +3187,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           Text(
                             l10n.shopPreviewLabel,
                             style: Cartoon.text(
-                              size: 14,
+                              size: TypeScale.body,
                               color: Cartoon.ink.withValues(alpha: 0.78),
                             ),
                           ),
@@ -3203,7 +3226,7 @@ class _ShopScreenState extends State<ShopScreen> {
                               Text(
                                 ownedExpiryText,
                                 style: Cartoon.userText(
-                                  size: 13,
+                                  size: TypeScale.body,
                                   color: Cartoon.onSurface(
                                     const Color(0xFF7E57C2),
                                   ),
@@ -3217,7 +3240,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           Text(
                             description,
                             style: Cartoon.userText(
-                              size: 14,
+                              size: TypeScale.body,
                               weight: FontWeight.w600,
                               color: Cartoon.ink.withValues(alpha: 0.8),
                               height: 1.5,
@@ -3243,7 +3266,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                   _saleWindowText(item) ?? '',
                                 ),
                                 style: Cartoon.userText(
-                                  size: 12.5,
+                                  size: TypeScale.caption,
                                   color: onSale
                                       ? Cartoon.onSurface(
                                           const Color(0xFFD32F2F),
@@ -3373,7 +3396,7 @@ class _ShopScreenState extends State<ShopScreen> {
                               child: lockedAsOwned
                                   ? CartoonButton.label(
                                       l10n.shopItemOwned,
-                                      size: 19,
+                                      size: TypeScale.title,
                                     )
                                   : Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -3382,14 +3405,14 @@ class _ShopScreenState extends State<ShopScreen> {
                                         const SizedBox(width: 5),
                                         CartoonButton.label(
                                           formatGold(price),
-                                          size: 21,
+                                          size: TypeScale.headline,
                                         ),
                                         const SizedBox(width: 10),
                                         CartoonButton.label(
                                           treatAsExtend
                                               ? l10n.shopButtonExtend
                                               : l10n.shopButtonPurchase,
-                                          size: 19,
+                                          size: TypeScale.title,
                                         ),
                                       ],
                                     ),
@@ -3513,7 +3536,7 @@ class _ShopScreenState extends State<ShopScreen> {
             Text(
               l10n.shopSheetEquipped,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: TypeScale.bodyLarge,
                 fontWeight: FontWeight.w700,
                 color: Cartoon.onSurface(const Color(0xFF7E57C2)),
               ),
@@ -3551,7 +3574,12 @@ class _ShopScreenState extends State<ShopScreen> {
             Icon(icon, size: 20, color: Colors.white),
             const SizedBox(width: 6),
           ],
-          Flexible(child: CartoonButton.label(label, size: compact ? 15 : 17)),
+          Flexible(
+            child: CartoonButton.label(
+              label,
+              size: compact ? TypeScale.bodyLarge : TypeScale.title,
+            ),
+          ),
         ],
       ),
     );
@@ -3647,7 +3675,7 @@ class _ShopScreenState extends State<ShopScreen> {
             durationLabel,
             maxLines: 1,
             style: Cartoon.userText(
-              size: 12,
+              size: TypeScale.caption,
               color: Colors.white,
               weight: FontWeight.w900,
             ),
@@ -3659,11 +3687,14 @@ class _ShopScreenState extends State<ShopScreen> {
               children: [
                 GoldIcon(size: 15, amount: price),
                 const SizedBox(width: 3),
-                Cartoon.outlinedText(formatGold(price), size: 15),
+                Cartoon.outlinedText(
+                  formatGold(price),
+                  size: TypeScale.bodyLarge,
+                ),
                 const SizedBox(width: 4),
                 Cartoon.outlinedText(
                   extend ? l10n.shopButtonExtend : l10n.shopButtonPurchase,
-                  size: 13,
+                  size: TypeScale.body,
                 ),
               ],
             ),
@@ -3742,7 +3773,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 Text(
                   'A',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.bold,
                     color: Cartoon.onSurface(const Color(0xFF5A4038)),
                   ),
@@ -3750,7 +3781,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 Text(
                   ':2',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.bold,
                     color: Cartoon.onSurface(const Color(0xFF8A7A6A)),
                   ),
@@ -3759,7 +3790,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 Text(
                   'K',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.bold,
                     color: Cartoon.onSurface(const Color(0xFF5A4038)),
                   ),
@@ -3767,25 +3798,28 @@ class _ShopScreenState extends State<ShopScreen> {
                 Text(
                   ':3',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.bold,
                     color: Cartoon.onSurface(const Color(0xFF8A7A6A)),
                   ),
                 ),
                 SizedBox(width: 8),
-                Text('\u{1F409}', style: TextStyle(fontSize: 13)),
+                Text('\u{1F409}', style: TextStyle(fontSize: TypeScale.body)),
                 Text(
                   '\u25CB',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: TypeScale.caption,
                     color: Cartoon.onSurface(const Color(0xFF4A90D9)),
                   ),
                 ),
                 SizedBox(width: 6),
-                Text('\u{1F426}', style: TextStyle(fontSize: 13)),
+                Text('\u{1F426}', style: TextStyle(fontSize: TypeScale.body)),
                 Text(
                   '\u2715',
-                  style: TextStyle(fontSize: 12, color: Color(0xFFCCC0B8)),
+                  style: TextStyle(
+                    fontSize: TypeScale.caption,
+                    color: Color(0xFFCCC0B8),
+                  ),
                 ),
               ],
             ),
@@ -3811,7 +3845,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 Text(
                   '5',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.bold,
                     color: Cartoon.onSurface(const Color(0xFF2E2E2E)),
                   ),
@@ -3851,7 +3885,7 @@ class _ShopScreenState extends State<ShopScreen> {
                         Text(
                           card.$2,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: TypeScale.caption,
                             fontWeight: FontWeight.bold,
                             color:
                                 PlayingCard.suitColors[card.$1] ??
@@ -3922,7 +3956,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.w700,
                     color: Cartoon.onSurface(const Color(0xFF5A4038)),
                   ),
@@ -4058,7 +4092,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: TypeScale.bodyLarge,
                     fontWeight: FontWeight.bold,
                     color: textColor,
                   ),
@@ -4081,7 +4115,10 @@ class _ShopScreenState extends State<ShopScreen> {
       ),
       child: Text(
         label,
-        style: Cartoon.userText(size: 12, weight: FontWeight.w700),
+        style: Cartoon.userText(
+          size: TypeScale.caption,
+          weight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -4125,7 +4162,7 @@ class _ShopScreenState extends State<ShopScreen> {
             title: Text(
               l10n.customTitleEditTitle,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: TypeScale.title,
                 fontWeight: FontWeight.w800,
                 color: Cartoon.onSurface(const Color(0xFF4A3A33)),
               ),
@@ -4147,7 +4184,7 @@ class _ShopScreenState extends State<ShopScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Cartoon.ink,
-                        fontSize: 18,
+                        fontSize: TypeScale.title,
                         fontWeight: FontWeight.w700,
                       ),
                       decoration: InputDecoration(
@@ -4165,7 +4202,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     Text(
                       l10n.customTitlePreviewLabel,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: TypeScale.caption,
                         fontWeight: FontWeight.w700,
                         color: Cartoon.onSurface(const Color(0xFF8A7A72)),
                       ),
@@ -4198,7 +4235,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                   TitleChip(
                                     titleKey: 'custom:$colorId',
                                     titleName: text,
-                                    fontSize: 12,
+                                    fontSize: TypeScale.caption,
                                   ),
                                   const SizedBox(height: 2),
                                 ],
@@ -4209,7 +4246,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: TypeScale.bodyLarge,
                                     fontWeight: FontWeight.bold,
                                     color: Cartoon.onSurface(
                                       const Color(0xFF5A4038),
@@ -4226,7 +4263,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     Text(
                       l10n.customTitleColorLabel,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: TypeScale.caption,
                         fontWeight: FontWeight.w700,
                         color: Cartoon.onSurface(const Color(0xFF8A7A72)),
                       ),
@@ -4267,7 +4304,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     Text(
                       l10n.customTitleRule,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: TypeScale.caption,
                         height: 1.35,
                         color: Cartoon.onSurface(const Color(0xFF9A8E8A)),
                       ),
@@ -4325,7 +4362,7 @@ class _ShopScreenState extends State<ShopScreen> {
               ? l10n.shopFeatureDisableTitle
               : l10n.shopFeatureEnableTitle,
           style: TextStyle(
-            fontSize: 17,
+            fontSize: TypeScale.title,
             fontWeight: FontWeight.w800,
             color: Cartoon.onSurface(const Color(0xFF4A3A33)),
           ),
@@ -4335,7 +4372,7 @@ class _ShopScreenState extends State<ShopScreen> {
               ? l10n.shopFeatureDisableBody
               : l10n.shopFeatureEnableBody,
           style: TextStyle(
-            fontSize: 13.5,
+            fontSize: TypeScale.body,
             height: 1.45,
             color: Cartoon.onSurface(const Color(0xFF6A5A52)),
           ),
@@ -4383,20 +4420,20 @@ class _ShopScreenState extends State<ShopScreen> {
             Text(
               L10n.of(context).shopNicknameChangeDesc,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: TypeScale.body,
                 color: Cartoon.onSurface(const Color(0xFF6A5A52)),
               ),
             ),
             const SizedBox(height: 12),
             TextField(
-              style: Cartoon.userText(size: 15),
+              style: Cartoon.userText(size: TypeScale.bodyLarge),
               controller: controller,
               maxLength: 10,
               decoration: InputDecoration(
                 // maxLength 가 붙으면 '0/10' 표시가 따라붙는데, 그 글자는
                 // 테마 기본 색이라 어두운 한 벌에서 사라진다.
                 counterStyle: Cartoon.text(
-                  size: 12,
+                  size: TypeScale.caption,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
                 hintText: L10n.of(context).shopNicknameChangeHint,
@@ -4527,7 +4564,7 @@ class _ShopScreenState extends State<ShopScreen> {
               Text(
                 label,
                 style: Cartoon.text(
-                  size: 14,
+                  size: TypeScale.body,
                   color: selected
                       ? Colors.white
                       : Cartoon.ink.withValues(alpha: 0.78),
@@ -4740,7 +4777,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           Expanded(
                             child: Text(
                               l.attendanceDialogTitle,
-                              style: Cartoon.text(size: 22),
+                              style: Cartoon.text(size: TypeScale.headline),
                             ),
                           ),
                           CartoonPressable(
@@ -4775,7 +4812,7 @@ class _ShopScreenState extends State<ShopScreen> {
                       Text(
                         l.attendanceResetInfo(resetClock),
                         style: Cartoon.userText(
-                          size: 12.5,
+                          size: TypeScale.caption,
                           weight: FontWeight.w600,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
@@ -4813,7 +4850,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             const SizedBox(width: 10),
                             Text(
                               l.attendanceProgress(cycleClaimed),
-                              style: Cartoon.text(size: 15),
+                              style: Cartoon.text(size: TypeScale.bodyLarge),
                             ),
                           ],
                         ),
@@ -4878,7 +4915,7 @@ class _ShopScreenState extends State<ShopScreen> {
                           ),
                           child: CartoonButton.label(
                             l.attendanceAppOnlyCta,
-                            size: 17,
+                            size: TypeScale.title,
                           ),
                         )
                       else
@@ -4923,7 +4960,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                             busy
                                                 ? l.attendanceClaiming
                                                 : l.attendanceAdLoading,
-                                            size: 16,
+                                            size: TypeScale.bodyLarge,
                                           ),
                                         ),
                                       ],
@@ -4943,7 +4980,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                               (s['todayRewardGold'] as int?) ??
                                                   50,
                                             ),
-                                            size: 16,
+                                            size: TypeScale.bodyLarge,
                                           ),
                                         ),
                                       ],
@@ -4995,7 +5032,7 @@ class _ShopScreenState extends State<ShopScreen> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Day $day', style: Cartoon.text(size: 13)),
+            Text('Day $day', style: Cartoon.text(size: TypeScale.body)),
             const SizedBox(height: 4),
             claimed
                 ? _StampCheck(size: finale ? 26 : 22, delay: 120 * day)
@@ -5009,7 +5046,7 @@ class _ShopScreenState extends State<ShopScreen> {
             Text(
               '$reward',
               style: Cartoon.text(
-                size: finale ? 17 : 14,
+                size: finale ? TypeScale.title : TypeScale.body,
                 color: finale
                     ? Cartoon.onSurface(const Color(0xFFE65100))
                     : Cartoon.ink,
@@ -5290,7 +5327,7 @@ class _AttendanceFxState extends State<_AttendanceFx>
                           const SizedBox(width: 8),
                           Cartoon.outlinedText(
                             '+${widget.reward}',
-                            size: 52,
+                            size: TypeScale.hero,
                             fill: Cartoon.yellow,
                           ),
                         ],

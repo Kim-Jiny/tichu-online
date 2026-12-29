@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import '../widgets/tichu_special_art.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -107,7 +108,7 @@ class _RulesScreenState extends State<RulesScreen> {
                         Flexible(
                           child: Cartoon.outlinedText(
                             L10n.of(context).rulesTitle,
-                            size: 28,
+                            size: TypeScale.display,
                             maxLines: 1,
                           ),
                         ),
@@ -155,7 +156,7 @@ class _RulesScreenState extends State<RulesScreen> {
                               ),
                               child: Text(
                                 e.title,
-                                style: Cartoon.text(size: 14),
+                                style: Cartoon.text(size: TypeScale.body),
                               ),
                             ),
                           ),
@@ -215,7 +216,7 @@ class _RulesScreenState extends State<RulesScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.text(
-                size: 13.5,
+                size: TypeScale.body,
                 color: selected ? Colors.white : Cartoon.ink,
               ),
             ),
@@ -532,7 +533,7 @@ class _RulesScreenState extends State<RulesScreen> {
                   const SizedBox(width: 6),
                   Text(
                     L10n.of(context).rulesSkExpansionTitle,
-                    style: Cartoon.text(size: 16),
+                    style: Cartoon.text(size: TypeScale.bodyLarge),
                   ),
                 ],
               ),
@@ -619,7 +620,7 @@ class _RulesScreenState extends State<RulesScreen> {
                       child: RichText(
                         text: TextSpan(
                           style: Cartoon.userText(
-                            size: 14,
+                            size: TypeScale.body,
                             weight: FontWeight.w500,
                             height: 1.5,
                           ),
@@ -1042,7 +1043,12 @@ class _RulesScreenState extends State<RulesScreen> {
                       ? _SectionArt(art)
                       : _SectionBadge(icon: icon, color: iconColor),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(title, style: Cartoon.text(size: 20))),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Cartoon.text(size: TypeScale.headline),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -1054,8 +1060,11 @@ class _RulesScreenState extends State<RulesScreen> {
     );
   }
 
-  static TextStyle get _bodyStyle =>
-      Cartoon.userText(size: 15, weight: FontWeight.w500, height: 1.6);
+  static TextStyle get _bodyStyle => Cartoon.userText(
+    size: TypeScale.bodyLarge,
+    weight: FontWeight.w500,
+    height: 1.6,
+  );
 }
 
 // ─── Special card rule block (used in Tichu rules) ───────────────────────────
@@ -1127,10 +1136,18 @@ class _SpecialRule extends StatelessWidget {
                   children: [
                     Text(
                       emoji,
-                      style: TextStyle(fontSize: 16, color: Cartoon.ink),
+                      style: TextStyle(
+                        fontSize: TypeScale.bodyLarge,
+                        color: Cartoon.ink,
+                      ),
                     ),
                     const SizedBox(width: 6),
-                    Flexible(child: Text(title, style: Cartoon.text(size: 15))),
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: Cartoon.text(size: TypeScale.bodyLarge),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -1140,7 +1157,7 @@ class _SpecialRule extends StatelessWidget {
                     child: Text(
                       '• $line',
                       style: Cartoon.userText(
-                        size: 14,
+                        size: TypeScale.body,
                         weight: FontWeight.w500,
                         height: 1.5,
                       ),
@@ -1180,7 +1197,7 @@ class _SpecialRule extends StatelessWidget {
                         altCardLabel!,
                         textAlign: TextAlign.center,
                         style: Cartoon.userText(
-                          size: 11,
+                          size: TypeScale.caption,
                           weight: FontWeight.w500,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                           height: 1.2,
@@ -1222,7 +1239,7 @@ class _TigressDisplayPreview extends StatelessWidget {
         children: [
           Text(
             L10n.of(context).rulesSkTigressPreviewTitle,
-            style: Cartoon.text(size: 13),
+            style: Cartoon.text(size: TypeScale.body),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1303,7 +1320,7 @@ class _TigressChoiceCard extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: Cartoon.text(size: 13),
+            style: Cartoon.text(size: TypeScale.body),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1347,7 +1364,9 @@ class _ExampleBlock extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: Cartoon.text(size: 14))),
+              Expanded(
+                child: Text(title, style: Cartoon.text(size: TypeScale.body)),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1357,7 +1376,7 @@ class _ExampleBlock extends StatelessWidget {
                 child: Text(
                   result,
                   style: Cartoon.text(
-                    size: 13,
+                    size: TypeScale.body,
                     color: Cartoon.surface(Colors.white),
                   ),
                 ),
@@ -1368,7 +1387,7 @@ class _ExampleBlock extends StatelessWidget {
           Text(
             setup,
             style: Cartoon.userText(
-              size: 13,
+              size: TypeScale.body,
               weight: FontWeight.w500,
               height: 1.4,
             ),
@@ -1377,11 +1396,10 @@ class _ExampleBlock extends StatelessWidget {
           Text(
             '→ $calc',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: TypeScale.body,
               height: 1.4,
               fontWeight: FontWeight.w600,
               color: Cartoon.onSurface(const Color(0xFF6D615B)),
-              fontFamily: 'monospace',
             ),
           ),
         ],
@@ -1419,7 +1437,10 @@ class _TichuDeclarationRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(title, style: Cartoon.text(size: 15, color: accent)),
+              Text(
+                title,
+                style: Cartoon.text(size: TypeScale.bodyLarge, color: accent),
+              ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1430,7 +1451,7 @@ class _TichuDeclarationRow extends StatelessWidget {
                 child: Text(
                   L10n.of(context).rulesTichuDeclSuccess(success),
                   style: Cartoon.text(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: Cartoon.surface(Colors.white),
                   ),
                 ),
@@ -1445,7 +1466,7 @@ class _TichuDeclarationRow extends StatelessWidget {
                 child: Text(
                   L10n.of(context).rulesTichuDeclFail(fail),
                   style: Cartoon.text(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: Cartoon.surface(Colors.white),
                   ),
                 ),
@@ -1456,7 +1477,7 @@ class _TichuDeclarationRow extends StatelessWidget {
           Text(
             when,
             style: Cartoon.userText(
-              size: 13,
+              size: TypeScale.body,
               weight: FontWeight.w500,
               height: 1.45,
             ),
@@ -1544,7 +1565,10 @@ class _RuleText extends StatelessWidget {
                     color: Cartoon.surface(const Color(0xFFEDE7F6)),
                     shape: BoxShape.circle,
                   ),
-                  child: Text(num.group(1)!, style: Cartoon.text(size: 13)),
+                  child: Text(
+                    num.group(1)!,
+                    style: Cartoon.text(size: TypeScale.body),
+                  ),
                 ),
                 Expanded(
                   child: Text(
@@ -1598,7 +1622,11 @@ class _RuleText extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8, bottom: 2),
             child: Text(
               t,
-              style: Cartoon.text(size: 15, color: _strong, height: 1.5),
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge,
+                color: _strong,
+                height: 1.5,
+              ),
             ),
           ),
         );
@@ -1614,7 +1642,7 @@ class _RuleText extends StatelessWidget {
           child: Text(
             t,
             style: Cartoon.userText(
-              size: 15,
+              size: TypeScale.bodyLarge,
               weight: FontWeight.w500,
               color: _ink,
               height: 1.6,
@@ -1653,7 +1681,10 @@ class _ComboRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Cartoon.text(size: 14, color: accent)),
+          Text(
+            label,
+            style: Cartoon.text(size: TypeScale.body, color: accent),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 4,
@@ -1712,7 +1743,7 @@ class _SkMini extends StatelessWidget {
         child: Text(
           '?',
           style: Cartoon.text(
-            size: 24,
+            size: TypeScale.headline,
             color: Cartoon.ink.withValues(alpha: 0.45),
           ),
         ),
@@ -1775,7 +1806,7 @@ class _FlowDemo extends StatelessWidget {
             child: Text(
               tag,
               style: Cartoon.text(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.surface(Colors.white),
               ),
             ),
@@ -1784,7 +1815,7 @@ class _FlowDemo extends StatelessWidget {
           Text(
             caption,
             style: Cartoon.userText(
-              size: 14,
+              size: TypeScale.body,
               weight: FontWeight.w500,
               height: 1.55,
             ),
@@ -2044,7 +2075,7 @@ class _CardGuide extends StatelessWidget {
                       child: Text(
                         name,
                         style: Cartoon.text(
-                          size: 17,
+                          size: TypeScale.title,
                           color: highlight
                               ? Cartoon.onSurface(const Color(0xFFE65100))
                               : Cartoon.onSurface(const Color(0xFF3E312A)),
@@ -2065,7 +2096,7 @@ class _CardGuide extends StatelessWidget {
                       ),
                       child: Text(
                         L10n.of(context).rulesSkCardCount(count),
-                        style: Cartoon.text(size: 13),
+                        style: Cartoon.text(size: TypeScale.body),
                       ),
                     ),
                   ],
@@ -2084,7 +2115,7 @@ class _CardGuide extends StatelessWidget {
                     child: Text(
                       L10n.of(context).rulesSkIncludedByDefault,
                       style: Cartoon.text(
-                        size: 12,
+                        size: TypeScale.caption,
                         color: Cartoon.onSurface(const Color(0xFFE65100)),
                       ),
                     ),
@@ -2095,7 +2126,7 @@ class _CardGuide extends StatelessWidget {
                   Text(
                     sub,
                     style: Cartoon.userText(
-                      size: 14,
+                      size: TypeScale.body,
                       weight: FontWeight.w600,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                       height: 1.4,
@@ -2119,7 +2150,7 @@ class _CardGuide extends StatelessWidget {
                           child: Text(
                             l,
                             style: Cartoon.userText(
-                              size: 14,
+                              size: TypeScale.body,
                               weight: FontWeight.w500,
                               height: 1.55,
                             ),

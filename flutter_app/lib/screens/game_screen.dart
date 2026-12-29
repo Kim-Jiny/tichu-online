@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'rules_screen.dart';
 import '../utils/tichu_combo.dart';
 import 'dart:async';
@@ -264,11 +265,11 @@ class _GameScreenState extends State<GameScreen> {
           contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
           title: Row(
             children: [
-              const Text('🐦', style: TextStyle(fontSize: 26)),
+              const Text('🐦', style: TextStyle(fontSize: TypeScale.display)),
               const SizedBox(width: 8),
               Text(
                 L10n.of(context).gameSparrowCall,
-                style: Cartoon.text(size: 22),
+                style: Cartoon.text(size: TypeScale.headline),
               ),
             ],
           ),
@@ -290,7 +291,7 @@ class _GameScreenState extends State<GameScreen> {
                   child: Text(
                     L10n.of(context).gameSelectNumberToCall,
                     textAlign: TextAlign.center,
-                    style: Cartoon.text(size: 15),
+                    style: Cartoon.text(size: TypeScale.bodyLarge),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -310,7 +311,7 @@ class _GameScreenState extends State<GameScreen> {
                   },
                   color: Cartoon.neutralFill,
                   height: 46,
-                  size: 17,
+                  size: TypeScale.title,
                 ),
                 const SizedBox(height: 2),
                 Center(
@@ -323,7 +324,7 @@ class _GameScreenState extends State<GameScreen> {
                     style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
                     child: Text(
                       L10n.of(context).gameCancelPickAnother,
-                      style: Cartoon.text(size: 16),
+                      style: Cartoon.text(size: TypeScale.bodyLarge),
                     ),
                   ),
                 ),
@@ -354,7 +355,7 @@ class _GameScreenState extends State<GameScreen> {
               },
               color: Cartoon.blue,
               height: 42,
-              size: 17,
+              size: TypeScale.title,
               expand: true,
               hPad: 0,
             ),
@@ -957,7 +958,7 @@ class _GameScreenState extends State<GameScreen> {
         ),
         title: Text(
           L10n.of(context).gameLeaveTitle,
-          style: Cartoon.text(size: 22),
+          style: Cartoon.text(size: TypeScale.headline),
         ),
         // In a mid-game-join room leaving does not end the match — a bot
         // takes the seat — but it is still recorded, so the warning has to say
@@ -968,7 +969,7 @@ class _GameScreenState extends State<GameScreen> {
                   context,
                 ).midLeaveConfirmBody(kMidGameJoinCooldownMinutes)
               : L10n.of(context).gameLeaveConfirm,
-          style: Cartoon.text(size: 16.5, height: 1.4),
+          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
@@ -977,7 +978,7 @@ class _GameScreenState extends State<GameScreen> {
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
             child: Text(
               L10n.of(context).gameCancel,
-              style: Cartoon.text(size: 17),
+              style: Cartoon.text(size: TypeScale.title),
             ),
           ),
           gameButton(L10n.of(context).gameLeave, () {
@@ -1062,7 +1063,7 @@ class _GameScreenState extends State<GameScreen> {
                 Expanded(
                   child: Text(
                     L10n.of(context).gameCardViewRequest(spectatorNickname),
-                    style: Cartoon.userText(size: 15),
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
                   ),
                 ),
               ],
@@ -1076,7 +1077,7 @@ class _GameScreenState extends State<GameScreen> {
                     () => game.respondCardViewRequest(spectatorId, false),
                     color: Cartoon.red,
                     height: 44,
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                     expand: true,
                   ),
                 ),
@@ -1087,7 +1088,7 @@ class _GameScreenState extends State<GameScreen> {
                     () => game.respondCardViewRequest(spectatorId, true),
                     color: Cartoon.blue,
                     height: 44,
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                     expand: true,
                   ),
                 ),
@@ -1151,7 +1152,7 @@ class _GameScreenState extends State<GameScreen> {
                 Expanded(
                   child: Text(
                     L10n.of(context).gameViewingMyCards,
-                    style: Cartoon.text(size: 15),
+                    style: Cartoon.text(size: TypeScale.bodyLarge),
                   ),
                 ),
                 GestureDetector(
@@ -1169,7 +1170,7 @@ class _GameScreenState extends State<GameScreen> {
               Text(
                 L10n.of(context).gameNoViewers,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               )
@@ -1190,7 +1191,7 @@ class _GameScreenState extends State<GameScreen> {
                       Expanded(
                         child: Text(
                           nickname,
-                          style: Cartoon.userText(size: 14),
+                          style: Cartoon.userText(size: TypeScale.body),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -1264,7 +1265,7 @@ class _GameScreenState extends State<GameScreen> {
                 child: Text(
                   label,
                   style: Cartoon.text(
-                    size: 13,
+                    size: TypeScale.body,
                     color: selected ? color : Cartoon.ink,
                   ),
                 ),
@@ -1280,7 +1281,10 @@ class _GameScreenState extends State<GameScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.gameCardViewPolicyTitle, style: Cartoon.text(size: 14)),
+        Text(
+          l10n.gameCardViewPolicyTitle,
+          style: Cartoon.text(size: TypeScale.body),
+        ),
         const SizedBox(height: 6),
         radio(
           value: 'ask',
@@ -1501,7 +1505,8 @@ class _GameScreenState extends State<GameScreen> {
                     .clamp(52.0, 160.0)
                     .toDouble()
               : (seatH * 0.55).clamp(50.0, 108.0).toDouble();
-          final nameFontSize = (compact ? 11.5 : 13.0) * seatScale;
+          final nameFontSize =
+              (compact ? TypeScale.caption : TypeScale.body) * seatScale;
           final contentWidth = math.max(
             avatarDiameter + 6,
             math.min((seatW - 8) * 0.92, avatarDiameter + 28),
@@ -1524,7 +1529,7 @@ class _GameScreenState extends State<GameScreen> {
                         child: Text(
                           '⏱ ${p!.timeoutCount}/3',
                           style: Cartoon.text(
-                            size: compact ? 10 : 11,
+                            size: compact ? TypeScale.micro : TypeScale.caption,
                             color: Cartoon.orangeDeep,
                           ),
                         ),
@@ -1616,7 +1621,7 @@ class _GameScreenState extends State<GameScreen> {
                             child: Text(
                               teamLabel,
                               style: Cartoon.text(
-                                size: 10 * _ts,
+                                size: TypeScale.micro * _ts,
                                 color: Colors.white,
                               ),
                             ),
@@ -1701,7 +1706,10 @@ class _GameScreenState extends State<GameScreen> {
             if (state.phase != 'playing')
               Text(
                 _getPhaseName(state.phase),
-                style: Cartoon.text(size: 20 * _ts, color: scenicHudInk),
+                style: Cartoon.text(
+                  size: TypeScale.headline * _ts,
+                  color: scenicHudInk,
+                ),
                 textAlign: TextAlign.center,
               ),
             if (state.phase == 'playing') ...[
@@ -1726,9 +1734,12 @@ class _GameScreenState extends State<GameScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: state.isMyTurn
-                          ? Cartoon.text(size: 19 * _ts, color: scenicGold)
+                          ? Cartoon.text(
+                              size: TypeScale.title * _ts,
+                              color: scenicGold,
+                            )
                           : Cartoon.userText(
-                              size: 16 * _ts,
+                              size: TypeScale.bodyLarge * _ts,
                               color: scenicHudInk,
                             ),
                     ),
@@ -1753,11 +1764,17 @@ class _GameScreenState extends State<GameScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('🐦', style: TextStyle(fontSize: 16 * _ts)),
+                    Text(
+                      '🐦',
+                      style: TextStyle(fontSize: TypeScale.bodyLarge * _ts),
+                    ),
                     SizedBox(width: 4 * _s),
                     Text(
                       L10n.of(context).gameCall(state.callRank!),
-                      style: Cartoon.text(size: 18 * _ts, color: Cartoon.red),
+                      style: Cartoon.text(
+                        size: TypeScale.title * _ts,
+                        color: Cartoon.red,
+                      ),
                     ),
                   ],
                 ),
@@ -1819,7 +1836,7 @@ class _GameScreenState extends State<GameScreen> {
               overflow: TextOverflow.ellipsis,
               softWrap: false,
               style: Cartoon.userText(
-                size: 14 * _s,
+                size: TypeScale.body * _s,
                 color: urgent ? scenicTeamThem : scenicHudInk,
               ),
             ),
@@ -1907,7 +1924,7 @@ class _GameScreenState extends State<GameScreen> {
         Text(
           alive ? '\u25CF' : '\u2715',
           style: TextStyle(
-            fontSize: 13 * _ts,
+            fontSize: TypeScale.body * _ts,
             fontWeight: FontWeight.w900,
             color: alive ? on : Cartoon.red,
           ),
@@ -1951,11 +1968,11 @@ class _GameScreenState extends State<GameScreen> {
     final dim = scenicHudInk.withValues(alpha: 0.6);
     Widget side(String label, Color color) => Text(
       label,
-      style: Cartoon.text(size: 12 * _ts, color: color),
+      style: Cartoon.text(size: TypeScale.caption * _ts, color: color),
     );
     Widget score(int value, Color color) => Text(
       '$value',
-      style: Cartoon.text(size: 20 * _ts, color: color),
+      style: Cartoon.text(size: TypeScale.headline * _ts, color: color),
     );
 
     return CartoonPressable(
@@ -1978,7 +1995,7 @@ class _GameScreenState extends State<GameScreen> {
               padding: EdgeInsets.symmetric(horizontal: 8 * _s),
               child: Text(
                 ':',
-                style: Cartoon.text(size: 17 * _ts, color: dim),
+                style: Cartoon.text(size: TypeScale.title * _ts, color: dim),
               ),
             ),
             score(enemyScore, scenicTeamThem),
@@ -2030,7 +2047,7 @@ class _GameScreenState extends State<GameScreen> {
                   )
                 : L10n.of(context).gameDogPlayed,
             style: Cartoon.userText(
-              size: 12.5 * _ts,
+              size: TypeScale.caption * _ts,
               color: scenicHudInk.withValues(alpha: 0.85),
             ),
             maxLines: 1,
@@ -2075,14 +2092,14 @@ class _GameScreenState extends State<GameScreen> {
                       ? '${lastPlay.playerName.substring(0, 8)}..'
                       : lastPlay.playerName,
                   style: Cartoon.userText(
-                    size: 16 * _ts,
+                    size: TypeScale.bodyLarge * _ts,
                     color: isMyTeam ? scenicTeamUs : scenicTeamThem,
                   ),
                 ),
                 TextSpan(
                   text: L10n.of(context).gamePlayedCards,
                   style: Cartoon.text(
-                    size: 14 * _ts,
+                    size: TypeScale.body * _ts,
                     color: scenicHudInk.withValues(alpha: 0.85),
                   ),
                 ),
@@ -2145,7 +2162,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
               child: Text(
                 phoenixBeatLabel,
-                style: Cartoon.text(size: 12 * _ts),
+                style: Cartoon.text(size: TypeScale.caption * _ts),
               ),
             ),
           ),
@@ -2295,7 +2312,7 @@ class _GameScreenState extends State<GameScreen> {
                 child: Text(
                   state.myTeam,
                   style: Cartoon.text(
-                    size: 11 * _ts,
+                    size: TypeScale.caption * _ts,
                     color: Cartoon.surface(Colors.white),
                   ),
                 ),
@@ -2304,7 +2321,10 @@ class _GameScreenState extends State<GameScreen> {
                 onTap: () => _showPlayerProfileDialog(game.playerName, game),
                 child: Text(
                   game.playerName,
-                  style: Cartoon.userText(size: 14 * _ts, color: _handInk()),
+                  style: Cartoon.userText(
+                    size: TypeScale.body * _ts,
+                    color: _handInk(),
+                  ),
                 ),
               ),
               // 내가 먹은 트릭 수. 상대 좌석에는 손패 아래에 붙는데,
@@ -2344,12 +2364,12 @@ class _GameScreenState extends State<GameScreen> {
                       children: [
                         Text(
                           '${game.myTimeoutCount}/3',
-                          style: Cartoon.text(size: 13 * _ts),
+                          style: Cartoon.text(size: TypeScale.body * _ts),
                         ),
                         SizedBox(width: 4 * _s),
                         Text(
                           L10n.of(context).gameNotAfk,
-                          style: Cartoon.text(size: 12 * _ts),
+                          style: Cartoon.text(size: TypeScale.caption * _ts),
                         ),
                       ],
                     ),
@@ -2418,7 +2438,7 @@ class _GameScreenState extends State<GameScreen> {
           Flexible(
             child: Text(
               L10n.of(context).gameLargeTichuQuestion,
-              style: Cartoon.text(size: 18 * _ts, height: 1.2),
+              style: Cartoon.text(size: TypeScale.title * _ts, height: 1.2),
             ),
           ),
           SizedBox(width: 12 * _s),
@@ -2427,7 +2447,7 @@ class _GameScreenState extends State<GameScreen> {
             () => _confirmLargeTichu(game),
             color: Cartoon.orange,
             height: 42,
-            size: 17,
+            size: TypeScale.title,
             hPad: 14,
           ),
           SizedBox(width: 8 * _s),
@@ -2436,7 +2456,7 @@ class _GameScreenState extends State<GameScreen> {
             () => game.passLargeTichu(),
             color: Cartoon.neutralFill,
             height: 42,
-            size: 17,
+            size: TypeScale.title,
             hPad: 14,
           ),
         ],
@@ -2494,7 +2514,7 @@ class _GameScreenState extends State<GameScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Cartoon.userText(
-                  size: i == 0 ? 14 : 12,
+                  size: i == 0 ? TypeScale.body : TypeScale.caption,
                   color: reversedMine[i] ? scenicTeamUs : scenicTeamThem,
                   weight: i == 0 ? FontWeight.w800 : FontWeight.w700,
                 ),
@@ -2622,11 +2642,11 @@ class _GameScreenState extends State<GameScreen> {
                 ),
                 title: Text(
                   L10n.of(context).gameSmallTichuConfirmTitle,
-                  style: Cartoon.text(size: 22),
+                  style: Cartoon.text(size: TypeScale.headline),
                 ),
                 content: Text(
                   L10n.of(context).gameSmallTichuConfirmContent,
-                  style: Cartoon.text(size: 16.5, height: 1.4),
+                  style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
                 ),
                 actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 actions: [
@@ -2635,7 +2655,7 @@ class _GameScreenState extends State<GameScreen> {
                     style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
                     child: Text(
                       L10n.of(context).gameCancel,
-                      style: Cartoon.text(size: 17),
+                      style: Cartoon.text(size: TypeScale.title),
                     ),
                   ),
                   gameButton(L10n.of(context).gameDeclareButton, () {
@@ -2648,7 +2668,7 @@ class _GameScreenState extends State<GameScreen> {
           },
           color: Cartoon.yellow,
           height: 40,
-          size: 17,
+          size: TypeScale.title,
           hPad: 16,
         ),
       ),
@@ -2668,11 +2688,11 @@ class _GameScreenState extends State<GameScreen> {
         ),
         title: Text(
           L10n.of(context).gameLargeTichuConfirmTitle,
-          style: Cartoon.text(size: 22),
+          style: Cartoon.text(size: TypeScale.headline),
         ),
         content: Text(
           L10n.of(context).gameLargeTichuConfirmContent,
-          style: Cartoon.text(size: 16.5, height: 1.4),
+          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
@@ -2681,7 +2701,7 @@ class _GameScreenState extends State<GameScreen> {
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
             child: Text(
               L10n.of(context).gameCancel,
-              style: Cartoon.text(size: 17),
+              style: Cartoon.text(size: TypeScale.title),
             ),
           ),
           gameButton(L10n.of(context).gameDeclareButton, () {
@@ -2724,7 +2744,7 @@ class _GameScreenState extends State<GameScreen> {
                   selectedCard != null
                       ? L10n.of(context).gameSelectRecipient
                       : L10n.of(context).gameSelectExchangeCard(assignedCount),
-                  style: Cartoon.text(size: 16),
+                  style: Cartoon.text(size: TypeScale.bodyLarge),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -2746,7 +2766,7 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                     child: Text(
                       L10n.of(context).gameReset,
-                      style: Cartoon.text(size: 14),
+                      style: Cartoon.text(size: TypeScale.body),
                     ),
                   ),
                 ),
@@ -2774,7 +2794,7 @@ class _GameScreenState extends State<GameScreen> {
                     : null,
                 color: Cartoon.green,
                 height: 36,
-                size: 15,
+                size: TypeScale.bodyLarge,
                 hPad: 12,
               ),
             ],
@@ -2860,7 +2880,7 @@ class _GameScreenState extends State<GameScreen> {
             Flexible(
               child: Text(
                 name,
-                style: Cartoon.userText(size: 14 * _ts),
+                style: Cartoon.userText(size: TypeScale.body * _ts),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -2911,7 +2931,10 @@ class _GameScreenState extends State<GameScreen> {
                     name!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 14, color: Colors.white),
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      color: Colors.white,
+                    ),
                   ),
               ],
             ),
@@ -2926,7 +2949,7 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           Text(
             l10n.gameDragonQuestion,
-            style: Cartoon.text(size: 20, height: 1.3),
+            style: Cartoon.text(size: TypeScale.headline, height: 1.3),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 18),
@@ -2956,10 +2979,16 @@ class _GameScreenState extends State<GameScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('\u{1F409}', style: TextStyle(fontSize: 20 * _ts)),
+          Text(
+            '\u{1F409}',
+            style: TextStyle(fontSize: TypeScale.headline * _ts),
+          ),
           SizedBox(width: 8 * _s),
           Flexible(
-            child: Text(message, style: Cartoon.text(size: 16 * _ts)),
+            child: Text(
+              message,
+              style: Cartoon.text(size: TypeScale.bodyLarge * _ts),
+            ),
           ),
         ],
       ),
@@ -2988,7 +3017,7 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           Text(
             L10n.of(context).gameSelectCallRank,
-            style: Cartoon.text(size: 20),
+            style: Cartoon.text(size: TypeScale.headline),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -3004,7 +3033,7 @@ class _GameScreenState extends State<GameScreen> {
                   () => game.callRank(rank),
                   color: Cartoon.blue,
                   height: 44,
-                  size: 19,
+                  size: TypeScale.title,
                   expand: true,
                   hPad: 0,
                 ),
@@ -3017,7 +3046,7 @@ class _GameScreenState extends State<GameScreen> {
             () => game.callRank('none'),
             color: Cartoon.neutralFill,
             height: 44,
-            size: 17,
+            size: TypeScale.title,
           ),
         ],
       ),
@@ -3151,7 +3180,7 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(width: 10),
           Text(
             L10n.of(context).gameRankedScore(seasonRating as int),
-            style: Cartoon.text(size: 17),
+            style: Cartoon.text(size: TypeScale.title),
           ),
         ],
       ),
@@ -3207,7 +3236,7 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           Icon(icon, size: 16 * _s, color: Cartoon.ink),
           SizedBox(width: 4 * _s),
-          Text(label, style: Cartoon.text(size: 14 * _ts)),
+          Text(label, style: Cartoon.text(size: TypeScale.body * _ts)),
         ],
       ),
     );
@@ -3300,7 +3329,7 @@ class _GameScreenState extends State<GameScreen> {
           Text(
             '$wins',
             style: Cartoon.text(
-              size: 11 * _ts * scale,
+              size: TypeScale.caption * _ts * scale,
               color: Cartoon.inkOn(fill),
             ).copyWith(height: 1.0),
           ),
@@ -3361,7 +3390,7 @@ class _GameScreenState extends State<GameScreen> {
               child: Text(
                 '$count',
                 style: Cartoon.text(
-                  size: 12 * _ts * scale,
+                  size: TypeScale.caption * _ts * scale,
                   color: Cartoon.inkOn(Cartoon.ink),
                 ).copyWith(height: 1.0),
               ),
@@ -3427,7 +3456,7 @@ class _GameScreenState extends State<GameScreen> {
                 children: [
                   Text(
                     L10n.of(dialogCtx).gameReceivedCards,
-                    style: Cartoon.text(size: 20 * _ts),
+                    style: Cartoon.text(size: TypeScale.headline * _ts),
                   ),
                   SizedBox(height: 12 * _s),
                   _buildExchangeSummaryRowLine([
@@ -3439,7 +3468,7 @@ class _GameScreenState extends State<GameScreen> {
                   Text(
                     L10n.of(dialogCtx).gameTapToClose,
                     style: Cartoon.text(
-                      size: 13 * _ts,
+                      size: TypeScale.body * _ts,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
@@ -3473,7 +3502,7 @@ class _GameScreenState extends State<GameScreen> {
                       ? '${item.name.substring(0, 4)}…'
                       : item.name,
                   style: Cartoon.userText(
-                    size: 13 * _ts,
+                    size: TypeScale.body * _ts,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -3573,7 +3602,7 @@ class _GameScreenState extends State<GameScreen> {
       ),
       child: Text(
         label,
-        style: Cartoon.text(size: 14 * _ts, color: fg),
+        style: Cartoon.text(size: TypeScale.body * _ts, color: fg),
       ),
     );
   }

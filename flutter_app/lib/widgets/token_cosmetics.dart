@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -222,7 +223,7 @@ class BubblePreview extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Cartoon.userText(
-          size: 13,
+          size: TypeScale.body,
           weight: FontWeight.w800,
           color: style.inkOn,
         ),
@@ -254,7 +255,10 @@ class RoomHighlightPreview extends StatelessWidget {
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Cartoon.userText(size: 15, color: style.inkOn),
+          style: Cartoon.userText(
+            size: TypeScale.bodyLarge,
+            color: style.inkOn,
+          ),
         ),
       ),
     );

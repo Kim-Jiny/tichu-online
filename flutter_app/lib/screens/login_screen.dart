@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../config/social_config.dart';
@@ -422,7 +423,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     _appVersion.isEmpty ? 'v-' : 'v$_appVersion',
                     style: TextStyle(
                       color: const Color(0xFFB0A8A4).withValues(alpha: 0.8),
-                      fontSize: 12,
+                      fontSize: TypeScale.caption,
                     ),
                   ),
                 ),
@@ -463,7 +464,7 @@ class _LoginScreenState extends State<LoginScreen> {
           from: const Offset(0, -34),
           child: Cartoon.outlinedText(
             'TICHU',
-            size: compact ? 46 : 56,
+            size: compact ? TypeScale.hero : TypeScale.hero,
             fill: Cartoon.yellow,
             letterSpacing: compact ? 3 : 5,
           ),
@@ -475,7 +476,9 @@ class _LoginScreenState extends State<LoginScreen> {
           pop: false,
           child: Text(
             l10n.loginSubtitle,
-            style: Cartoon.text(size: compact ? 17 : 18),
+            style: Cartoon.text(
+              size: compact ? TypeScale.title : TypeScale.title,
+            ),
           ),
         ),
         if (compact) ...[
@@ -486,7 +489,7 @@ class _LoginScreenState extends State<LoginScreen> {
             pop: false,
             child: Text(
               l10n.loginTagline,
-              style: Cartoon.text(size: 15, height: 1.5),
+              style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.5),
             ),
           ),
         ],
@@ -512,7 +515,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _usernameController,
                 hint: l10n.loginUsernameHint,
                 icon: Icons.person_outline,
-                fontSize: compact ? 16 : 18,
+                fontSize: compact ? TypeScale.bodyLarge : TypeScale.title,
                 autofillHints: const [AutofillHints.username],
                 textInputAction: TextInputAction.next,
               ),
@@ -522,7 +525,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 hint: l10n.loginPasswordHint,
                 icon: Icons.lock_outline,
                 obscure: true,
-                fontSize: compact ? 16 : 18,
+                fontSize: compact ? TypeScale.bodyLarge : TypeScale.title,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) {
@@ -539,7 +542,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _isConnecting ? null : _login,
                 child: CartoonButton.label(
                   l10n.loginButton,
-                  size: compact ? 20 : 22,
+                  size: compact ? TypeScale.headline : TypeScale.headline,
                 ),
               ),
               const SizedBox(height: 4),
@@ -548,7 +551,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Text(
                   l10n.loginForgotPassword,
                   style: Cartoon.userText(
-                    size: 13,
+                    size: TypeScale.body,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -557,7 +560,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: _showRegisterDialog,
                 child: Text(
                   l10n.loginRegisterButton,
-                  style: Cartoon.text(size: 17),
+                  style: Cartoon.text(size: TypeScale.title),
                 ),
               ),
               if (_error != null) ...[
@@ -584,7 +587,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             _error!,
                             style: TextStyle(
                               color: Cartoon.onSurface(const Color(0xFFE65100)),
-                              fontSize: 14,
+                              fontSize: TypeScale.body,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -595,7 +598,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 else
                   Text(
                     _error!,
-                    style: const TextStyle(color: Colors.red, fontSize: 14),
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontSize: TypeScale.body,
+                    ),
                     textAlign: TextAlign.center,
                   ),
               ],
@@ -616,7 +622,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         l10n.loginQuickLogin,
                         style: TextStyle(
                           color: Cartoon.onSurface(const Color(0xFFAA9A92)),
-                          fontSize: 13,
+                          fontSize: TypeScale.body,
                         ),
                       ),
                     ),
@@ -680,7 +686,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   l10n.loginGetTheApp,
                   style: TextStyle(
                     color: Cartoon.onSurface(const Color(0xFFAA9A92)),
-                    fontSize: 12,
+                    fontSize: TypeScale.caption,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -721,7 +727,7 @@ class _LoginScreenState extends State<LoginScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         visualDensity: VisualDensity.compact,
       ),
-      child: Text(label, style: const TextStyle(fontSize: 12.5)),
+      child: Text(label, style: const TextStyle(fontSize: TypeScale.caption)),
     );
   }
 
@@ -740,7 +746,7 @@ class _LoginScreenState extends State<LoginScreen> {
     required String hint,
     required IconData icon,
     bool obscure = false,
-    double fontSize = 18,
+    double fontSize = TypeScale.title,
     Iterable<String>? autofillHints,
     TextInputAction? textInputAction,
     ValueChanged<String>? onSubmitted,
@@ -808,7 +814,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Text(
             l10n.loginAutoLoginFailed,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: TypeScale.body,
               fontWeight: FontWeight.w700,
               color: Cartoon.onSurface(const Color(0xFF7A4B1F)),
             ),
@@ -818,7 +824,7 @@ class _LoginScreenState extends State<LoginScreen> {
             localizeRestoreError(session.restoreErrorRaw, l10n) ??
                 l10n.loginCheckSavedInfo,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: TypeScale.body,
               color: Cartoon.onSurface(const Color(0xFF7A4B1F)),
               height: 1.4,
             ),
@@ -876,7 +882,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _cancelSocialSignIn,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: CartoonButton.label(l10n.commonCancel, size: 16),
+                    child: CartoonButton.label(
+                      l10n.commonCancel,
+                      size: TypeScale.bodyLarge,
+                    ),
                   ),
                 )
               : null,
@@ -942,7 +951,10 @@ Widget _signupCard({
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(title, style: Cartoon.text(size: 24)),
+                        child: Text(
+                          title,
+                          style: Cartoon.text(size: TypeScale.headline),
+                        ),
                       ),
                       CartoonPressable(
                         scale: 0.88,
@@ -980,7 +992,7 @@ InputDecoration _signupDecoration(
     counterText: '',
     suffixIcon: suffix,
     hintStyle: Cartoon.userText(
-      size: 15,
+      size: TypeScale.bodyLarge,
       color: Cartoon.ink.withValues(alpha: 0.4),
       weight: FontWeight.w500,
     ),
@@ -990,7 +1002,7 @@ InputDecoration _signupDecoration(
 
 Widget _signupLabel(String text) => Padding(
   padding: const EdgeInsets.only(bottom: 6, left: 2),
-  child: Text(text, style: Cartoon.text(size: 16)),
+  child: Text(text, style: Cartoon.text(size: TypeScale.bodyLarge)),
 );
 
 Widget _signupField({
@@ -1007,7 +1019,7 @@ Widget _signupField({
       TextField(
         controller: controller,
         obscureText: obscure,
-        style: Cartoon.userText(size: 17),
+        style: Cartoon.userText(size: TypeScale.title),
         decoration: _signupDecoration(hint, icon),
       ),
     ],
@@ -1036,7 +1048,7 @@ Widget _signupNicknameRow({
               controller: controller,
               onChanged: onChanged,
               maxLength: 10,
-              style: Cartoon.userText(size: 17),
+              style: Cartoon.userText(size: TypeScale.title),
               decoration: _signupDecoration(
                 hint,
                 Icons.badge_rounded,
@@ -1069,7 +1081,7 @@ Widget _signupNicknameRow({
                         color: Colors.white,
                       ),
                     )
-                  : CartoonButton.label(checkLabel, size: 16),
+                  : CartoonButton.label(checkLabel, size: TypeScale.bodyLarge),
             ),
           ),
         ],
@@ -1080,7 +1092,7 @@ Widget _signupNicknameRow({
           child: Text(
             status,
             style: Cartoon.userText(
-              size: 13.5,
+              size: TypeScale.body,
               color: available
                   ? Cartoon.onSurface(const Color(0xFF2E9B52))
                   : Cartoon.red,
@@ -1110,7 +1122,7 @@ Widget _signupSubmit({
               color: Colors.white,
             ),
           )
-        : CartoonButton.label(label, size: 21),
+        : CartoonButton.label(label, size: TypeScale.headline),
   );
 }
 
@@ -1121,7 +1133,7 @@ Widget _signupError(String? error) => error == null
         child: Text(
           error,
           textAlign: TextAlign.center,
-          style: Cartoon.userText(size: 14.5, color: Cartoon.red),
+          style: Cartoon.userText(size: TypeScale.body, color: Cartoon.red),
         ),
       );
 
@@ -1522,7 +1534,7 @@ class _SocialNicknameDialogState extends State<SocialNicknameDialog> {
         Text(
           l10n.loginSetNicknameDesc,
           style: Cartoon.text(
-            size: 15.5,
+            size: TypeScale.bodyLarge,
             height: 1.4,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),

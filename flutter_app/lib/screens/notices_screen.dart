@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -100,7 +101,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                         Flexible(
                           child: Cartoon.outlinedText(
                             l10n.noticeTitle,
-                            size: 28,
+                            size: TypeScale.display,
                             maxLines: 1,
                           ),
                         ),
@@ -164,7 +165,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                               Text(
                                 l10n.noticeEmpty,
                                 style: Cartoon.userText(
-                                  size: 16,
+                                  size: TypeScale.bodyLarge,
                                   color: Cartoon.ink.withValues(alpha: 0.78),
                                 ),
                               ),
@@ -296,7 +297,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                         child: const Text(
                           'NEW',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: TypeScale.caption,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
                           ),
@@ -315,7 +316,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                       child: Text(
                         _categoryLabel(l10n, category),
                         style: Cartoon.text(
-                          size: 12.5,
+                          size: TypeScale.caption,
                           color: _categoryTextColor(category),
                         ),
                       ),
@@ -331,7 +332,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
               Text(
                 publishedAt,
                 style: Cartoon.userText(
-                  size: 11.5,
+                  size: TypeScale.caption,
                   weight: FontWeight.w500,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
@@ -345,7 +346,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                 child: Text(
                   title,
                   style: Cartoon.userText(
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                     weight: isNew ? FontWeight.w900 : FontWeight.w700,
                     height: 1.3,
                     // 운영자가 고른 색이 있으면 그 색으로. 목록과 상세가 같아야
@@ -593,7 +594,10 @@ class _NoticeDetailPage extends StatelessWidget {
                           ),
                           child: Text(
                             categoryLabel,
-                            style: Cartoon.text(size: 14, color: categoryText),
+                            style: Cartoon.text(
+                              size: TypeScale.body,
+                              color: categoryText,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -603,7 +607,7 @@ class _NoticeDetailPage extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: Cartoon.userText(
-                              size: 19,
+                              size: TypeScale.title,
                               weight: FontWeight.w900,
                               color: titleColor ?? Cartoon.ink,
                             ),
@@ -630,7 +634,7 @@ class _NoticeDetailPage extends StatelessWidget {
                         Text(
                           publishedAt,
                           style: Cartoon.text(
-                            size: 14,
+                            size: TypeScale.body,
                             color: Cartoon.ink.withValues(alpha: 0.78),
                           ),
                         ),

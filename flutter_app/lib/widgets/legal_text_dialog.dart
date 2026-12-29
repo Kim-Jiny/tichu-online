@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -151,7 +152,7 @@ class _LegalBodyState extends State<_LegalBody> {
         child: Text(
           l10n.textViewLoadFailed,
           style: Cartoon.userText(
-            size: 15,
+            size: TypeScale.bodyLarge,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
@@ -185,7 +186,7 @@ class _LegalBodyState extends State<_LegalBody> {
                         child: Text(
                           s.heading!,
                           style: Cartoon.userText(
-                            size: 15.5,
+                            size: TypeScale.bodyLarge,
                             weight: FontWeight.w900,
                           ),
                         ),
@@ -233,7 +234,7 @@ class _LegalBodyState extends State<_LegalBody> {
               Expanded(
                 child: Text(
                   widget.title,
-                  style: Cartoon.text(size: 21),
+                  style: Cartoon.text(size: TypeScale.headline),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -299,7 +300,7 @@ class _LegalBodyState extends State<_LegalBody> {
                           child: Text(
                             s.heading!,
                             maxLines: 1,
-                            style: Cartoon.userText(size: 13),
+                            style: Cartoon.userText(size: TypeScale.body),
                           ),
                         ),
                       ),
@@ -315,7 +316,7 @@ class _LegalBodyState extends State<_LegalBody> {
             height: 50,
             color: Cartoon.orange,
             onPressed: () => Navigator.pop(widget.dialogContext),
-            child: CartoonButton.label(l10n.commonClose, size: 18),
+            child: CartoonButton.label(l10n.commonClose, size: TypeScale.title),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -120,7 +121,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                 alignment: Alignment.centerLeft,
                 child: Cartoon.outlinedText(
                   l10n.tokenShopTitle,
-                  size: 28,
+                  size: TypeScale.display,
                   maxLines: 1,
                 ),
               ),
@@ -155,7 +156,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                 children: [
                   Text(
                     l10n.missionsLoadFailed,
-                    style: Cartoon.userText(size: 14),
+                    style: Cartoon.userText(size: TypeScale.body),
                   ),
                   const SizedBox(height: 10),
                   TextButton(
@@ -190,7 +191,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
             child: Text(
               l10n.tokenShopHint,
               style: Cartoon.userText(
-                size: 12.5,
+                size: TypeScale.caption,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -213,7 +214,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                 child: Text(
                   tokenCategoryDesc(l10n, current),
                   style: Cartoon.userText(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -259,7 +260,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
               child: Text(
                 tokenCategoryName(l10n, c),
                 style: Cartoon.text(
-                  size: 15,
+                  size: TypeScale.bodyLarge,
                   color: selected ? Colors.white : Cartoon.ink,
                 ),
               ),
@@ -348,7 +349,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
             tokenProductName(l10n, p.key),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Cartoon.text(size: 15),
+            style: Cartoon.text(size: TypeScale.bodyLarge),
           ),
           const SizedBox(height: 8),
           // 미리보기 칸은 높이를 맞춰서 카드가 가지런히 서게 한다.
@@ -370,12 +371,15 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
             children: [
               const TokenCoin(size: 20),
               const SizedBox(width: 4),
-              Text('${p.price}', style: Cartoon.text(size: 16)),
+              Text(
+                '${p.price}',
+                style: Cartoon.text(size: TypeScale.bodyLarge),
+              ),
               const Spacer(),
               Text(
                 l10n.tokenShopDays(p.days.toString()),
                 style: Cartoon.userText(
-                  size: 11.5,
+                  size: TypeScale.caption,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -388,7 +392,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                 ? Text(
                     l10n.tokenShopOwnedUntil(_date(p.ownedUntil!)),
                     style: Cartoon.userText(
-                      size: 11,
+                      size: TypeScale.caption,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   )
@@ -424,7 +428,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                             : (p.owned
                                   ? l10n.tokenShopExtend
                                   : l10n.tokenShopBuy),
-                        size: 14,
+                        size: TypeScale.body,
                       ),
                     );
                   },
@@ -458,7 +462,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
           p.equipped ? l10n.tokenShopEquipped : l10n.tokenShopEquip,
           maxLines: 1,
           style: Cartoon.text(
-            size: 13.5,
+            size: TypeScale.body,
             color: p.equipped ? Colors.white : Cartoon.ink,
           ),
         ),

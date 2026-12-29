@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -157,7 +158,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                         Text(
                           l10n.maintenanceTitle,
                           textAlign: TextAlign.center,
-                          style: Cartoon.text(size: 24),
+                          style: Cartoon.text(size: TypeScale.headline),
                         ),
                         const SizedBox(height: 12),
                         if (game.maintenanceMessage.isNotEmpty)
@@ -165,7 +166,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                             game.maintenanceMessage,
                             textAlign: TextAlign.center,
                             style: Cartoon.userText(
-                              size: 15,
+                              size: TypeScale.bodyLarge,
                               weight: FontWeight.w600,
                               height: 1.5,
                             ),
@@ -180,7 +181,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                             decoration: gamePillDecoration(radius: 99),
                             child: Text(
                               timeText,
-                              style: Cartoon.text(size: 14),
+                              style: Cartoon.text(size: TypeScale.body),
                             ),
                           ),
                         ],
@@ -191,7 +192,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                               Text(
                                 l10n.maintenanceEnded,
                                 style: Cartoon.text(
-                                  size: 16,
+                                  size: TypeScale.bodyLarge,
                                   color: Cartoon.green,
                                 ),
                               ),
@@ -213,7 +214,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                               l10n.maintenanceCountdown(
                                 _formatCountdown(_remaining),
                               ),
-                              style: Cartoon.text(size: 19),
+                              style: Cartoon.text(size: TypeScale.title),
                             ),
                           ),
                         if (_reconnectError != null) ...[
@@ -222,7 +223,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                             _reconnectError!,
                             textAlign: TextAlign.center,
                             style: Cartoon.userText(
-                              size: 13.5,
+                              size: TypeScale.body,
                               color: Cartoon.red,
                             ),
                           ),
@@ -232,7 +233,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
                           l10n.maintenanceRetry,
                           _reconnecting ? null : _attemptReconnect,
                           height: 52,
-                          size: 19,
+                          size: TypeScale.title,
                           expand: true,
                         ),
                       ],

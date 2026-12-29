@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -32,7 +33,7 @@ class TokenBalanceChip extends StatelessWidget {
           children: [
             const TokenCoin(size: 24),
             const SizedBox(width: 5),
-            Text('$balance', style: Cartoon.text(size: 17)),
+            Text('$balance', style: Cartoon.text(size: TypeScale.title)),
             // 눌러 볼 수 있다는 표시 — 내역이 열린다.
             Icon(
               Icons.keyboard_arrow_down_rounded,
@@ -120,12 +121,15 @@ class _TokenHistorySheet extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l10n.tokenHistoryTitle,
-                    style: Cartoon.text(size: 20),
+                    style: Cartoon.text(size: TypeScale.headline),
                   ),
                 ),
                 Text(
                   l10n.tokenHistoryBalance(game.tokenBalance.toString()),
-                  style: Cartoon.text(size: 15, color: Cartoon.orangeDeep),
+                  style: Cartoon.text(
+                    size: TypeScale.bodyLarge,
+                    color: Cartoon.orangeDeep,
+                  ),
                 ),
               ],
             ),
@@ -159,7 +163,7 @@ class _TokenHistorySheet extends StatelessWidget {
                     : l10n.tokenHistoryEmpty,
                 textAlign: TextAlign.center,
                 style: Cartoon.userText(
-                  size: 13.5,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -192,7 +196,10 @@ class _TokenHistorySheet extends StatelessWidget {
                     : game.requestMoreTokenHistory,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: CartoonButton.label(l10n.tokenHistoryMore, size: 14),
+                  child: CartoonButton.label(
+                    l10n.tokenHistoryMore,
+                    size: TypeScale.body,
+                  ),
                 ),
               ),
             ),
@@ -245,13 +252,13 @@ class _TokenHistorySheet extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Cartoon.userText(size: 14),
+                  style: Cartoon.userText(size: TypeScale.body),
                 ),
                 if (e.at != null)
                   Text(
                     _stamp(e.at!),
                     style: Cartoon.userText(
-                      size: 11.5,
+                      size: TypeScale.caption,
                       weight: FontWeight.w600,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
@@ -263,7 +270,7 @@ class _TokenHistorySheet extends StatelessWidget {
           Text(
             '${gain ? '+' : ''}${e.delta}',
             style: Cartoon.text(
-              size: 18,
+              size: TypeScale.title,
               color: gain
                   ? Cartoon.onSurface(const Color(0xFF2E8B57))
                   : Cartoon.onSurface(const Color(0xFFD64550)),

@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -272,7 +273,7 @@ class _FriendsScreenState extends State<FriendsScreen>
             Flexible(
               child: Cartoon.outlinedText(
                 L10n.of(context).friendsTitle,
-                size: 28,
+                size: TypeScale.display,
                 maxLines: 1,
               ),
             ),
@@ -320,14 +321,16 @@ class _FriendsScreenState extends State<FriendsScreen>
                           child: on
                               ? Cartoon.outlinedText(
                                   label,
-                                  size: 15,
+                                  size: TypeScale.bodyLarge,
                                   maxLines: 1,
                                 )
                               : Text(
                                   label,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Cartoon.text(size: 15),
+                                  style: Cartoon.text(
+                                    size: TypeScale.bodyLarge,
+                                  ),
                                 ),
                         ),
                         if (badge > 0) ...[
@@ -348,7 +351,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                             child: Text(
                               badge > 99 ? '99+' : '$badge',
                               style: const TextStyle(
-                                fontSize: 10.5,
+                                fontSize: TypeScale.micro,
                                 color: Colors.white,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -420,7 +423,7 @@ class _FriendsScreenState extends State<FriendsScreen>
             text,
             textAlign: TextAlign.center,
             style: Cartoon.userText(
-              size: 15,
+              size: TypeScale.bodyLarge,
               color: Cartoon.ink.withValues(alpha: 0.78),
               height: 1.4,
             ),
@@ -505,7 +508,10 @@ class _FriendsScreenState extends State<FriendsScreen>
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Cartoon.ink, width: 1.5),
                         ),
-                        child: Text(row, style: Cartoon.text(size: 14)),
+                        child: Text(
+                          row,
+                          style: Cartoon.text(size: TypeScale.body),
+                        ),
                       ),
                       const Spacer(),
                       // 새로고침은 머리글 줄 오른쪽 끝에: 헤더에 홀로 떠 있던 칩을
@@ -604,7 +610,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                               child: Text(
                                 l10n.friendsRestrictedDuringGame,
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: TypeScale.caption,
                                   color: Cartoon.onSurface(
                                     const Color(0xFFB45309),
                                   ),
@@ -689,7 +695,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                                     child: Text(
                                       unread > 99 ? '99+' : '$unread',
                                       style: const TextStyle(
-                                        fontSize: 11,
+                                        fontSize: TypeScale.caption,
                                         color: Colors.white,
                                         fontWeight: FontWeight.w900,
                                       ),
@@ -734,7 +740,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                                   Text(
                                     l10n.friendsRemoveTitle,
                                     style: Cartoon.text(
-                                      size: 15,
+                                      size: TypeScale.bodyLarge,
                                       color: Cartoon.onSurface(
                                         const Color(0xFFE5484D),
                                       ),
@@ -833,7 +839,10 @@ class _FriendsScreenState extends State<FriendsScreen>
             children: [
               Icon(icon, size: 15, color: color),
               const SizedBox(width: 4),
-              Text(label, style: Cartoon.text(size: 13, color: color)),
+              Text(
+                label,
+                style: Cartoon.text(size: TypeScale.body, color: color),
+              ),
             ],
           ),
         ),
@@ -876,7 +885,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               child: TextField(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
-                style: Cartoon.userText(size: 16),
+                style: Cartoon.userText(size: TypeScale.bodyLarge),
                 decoration:
                     Cartoon.inputDecoration(
                       hint: L10n.of(context).friendsSearchHint,
@@ -997,7 +1006,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Cartoon.userText(
-                  size: 13,
+                  size: TypeScale.body,
                   weight: FontWeight.w900,
                   color: fg,
                 ),
@@ -1115,7 +1124,7 @@ class _FriendsScreenState extends State<FriendsScreen>
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Cartoon.ink, width: 1.5),
           ),
-          child: Text(text, style: Cartoon.text(size: 14)),
+          child: Text(text, style: Cartoon.text(size: TypeScale.body)),
         ),
       ),
     );
@@ -1138,7 +1147,10 @@ class _FriendsScreenState extends State<FriendsScreen>
         ),
         child: Text(
           label,
-          style: Cartoon.text(size: 14, color: Cartoon.surface(Colors.white)),
+          style: Cartoon.text(
+            size: TypeScale.body,
+            color: Cartoon.surface(Colors.white),
+          ),
         ),
       ),
     );
@@ -1296,7 +1308,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                               child: Text(
                                 _dmChatPartner ?? '',
                                 style: Cartoon.userText(
-                                  size: 19,
+                                  size: TypeScale.title,
                                   weight: FontWeight.w900,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -1432,7 +1444,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                           maxLines: 3,
                           minLines: 1,
                           style: Cartoon.userText(
-                            size: 15,
+                            size: TypeScale.bodyLarge,
                             weight: FontWeight.w500,
                           ),
                           decoration: Cartoon.inputDecoration(
@@ -1520,7 +1532,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Cartoon.ink, width: 1.5),
             ),
-            child: Text(label, style: Cartoon.text(size: 12.5)),
+            child: Text(label, style: Cartoon.text(size: TypeScale.caption)),
           ),
           Expanded(
             child: Divider(
@@ -1583,7 +1595,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               child: Text(
                 timeStr,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: TypeScale.micro,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -1607,7 +1619,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               child: Text(
                 message,
                 style: Cartoon.userText(
-                  size: 15,
+                  size: TypeScale.bodyLarge,
                   weight: FontWeight.w600,
                   color:
                       bubbleStyle?.inkOn ??
@@ -1623,7 +1635,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               child: Text(
                 timeStr,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: TypeScale.micro,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),

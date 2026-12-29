@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'rules_screen.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
@@ -557,7 +558,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   L10n.of(
                     context,
                   ).skGameRoundTrick(state.round, state.trickNumber),
-                  style: Cartoon.text(size: 16, color: scenicHudInk),
+                  style: Cartoon.text(
+                    size: TypeScale.bodyLarge,
+                    color: scenicHudInk,
+                  ),
                 ),
               ],
             ),
@@ -1003,7 +1007,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
           L10n.of(context).skGameTapToRequestCards,
           textAlign: TextAlign.center,
           style: Cartoon.userText(
-            size: 14,
+            size: TypeScale.body,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
@@ -1034,7 +1038,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             Text(
               L10n.of(context).skGameRequestingCardView(viewingPlayer.name),
               style: Cartoon.userText(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -1064,7 +1068,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   child: Text(
                     L10n.of(context).skGameNoCards,
                     style: Cartoon.text(
-                      size: 13,
+                      size: TypeScale.body,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
@@ -1095,7 +1099,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         L10n.of(context).skGameCardViewRejected(viewingPlayer.name),
         textAlign: TextAlign.center,
         style: Cartoon.userText(
-          size: 14,
+          size: TypeScale.body,
           color: Cartoon.ink.withValues(alpha: 0.78),
         ),
       ),
@@ -1143,7 +1147,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 L10n.of(context).skGameLeaderLabelShort,
                 textAlign: TextAlign.center,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: urgent
                       ? scenicTeamThem
                       : scenicHudInk.withValues(alpha: 0.8),
@@ -1155,7 +1159,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.userText(size: 17, color: primaryColor),
+                style: Cartoon.userText(
+                  size: TypeScale.title,
+                  color: primaryColor,
+                ),
               ),
               const SizedBox(height: 4),
               Row(
@@ -1165,7 +1172,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   const SizedBox(width: 4),
                   Text(
                     timerText,
-                    style: Cartoon.text(size: 16, color: primaryColor),
+                    style: Cartoon.text(
+                      size: TypeScale.bodyLarge,
+                      color: primaryColor,
+                    ),
                   ),
                 ],
               ),
@@ -1195,11 +1205,20 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 turnLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.userText(size: 15, color: primaryColor),
+                style: Cartoon.userText(
+                  size: TypeScale.bodyLarge,
+                  color: primaryColor,
+                ),
               ),
             ),
             const SizedBox(width: 4),
-            Text(timerText, style: Cartoon.text(size: 16, color: primaryColor)),
+            Text(
+              timerText,
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge,
+                color: primaryColor,
+              ),
+            ),
           ],
         ),
       ),
@@ -1249,7 +1268,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         ),
         title: Text(
           L10n.of(context).skGameLeaveTitle,
-          style: Cartoon.text(size: 22),
+          style: Cartoon.text(size: TypeScale.headline),
         ),
         // A mid-game-join room hands the seat to a bot instead of ending
         // the match; say so rather than warning about the wrong outcome.
@@ -1259,7 +1278,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   context,
                 ).midLeaveConfirmBody(kMidGameJoinCooldownMinutes)
               : L10n.of(context).skGameLeaveConfirm,
-          style: Cartoon.text(size: 16.5, height: 1.4),
+          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
@@ -1268,7 +1287,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
             child: Text(
               L10n.of(context).commonCancel,
-              style: Cartoon.text(size: 17),
+              style: Cartoon.text(size: TypeScale.title),
             ),
           ),
           gameButton(L10n.of(context).skGameLeaveButton, () {
@@ -1672,11 +1691,11 @@ class _SKGameScreenState extends State<SKGameScreen> {
     // _buildSpectatorSeat / _buildPlayerSeat 의 값과 동일해야 사진 위치가
     // 계산과 어긋나지 않는다.
     final nameFontSize = spectator
-        ? (compact ? 11.5 : 13.0) * seatScale
-        : (compact ? 11.5 : 13.0) * seatScale;
+        ? (compact ? TypeScale.caption : TypeScale.body) * seatScale
+        : (compact ? TypeScale.caption : TypeScale.body) * seatScale;
     final scoreFontSize = spectator
-        ? (compact ? 15.0 : 17.0) * seatScale
-        : (compact ? 15.0 : 17.0) * seatScale;
+        ? (compact ? TypeScale.bodyLarge : TypeScale.title) * seatScale
+        : (compact ? TypeScale.bodyLarge : TypeScale.title) * seatScale;
     final bidHeight = (compact ? 20.0 : 24.0) * seatScale;
     final avatar = kIsWeb
         ? math
@@ -1759,10 +1778,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
             spectator: true,
           ).avatar;
           final seatScale = (constraints.maxWidth / 116.0).clamp(0.9, 1.5);
-          final nameFontSize = (compact ? 11.5 : 13.0) * seatScale;
-          final scoreFontSize = (compact ? 15.0 : 17.0) * seatScale;
+          final nameFontSize =
+              (compact ? TypeScale.caption : TypeScale.body) * seatScale;
+          final scoreFontSize =
+              (compact ? TypeScale.bodyLarge : TypeScale.title) * seatScale;
           final bidHeight = (compact ? 20.0 : 24.0) * seatScale;
-          final bidFontSize = (compact ? 10.5 : 11.5) * seatScale;
+          final bidFontSize =
+              (compact ? TypeScale.micro : TypeScale.caption) * seatScale;
           final bidHorizontalPadding = compact ? 4.0 : 6.0;
           final spacing = compact ? 1.0 : 2.0;
           // Hugs the photo — 좌석 컨테이너의 배경/패딩을 없애서 사진 자체가
@@ -1801,7 +1823,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                             child: Text(
                               '⏱ ${p.timeoutCount}/3',
                               style: Cartoon.text(
-                                size: compact ? 9.5 : 11,
+                                size: compact
+                                    ? TypeScale.micro
+                                    : TypeScale.caption,
                                 color: Cartoon.orangeDeep,
                               ),
                             ),
@@ -1987,13 +2011,14 @@ class _SKGameScreenState extends State<SKGameScreen> {
           final offlineIconSize = compact ? 10.0 : 12.0;
           final seatScale = (constraints.maxWidth / 116.0).clamp(0.9, 1.5);
           final nameFontSize = isSelf
-              ? 14.0
-              : (compact ? 11.5 : 13.0) * seatScale;
+              ? TypeScale.body
+              : (compact ? TypeScale.caption : TypeScale.body) * seatScale;
           final scoreFontSize = isSelf
-              ? 18.0
-              : (compact ? 15.0 : 17.0) * seatScale;
+              ? TypeScale.title
+              : (compact ? TypeScale.bodyLarge : TypeScale.title) * seatScale;
           final bidHeight = (compact ? 20.0 : 24.0) * seatScale;
-          final bidFontSize = (compact ? 10.5 : 11.5) * seatScale;
+          final bidFontSize =
+              (compact ? TypeScale.micro : TypeScale.caption) * seatScale;
           final bidHorizontalPadding = compact ? 4.0 : 6.0;
           final spacing = compact ? 1.0 : 2.0;
           // Same source as the board's card placement — see _skSeatMetrics.
@@ -2035,7 +2060,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                           child: Text(
                             '⏱ ${p.timeoutCount}/3',
                             style: Cartoon.text(
-                              size: compact ? 10 : 12,
+                              size: compact
+                                  ? TypeScale.micro
+                                  : TypeScale.caption,
                               color: Cartoon.orangeDeep,
                             ),
                           ),
@@ -2388,7 +2415,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   Expanded(
                     child: Text(
                       L10n.of(context).skGameCardViewRequest(spectatorNickname),
-                      style: Cartoon.userText(size: 15),
+                      style: Cartoon.userText(size: TypeScale.bodyLarge),
                     ),
                   ),
                 ],
@@ -2402,7 +2429,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       () => game.respondCardViewRequest(spectatorId, false),
                       color: Cartoon.red,
                       height: 44,
-                      size: 16,
+                      size: TypeScale.bodyLarge,
                       expand: true,
                     ),
                   ),
@@ -2413,7 +2440,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       () => game.respondCardViewRequest(spectatorId, true),
                       color: Cartoon.blue,
                       height: 44,
-                      size: 16,
+                      size: TypeScale.bodyLarge,
                       expand: true,
                     ),
                   ),
@@ -2484,7 +2511,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 Expanded(
                   child: Text(
                     L10n.of(context).skGameViewingMyHand,
-                    style: Cartoon.text(size: 15),
+                    style: Cartoon.text(size: TypeScale.bodyLarge),
                   ),
                 ),
                 GestureDetector(
@@ -2502,7 +2529,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               Text(
                 L10n.of(context).skGameNoViewers,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               )
@@ -2523,7 +2550,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       Expanded(
                         child: Text(
                           nickname,
-                          style: Cartoon.userText(size: 14),
+                          style: Cartoon.userText(size: TypeScale.body),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -2597,7 +2624,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 child: Text(
                   label,
                   style: Cartoon.text(
-                    size: 13,
+                    size: TypeScale.body,
                     color: selected ? color : Cartoon.ink,
                   ),
                 ),
@@ -2613,7 +2640,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.gameCardViewPolicyTitle, style: Cartoon.text(size: 14)),
+        Text(
+          l10n.gameCardViewPolicyTitle,
+          style: Cartoon.text(size: TypeScale.body),
+        ),
         const SizedBox(height: 6),
         radio(
           value: 'ask',
@@ -2696,7 +2726,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   const SizedBox(width: 8),
                   Text(
                     L10n.of(context).skGameScoreHistory,
-                    style: Cartoon.text(size: 22),
+                    style: Cartoon.text(size: TypeScale.headline),
                   ),
                 ],
               ),
@@ -2704,7 +2734,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             Text(
               '${state.scoreHistory.length}R',
               style: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -2721,7 +2751,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   TextAlign align = TextAlign.center,
                   FontWeight fontWeight = FontWeight.w600,
                   Color? color,
-                  double fontSize = 12,
+                  double fontSize = TypeScale.caption,
                   EdgeInsets padding = const EdgeInsets.symmetric(
                     horizontal: 3,
                     vertical: 9,
@@ -2766,14 +2796,14 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         cell(
                           'R',
                           fontWeight: FontWeight.w800,
-                          fontSize: 12,
+                          fontSize: TypeScale.caption,
                           color: Cartoon.orangeDeep,
                         ),
                         ...state.players.map(
                           (p) => cell(
                             p.name.length > 4 ? p.name.substring(0, 4) : p.name,
                             fontWeight: FontWeight.w800,
-                            fontSize: 12,
+                            fontSize: TypeScale.caption,
                             color: p.position == 'self'
                                 ? Cartoon.blue
                                 : Cartoon.orangeDeep,
@@ -2799,7 +2829,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                           cell(
                             '${entry['round']}',
                             fontWeight: FontWeight.w700,
-                            fontSize: 12,
+                            fontSize: TypeScale.caption,
                             color: Cartoon.ink.withValues(alpha: 0.55),
                           ),
                           ...state.players.map((p) {
@@ -2819,7 +2849,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
                             return cell(
                               '$roundScore',
-                              fontSize: 14,
+                              fontSize: TypeScale.body,
                               fontWeight: p.position == 'self'
                                   ? FontWeight.w800
                                   : FontWeight.w600,
@@ -2847,7 +2877,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         cell(
                           L10n.of(context).commonTotal,
                           fontWeight: FontWeight.w800,
-                          fontSize: 12,
+                          fontSize: TypeScale.caption,
                           color: Cartoon.ink,
                         ),
                         ...state.players.map((p) {
@@ -2855,7 +2885,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                           return cell(
                             '$total',
                             fontWeight: FontWeight.w900,
-                            fontSize: 15,
+                            fontSize: TypeScale.bodyLarge,
                             color: total < 0 ? Cartoon.red : Cartoon.ink,
                           );
                         }),
@@ -2873,7 +2903,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
             child: Text(
               L10n.of(context).commonClose,
-              style: Cartoon.text(size: 17),
+              style: Cartoon.text(size: TypeScale.title),
             ),
           ),
         ],
@@ -2905,7 +2935,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   ? L10n.of(context).skGameBiddingPhase
                   : L10n.of(context).skGamePlayCard,
               style: Cartoon.text(
-                size: 17,
+                size: TypeScale.title,
                 color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
@@ -2995,7 +3025,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 child: Text(
                   L10n.of(context).skGameTrickWinner(winnerName),
                   style: Cartoon.userText(
-                    size: 17,
+                    size: TypeScale.title,
                     color: Cartoon.inkOn(Cartoon.yellow),
                   ),
                 ),
@@ -3005,7 +3035,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             Text(
               L10n.of(context).skGameCheckingCards,
               style: Cartoon.text(
-                size: 16,
+                size: TypeScale.bodyLarge,
                 color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
@@ -3101,7 +3131,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       decoration: gamePillDecoration(color: color),
-      child: Text(text, style: Cartoon.text(size: 14)),
+      child: Text(text, style: Cartoon.text(size: TypeScale.body)),
     );
   }
 
@@ -3211,7 +3241,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               child: Text(
                 title,
                 style: Cartoon.userText(
-                  size: 19,
+                  size: TypeScale.title,
                   color: Cartoon.inkOn(Cartoon.yellow),
                 ),
               ),
@@ -3259,13 +3289,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
             ),
             Text(
               L10n.of(context).skGameBidDone(selfPlayer.bid ?? 0),
-              style: Cartoon.text(size: 20),
+              style: Cartoon.text(size: TypeScale.headline),
             ),
             const SizedBox(height: 4),
             Text(
               L10n.of(context).skGameWaitingOthers,
               style: Cartoon.text(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -3299,7 +3329,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
           Text(
             L10n.of(context).skGameBidPrompt,
             style: Cartoon.text(
-              size: isLandscape ? 16 : 18,
+              size: isLandscape ? TypeScale.bodyLarge : TypeScale.title,
               color: scenicHandInk(game),
             ),
           ),
@@ -3338,7 +3368,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   child: Text(
                     '$i',
                     style: Cartoon.text(
-                      size: isLandscape ? 19 : 22,
+                      size: isLandscape ? TypeScale.title : TypeScale.headline,
                       color: selected ? Colors.white : Cartoon.ink,
                     ),
                   ),
@@ -3359,7 +3389,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 : null,
             color: Cartoon.green,
             height: isLandscape ? 46 : 52,
-            size: isLandscape ? 18 : 20,
+            size: isLandscape ? TypeScale.title : TypeScale.headline,
             expand: true,
           ),
         ],
@@ -3421,7 +3451,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 },
                 color: Cartoon.green,
                 height: isLandscape ? 40 : 44,
-                size: isLandscape ? 17 : 19,
+                size: isLandscape ? TypeScale.title : TypeScale.title,
                 expand: true,
               ),
             )
@@ -3434,7 +3464,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               child: Text(
                 L10n.of(context).skGameSelectCard,
                 style: Cartoon.text(
-                  size: isLandscape ? 16 : 18,
+                  size: isLandscape ? TypeScale.bodyLarge : TypeScale.title,
                   color: scenicHandInk(game),
                 ),
               ),
@@ -3497,7 +3527,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
             const SizedBox(width: 4),
             Text(
               value,
-              style: Cartoon.text(size: compact ? 16 : 18, color: fg),
+              style: Cartoon.text(
+                size: compact ? TypeScale.bodyLarge : TypeScale.title,
+                color: fg,
+              ),
             ),
           ],
         ),
@@ -3558,12 +3591,15 @@ class _SKGameScreenState extends State<SKGameScreen> {
             Text(
               '${game.myTimeoutCount}/3',
               style: Cartoon.text(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.inkOn(Cartoon.yellow),
               ),
             ),
             const SizedBox(width: 4),
-            Text(L10n.of(context).skGameReset, style: Cartoon.text(size: 13)),
+            Text(
+              L10n.of(context).skGameReset,
+              style: Cartoon.text(size: TypeScale.body),
+            ),
           ],
         ),
       ),
@@ -3777,7 +3813,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                             const SizedBox(height: 8),
                             Text(
                               L10n.of(context).skGameTigressEscape,
-                              style: Cartoon.text(size: 18),
+                              style: Cartoon.text(size: TypeScale.title),
                             ),
                           ],
                         ),
@@ -3809,7 +3845,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                             const SizedBox(height: 8),
                             Text(
                               L10n.of(context).skGameTigressPirate,
-                              style: Cartoon.text(size: 18, color: Cartoon.red),
+                              style: Cartoon.text(
+                                size: TypeScale.title,
+                                color: Cartoon.red,
+                              ),
                             ),
                           ],
                         ),
@@ -3864,7 +3903,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 child: Text(
                   L10n.of(context).skGameRoundResult(state.round),
                   style: Cartoon.userText(
-                    size: isLandscape ? 16 : 18,
+                    size: isLandscape ? TypeScale.bodyLarge : TypeScale.title,
                     color: Cartoon.inkOn(Cartoon.yellow),
                   ),
                 ),
@@ -3879,7 +3918,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       '#',
                       textAlign: TextAlign.center,
                       style: Cartoon.userText(
-                        size: isLandscape ? 11 : 12,
+                        size: isLandscape
+                            ? TypeScale.caption
+                            : TypeScale.caption,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
                     ),
@@ -3891,7 +3932,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       L10n.of(context).skGameBidTricks,
                       textAlign: TextAlign.center,
                       style: Cartoon.userText(
-                        size: isLandscape ? 11 : 12,
+                        size: isLandscape
+                            ? TypeScale.caption
+                            : TypeScale.caption,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
                     ),
@@ -3902,7 +3945,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       L10n.of(context).skGameBonusHeader,
                       textAlign: TextAlign.center,
                       style: Cartoon.userText(
-                        size: isLandscape ? 11 : 12,
+                        size: isLandscape
+                            ? TypeScale.caption
+                            : TypeScale.caption,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
                     ),
@@ -3915,7 +3960,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       maxLines: 1,
                       softWrap: false,
                       style: Cartoon.userText(
-                        size: isLandscape ? 11 : 12,
+                        size: isLandscape
+                            ? TypeScale.caption
+                            : TypeScale.caption,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
                     ),
@@ -3928,7 +3975,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       maxLines: 1,
                       softWrap: false,
                       style: Cartoon.userText(
-                        size: isLandscape ? 11 : 12,
+                        size: isLandscape
+                            ? TypeScale.caption
+                            : TypeScale.caption,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
                     ),
@@ -3982,7 +4031,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                               '$rank',
                               textAlign: TextAlign.center,
                               style: Cartoon.userText(
-                                size: isLandscape ? 14 : 15,
+                                size: isLandscape
+                                    ? TypeScale.body
+                                    : TypeScale.bodyLarge,
                                 color: rankColor,
                               ),
                             ),
@@ -3996,7 +4047,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                   p.name,
                                   overflow: TextOverflow.ellipsis,
                                   style: Cartoon.userText(
-                                    size: isLandscape ? 14 : 15,
+                                    size: isLandscape
+                                        ? TypeScale.body
+                                        : TypeScale.bodyLarge,
                                     color: Cartoon.ink,
                                   ),
                                 ),
@@ -4005,7 +4058,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                   Text(
                                     '🏴‍☠️ ${success ? '+' : '-'}$wager',
                                     style: Cartoon.userText(
-                                      size: 11,
+                                      size: TypeScale.caption,
                                       color: success
                                           ? Cartoon.orangeDeep
                                           : Cartoon.red,
@@ -4034,7 +4087,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                   Text(
                                     '$tricks/$bid',
                                     style: Cartoon.userText(
-                                      size: 12 + 2,
+                                      size: TypeScale.caption + 2,
                                       color: Cartoon.ink,
                                     ),
                                     textAlign: TextAlign.center,
@@ -4049,7 +4102,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                 ? Text(
                                     '+$bonus',
                                     style: Cartoon.userText(
-                                      size: isLandscape ? 12 : 13,
+                                      size: isLandscape
+                                          ? TypeScale.caption
+                                          : TypeScale.body,
                                       color: Cartoon.orangeDeep,
                                     ),
                                     textAlign: TextAlign.center,
@@ -4064,7 +4119,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                               child: Text(
                                 '${roundScore > 0 ? '+' : ''}$roundScore',
                                 style: Cartoon.userText(
-                                  size: isLandscape ? 14 : 16,
+                                  size: isLandscape
+                                      ? TypeScale.body
+                                      : TypeScale.bodyLarge,
                                   color: roundScore >= 0
                                       ? Cartoon.green
                                       : Cartoon.red,
@@ -4083,7 +4140,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                               child: Text(
                                 '${p.totalScore}',
                                 style: Cartoon.userText(
-                                  size: isLandscape ? 14 : 16,
+                                  size: isLandscape
+                                      ? TypeScale.body
+                                      : TypeScale.bodyLarge,
                                   color: Cartoon.ink,
                                 ),
                                 textAlign: TextAlign.end,
@@ -4101,7 +4160,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               Text(
                 L10n.of(context).skGameNextRoundPreparing,
                 style: Cartoon.userText(
-                  size: isLandscape ? 13 : 14,
+                  size: isLandscape ? TypeScale.body : TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -4329,7 +4388,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   label,
                   maxLines: 1,
                   style: Cartoon.userText(
-                    size: (size * 0.15).clamp(8.0, 13.0),
+                    size: (size * 0.15).clamp(TypeScale.micro, TypeScale.body),
                     weight: FontWeight.w800,
                     height: 1.2,
                   ),

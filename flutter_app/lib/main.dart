@@ -1,3 +1,4 @@
+import 'theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
@@ -67,10 +68,10 @@ void main() async {
   // production that was several seconds of blank page before "연결 중" even
   // appeared. None of them depend on each other, so none of them should wait.
   await Future.wait<void>([
-    // Fonts block the first frame on purpose (see _loadWebFonts): without them
-    // the first paint is Korean-less. Bounded, so a slow CDN cannot hold the
-    // app hostage.
-    if (kIsWeb) _loadWebFonts(),
+    // Fonts block the first frame on purpose (see _loadFonts): without them
+    // the first paint flashes another face (and on the web has no Korean).
+    // Bounded, so a slow CDN cannot hold the app hostage.
+    _loadFonts(),
     _initFirebase(),
     InviteLinkService.instance.initialize(),
     // Chat panel geometry, read before the first frame: loading it when the
@@ -307,26 +308,23 @@ Future<void> _initFirebase() async {
   }
 }
 
-/// Registers Pretendard for the browser.
+/// Registers Pretendard, the only font the app uses.
 ///
-/// Flutter web ships no Korean font. Left alone, the engine fetches Noto Sans
-/// KR one subset at a time from fonts.gstatic.com as characters appear — so
-/// text renders as ▯ until the right subset lands, and if that host is slow or
-/// blocked it never does. Bundling the font removes both the flicker and the
-/// runtime dependency on Google's CDN.
-///
-/// Web only, on purpose. Phones already have Korean from the OS, and putting
-/// these files in pubspec would add ~1.5MB to the mobile app for nothing. They
-/// live in web/ instead and are fetched relative to the document, so a build
-/// mounted at /play/ resolves them there.
-Future<void> _loadWebFonts() async {
+/// Both platforms load the same face but from different files. The web build
+/// fetches the woff2 files in web/fonts relative to the document (so a build
+/// mounted at /play/ resolves them there). Native reads the TTFs, which are
+/// declared as plain assets rather than under `fonts:` so that the web never
+/// downloads them as well.
+Future<void> _loadFonts() async {
   try {
-    final loader = FontLoader('Pretendard');
-    for (final file in ['Pretendard-Regular.woff2', 'Pretendard-Bold.woff2']) {
+    final loader = FontLoader(Cartoon.font);
+    for (final weight in ['Regular', 'Bold']) {
       loader.addFont(
-        http
-            .readBytes(Uri.base.resolve('fonts/$file'))
-            .then((bytes) => ByteData.view(bytes.buffer)),
+        kIsWeb
+            ? http
+                  .readBytes(Uri.base.resolve('fonts/Pretendard-$weight.woff2'))
+                  .then((bytes) => ByteData.view(bytes.buffer))
+            : rootBundle.load('assets/fonts/Pretendard-$weight.ttf'),
       );
     }
     // Bounded: the first frame waits on this so there is no flash of fallback
@@ -351,7 +349,7 @@ Future<void> _loadWebFonts() async {
 /// warm-up, and the app must not wait on Google's CDN to boot.
 void _warmEmojiFont() {
   try {
-    final builder = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: 14))
+    final builder = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: TypeScale.body))
       // Exactly the characters the app uses that Pretendard does not carry,
       // found by diffing every ARB string and Korean literal against the
       // bundled font's cmap. Hangul itself is fully covered (11,172/11,172) —
@@ -366,11 +364,6 @@ void _warmEmojiFont() {
   }
 }
 
-// The bundled web font, or null on native so the platform font wins. Every
-// explicit TextStyle inside a *ThemeData below has to carry this — see the
-// note on dialogTheme.
-const String? _webFont = kIsWeb ? 'Pretendard' : null;
-
 ThemeData _buildTheme() {
   final colorScheme = ColorScheme.fromSeed(
     seedColor: const Color(0xFFF28C26),
@@ -380,7 +373,7 @@ ThemeData _buildTheme() {
     colorScheme: colorScheme,
     useMaterial3: true,
     // Only on web; native keeps the platform's own font.
-    fontFamily: _webFont,
+    fontFamily: Cartoon.font,
     dialogTheme: DialogThemeData(
       backgroundColor: colorScheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -391,14 +384,14 @@ ThemeData _buildTheme() {
       // as ▯ until (and unless) the right subset arrived. Any TextStyle set
       // on a *Theme here has to name the family again.
       titleTextStyle: TextStyle(
-        fontFamily: _webFont,
-        fontSize: 18,
+        fontFamily: Cartoon.font,
+        fontSize: TypeScale.title,
         fontWeight: FontWeight.bold,
         color: colorScheme.onSurface,
       ),
       contentTextStyle: TextStyle(
-        fontFamily: _webFont,
-        fontSize: 14,
+        fontFamily: Cartoon.font,
+        fontSize: TypeScale.body,
         color: colorScheme.onSurfaceVariant,
       ),
     ),
@@ -414,7 +407,7 @@ ThemeData _buildTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: Cartoon.paper,
-      contentTextStyle: Cartoon.text(size: 16),
+      contentTextStyle: Cartoon.text(size: TypeScale.bodyLarge),
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -1111,7 +1104,7 @@ class _EntryScreenState extends State<_EntryScreen> {
               Text(
                 'Tichu Online',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: TypeScale.headline,
                   fontWeight: FontWeight.bold,
                   color: Cartoon.ink,
                 ),
@@ -1119,7 +1112,10 @@ class _EntryScreenState extends State<_EntryScreen> {
               const SizedBox(height: 4),
               Text(
                 L10n.of(context).appEulaSubtitle,
-                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                style: const TextStyle(
+                  fontSize: TypeScale.body,
+                  color: Colors.grey,
+                ),
               ),
               const SizedBox(height: 16),
               // EULA text area
@@ -1143,7 +1139,7 @@ class _EntryScreenState extends State<_EntryScreen> {
                                 L10n.of(context).appEulaLoadFailed,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontSize: 14,
+                                  fontSize: TypeScale.body,
                                   color: Colors.black87,
                                 ),
                               ),
@@ -1159,7 +1155,7 @@ class _EntryScreenState extends State<_EntryScreen> {
                           child: Text(
                             _eulaText!,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: TypeScale.body,
                               height: 1.6,
                               color: Colors.black87,
                             ),
@@ -1189,7 +1185,10 @@ class _EntryScreenState extends State<_EntryScreen> {
                     const SizedBox(width: 8),
                     Text(
                       L10n.of(context).appEulaAgree,
-                      style: TextStyle(fontSize: 15, color: Cartoon.ink),
+                      style: TextStyle(
+                        fontSize: TypeScale.bodyLarge,
+                        color: Cartoon.ink,
+                      ),
                     ),
                   ],
                 ),
@@ -1212,7 +1211,7 @@ class _EntryScreenState extends State<_EntryScreen> {
                   child: Text(
                     L10n.of(context).appEulaStart,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: TypeScale.bodyLarge,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

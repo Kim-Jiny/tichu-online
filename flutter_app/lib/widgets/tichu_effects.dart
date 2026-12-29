@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,10 +13,10 @@ import '../theme/cartoon.dart';
 ///
 /// ── 생김새 ──
 /// 종이에 찍은 도장처럼 그린다. 두꺼운 잉크 테두리, 번짐 없는 단색
-/// 그림자, Jua 글자, 그리고 뒤에 납작한 도형이 퍼진다.
+/// 그림자, 외곽선 글자, 그리고 뒤에 납작한 도형이 퍼진다.
 ///
-/// 전에는 이 파일만 다른 세계였다. Jua 를 한 곳도 쓰지 않았고(앱의 다른
-/// 글자는 전부 Jua 다), 빛 번짐이 여섯 군데 있었고, 색도 카툰 팔레트가
+/// 전에는 이 파일만 다른 세계였다. 앱의 글자 헬퍼를 쓰지
+/// 않았고, 빛 번짐이 여섯 군데 있었고, 색도 카툰 팔레트가
 /// 아닌 자체 색이었다(B71C1C·9E9E9E 같은 머티리얼 기본색). 그래서 멀쩡한
 /// 연출인데도 화면에 끼어들면 다른 앱에서 떨어져 나온 것처럼 보였다.
 ///
@@ -382,15 +383,15 @@ class _FxBannerState extends State<_FxBanner>
           ),
           if (widget.event.subtitle != null) ...[
             const SizedBox(height: 2),
-            // 닉네임과 점수가 들어오므로 Jua 가 아닌 글꼴을 쓴다
-            // (userText — 사용자가 입력한 글자용).
+            // 닉네임과 점수가 들어오므로 userText 를 쓴다
+            // (사용자가 입력한 글자용).
             Text(
               widget.event.subtitle!,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.userText(
-                size: 16,
+                size: TypeScale.bodyLarge,
                 color: style.ink.withValues(alpha: 0.78),
                 weight: FontWeight.w800,
               ),

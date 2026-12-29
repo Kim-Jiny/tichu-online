@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -193,7 +194,9 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
               L10n.of(context).adminCenterTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Cartoon.text(size: isCompact ? 20 : 22),
+              style: Cartoon.text(
+                size: isCompact ? TypeScale.headline : TypeScale.headline,
+              ),
             ),
           ),
         ],
@@ -357,7 +360,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Cartoon.userText(
-                        size: isCompact ? 10 : 11,
+                        size: isCompact ? TypeScale.micro : TypeScale.caption,
                         weight: FontWeight.w600,
                         color: _mutedColor,
                       ),
@@ -371,7 +374,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                 child: Text(
                   item.value,
                   style: Cartoon.text(
-                    size: isCompact ? 18 : 20,
+                    size: isCompact ? TypeScale.title : TypeScale.headline,
                     color: item.color,
                   ),
                 ),
@@ -420,7 +423,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                   if (isCompact) ...[
                     Text(
                       item['title']?.toString() ?? '-',
-                      style: Cartoon.text(size: 15, color: _inkColor),
+                      style: Cartoon.text(
+                        size: TypeScale.bodyLarge,
+                        color: _inkColor,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     _buildStatusChip(status, _statusColor(status)),
@@ -430,7 +436,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                         Expanded(
                           child: Text(
                             item['title']?.toString() ?? '-',
-                            style: Cartoon.text(size: 15, color: _inkColor),
+                            style: Cartoon.text(
+                              size: TypeScale.bodyLarge,
+                              color: _inkColor,
+                            ),
                           ),
                         ),
                         _buildStatusChip(status, _statusColor(status)),
@@ -440,7 +449,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                   Text(
                     '${item['user_nickname'] ?? '-'} · ${item['category'] ?? '-'}',
                     style: Cartoon.userText(
-                      size: 13,
+                      size: TypeScale.body,
                       weight: FontWeight.w600,
                       color: _mutedColor,
                     ),
@@ -495,7 +504,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                   if (isCompact) ...[
                     Text(
                       item['reported_nickname']?.toString() ?? '-',
-                      style: Cartoon.text(size: 15, color: _inkColor),
+                      style: Cartoon.text(
+                        size: TypeScale.bodyLarge,
+                        color: _inkColor,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     _buildStatusChip(status, _statusColor(status)),
@@ -505,7 +517,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                         Expanded(
                           child: Text(
                             item['reported_nickname']?.toString() ?? '-',
-                            style: Cartoon.text(size: 15, color: _inkColor),
+                            style: Cartoon.text(
+                              size: TypeScale.bodyLarge,
+                              color: _inkColor,
+                            ),
                           ),
                         ),
                         _buildStatusChip(status, _statusColor(status)),
@@ -515,7 +530,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                   Text(
                     '${l.adminReportCount(_toInt(item['report_count']))} · ${l.adminReportRoom(item['room_id']?.toString() ?? '-')}',
                     style: Cartoon.userText(
-                      size: 13,
+                      size: TypeScale.body,
                       weight: FontWeight.w600,
                       color: _mutedColor,
                     ),
@@ -544,7 +559,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
               ? Column(
                   children: [
                     TextField(
-                      style: Cartoon.userText(size: 14),
+                      style: Cartoon.userText(size: TypeScale.body),
                       controller: _searchController,
                       decoration: InputDecoration(
                         hintText: l.adminSearchHint,
@@ -583,7 +598,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                   children: [
                     Expanded(
                       child: TextField(
-                        style: Cartoon.userText(size: 14),
+                        style: Cartoon.userText(size: TypeScale.body),
                         controller: _searchController,
                         decoration: InputDecoration(
                           hintText: l.adminSearchHint,
@@ -685,7 +700,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                                               Text(
                                                 platform,
                                                 style: Cartoon.text(
-                                                  size: 12,
+                                                  size: TypeScale.caption,
                                                   color: Cartoon.onSurface(
                                                     const Color(0xFF1565C0),
                                                   ),
@@ -695,7 +710,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                                               item['nickname']?.toString() ??
                                                   '-',
                                               style: Cartoon.text(
-                                                size: 15,
+                                                size: TypeScale.bodyLarge,
                                                 color: _inkColor,
                                               ),
                                             ),
@@ -740,7 +755,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: Cartoon.userText(
-                                                size: 12,
+                                                size: TypeScale.caption,
                                                 weight: FontWeight.w500,
                                                 color: _mutedColor,
                                               ),
@@ -850,7 +865,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             children: [
               Text(
                 '${filtered.length}',
-                style: Cartoon.text(size: 18, color: _inkColor),
+                style: Cartoon.text(size: TypeScale.title, color: _inkColor),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -873,7 +888,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                         Text(
                           '${meta.label} $n',
                           style: Cartoon.text(
-                            size: 11,
+                            size: TypeScale.caption,
                             color: faded ? _mutedColor : meta.color,
                           ),
                         ),
@@ -944,13 +959,13 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             children: [
               Text(
                 '${rows.length}',
-                style: Cartoon.text(size: 18, color: _inkColor),
+                style: Cartoon.text(size: TypeScale.title, color: _inkColor),
               ),
               const SizedBox(width: 4),
               Text(
                 '건',
                 style: Cartoon.userText(
-                  size: 12,
+                  size: TypeScale.caption,
                   weight: FontWeight.w500,
                   color: _mutedColor,
                 ),
@@ -959,7 +974,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
               Text(
                 '추정 ${_won(gross)}',
                 style: Cartoon.text(
-                  size: 14,
+                  size: TypeScale.body,
                   color: Cartoon.onSurface(const Color(0xFF2E7D32)),
                 ),
               ),
@@ -968,7 +983,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                 Text(
                   '환불 $refundCount',
                   style: Cartoon.text(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: Cartoon.onSurface(const Color(0xFFC62828)),
                   ),
                 ),
@@ -1035,7 +1050,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                         r['nickname']?.toString() ?? '?',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(size: 14, color: _inkColor),
+                        style: Cartoon.text(
+                          size: TypeScale.body,
+                          color: _inkColor,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -1065,7 +1083,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Cartoon.userText(
-                    size: 11,
+                    size: TypeScale.caption,
                     weight: FontWeight.w500,
                     color: _mutedColor,
                   ),
@@ -1073,7 +1091,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                 Text(
                   '+${gold}G · ${_formatTimestamp(r['verified_at'])}',
                   style: Cartoon.userText(
-                    size: 11,
+                    size: TypeScale.caption,
                     weight: FontWeight.w500,
                     color: _mutedColor,
                   ),
@@ -1085,7 +1103,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
           Text(
             _won(krw),
             style: TextStyle(
-              fontSize: 14,
+              fontSize: TypeScale.body,
               fontWeight: FontWeight.w900,
               color: refunded
                   ? const Color(0xFFB0A39E)
@@ -1105,7 +1123,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(text, style: Cartoon.text(size: 10, color: color)),
+      child: Text(
+        text,
+        style: Cartoon.text(size: TypeScale.micro, color: color),
+      ),
     );
   }
 
@@ -1151,7 +1172,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                       const SizedBox(width: 4),
                       Text(
                         typeMeta.label,
-                        style: Cartoon.text(size: 11, color: typeMeta.color),
+                        style: Cartoon.text(
+                          size: TypeScale.caption,
+                          color: typeMeta.color,
+                        ),
                       ),
                     ],
                   ),
@@ -1172,7 +1196,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                     child: Text(
                       'RANK',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: TypeScale.micro,
                         fontWeight: FontWeight.w900,
                         color: Cartoon.onSurface(const Color(0xFFE64A19)),
                         letterSpacing: 0.4,
@@ -1184,7 +1208,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                 Text(
                   created.split(' ').last, // HH:MM only
                   style: Cartoon.userText(
-                    size: 12,
+                    size: TypeScale.caption,
                     weight: FontWeight.w600,
                     color: _mutedColor,
                   ),
@@ -1207,7 +1231,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                     child: Text(
                       'deserter: $deserter',
                       style: Cartoon.userText(
-                        size: 11,
+                        size: TypeScale.caption,
                         weight: FontWeight.w600,
                         color: Cartoon.onSurface(const Color(0xFFE53935)),
                       ),
@@ -1222,7 +1246,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
               Text(
                 endReason,
                 style: Cartoon.userText(
-                  size: 10,
+                  size: TypeScale.micro,
                   weight: FontWeight.w500,
                   color: _mutedColor,
                 ),
@@ -1274,11 +1298,14 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             players,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Cartoon.text(size: 12, color: color),
+            style: Cartoon.text(size: TypeScale.caption, color: color),
           ),
         ),
         const SizedBox(width: 8),
-        Text('$score', style: Cartoon.text(size: 13, color: color)),
+        Text(
+          '$score',
+          style: Cartoon.text(size: TypeScale.body, color: color),
+        ),
       ],
     );
   }
@@ -1301,7 +1328,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             ),
             child: Text(
               '${playerCount}p',
-              style: Cartoon.text(size: 11, color: _inkColor),
+              style: Cartoon.text(size: TypeScale.caption, color: _inkColor),
             ),
           ),
           const SizedBox(width: 8),
@@ -1312,7 +1339,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: Cartoon.userText(
-              size: 12,
+              size: TypeScale.caption,
               weight: FontWeight.w600,
               color: _inkColor,
               height: 1.4,
@@ -1378,7 +1405,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                 Text(item['content']?.toString() ?? '-'),
                 const SizedBox(height: 12),
                 TextField(
-                  style: Cartoon.userText(size: 14),
+                  style: Cartoon.userText(size: TypeScale.body),
                   controller: noteController,
                   maxLines: 3,
                   decoration: InputDecoration(
@@ -1572,7 +1599,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Cartoon.text(size: 15, color: _inkColor)),
+          Text(
+            title,
+            style: Cartoon.text(size: TypeScale.bodyLarge, color: _inkColor),
+          ),
           const SizedBox(height: 10),
           child,
         ],
@@ -1590,11 +1620,14 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             width: 72,
             child: Text(
               label,
-              style: Cartoon.text(size: 12, color: _mutedColor),
+              style: Cartoon.text(size: TypeScale.caption, color: _mutedColor),
             ),
           ),
           Expanded(
-            child: Text(value, style: Cartoon.text(size: 13, color: _inkColor)),
+            child: Text(
+              value,
+              style: Cartoon.text(size: TypeScale.body, color: _inkColor),
+            ),
           ),
         ],
       ),
@@ -1608,7 +1641,10 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(label, style: Cartoon.text(size: 12, color: color)),
+      child: Text(
+        label,
+        style: Cartoon.text(size: TypeScale.caption, color: color),
+      ),
     );
   }
 

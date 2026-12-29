@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -163,7 +164,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                 alignment: Alignment.centerLeft,
                 child: Cartoon.outlinedText(
                   l10n.missionsTitle,
-                  size: 28,
+                  size: TypeScale.display,
                   maxLines: 1,
                 ),
               ),
@@ -183,7 +184,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                     BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
                   ],
                 ),
-                child: Text('?', style: Cartoon.text(size: 24)),
+                child: Text('?', style: Cartoon.text(size: TypeScale.headline)),
               ),
             ),
             const SizedBox(width: 8),
@@ -244,7 +245,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                 children: [
                   Text(
                     l10n.missionsLoadFailed,
-                    style: Cartoon.userText(size: 14),
+                    style: Cartoon.userText(size: TypeScale.body),
                   ),
                   const SizedBox(height: 10),
                   TextButton(
@@ -281,7 +282,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                 l10n.missionsActiveEmpty,
                 textAlign: TextAlign.center,
                 style: Cartoon.userText(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -305,7 +306,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
             ),
             textAlign: TextAlign.center,
             style: Cartoon.userText(
-              size: 12,
+              size: TypeScale.caption,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -316,7 +317,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
 
   Widget _sectionTitle(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Text(text, style: Cartoon.text(size: 17)),
+    child: Text(text, style: Cartoon.text(size: TypeScale.title)),
   );
 
   Widget _streakCard(L10n l10n, MissionsState st) {
@@ -334,14 +335,20 @@ class _MissionsScreenState extends State<MissionsScreen> {
                 size: 22,
               ),
               const SizedBox(width: 4),
-              Text(l10n.missionsStreakTitle, style: Cartoon.text(size: 17)),
+              Text(
+                l10n.missionsStreakTitle,
+                style: Cartoon.text(size: TypeScale.title),
+              ),
               const SizedBox(width: 8),
               Text(
                 l10n.missionsStreakProgress(
                   st.streak.toString(),
                   st.streakTarget.toString(),
                 ),
-                style: Cartoon.text(size: 15, color: Cartoon.orangeDeep),
+                style: Cartoon.text(
+                  size: TypeScale.bodyLarge,
+                  color: Cartoon.orangeDeep,
+                ),
               ),
               const Spacer(),
               if (st.streakDoneToday)
@@ -358,7 +365,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                   child: Text(
                     l10n.missionsStreakToday,
                     style: Cartoon.text(
-                      size: 12,
+                      size: TypeScale.caption,
                       color: Cartoon.inkOn(Cartoon.ink),
                     ),
                   ),
@@ -392,7 +399,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
               st.streakBonus.toString(),
             ),
             style: Cartoon.userText(
-              size: 12,
+              size: TypeScale.caption,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -403,7 +410,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
               st.dailyPicks.toString(),
             ),
             style: Cartoon.userText(
-              size: 12,
+              size: TypeScale.caption,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -412,7 +419,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
     );
   }
 
-  Widget _tokenReward(int tokens, {double size = 14}) => Container(
+  Widget _tokenReward(int tokens, {double size = TypeScale.body}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: Cartoon.surface(const Color(0xFFFFE9A8)),
@@ -440,7 +447,10 @@ class _MissionsScreenState extends State<MissionsScreen> {
     ),
     child: Text(
       missionTierName(l10n, tier),
-      style: Cartoon.text(size: 11.5, color: Cartoon.surface(Colors.white)),
+      style: Cartoon.text(
+        size: TypeScale.caption,
+        color: Cartoon.surface(Colors.white),
+      ),
     ),
   );
 
@@ -472,11 +482,11 @@ class _MissionsScreenState extends State<MissionsScreen> {
               Expanded(
                 child: Text(
                   missionTitle(l10n, m.key),
-                  style: Cartoon.userText(size: 14.5),
+                  style: Cartoon.userText(size: TypeScale.body),
                 ),
               ),
               const SizedBox(width: 6),
-              _tokenReward(m.tokens, size: 13),
+              _tokenReward(m.tokens, size: TypeScale.body),
             ],
           ),
           const SizedBox(height: 8),
@@ -509,7 +519,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
               const SizedBox(width: 8),
               Text(
                 m.done ? l10n.missionsDone : '${m.progress}/${m.target}',
-                style: Cartoon.text(size: 13),
+                style: Cartoon.text(size: TypeScale.body),
               ),
             ],
           ),
@@ -524,7 +534,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                       ? l10n.missionsExpiresToday
                       : l10n.missionsExpiresOn(_shortDate(m.expiresDay!)),
                   style: Cartoon.userText(
-                    size: 11.5,
+                    size: TypeScale.caption,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -576,7 +586,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Cartoon.text(
-                        size: 12.5,
+                        size: TypeScale.caption,
                         color: _game == g ? Colors.white : Cartoon.ink,
                       ),
                     ),
@@ -610,14 +620,14 @@ class _MissionsScreenState extends State<MissionsScreen> {
               children: [
                 Text(
                   missionTitle(l10n, o.key),
-                  style: Cartoon.userText(size: 14.5),
+                  style: Cartoon.userText(size: TypeScale.body),
                 ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
                     _tierChip(l10n, o.tier),
                     const SizedBox(width: 8),
-                    _tokenReward(o.tokens, size: 13),
+                    _tokenReward(o.tokens, size: TypeScale.body),
                   ],
                 ),
               ],
@@ -634,7 +644,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: CartoonButton.label(
                 o.picked ? l10n.missionsPicked : l10n.missionsPick,
-                size: 15,
+                size: TypeScale.bodyLarge,
               ),
             ),
           ),
@@ -665,7 +675,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
             left > 0
                 ? l10n.missionsReroll(left.toString())
                 : l10n.missionsRerollUsed,
-            size: 14,
+            size: TypeScale.body,
           ),
         ),
       ),
@@ -745,7 +755,10 @@ class MissionsHelpDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.missionsHelpTitle, style: Cartoon.text(size: 22)),
+              Text(
+                l10n.missionsHelpTitle,
+                style: Cartoon.text(size: TypeScale.headline),
+              ),
               const SizedBox(height: 10),
               Flexible(
                 child: SingleChildScrollView(
@@ -782,7 +795,7 @@ class MissionsHelpDialog extends StatelessWidget {
                                     Text(
                                       title,
                                       style: Cartoon.userText(
-                                        size: 14.5,
+                                        size: TypeScale.body,
                                         weight: FontWeight.w800,
                                       ),
                                     ),
@@ -790,7 +803,7 @@ class MissionsHelpDialog extends StatelessWidget {
                                     Text(
                                       body,
                                       style: Cartoon.userText(
-                                        size: 12.5,
+                                        size: TypeScale.caption,
                                         weight: FontWeight.w600,
                                         color: Cartoon.ink.withValues(
                                           alpha: 0.78,
@@ -812,7 +825,10 @@ class MissionsHelpDialog extends StatelessWidget {
               CartoonButton(
                 height: 46,
                 onPressed: () => Navigator.pop(context),
-                child: CartoonButton.label(l10n.missionsHelpClose, size: 18),
+                child: CartoonButton.label(
+                  l10n.missionsHelpClose,
+                  size: TypeScale.title,
+                ),
               ),
             ],
           ),

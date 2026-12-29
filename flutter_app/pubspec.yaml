@@ -147,12 +147,11 @@ flutter:
     - assets/dragon_full.webp
     - assets/splash.webp
     - assets/dragon_icon.webp
+    # fonts: 가 아니라 일반 에셋이다 — main.dart 의 _loadFonts 가 읽는다
+    # (assets/fonts/README.md)
+    - assets/fonts/Pretendard-Regular.ttf
+    - assets/fonts/Pretendard-Bold.ttf
 
-  fonts:
-    # 카툰 UI 제목/버튼용. 앱 문자열 글자만 남긴 서브셋 (assets/fonts/README.md)
-    - family: Jua
-      fonts:
-        - asset: assets/fonts/Jua-sub.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

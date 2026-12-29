@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -167,13 +168,13 @@ class _ToastView extends StatelessWidget {
                               title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: Cartoon.userText(size: 14),
+                              style: Cartoon.userText(size: TypeScale.body),
                             ),
                             for (final l in lines)
                               Text(
                                 l,
                                 style: Cartoon.text(
-                                  size: 13.5,
+                                  size: TypeScale.body,
                                   color: Cartoon.orangeDeep,
                                 ),
                               ),

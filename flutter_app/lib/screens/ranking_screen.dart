@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -179,7 +180,7 @@ class _RankingScreenState extends State<RankingScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Cartoon.text(
-                          size: 14,
+                          size: TypeScale.body,
                           color: _rankingGameType == key
                               ? Colors.white
                               : Cartoon.ink,
@@ -224,7 +225,7 @@ class _RankingScreenState extends State<RankingScreen> {
             Flexible(
               child: Cartoon.outlinedText(
                 L10n.of(context).rankingTitle,
-                size: 28,
+                size: TypeScale.display,
                 maxLines: 1,
               ),
             ),
@@ -276,7 +277,7 @@ class _RankingScreenState extends State<RankingScreen> {
                           Icons.keyboard_arrow_down_rounded,
                           color: Cartoon.ink,
                         ),
-                        style: Cartoon.userText(size: 15),
+                        style: Cartoon.userText(size: TypeScale.bodyLarge),
                         items: seasons.map((s) {
                           final name = s['name']?.toString() ?? '';
                           final id = s['id'] as int;
@@ -405,7 +406,7 @@ class _RankingScreenState extends State<RankingScreen> {
               localizeServiceMessage(game.rankingsError!, l10n),
               textAlign: TextAlign.center,
               style: Cartoon.userText(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.onSurface(const Color(0xFFCC4444)),
               ),
             ),
@@ -437,7 +438,7 @@ class _RankingScreenState extends State<RankingScreen> {
             Text(
               l10n.rankingNoData,
               style: Cartoon.userText(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -576,9 +577,12 @@ class _RankingScreenState extends State<RankingScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: Cartoon.userText(size: 13.5, weight: FontWeight.w900),
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: FontWeight.w900,
+              ),
             ),
-            Text('$rating', style: Cartoon.text(size: 17)),
+            Text('$rating', style: Cartoon.text(size: TypeScale.title)),
             const SizedBox(height: 4),
             Container(
               height: height,
@@ -592,7 +596,7 @@ class _RankingScreenState extends State<RankingScreen> {
                 ),
                 border: Border.all(color: Cartoon.ink, width: 2),
               ),
-              child: Cartoon.outlinedText('$rank', size: 26),
+              child: Cartoon.outlinedText('$rank', size: TypeScale.display),
             ),
           ],
         ),
@@ -647,7 +651,7 @@ class _RankingScreenState extends State<RankingScreen> {
                     child: Text(
                       '$rank',
                       style: Cartoon.text(
-                        size: 18,
+                        size: TypeScale.title,
                         color: Cartoon.inkOn(Cartoon.ink),
                       ),
                     ),
@@ -667,7 +671,7 @@ class _RankingScreenState extends State<RankingScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Cartoon.userText(
-                              size: 16,
+                              size: TypeScale.bodyLarge,
                               weight: FontWeight.w900,
                             ),
                           ),
@@ -686,7 +690,7 @@ class _RankingScreenState extends State<RankingScreen> {
                           child: Text(
                             'ME',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: TypeScale.caption,
                               color: Cartoon.inkOn(Cartoon.ink),
                               fontWeight: FontWeight.w900,
                             ),
@@ -700,7 +704,7 @@ class _RankingScreenState extends State<RankingScreen> {
                         context,
                       ).rankingRecordWithWinRate(total, wins, losses, winRate),
                       style: Cartoon.userText(
-                        size: 12,
+                        size: TypeScale.caption,
                         weight: FontWeight.w600,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
@@ -714,12 +718,15 @@ class _RankingScreenState extends State<RankingScreen> {
                   Text(
                     L10n.of(context).rankingSeasonScore,
                     style: Cartoon.userText(
-                      size: 11,
+                      size: TypeScale.caption,
                       weight: FontWeight.w600,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
-                  Text('$rating', style: Cartoon.text(size: 24)),
+                  Text(
+                    '$rating',
+                    style: Cartoon.text(size: TypeScale.headline),
+                  ),
                 ],
               ),
             ],
@@ -768,7 +775,7 @@ class _RankingScreenState extends State<RankingScreen> {
                 '$rank',
                 textAlign: TextAlign.center,
                 style: Cartoon.text(
-                  size: 18,
+                  size: TypeScale.title,
                   color: bannerTextOverride.withValues(alpha: 0.7),
                 ),
               ),
@@ -783,7 +790,7 @@ class _RankingScreenState extends State<RankingScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Cartoon.userText(
-                      size: 15.5,
+                      size: TypeScale.bodyLarge,
                       weight: FontWeight.w900,
                       color: bannerTextOverride,
                     ),
@@ -794,7 +801,7 @@ class _RankingScreenState extends State<RankingScreen> {
                       context,
                     ).rankingRecordWithWinRate(total, wins, losses, winRate),
                     style: Cartoon.userText(
-                      size: 12,
+                      size: TypeScale.caption,
                       weight: FontWeight.w600,
                       color: bannerTextOverride.withValues(alpha: 0.65),
                     ),
@@ -806,7 +813,7 @@ class _RankingScreenState extends State<RankingScreen> {
             Text(
               '$rating',
               style: Cartoon.text(
-                size: 20,
+                size: TypeScale.headline,
                 // 순위 숫자의 보라는 뜻이 있는 색이다. 밝은 배너에서는
                 // 그대로 두고, 어두운 배너에서만 읽히게 바꾼다.
                 color: onBannerAccent(

@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'tichu_special_art.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -193,7 +194,7 @@ class PlayingCard extends StatelessWidget {
             Text(
               '\u2605',
               style: TextStyle(
-                fontSize: 20 * scale,
+                fontSize: TypeScale.headline * scale,
                 color: const Color(0xFFFF6F00),
               ),
             ),
@@ -201,7 +202,7 @@ class PlayingCard extends StatelessWidget {
             Text(
               'JOKER',
               style: TextStyle(
-                fontSize: 9 * scale,
+                fontSize: TypeScale.micro * scale,
                 fontWeight: FontWeight.bold,
                 color: const Color(0xFFE65100),
                 letterSpacing: 1,

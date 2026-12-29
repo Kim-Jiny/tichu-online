@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -338,7 +339,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
           L10n.of(context).skGameTapToRequestCards,
           textAlign: TextAlign.center,
           style: Cartoon.userText(
-            size: 14,
+            size: TypeScale.body,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
@@ -377,7 +378,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
             Text(
               L10n.of(context).skGameRequestingCardView(name),
               style: Cartoon.userText(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -403,7 +404,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                   child: Text(
                     L10n.of(context).skGameNoCards,
                     style: Cartoon.text(
-                      size: 13,
+                      size: TypeScale.body,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
@@ -430,7 +431,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               L10n.of(context).skGameCardViewRejected(name),
               textAlign: TextAlign.center,
               style: Cartoon.userText(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -720,7 +721,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
             Text(
               l10n.spectatorTargetScore(targetScore),
               style: Cartoon.text(
-                size: 12,
+                size: TypeScale.caption,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -789,7 +790,10 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
       decoration: gamePillDecoration(radius: 99, color: color),
       child: Text(
         '$label  $score',
-        style: Cartoon.text(size: compact ? 12 : 13, color: Colors.white),
+        style: Cartoon.text(
+          size: compact ? TypeScale.caption : TypeScale.body,
+          color: Colors.white,
+        ),
       ),
     );
   }
@@ -989,7 +993,9 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                               Text(
                                 '$trickWins',
                                 style: Cartoon.text(
-                                  size: compact ? 10 : 11,
+                                  size: compact
+                                      ? TypeScale.micro
+                                      : TypeScale.caption,
                                   color: Cartoon.inkOn(Cartoon.cream),
                                 ).copyWith(height: 1.0),
                               ),
@@ -1035,7 +1041,9 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                           child: Text(
                             team,
                             style: Cartoon.text(
-                              size: compact ? 10 : 11,
+                              size: compact
+                                  ? TypeScale.micro
+                                  : TypeScale.caption,
                               color: Colors.white,
                             ),
                           ),
@@ -1046,7 +1054,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                         name,
                         overflow: TextOverflow.ellipsis,
                         style: Cartoon.userText(
-                          size: compact ? 12 : 13,
+                          size: compact ? TypeScale.caption : TypeScale.body,
                           color: ScenicNamePill.ink(
                             isCurrentTurn && !hasFinished,
                           ).withValues(alpha: connected ? 1 : 0.5),
@@ -1089,7 +1097,10 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                           const SizedBox(width: 4),
                         Text(
                           '#$finishPosition',
-                          style: Cartoon.text(size: 12, color: Cartoon.green),
+                          style: Cartoon.text(
+                            size: TypeScale.caption,
+                            color: Cartoon.green,
+                          ),
                         ),
                       ],
                     ],
@@ -1112,7 +1123,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                   child: Text(
                     L10n.of(context).spectatorFinished,
                     style: Cartoon.text(
-                      size: compact ? 10 : 11,
+                      size: compact ? TypeScale.micro : TypeScale.caption,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
@@ -1178,7 +1189,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               child: Text(
                 '$count',
                 style: Cartoon.text(
-                  size: 12 * scale,
+                  size: TypeScale.caption * scale,
                   color: Cartoon.inkOn(Cartoon.ink),
                 ).copyWith(height: 1.0),
               ),
@@ -1199,7 +1210,10 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
       ),
       child: Text(
         label,
-        style: Cartoon.text(size: 11, color: Cartoon.surface(Colors.white)),
+        style: Cartoon.text(
+          size: TypeScale.caption,
+          color: Cartoon.surface(Colors.white),
+        ),
       ),
     );
   }
@@ -1388,11 +1402,11 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🐦', style: TextStyle(fontSize: 13)),
+            const Text('🐦', style: TextStyle(fontSize: TypeScale.body)),
             const SizedBox(width: 3),
             Text(
               L10n.of(context).gameCall(callRank!),
-              style: Cartoon.text(size: 14, color: Cartoon.red),
+              style: Cartoon.text(size: TypeScale.body, color: Cartoon.red),
             ),
           ],
         ),
@@ -1413,7 +1427,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
             Text(
               L10n.of(context).spectatorNewTrick,
               style: Cartoon.text(
-                size: compact ? 14 : 16,
+                size: compact ? TypeScale.body : TypeScale.bodyLarge,
                 color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
@@ -1464,7 +1478,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Cartoon.userText(
-              size: compact ? 13 : 15,
+              size: compact ? TypeScale.body : TypeScale.bodyLarge,
               weight: FontWeight.w800,
               color: nameColor,
             ),
@@ -1524,7 +1538,9 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               decoration: gamePillDecoration(radius: 8, color: Cartoon.yellow),
               child: Text(
                 phoenixBeatLabel,
-                style: Cartoon.text(size: compact ? 9 : 10),
+                style: Cartoon.text(
+                  size: compact ? TypeScale.micro : TypeScale.micro,
+                ),
               ),
             ),
           ),

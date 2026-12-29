@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -415,7 +416,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
                 widget.title,
                 overflow: TextOverflow.ellipsis,
                 style: Cartoon.text(
-                  size: 17,
+                  size: TypeScale.title,
                   color: Cartoon.inkOn(widget.accentColor),
                 ),
               ),
@@ -522,7 +523,7 @@ class _DraggableChatPanelState extends State<DraggableChatPanel> {
               '${(_opacity * 100).round()}%',
               textAlign: TextAlign.end,
               style: Cartoon.text(
-                size: 12,
+                size: TypeScale.caption,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),

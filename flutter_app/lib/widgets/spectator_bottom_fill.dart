@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -82,7 +83,7 @@ class SpectatorHandWithChip extends StatelessWidget {
                   child: Text(
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 13),
+                    style: Cartoon.userText(size: TypeScale.body),
                   ),
                 ),
                 const SizedBox(width: 4),

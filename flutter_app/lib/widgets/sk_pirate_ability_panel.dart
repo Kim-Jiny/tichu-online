@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -194,7 +195,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
                       children: [
                         Text(
                           l10n.skAbilityTitle(name),
-                          style: Cartoon.text(size: 21),
+                          style: Cartoon.text(size: TypeScale.headline),
                         ),
                         // 이 해적이 무엇을 하는 해적인지. 능력은 트릭을 이겨야
                         // 열리고 자주 나오지 않아서, 막상 창이 떴을 때 무엇을
@@ -205,7 +206,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
                         Text(
                           skPirateAbilityDesc(l10n, pirate),
                           style: Cartoon.userText(
-                            size: 12.5,
+                            size: TypeScale.caption,
                             weight: FontWeight.w600,
                             color: Cartoon.ink.withValues(alpha: 0.78),
                             height: 1.35,
@@ -230,7 +231,11 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
     child: Text(
       text,
       textAlign: TextAlign.center,
-      style: Cartoon.userText(size: 14.5, weight: FontWeight.w700, height: 1.4),
+      style: Cartoon.userText(
+        size: TypeScale.body,
+        weight: FontWeight.w700,
+        height: 1.4,
+      ),
     ),
   );
 
@@ -320,7 +325,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
       _sent ? null : () => _send(leaderId: p.id),
       color: isSelf ? Cartoon.green : Cartoon.orange,
       height: 44,
-      size: wide ? 16 : 14,
+      size: wide ? TypeScale.bodyLarge : TypeScale.body,
       hPad: wide ? 16 : 8,
       expand: !wide,
     );
@@ -407,7 +412,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
               _sent ? null : () => _send(wager: 0),
               color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
               height: 44,
-              size: 16,
+              size: TypeScale.bodyLarge,
             ),
             for (final w in const [10, 20])
               gameButton(
@@ -415,7 +420,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
                 _sent ? null : () => _send(wager: w),
                 color: w == 20 ? Cartoon.red : Cartoon.orange,
                 height: 44,
-                size: 16,
+                size: TypeScale.bodyLarge,
               ),
           ],
         ),
@@ -443,21 +448,21 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
               (_sent || bid - 1 < 0) ? null : () => _send(delta: -1),
               color: Cartoon.orange,
               height: 44,
-              size: 16,
+              size: TypeScale.bodyLarge,
             ),
             gameButton(
               l10n.skAbilityHarryKeep,
               _sent ? null : () => _send(delta: 0),
               color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
               height: 44,
-              size: 16,
+              size: TypeScale.bodyLarge,
             ),
             gameButton(
               '+1  (${bid + 1})',
               (_sent || bid + 1 > max) ? null : () => _send(delta: 1),
               color: Cartoon.green,
               height: 44,
-              size: 16,
+              size: TypeScale.bodyLarge,
             ),
           ],
         ),

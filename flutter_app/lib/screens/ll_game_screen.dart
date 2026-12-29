@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'rules_screen.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
@@ -405,7 +406,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             Text(
               '${state.drawPileCount}',
               style: Cartoon.text(
-                size: 13,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -490,7 +491,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       '${l10n.llRound} ${state.round}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(size: 15, color: scenicHudInk),
+                      style: Cartoon.text(
+                        size: TypeScale.bodyLarge,
+                        color: scenicHudInk,
+                      ),
                     ),
                   ),
                 ),
@@ -512,7 +516,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       const SizedBox(width: 4),
                       Text(
                         '${state.drawPileCount}',
-                        style: Cartoon.text(size: 14, color: scenicHudInk),
+                        style: Cartoon.text(
+                          size: TypeScale.body,
+                          color: scenicHudInk,
+                        ),
                       ),
                     ],
                   ),
@@ -730,7 +737,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 Expanded(
                   child: Text(
                     L10n.of(context).gameViewingMyCards,
-                    style: Cartoon.text(size: 15),
+                    style: Cartoon.text(size: TypeScale.bodyLarge),
                   ),
                 ),
                 GestureDetector(
@@ -748,7 +755,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               Text(
                 L10n.of(context).skGameNoViewers,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               )
@@ -769,7 +776,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       Expanded(
                         child: Text(
                           nickname,
-                          style: Cartoon.userText(size: 14),
+                          style: Cartoon.userText(size: TypeScale.body),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -840,7 +847,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 child: Text(
                   label,
                   style: Cartoon.text(
-                    size: 13,
+                    size: TypeScale.body,
                     color: selected ? color : Cartoon.ink,
                   ),
                 ),
@@ -856,7 +863,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.gameCardViewPolicyTitle, style: Cartoon.text(size: 14)),
+        Text(
+          l10n.gameCardViewPolicyTitle,
+          style: Cartoon.text(size: TypeScale.body),
+        ),
         const SizedBox(height: 6),
         radio(
           value: 'ask',
@@ -1138,7 +1148,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     const SizedBox(width: 3),
                     Text(
                       '${state.drawPileCount}',
-                      style: Cartoon.text(size: 13),
+                      style: Cartoon.text(size: TypeScale.body),
                     ),
                   ],
                 ),
@@ -1156,7 +1166,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   ),
                   child: Text(
                     currentPlayer.name,
-                    style: Cartoon.userText(size: 13, weight: FontWeight.w800),
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      weight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -1167,7 +1180,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             Text(
               L10n.of(context).llSetAsideFaceUp,
               style: Cartoon.text(
-                size: 12,
+                size: TypeScale.caption,
                 color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
@@ -1222,7 +1235,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   Expanded(
                     child: Text(
                       L10n.of(context).skGameCardViewRequest(spectatorNickname),
-                      style: Cartoon.userText(size: 15),
+                      style: Cartoon.userText(size: TypeScale.bodyLarge),
                     ),
                   ),
                 ],
@@ -1236,7 +1249,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       () => game.respondCardViewRequest(spectatorId, false),
                       color: Cartoon.red,
                       height: 44,
-                      size: 16,
+                      size: TypeScale.bodyLarge,
                       expand: true,
                     ),
                   ),
@@ -1247,7 +1260,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       () => game.respondCardViewRequest(spectatorId, true),
                       color: Cartoon.blue,
                       height: 44,
-                      size: 16,
+                      size: TypeScale.bodyLarge,
                       expand: true,
                     ),
                   ),
@@ -1334,14 +1347,21 @@ class _LLGameScreenState extends State<LLGameScreen> {
         // 마이티/스컬킹과 같은 톤으로 폰트 상향, seatScale 로 감쌈.
         final seatScale = (constraints.maxWidth / 116.0).clamp(0.85, 1.5);
         final nameFontSize =
-            (ultraTight ? 10.0 : (tight ? 11.5 : (compact ? 13.0 : 14.0))) *
+            (ultraTight
+                ? TypeScale.micro
+                : (tight
+                      ? TypeScale.caption
+                      : (compact ? TypeScale.body : TypeScale.body))) *
             seatScale;
         final tokenSize =
             (ultraTight ? 10.0 : (tight ? 12.5 : (compact ? 13.5 : 15.0))) *
             seatScale;
         final spacing = ultraTight ? 1.0 : (tight ? 2.0 : 4.0);
         final chipFontSize =
-            (ultraTight ? 9.0 : (tight ? 10.0 : 11.5)) * seatScale;
+            (ultraTight
+                ? TypeScale.micro
+                : (tight ? TypeScale.micro : TypeScale.caption)) *
+            seatScale;
         final statusIconSize =
             (ultraTight ? 11.0 : (tight ? 12.5 : 13.5)) * seatScale;
         final labelPadding = 0.0;
@@ -1463,7 +1483,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                     textAlign: TextAlign.center,
                                     style: Cartoon.text(
                                       size:
-                                          (ultraTight ? 10.0 : 11.5) *
+                                          (ultraTight
+                                              ? TypeScale.micro
+                                              : TypeScale.caption) *
                                           seatScale,
                                       color: Colors.white,
                                     ),
@@ -1533,7 +1555,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       child: Text(
                         '⏱ ${player.timeoutCount}/3',
                         style: Cartoon.text(
-                          size: ultraTight ? 10 : 11,
+                          size: ultraTight
+                              ? TypeScale.micro
+                              : TypeScale.caption,
                           color: Cartoon.orangeDeep,
                         ),
                       ),
@@ -1738,7 +1762,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
         ),
         title: Text(
           L10n.of(context).llDiscardedCardsTitle(playerName),
-          style: Cartoon.userText(size: 18, weight: FontWeight.w800),
+          style: Cartoon.userText(
+            size: TypeScale.title,
+            weight: FontWeight.w800,
+          ),
         ),
         content: SizedBox(
           width: 320,
@@ -1765,7 +1792,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             L10n.of(context).llOk,
             () => Navigator.of(ctx).pop(),
             height: 42,
-            size: 16,
+            size: TypeScale.bodyLarge,
           ),
         ],
       ),
@@ -1908,13 +1935,16 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title, style: Cartoon.userText(size: 15)),
+                  Text(
+                    title,
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
+                  ),
                   if (reasonText != null && reasonText.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       reasonText,
                       style: Cartoon.userText(
-                        size: 13,
+                        size: TypeScale.body,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                         weight: FontWeight.w600,
                         height: 1.3,
@@ -1938,7 +1968,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
           children: [
             Text(
               _getEffectDescription(effect.type, actorName, l10n),
-              style: Cartoon.userText(size: 15),
+              style: Cartoon.userText(size: TypeScale.bodyLarge),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -1992,7 +2022,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 Expanded(
                   child: Text(
                     l10n.llGuardSelectTarget,
-                    style: Cartoon.text(size: 16, color: Cartoon.red),
+                    style: Cartoon.text(
+                      size: TypeScale.bodyLarge,
+                      color: Cartoon.red,
+                    ),
                   ),
                 ),
                 if (_remainingSeconds > 0)
@@ -2011,7 +2044,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     child: Text(
                       '${_remainingSeconds}s',
                       style: Cartoon.text(
-                        size: 13,
+                        size: TypeScale.body,
                         color: _remainingSeconds <= 5
                             ? Cartoon.red
                             : Cartoon.ink,
@@ -2067,7 +2100,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                           Text(
                             player.name,
                             style: Cartoon.userText(
-                              size: 14,
+                              size: TypeScale.body,
                               weight: FontWeight.w800,
                             ),
                           ),
@@ -2081,7 +2114,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
             const SizedBox(height: 12),
             Text(
               l10n.llGuardGuessCard,
-              style: Cartoon.text(size: 15, color: Cartoon.red),
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge,
+                color: Cartoon.red,
+              ),
             ),
             const SizedBox(height: 8),
             _buildGuardGuessGrid(context, state),
@@ -2097,7 +2133,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   : null,
               color: Cartoon.orange,
               height: 46,
-              size: 17,
+              size: TypeScale.title,
               expand: true,
             ),
           ],
@@ -2134,7 +2170,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 Expanded(
                   child: Text(
                     '${l10n.llGuardGuessCard} ($targetName)',
-                    style: Cartoon.text(size: 16, color: Cartoon.red),
+                    style: Cartoon.text(
+                      size: TypeScale.bodyLarge,
+                      color: Cartoon.red,
+                    ),
                   ),
                 ),
                 if (_remainingSeconds > 0)
@@ -2153,7 +2192,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     child: Text(
                       '${_remainingSeconds}s',
                       style: Cartoon.text(
-                        size: 13,
+                        size: TypeScale.body,
                         color: _remainingSeconds <= 5
                             ? Cartoon.red
                             : Cartoon.ink,
@@ -2176,7 +2215,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   : null,
               color: Cartoon.orange,
               height: 46,
-              size: 17,
+              size: TypeScale.title,
               expand: true,
             ),
           ],
@@ -2198,7 +2237,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
           children: [
             Icon(Icons.visibility_rounded, size: 15, color: Cartoon.ink),
             const SizedBox(width: 6),
-            Text(L10n.of(context).llGuardPeek, style: Cartoon.text(size: 13)),
+            Text(
+              L10n.of(context).llGuardPeek,
+              style: Cartoon.text(size: TypeScale.body),
+            ),
           ],
         ),
       ),
@@ -2252,7 +2294,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 Text(
                   '$value',
                   style: Cartoon.text(
-                    size: 13,
+                    size: TypeScale.body,
                     color: isSelected
                         ? selectedTextColor
                         : Cartoon.ink.withValues(alpha: 0.78),
@@ -2265,7 +2307,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: Cartoon.userText(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: isSelected ? selectedTextColor : Cartoon.ink,
                     weight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   ),
@@ -2295,7 +2337,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
         children: [
           Text(
             '${l10n.llSelectTargetFor} $effectName',
-            style: Cartoon.text(size: 16, color: Cartoon.red),
+            style: Cartoon.text(size: TypeScale.bodyLarge, color: Cartoon.red),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -2331,7 +2373,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Cartoon.userText(
-                            size: 16,
+                            size: TypeScale.bodyLarge,
                             color: Colors.white,
                           ),
                         ),
@@ -2421,7 +2463,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 child: Text(
                   'vs',
                   style: Cartoon.text(
-                    size: 15,
+                    size: TypeScale.bodyLarge,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -2468,7 +2510,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
         children: [
           Text(
             resultText,
-            style: Cartoon.userText(size: 15),
+            style: Cartoon.userText(size: TypeScale.bodyLarge),
             textAlign: TextAlign.center,
           ),
           if (extraWidget != null) ...[const SizedBox(height: 12), extraWidget],
@@ -2479,7 +2521,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               () => gs.llEffectAck(),
               color: Cartoon.orange,
               height: 44,
-              size: 17,
+              size: TypeScale.title,
             ),
           ] else ...[
             const SizedBox(height: 8),
@@ -2519,7 +2561,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       Text(
         '$winnerLabel: $winnerText',
         style: Cartoon.userText(
-          size: 17,
+          size: TypeScale.title,
           weight: lastRound.isShared ? FontWeight.w800 : FontWeight.w700,
         ),
       ),
@@ -2544,7 +2586,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       child: Text(
                         l10n.llSetAsideHidden,
                         style: Cartoon.text(
-                          size: 13,
+                          size: TypeScale.body,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
                       ),
@@ -2572,7 +2614,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       child: Text(
                         l10n.llSetAsideFaceUp,
                         style: Cartoon.text(
-                          size: 13,
+                          size: TypeScale.body,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
                       ),
@@ -2617,7 +2659,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   textAlign: TextAlign.right,
                   style:
                       Cartoon.userText(
-                        size: 14,
+                        size: TypeScale.body,
                         color: p.eliminated
                             ? Cartoon.ink.withValues(alpha: 0.35)
                             : Cartoon.ink.withValues(alpha: 0.78),
@@ -2714,7 +2756,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   child: Text(
                     l10n.llRoundEnd,
                     style: Cartoon.text(
-                      size: 19,
+                      size: TypeScale.title,
                       color: Cartoon.inkOn(Cartoon.yellow),
                     ),
                   ),
@@ -2734,7 +2776,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                           child: Text(
                             p.name,
                             style: Cartoon.userText(
-                              size: 14,
+                              size: TypeScale.body,
                               color: Cartoon.ink.withValues(alpha: 0.78),
                             ),
                           ),
@@ -2760,7 +2802,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 Text(
                   l10n.llNextRoundAuto,
                   style: Cartoon.text(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -2871,7 +2913,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(l10n.llCardGuideTitle, style: Cartoon.text(size: 19)),
+              Text(
+                l10n.llCardGuideTitle,
+                style: Cartoon.text(size: TypeScale.title),
+              ),
               const SizedBox(height: 12),
               Flexible(
                 child: ListView.separated(
@@ -2926,7 +2971,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                       child: Text(
                                         '$value',
                                         style: Cartoon.text(
-                                          size: 13,
+                                          size: TypeScale.body,
                                           color: Cartoon.inkOn(Cartoon.ink),
                                         ),
                                       ),
@@ -2935,7 +2980,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                     Flexible(
                                       child: Text(
                                         name,
-                                        style: Cartoon.text(size: 17),
+                                        style: Cartoon.text(
+                                          size: TypeScale.title,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -2949,7 +2996,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                       ),
                                       child: Text(
                                         '×$count',
-                                        style: Cartoon.text(size: 13),
+                                        style: Cartoon.text(
+                                          size: TypeScale.body,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -2958,7 +3007,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                 Text(
                                   body,
                                   style: Cartoon.userText(
-                                    size: 13,
+                                    size: TypeScale.body,
                                     color: Cartoon.ink.withValues(alpha: 0.8),
                                     weight: FontWeight.w600,
                                     height: 1.4,
@@ -3017,7 +3066,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       child: Text(
         desc,
         style: Cartoon.userText(
-          size: 12.5,
+          size: TypeScale.caption,
           weight: FontWeight.w600,
           height: 1.3,
         ),
@@ -3070,7 +3119,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               Text(
                 selfPlayer.name,
                 style: Cartoon.userText(
-                  size: 14,
+                  size: TypeScale.body,
                   weight: FontWeight.w800,
                   color: scenicHandInk(gs),
                 ),
@@ -3089,7 +3138,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   padding: const EdgeInsets.only(left: 4),
                   child: Text(
                     'OUT',
-                    style: Cartoon.text(size: 12, color: Cartoon.red),
+                    style: Cartoon.text(
+                      size: TypeScale.caption,
+                      color: Cartoon.red,
+                    ),
                   ),
                 ),
               if (state.isMyTurn && _remainingSeconds > 0)
@@ -3109,7 +3161,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     child: Text(
                       '${_remainingSeconds}s',
                       style: Cartoon.text(
-                        size: 13,
+                        size: TypeScale.body,
                         color: _remainingSeconds <= 5
                             ? Cartoon.red
                             : Cartoon.ink,
@@ -3136,14 +3188,14 @@ class _LLGameScreenState extends State<LLGameScreen> {
                         Text(
                           '${gs.myTimeoutCount}/3',
                           style: Cartoon.text(
-                            size: 13,
+                            size: TypeScale.body,
                             color: Cartoon.inkOn(Cartoon.yellow),
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           L10n.of(context).gameNotAfk,
-                          style: Cartoon.text(size: 12),
+                          style: Cartoon.text(size: TypeScale.caption),
                         ),
                       ],
                     ),
@@ -3167,7 +3219,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                 child: Text(
                                   L10n.of(context).llPlayed,
                                   style: Cartoon.text(
-                                    size: 11,
+                                    size: TypeScale.caption,
                                     color: scenicHandInk(
                                       gs,
                                     ).withValues(alpha: 0.78),
@@ -3220,7 +3272,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
               child: Text(
                 L10n.of(context).llCountessMustPlay,
                 textAlign: TextAlign.center,
-                style: Cartoon.text(size: 13, color: scenicTeamThem),
+                style: Cartoon.text(
+                  size: TypeScale.body,
+                  color: scenicTeamThem,
+                ),
               ),
             ),
           // My cards
@@ -3268,7 +3323,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   : null,
               color: Cartoon.blue,
               height: 48,
-              size: 18,
+              size: TypeScale.title,
               expand: true,
             ),
         ],
@@ -3311,7 +3366,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
           L10n.of(context).skGameTapToRequestCards,
           textAlign: TextAlign.center,
           style: Cartoon.userText(
-            size: 14,
+            size: TypeScale.body,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
@@ -3341,7 +3396,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             Text(
               L10n.of(context).skGameRequestingCardView(viewingPlayer.name),
               style: Cartoon.userText(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -3472,21 +3527,27 @@ class _LLGameScreenState extends State<LLGameScreen> {
           borderRadius: BorderRadius.circular(26),
           side: BorderSide(color: Cartoon.ink, width: 2.5),
         ),
-        title: Text(l10n.skGameLeaveTitle, style: Cartoon.text(size: 22)),
+        title: Text(
+          l10n.skGameLeaveTitle,
+          style: Cartoon.text(size: TypeScale.headline),
+        ),
         // A mid-game-join room hands the seat to a bot instead of ending
         // the match; say so rather than warning about the wrong outcome.
         content: Text(
           gs.canLeaveInProgress
               ? l10n.midLeaveConfirmBody(kMidGameJoinCooldownMinutes)
               : l10n.skGameLeaveConfirm,
-          style: Cartoon.text(size: 16.5, height: 1.4),
+          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-            child: Text(l10n.commonCancel, style: Cartoon.text(size: 17)),
+            child: Text(
+              l10n.commonCancel,
+              style: Cartoon.text(size: TypeScale.title),
+            ),
           ),
           gameButton(l10n.skGameLeaveButton, () {
             Navigator.pop(ctx);
@@ -3607,7 +3668,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 textAlign: TextAlign.left,
                 text: TextSpan(
                   style: Cartoon.userText(
-                    size: i == lines.length - 1 ? 14 : 12,
+                    size: i == lines.length - 1
+                        ? TypeScale.body
+                        : TypeScale.caption,
                     weight: i == lines.length - 1
                         ? FontWeight.w800
                         : FontWeight.w600,

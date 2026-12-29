@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import '../theme/cartoon.dart';
 
@@ -170,7 +171,7 @@ class _DockedChatPanelState extends State<DockedChatPanel> {
                 widget.title,
                 overflow: TextOverflow.ellipsis,
                 style: Cartoon.text(
-                  size: 16,
+                  size: TypeScale.bodyLarge,
                   color: Cartoon.inkOn(widget.accentColor),
                 ),
               ),

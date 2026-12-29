@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
 
@@ -153,7 +154,7 @@ class PlayerProfileHeader extends StatelessWidget {
                   Text(
                     nickname,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: TypeScale.headline,
                       fontWeight: FontWeight.w900,
                       color: nameColor,
                       // The title sits directly above with no gap of its own.
@@ -172,7 +173,7 @@ class PlayerProfileHeader extends StatelessWidget {
                     Text(
                       l10n.profileBotSubtitle,
                       style: Cartoon.userText(
-                        size: 13,
+                        size: TypeScale.body,
                         weight: FontWeight.w500,
                         color: mutedColor,
                       ),
@@ -183,7 +184,7 @@ class PlayerProfileHeader extends StatelessWidget {
                     Text(
                       subtitle,
                       style: Cartoon.userText(
-                        size: 13,
+                        size: TypeScale.body,
                         weight: FontWeight.w500,
                         color: mutedColor,
                       ),
@@ -248,7 +249,7 @@ class PlayerProfileHeader extends StatelessWidget {
     return TitleChip(
       titleKey: titleKey,
       titleName: titleName,
-      fontSize: 12.5,
+      fontSize: TypeScale.caption,
       iconSize: 12.5,
       fontWeight: FontWeight.w800,
       onInk: ink,
@@ -506,7 +507,7 @@ class PlayerProfileHeader extends StatelessWidget {
                 tooltip,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.text(size: 14, color: Cartoon.ink),
+                style: Cartoon.text(size: TypeScale.body, color: Cartoon.ink),
               ),
             ),
           ],
@@ -561,7 +562,7 @@ void showEnlargedProfilePhoto(
               nickname,
               textAlign: TextAlign.center,
               style: Cartoon.userText(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 weight: FontWeight.w600,
                 color: Colors.white,
               ),
@@ -596,23 +597,33 @@ Future<void> confirmDeleteProfilePhoto(
       titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
       contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      title: Text(l10n.profilePhotoDelete, style: Cartoon.text(size: 18)),
+      title: Text(
+        l10n.profilePhotoDelete,
+        style: Cartoon.text(size: TypeScale.title),
+      ),
       content: Text(
         l10n.profilePhotoDeleteConfirm,
-        style: Cartoon.userText(size: 15, weight: FontWeight.w500, height: 1.5),
+        style: Cartoon.userText(
+          size: TypeScale.bodyLarge,
+          weight: FontWeight.w500,
+          height: 1.5,
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
           style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-          child: Text(l10n.commonCancel, style: Cartoon.text(size: 16)),
+          child: Text(
+            l10n.commonCancel,
+            style: Cartoon.text(size: TypeScale.bodyLarge),
+          ),
         ),
         gameButton(
           l10n.profilePhotoDelete,
           () => Navigator.pop(ctx, true),
           color: Cartoon.red,
           height: 44,
-          size: 16,
+          size: TypeScale.bodyLarge,
         ),
       ],
     ),
@@ -674,7 +685,7 @@ Future<void> changeProfilePhoto(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
             child: Text(
               l10n.profilePhotoSourceTitle,
-              style: Cartoon.text(size: 16),
+              style: Cartoon.text(size: TypeScale.bodyLarge),
             ),
           ),
           // Said before the picker opens, not after a rejection: the photo is
@@ -686,7 +697,7 @@ Future<void> changeProfilePhoto(
               l10n.profilePhotoUploadNotice,
               textAlign: TextAlign.center,
               style: Cartoon.userText(
-                size: 12,
+                size: TypeScale.caption,
                 weight: FontWeight.w500,
                 color: Cartoon.onSurface(const Color(0xFF8A8078)),
                 height: 1.35,
@@ -843,23 +854,30 @@ Future<void> _promptOpenSettings(
       ),
       backgroundColor: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
-      title: Text(title, style: Cartoon.text(size: 19)),
+      title: Text(title, style: Cartoon.text(size: TypeScale.title)),
       content: Text(
         body,
-        style: Cartoon.userText(size: 15, weight: FontWeight.w600, height: 1.5),
+        style: Cartoon.userText(
+          size: TypeScale.bodyLarge,
+          weight: FontWeight.w600,
+          height: 1.5,
+        ),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
           style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-          child: Text(l10n.commonCancel, style: Cartoon.text(size: 16)),
+          child: Text(
+            l10n.commonCancel,
+            style: Cartoon.text(size: TypeScale.bodyLarge),
+          ),
         ),
         gameButton(
           l10n.profilePhotoOpenSettings,
           () => Navigator.pop(ctx, true),
           height: 44,
-          size: 16,
+          size: TypeScale.bodyLarge,
         ),
       ],
     ),
@@ -916,7 +934,7 @@ class _UploadingNotice extends StatelessWidget {
                   child: Text(
                     label,
                     style: Cartoon.userText(
-                      size: 13.5,
+                      size: TypeScale.body,
                       weight: FontWeight.w700,
                     ),
                   ),
@@ -1002,7 +1020,7 @@ void showProfileReportDialog(
                 Expanded(
                   child: Text(
                     l10n.gameReportTitle(nickname),
-                    style: Cartoon.text(size: 17),
+                    style: Cartoon.text(size: TypeScale.title),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1036,7 +1054,7 @@ void showProfileReportDialog(
                           child: Text(
                             l10n.gameReportWarning,
                             style: Cartoon.userText(
-                              size: 11.5,
+                              size: TypeScale.caption,
                               weight: FontWeight.w500,
                               color: Cartoon.onSurface(const Color(0xFFA47C7C)),
                               height: 1.4,
@@ -1071,7 +1089,7 @@ void showProfileReportDialog(
                       maxLines: 3,
                       maxLength: 500,
                       style: Cartoon.userText(
-                        size: 14,
+                        size: TypeScale.body,
                         weight: FontWeight.w500,
                       ),
                       decoration: formFieldDecoration(
@@ -1087,7 +1105,10 @@ void showProfileReportDialog(
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-                child: Text(l10n.gameCancel, style: Cartoon.text(size: 16)),
+                child: Text(
+                  l10n.gameCancel,
+                  style: Cartoon.text(size: TypeScale.bodyLarge),
+                ),
               ),
               gameButton(
                 l10n.gameReportSubmit,
@@ -1132,7 +1153,7 @@ void showProfileReportDialog(
                       },
                 color: Cartoon.red,
                 height: 44,
-                size: 16,
+                size: TypeScale.bodyLarge,
               ),
             ],
           ),
@@ -1171,14 +1192,14 @@ Widget privateProfileNotice(L10n l10n) {
         Text(
           l10n.profilePrivateTitle,
           textAlign: TextAlign.center,
-          style: Cartoon.text(size: 14.5),
+          style: Cartoon.text(size: TypeScale.body),
         ),
         const SizedBox(height: 5),
         Text(
           l10n.profilePrivateBody,
           textAlign: TextAlign.center,
           style: Cartoon.userText(
-            size: 12.5,
+            size: TypeScale.caption,
             weight: FontWeight.w500,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
@@ -1220,7 +1241,7 @@ Widget _botCard(L10n l10n) {
               Text(
                 l10n.profileBotHeadline,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.onSurface(const Color(0xFF3949AB)),
                 ),
               ),
@@ -1228,7 +1249,7 @@ Widget _botCard(L10n l10n) {
               Text(
                 l10n.profileBotBody,
                 style: Cartoon.userText(
-                  size: 12,
+                  size: TypeScale.caption,
                   weight: FontWeight.w500,
                   color: Cartoon.onSurface(const Color(0xFF5C5F73)),
                   height: 1.4,
@@ -1263,7 +1284,10 @@ Widget profileLevelStrip(int level, int expTotal, {Color? ink}) {
         ),
         child: Text(
           'Lv.$level',
-          style: Cartoon.text(size: 14, color: Cartoon.inkOn(Cartoon.yellow)),
+          style: Cartoon.text(
+            size: TypeScale.body,
+            color: Cartoon.inkOn(Cartoon.yellow),
+          ),
         ),
       ),
       const SizedBox(width: 8),
@@ -1292,7 +1316,7 @@ Widget profileLevelStrip(int level, int expTotal, {Color? ink}) {
       Text(
         '${p.expInLevel}/${p.expToNext}',
         style: Cartoon.userText(
-          size: 11,
+          size: TypeScale.caption,
           weight: FontWeight.w500,
           color:
               ink?.withValues(alpha: 0.75) ??

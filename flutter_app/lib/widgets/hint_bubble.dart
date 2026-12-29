@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
@@ -40,7 +41,7 @@ class HintBubble extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: Cartoon.userText(
-          size: 13.5,
+          size: TypeScale.body,
           weight: FontWeight.w800,
           height: 1.25,
         ),

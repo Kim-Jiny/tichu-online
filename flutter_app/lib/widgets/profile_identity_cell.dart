@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import '../theme/cartoon.dart';
 
@@ -193,7 +194,7 @@ class ProfileIdentityCell extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: TypeScale.bodyLarge,
                                   fontWeight: FontWeight.w900,
                                   color: textColor ?? Cartoon.ink,
                                 ),
@@ -213,7 +214,7 @@ class ProfileIdentityCell extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: TypeScale.caption,
                                 // On a banner the caller's colour would be a
                                 // guess about a surface it cannot see; the
                                 // banner's own text colour is the one that reads.
@@ -269,7 +270,7 @@ class ProfileIdentityCell extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: TypeScale.caption,
               fontWeight: FontWeight.w700,
               color: Cartoon.onSurface(const Color(0xFF8A7A72)),
             ),

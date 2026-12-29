@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
@@ -174,7 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            style: Cartoon.text(size: 20),
+            style: Cartoon.text(size: TypeScale.headline),
           ),
         ),
       ],
@@ -249,7 +250,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text(
                 label,
                 style: Cartoon.userText(
-                  size: 16,
+                  size: TypeScale.bodyLarge,
                   weight: FontWeight.w800,
                   // 칩이 파랄 때 흰 글자는 2.23:1 밖에 안 된다. 칩
                   // 색에서 끌어내면 5.20 이다.
@@ -318,7 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Text(
                       l10n.settingsDeleteTypeNickname(nickname),
                       style: Cartoon.userText(
-                        size: 13.5,
+                        size: TypeScale.body,
                         weight: FontWeight.w700,
                         height: 1.4,
                       ),
@@ -329,7 +330,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: controller,
                     autocorrect: false,
                     enableSuggestions: false,
-                    style: Cartoon.userText(size: 16),
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
                     onChanged: (_) => setState(() {}),
                     decoration: formFieldDecoration(
                       l10n.settingsDeleteNicknameHint,
@@ -357,7 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: CartoonButton.label(
                     l10n.settingsDeleteAccountWithdraw,
-                    size: 17,
+                    size: TypeScale.title,
                   ),
                 ),
               ),
@@ -477,7 +478,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   TextField(
                     controller: _inquiryTitleController,
                     maxLength: 60,
-                    style: TextStyle(fontSize: 14, color: Cartoon.ink),
+                    style: TextStyle(
+                      fontSize: TypeScale.body,
+                      color: Cartoon.ink,
+                    ),
                     decoration: formFieldDecoration(l10n.inquiryFieldTitleHint),
                   ),
                   const SizedBox(height: 16),
@@ -486,7 +490,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: _inquiryContentController,
                     maxLines: 6,
                     maxLength: 1000,
-                    style: TextStyle(fontSize: 14, color: Cartoon.ink),
+                    style: TextStyle(
+                      fontSize: TypeScale.body,
+                      color: Cartoon.ink,
+                    ),
                     decoration: formFieldDecoration(
                       l10n.inquiryFieldContentHint,
                     ),
@@ -666,7 +673,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 11, weight: FontWeight.w500),
+                    style: Cartoon.userText(
+                      size: TypeScale.caption,
+                      weight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -786,7 +796,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ? l10n.inquiryStatusResolved
                                     : l10n.inquiryStatusPending,
                                 style: Cartoon.text(
-                                  size: 12.5,
+                                  size: TypeScale.caption,
                                   color: isResolved
                                       ? Cartoon.onSurface(
                                           const Color(0xFF2E8B57),
@@ -805,7 +815,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Text(
                                     title,
                                     style: Cartoon.userText(
-                                      size: 14,
+                                      size: TypeScale.body,
                                       weight: FontWeight.w800,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -814,7 +824,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Text(
                                     '$category · $createdAt',
                                     style: Cartoon.userText(
-                                      size: 11.5,
+                                      size: TypeScale.caption,
                                       weight: FontWeight.w500,
                                       color: Cartoon.ink.withValues(
                                         alpha: 0.78,
@@ -875,7 +885,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         color: Cartoon.tint(tone, 0.5),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(text, style: Cartoon.text(size: 12)),
+      child: Text(text, style: Cartoon.text(size: TypeScale.caption)),
     );
     Widget box(Color fill, Widget child) => Container(
       width: double.infinity,
@@ -914,7 +924,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ? l10n.inquiryStatusResolved
                         : l10n.inquiryStatusPending,
                     style: Cartoon.text(
-                      size: 12,
+                      size: TypeScale.caption,
                       color: isResolved
                           ? Cartoon.onSurface(const Color(0xFF2E8B57))
                           : Cartoon.onSurface(const Color(0xFFE5791A)),
@@ -926,7 +936,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Text(
                     '$category · $createdAt',
                     style: Cartoon.userText(
-                      size: 12,
+                      size: TypeScale.caption,
                       weight: FontWeight.w500,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
@@ -938,7 +948,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 10),
             Text(
               title,
-              style: Cartoon.userText(size: 19, weight: FontWeight.w900),
+              style: Cartoon.userText(
+                size: TypeScale.title,
+                weight: FontWeight.w900,
+              ),
             ),
           ],
         ),
@@ -951,7 +964,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Cartoon.cream,
               Text(
                 content,
-                style: Cartoon.userText(size: 13, weight: FontWeight.w500),
+                style: Cartoon.userText(
+                  size: TypeScale.body,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
             if (photoUrls.isNotEmpty) ...[
@@ -1002,7 +1018,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Text(
                   l10n.inquiryAnswerDate(resolvedAt),
                   style: Cartoon.userText(
-                    size: 11,
+                    size: TypeScale.caption,
                     weight: FontWeight.w500,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
@@ -1023,7 +1039,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Text(
                         l10n.inquiryNoAnswer,
                         style: Cartoon.userText(
-                          size: 12.5,
+                          size: TypeScale.caption,
                           weight: FontWeight.w500,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
@@ -1043,7 +1059,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: CartoonButton.label(l10n.commonClose, size: 17),
+              child: CartoonButton.label(
+                l10n.commonClose,
+                size: TypeScale.title,
+              ),
             ),
           ),
         ],
@@ -1136,7 +1155,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Icon(icon, size: 24, color: color),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(label, style: Cartoon.text(size: 16)),
+                          child: Text(
+                            label,
+                            style: Cartoon.text(size: TypeScale.bodyLarge),
+                          ),
                         ),
                         if (selected)
                           Icon(
@@ -1167,7 +1189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Text(
                       l10n.settingsCardViewPolicyDescription,
                       style: Cartoon.userText(
-                        size: 12.5,
+                        size: TypeScale.caption,
                         weight: FontWeight.w500,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                         height: 1.4,
@@ -1285,7 +1307,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Text(
                     name,
                     style: Cartoon.userText(
-                      size: 18,
+                      size: TypeScale.title,
                       weight: FontWeight.w900,
                       color: fg,
                     ),
@@ -1294,7 +1316,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   l10n.commonLink,
                   style: Cartoon.text(
-                    size: 15,
+                    size: TypeScale.bodyLarge,
                     color: fg.withValues(alpha: 0.8),
                   ),
                 ),
@@ -1424,7 +1446,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     game.playerName.isEmpty ? '-' : game.playerName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 18, weight: FontWeight.w900),
+                    style: Cartoon.userText(
+                      size: TypeScale.title,
+                      weight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 5),
                   // The same level/exp strip the profile popup draws, so the two
@@ -1485,7 +1510,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   title,
                   style: Cartoon.text(
-                    size: 16.5,
+                    size: TypeScale.bodyLarge,
                     color: enabled
                         ? Cartoon.ink
                         : Cartoon.ink.withValues(alpha: 0.35),
@@ -1496,7 +1521,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text(
                     subtitle,
                     style: Cartoon.userText(
-                      size: 12.5,
+                      size: TypeScale.caption,
                       weight: FontWeight.w500,
                       color: Cartoon.ink.withValues(alpha: enabled ? 0.6 : 0.3),
                       height: 1.35,
@@ -1583,7 +1608,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Cartoon.ink, width: 1.6),
                 ),
-                child: Text(title, style: Cartoon.text(size: 14)),
+                child: Text(title, style: Cartoon.text(size: TypeScale.body)),
               ),
             ),
             Container(
@@ -1691,7 +1716,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Flexible(
                               child: Cartoon.outlinedText(
                                 l10n.settingsHeaderTitle,
-                                size: 28,
+                                size: TypeScale.display,
                                 maxLines: 1,
                               ),
                             ),
@@ -1766,7 +1791,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         child: Text(
                                           l10n.commonLink,
                                           style: Cartoon.userText(
-                                            size: 12,
+                                            size: TypeScale.caption,
                                             weight: FontWeight.w500,
                                             color: Cartoon.onSurface(
                                               const Color(0xFF7E57C2),
@@ -1813,7 +1838,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                               ? '9+'
                                               : '${game.unreadNoticeCount}',
                                           style: Cartoon.text(
-                                            size: 11,
+                                            size: TypeScale.caption,
                                             color: Colors.white,
                                           ),
                                           textAlign: TextAlign.center,
@@ -1869,7 +1894,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                               ? '9+'
                                               : '${game.unreadMailCount}',
                                           style: Cartoon.text(
-                                            size: 11,
+                                            size: TypeScale.caption,
                                             color: Colors.white,
                                           ),
                                           textAlign: TextAlign.center,
@@ -2306,7 +2331,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                 ),
                                                 child: Text(
                                                   l10n.settingsUpdate,
-                                                  style: Cartoon.text(size: 12),
+                                                  style: Cartoon.text(
+                                                    size: TypeScale.caption,
+                                                  ),
                                                 ),
                                               )
                                             : null,
@@ -2519,7 +2546,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   Widget _field(TextEditingController controller, String label) => TextField(
     controller: controller,
     obscureText: true,
-    style: Cartoon.userText(size: 16),
+    style: Cartoon.userText(size: TypeScale.bodyLarge),
     decoration: InputDecoration(labelText: label),
   );
 

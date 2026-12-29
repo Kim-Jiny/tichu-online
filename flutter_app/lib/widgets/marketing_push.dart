@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -195,7 +196,7 @@ Widget _marketingButton(String label, VoidCallback onTap, {Color? color}) {
     onPressed: onTap,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: CartoonButton.label(label, size: 18),
+      child: CartoonButton.label(label, size: TypeScale.title),
     ),
   );
 }
@@ -207,7 +208,7 @@ Widget _marketingGhost(String label, VoidCallback onTap) {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       foregroundColor: Cartoon.ink.withValues(alpha: 0.6),
     ),
-    child: Text(label, style: Cartoon.text(size: 17)),
+    child: Text(label, style: Cartoon.text(size: TypeScale.title)),
   );
 }
 
@@ -216,7 +217,12 @@ Widget _marketingTitle(Widget leading, String text) {
     children: [
       leading,
       const SizedBox(width: 12),
-      Expanded(child: Text(text, style: Cartoon.text(size: 22, height: 1.15))),
+      Expanded(
+        child: Text(
+          text,
+          style: Cartoon.text(size: TypeScale.headline, height: 1.15),
+        ),
+      ),
     ],
   );
 }
@@ -256,7 +262,7 @@ class _ConsentDialog extends StatelessWidget {
         children: [
           Text(
             l10n.marketingConsentBody,
-            style: Cartoon.text(size: 16.5, height: 1.5),
+            style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.5),
           ),
           const SizedBox(height: 14),
           Container(
@@ -269,7 +275,7 @@ class _ConsentDialog extends StatelessWidget {
             child: Text(
               l10n.marketingConsentNote,
               style: Cartoon.text(
-                size: 13.5,
+                size: TypeScale.body,
                 height: 1.45,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
@@ -353,7 +359,7 @@ class _ConfirmConsentDialog extends StatelessWidget {
         children: [
           Text(
             l10n.marketingConfirmBody,
-            style: Cartoon.text(size: 16.5, height: 1.5),
+            style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.5),
           ),
           const SizedBox(height: 14),
           Container(
@@ -404,12 +410,14 @@ class _ConfirmConsentDialog extends StatelessWidget {
         child: Text(
           label,
           style: Cartoon.text(
-            size: 14,
+            size: TypeScale.body,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
       ),
-      Expanded(child: Text(value, style: Cartoon.text(size: 14.5))),
+      Expanded(
+        child: Text(value, style: Cartoon.text(size: TypeScale.body)),
+      ),
     ],
   );
 }
@@ -452,13 +460,13 @@ class PushRewardDialog extends StatelessWidget {
           Text(
             l10n.pushRewardTitle,
             textAlign: TextAlign.center,
-            style: Cartoon.text(size: 24),
+            style: Cartoon.text(size: TypeScale.headline),
           ),
           const SizedBox(height: 8),
           Text(
             isGold ? l10n.pushRewardGold(gold) : l10n.pushRewardItem,
             textAlign: TextAlign.center,
-            style: Cartoon.text(size: 17, height: 1.45),
+            style: Cartoon.text(size: TypeScale.title, height: 1.45),
           ),
         ],
       ),
@@ -466,7 +474,7 @@ class PushRewardDialog extends StatelessWidget {
         CartoonButton(
           height: 50,
           onPressed: () => Navigator.pop(context),
-          child: CartoonButton.label(l10n.commonConfirm, size: 19),
+          child: CartoonButton.label(l10n.commonConfirm, size: TypeScale.title),
         ),
       ],
     );

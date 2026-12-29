@@ -1,3 +1,4 @@
+import 'package:tichu_online/theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tichu_online/widgets/seat_chat_bubble.dart';
@@ -34,7 +35,7 @@ SeatChatBubble bubbleOf(WidgetTester tester) =>
     tester.widget<SeatChatBubble>(find.byType(SeatChatBubble));
 
 void main() {
-  testWidgets('폰 폭에서는 지금 크기 그대로 — 11pt 한 줄', (tester) async {
+  testWidgets('폰 폭에서는 작은 글씨 한 줄', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -42,7 +43,7 @@ void main() {
     await tester.pumpWidget(seatAt(const Size(360, 800)));
     await tester.pumpAndSettle();
 
-    expect(bubbleOf(tester).fontSize, 11);
+    expect(bubbleOf(tester).fontSize, TypeScale.caption);
     expect(bubbleOf(tester).maxLines, 1);
   });
 

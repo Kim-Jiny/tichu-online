@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
@@ -47,7 +48,10 @@ class GameNoticeBar extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Cartoon.text(size: 16 * scale, height: 1.25),
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge * scale,
+                height: 1.25,
+              ),
             ),
           ),
         ],
@@ -70,7 +74,7 @@ Widget gameButton(
   VoidCallback? onPressed, {
   Color color = Cartoon.orange,
   double height = 46,
-  double size = 18,
+  double size = TypeScale.title,
   bool expand = false,
   double hPad = 20,
 }) {

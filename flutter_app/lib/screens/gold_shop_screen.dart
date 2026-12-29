@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -125,18 +126,21 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             const SizedBox(height: 14),
             Text(
               L10n.of(ctx).goldPaymentComplete,
-              style: Cartoon.text(size: 18),
+              style: Cartoon.text(size: TypeScale.title),
             ),
             const SizedBox(height: 8),
             Text(
               L10n.of(ctx).goldGranted(_fmt(granted)),
-              style: Cartoon.userText(size: 15, weight: FontWeight.w500),
+              style: Cartoon.userText(
+                size: TypeScale.bodyLarge,
+                weight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               L10n.of(ctx).goldBalanceNow(_fmt(newGold)),
               style: Cartoon.text(
-                size: 13,
+                size: TypeScale.body,
                 color: Cartoon.onSurface(const Color(0xFFB35B19)),
               ),
             ),
@@ -148,7 +152,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             L10n.of(ctx).commonOk,
             () => Navigator.of(ctx).pop(),
             height: 44,
-            size: 17,
+            size: TypeScale.title,
           ),
         ],
       ),
@@ -288,14 +292,17 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            Flexible(
-              child: Cartoon.outlinedText(
-                L10n.of(context).goldChargeTitle,
-                size: 26,
-                maxLines: 1,
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Cartoon.outlinedText(
+                  L10n.of(context).goldChargeTitle,
+                  size: TypeScale.display,
+                  maxLines: 1,
+                ),
               ),
             ),
-            const Spacer(),
             Consumer<GameService>(
               builder: (_, game, _) => Container(
                 padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
@@ -312,7 +319,10 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                   children: [
                     GoldIcon(size: 26, amount: game.gold),
                     const SizedBox(width: 6),
-                    Text(_fmt(game.gold), style: Cartoon.text(size: 19)),
+                    Text(
+                      _fmt(game.gold),
+                      style: Cartoon.text(size: TypeScale.title),
+                    ),
                   ],
                 ),
               ),
@@ -332,7 +342,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             L10n.of(context).goldIapUnavailable,
             textAlign: TextAlign.center,
             style: Cartoon.userText(
-              size: 14,
+              size: TypeScale.body,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -351,7 +361,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             Text(
               L10n.of(context).goldNoProducts,
               style: Cartoon.userText(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -438,7 +448,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
         child: Text(
           l10n.goldBankUnavailable,
           style: Cartoon.userText(
-            size: 12.5,
+            size: TypeScale.caption,
             weight: FontWeight.w500,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
@@ -474,7 +484,10 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                 color: Cartoon.onSurface(const Color(0xFFB07A12)),
               ),
               const SizedBox(width: 6),
-              Text(l10n.goldBankSectionTitle, style: Cartoon.text(size: 14)),
+              Text(
+                l10n.goldBankSectionTitle,
+                style: Cartoon.text(size: TypeScale.body),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -494,7 +507,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                 icon: const Icon(Icons.copy, size: 14),
                 label: Text(
                   l10n.goldBankCopy,
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: TypeScale.caption),
                 ),
                 style: TextButton.styleFrom(
                   foregroundColor: Cartoon.onSurface(const Color(0xFFB07A12)),
@@ -512,7 +525,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           Text(
             l10n.goldBankHowTo,
             style: Cartoon.userText(
-              size: 11.5,
+              size: TypeScale.caption,
               weight: FontWeight.w500,
               color: Cartoon.onSurface(const Color(0xFF7A6A62)),
               height: 1.45,
@@ -523,7 +536,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             Text(
               note,
               style: Cartoon.userText(
-                size: 11.5,
+                size: TypeScale.caption,
                 weight: FontWeight.w600,
                 color: Cartoon.onSurface(const Color(0xFFB35B19)),
                 height: 1.45,
@@ -534,7 +547,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           Text(
             l10n.goldBankManualNotice,
             style: Cartoon.userText(
-              size: 11,
+              size: TypeScale.caption,
               weight: FontWeight.w500,
               color: Cartoon.onSurface(const Color(0xFF9A8A82)),
               height: 1.4,
@@ -558,7 +571,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                 icon: const Icon(Icons.chat_bubble_outline, size: 15),
                 label: Text(
                   l10n.goldBankContactChannel,
-                  style: const TextStyle(fontSize: 12.5),
+                  style: const TextStyle(fontSize: TypeScale.caption),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Cartoon.onSurface(const Color(0xFF3C1E1E)),
@@ -587,13 +600,18 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           child: Text(
             label,
             style: Cartoon.userText(
-              size: 11.5,
+              size: TypeScale.caption,
               weight: FontWeight.w500,
               color: Cartoon.onSurface(const Color(0xFF9A8A82)),
             ),
           ),
         ),
-        Expanded(child: SelectableText(value, style: Cartoon.text(size: 13.5))),
+        Expanded(
+          child: SelectableText(
+            value,
+            style: Cartoon.text(size: TypeScale.body),
+          ),
+        ),
       ],
     );
   }
@@ -620,7 +638,10 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
         scrollable: true,
         title: Text(
           l10n.goldBankDialogTitle,
-          style: Cartoon.userText(size: 17, weight: FontWeight.w500),
+          style: Cartoon.userText(
+            size: TypeScale.title,
+            weight: FontWeight.w500,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -628,11 +649,14 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           children: [
             Text(
               l10n.goldBankDialogAmount(_krw(price)),
-              style: Cartoon.userText(size: 13.5, weight: FontWeight.w500),
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
-              style: Cartoon.userText(size: 15),
+              style: Cartoon.userText(size: TypeScale.bodyLarge),
               controller: controller,
               autofocus: true,
               maxLength: 40,
@@ -653,13 +677,16 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-            child: Text(l10n.commonCancel, style: Cartoon.text(size: 16)),
+            child: Text(
+              l10n.commonCancel,
+              style: Cartoon.text(size: TypeScale.bodyLarge),
+            ),
           ),
           gameButton(
             l10n.goldBankSubmit,
             () => Navigator.of(ctx).pop(true),
             height: 44,
-            size: 16,
+            size: TypeScale.bodyLarge,
           ),
         ],
       ),
@@ -746,7 +773,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                         child: Text(
                           _fmt(total),
                           maxLines: 1,
-                          style: Cartoon.text(size: 24),
+                          style: Cartoon.text(size: TypeScale.headline),
                         ),
                       ),
                     ),
@@ -754,7 +781,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                     Text(
                       L10n.of(context).goldUnit,
                       style: Cartoon.userText(
-                        size: 12,
+                        size: TypeScale.caption,
                         weight: FontWeight.w600,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),
@@ -773,7 +800,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                         child: Text(
                           '+$bonusPct%',
                           style: Cartoon.text(
-                            size: 11,
+                            size: TypeScale.caption,
                             color: Cartoon.onSurface(const Color(0xFF2E7D32)),
                           ),
                         ),
@@ -807,7 +834,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                           child: Text(
                             L10n.of(context).goldBestValue,
                             style: Cartoon.text(
-                              size: 10.5,
+                              size: TypeScale.micro,
                               color: Cartoon.onSurface(const Color(0xFFE07A1F)),
                             ),
                           ),
@@ -818,7 +845,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                         // mattered for.
                         L10n.of(context).goldBonusIncluded(_fmt(bonus)),
                         style: Cartoon.userText(
-                          size: 11.5,
+                          size: TypeScale.caption,
                           weight: FontWeight.w500,
                           color: Cartoon.onSurface(const Color(0xFF2E7D32)),
                         ),
@@ -857,14 +884,17 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Cartoon.outlinedText(priceLabel, size: 17),
+                          Cartoon.outlinedText(
+                            priceLabel,
+                            size: TypeScale.title,
+                          ),
                           // The price alone reads as "buy now" — on web it
                           // isn't: the money moves in a banking app first, and
                           // this button only tells us about it afterwards.
                           if (kIsWeb)
                             Cartoon.outlinedText(
                               L10n.of(context).goldBankConfirm,
-                              size: 11,
+                              size: TypeScale.caption,
                             ),
                         ],
                       ),
@@ -885,7 +915,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
   // A six-bullet wall used to take a third of the screen above the fold.
   Widget _purchaseNotice() {
     final muted = Cartoon.userText(
-      size: 11.5,
+      size: TypeScale.caption,
       weight: FontWeight.w500,
       color: Cartoon.ink.withValues(alpha: 0.78),
       height: 1.5,
@@ -909,7 +939,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
           children: [
             Text(
               L10n.of(context).goldNoticeTitle,
-              style: Cartoon.text(size: 13),
+              style: Cartoon.text(size: TypeScale.body),
             ),
             const SizedBox(height: 6),
             Text(L10n.of(context).goldNoticeBody, style: muted),
@@ -921,7 +951,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
               title: Text(
                 L10n.of(context).goldNoticeMore,
                 style: Cartoon.userText(
-                  size: 12,
+                  size: TypeScale.caption,
                   weight: FontWeight.w600,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),

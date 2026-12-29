@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
@@ -221,7 +222,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                             done
                                 ? l10n.couponRedeemedTitle
                                 : l10n.couponRedeemTitle,
-                            style: Cartoon.text(size: 23),
+                            style: Cartoon.text(size: TypeScale.headline),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -251,7 +252,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                               child: Text(
                                 _success!,
                                 style: Cartoon.userText(
-                                  size: 16,
+                                  size: TypeScale.bodyLarge,
                                   weight: FontWeight.w800,
                                   height: 1.3,
                                 ),
@@ -267,7 +268,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                         onPressed: () => Navigator.pop(context, true),
                         child: CartoonButton.label(
                           l10n.commonConfirm,
-                          size: 19,
+                          size: TypeScale.title,
                         ),
                       ),
                     ] else ...[
@@ -300,7 +301,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                               Text(
                                 l10n.couponCodeLabel,
                                 style: Cartoon.text(
-                                  size: 13,
+                                  size: TypeScale.body,
                                   color: Cartoon.ink.withValues(alpha: 0.78),
                                 ),
                               ),
@@ -321,11 +322,10 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                                       ],
                                       onSubmitted: (_) => _submit(),
                                       cursorColor: Cartoon.orangeDeep,
-                                      // 입력한 글자는 진한 굵은 고정폭, 예시 글자는 연하고 기울임 —
+                                      // 입력한 글자는 진한 굵은 글씨, 예시 글자는 연하고 기울임 —
                                       // 예시가 이미 채워진 코드로 보여 그대로 등록을 누르는 일이 없게.
                                       style: TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontSize: 21,
+                                        fontSize: TypeScale.headline,
                                         fontWeight: FontWeight.w800,
                                         letterSpacing: 2.5,
                                         color: Cartoon.ink,
@@ -343,8 +343,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                                             ),
                                         hintText: 'WELCOME2026',
                                         hintStyle: TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: 18,
+                                          fontSize: TypeScale.title,
                                           fontWeight: FontWeight.w400,
                                           fontStyle: FontStyle.italic,
                                           letterSpacing: 1.6,
@@ -394,7 +393,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                                       child: Text(
                                         _error!,
                                         style: Cartoon.userText(
-                                          size: 13,
+                                          size: TypeScale.body,
                                           weight: FontWeight.w700,
                                           color: Cartoon.onSurface(
                                             const Color(0xFFD64550),
@@ -412,7 +411,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                         l10n.couponRedeemHint,
                         textAlign: TextAlign.center,
                         style: Cartoon.userText(
-                          size: 12,
+                          size: TypeScale.caption,
                           weight: FontWeight.w600,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                           height: 1.35,
@@ -431,7 +430,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                                   : () => Navigator.pop(context, false),
                               child: CartoonButton.label(
                                 l10n.commonCancel,
-                                size: 17,
+                                size: TypeScale.title,
                               ),
                             ),
                           ),
@@ -453,7 +452,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                                     )
                                   : CartoonButton.label(
                                       l10n.couponRedeemButton,
-                                      size: 19,
+                                      size: TypeScale.title,
                                     ),
                             ),
                           ),
@@ -569,7 +568,7 @@ class CouponTag extends StatelessWidget {
               const SizedBox(width: 3),
               Text(
                 L10n.of(context).couponSectionTitle,
-                style: Cartoon.text(size: 12.5),
+                style: Cartoon.text(size: TypeScale.caption),
               ),
             ],
           ),
@@ -638,7 +637,7 @@ class NoticeCouponBlock extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Cartoon.outlinedText(
                                   l10n.couponSectionTitle,
-                                  size: 16,
+                                  size: TypeScale.bodyLarge,
                                 ),
                               ],
                             ),
@@ -667,8 +666,7 @@ class NoticeCouponBlock extends StatelessWidget {
                                 code,
                                 maxLines: 1,
                                 style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 20,
+                                  fontSize: TypeScale.headline,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 2.5,
                                   color: Cartoon.ink,
@@ -738,7 +736,7 @@ class NoticeCouponBlock extends StatelessWidget {
                           const SizedBox(width: 6),
                           CartoonButton.label(
                             l10n.couponRedeemButton,
-                            size: 18,
+                            size: TypeScale.title,
                           ),
                         ],
                       ),

@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
@@ -131,7 +132,7 @@ class ScenicNameAndLevel extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Cartoon.userText(
-        size: level == null ? 15 : 14,
+        size: level == null ? TypeScale.bodyLarge : TypeScale.body,
         color: scenicHudInk,
         weight: FontWeight.w800,
         height: 1.15,
@@ -150,7 +151,10 @@ class ScenicNameAndLevel extends StatelessWidget {
           children: [
             Text(
               'Lv.$lv',
-              style: Cartoon.text(size: 11, color: const Color(0xFFFFD86B)),
+              style: Cartoon.text(
+                size: TypeScale.caption,
+                color: const Color(0xFFFFD86B),
+              ),
             ),
             const SizedBox(width: 5),
             ClipRRect(
@@ -244,7 +248,7 @@ class GameMedal extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.text(
-                size: 12,
+                size: TypeScale.caption,
                 color: selected
                     ? Cartoon.onSurface(const Color(0xFFC23F17))
                     : Cartoon.ink.withValues(alpha: 0.72),
@@ -296,7 +300,7 @@ class ScenicPrimaryButton extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: Cartoon.text(size: 19, color: Colors.white),
+            style: Cartoon.text(size: TypeScale.title, color: Colors.white),
           ),
         ),
       ),

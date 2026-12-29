@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -50,7 +51,7 @@ class ForceUpdateScreen extends StatelessWidget {
                       from: const Offset(0, -24),
                       child: Cartoon.outlinedText(
                         l10n.appForceUpdateTitle,
-                        size: 30,
+                        size: TypeScale.display,
                         maxLines: 2,
                       ),
                     ),
@@ -70,7 +71,7 @@ class ForceUpdateScreen extends StatelessWidget {
                                   : l10n.appForceUpdateBody,
                               textAlign: TextAlign.center,
                               style: Cartoon.userText(
-                                size: 15.5,
+                                size: TypeScale.bodyLarge,
                                 weight: FontWeight.w700,
                                 height: 1.5,
                               ),
@@ -104,7 +105,7 @@ class ForceUpdateScreen extends StatelessWidget {
                                 isWeb
                                     ? l10n.appForceUpdateButtonWeb
                                     : l10n.appForceUpdateButton,
-                                size: 21,
+                                size: TypeScale.headline,
                               ),
                             ],
                           ),
@@ -116,7 +117,7 @@ class ForceUpdateScreen extends StatelessWidget {
                       l10n.appForceUpdateLater,
                       textAlign: TextAlign.center,
                       style: Cartoon.userText(
-                        size: 12.5,
+                        size: TypeScale.caption,
                         weight: FontWeight.w700,
                         color: Cartoon.ink.withValues(alpha: 0.78),
                       ),

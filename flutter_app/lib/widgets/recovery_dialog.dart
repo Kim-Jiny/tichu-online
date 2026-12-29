@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -91,7 +92,7 @@ class _RecoveryDialogState extends State<RecoveryDialog> {
     controller: controller,
     keyboardType: keyboardType,
     maxLines: maxLines,
-    style: Cartoon.userText(size: 16),
+    style: Cartoon.userText(size: TypeScale.bodyLarge),
     decoration: InputDecoration(labelText: label),
   );
 
@@ -99,7 +100,7 @@ class _RecoveryDialogState extends State<RecoveryDialog> {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final note = Cartoon.userText(
-      size: 12,
+      size: TypeScale.caption,
       color: Cartoon.ink.withValues(alpha: 0.78),
     );
     return AlertDialog(

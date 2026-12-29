@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ll_game_state.dart';
@@ -123,7 +124,10 @@ class SpectatorActionSurface extends StatelessWidget {
               child: Text(
                 badgeCount > 99 ? '99+' : '$badgeCount',
                 textAlign: TextAlign.center,
-                style: Cartoon.text(size: 11, color: Colors.white),
+                style: Cartoon.text(
+                  size: TypeScale.caption,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -155,7 +159,7 @@ class SpectatorSoundPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Cartoon.text(size: 15)),
+          Text(title, style: Cartoon.text(size: TypeScale.bodyLarge)),
           Slider(
             activeColor: Cartoon.orange,
             inactiveColor: Cartoon.ink.withValues(alpha: 0.15),
@@ -226,7 +230,7 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
                         ? l10n.spectatorListTitle
                         : '${l10n.spectatorListTitle} ${spectators.length}',
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.text(size: 22),
+                    style: Cartoon.text(size: TypeScale.headline),
                   ),
                 ),
               ],
@@ -239,7 +243,7 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
                       child: Text(
                         l10n.spectatorNoSpectators,
                         style: Cartoon.text(
-                          size: 16,
+                          size: TypeScale.bodyLarge,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
                       ),
@@ -278,7 +282,10 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
                     vertical: 10,
                   ),
                 ),
-                child: Text(l10n.spectatorClose, style: Cartoon.text(size: 17)),
+                child: Text(
+                  l10n.spectatorClose,
+                  style: Cartoon.text(size: TypeScale.title),
+                ),
               ),
             ],
           );
@@ -341,7 +348,7 @@ class _SpectatorRow extends StatelessWidget {
                 nickname,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.userText(size: 16),
+                style: Cartoon.userText(size: TypeScale.bodyLarge),
               ),
             ),
             Icon(Icons.chevron_right_rounded, color: Cartoon.ink),
@@ -402,7 +409,10 @@ Widget _historyShell(
                     // 제목은 팝업 바탕(Cartoon.paper) 위에 있다. 옆
                     // 트로피 칩이 노랗다고 거기서 끌어내면, 어두운 한
                     // 벌에서 어두운 팝업에 어두운 제목이 된다.
-                    style: Cartoon.text(size: 22, color: Cartoon.ink),
+                    style: Cartoon.text(
+                      size: TypeScale.headline,
+                      color: Cartoon.ink,
+                    ),
                   ),
                 ),
                 ?trailing,
@@ -417,7 +427,10 @@ Widget _historyShell(
                 foregroundColor: Cartoon.ink,
                 padding: const EdgeInsets.symmetric(vertical: 10),
               ),
-              child: Text(closeLabel, style: Cartoon.text(size: 17)),
+              child: Text(
+                closeLabel,
+                style: Cartoon.text(size: TypeScale.title),
+              ),
             ),
           ],
         ),
@@ -437,7 +450,10 @@ Widget _historyEmpty(String text) => Padding(
   child: Text(
     text,
     textAlign: TextAlign.center,
-    style: Cartoon.text(size: 16, color: Cartoon.ink.withValues(alpha: 0.78)),
+    style: Cartoon.text(
+      size: TypeScale.bodyLarge,
+      color: Cartoon.ink.withValues(alpha: 0.78),
+    ),
   ),
 );
 
@@ -458,14 +474,17 @@ Widget _tichuScoreTotal({
         ),
         child: Text(
           label,
-          style: Cartoon.text(size: 13, color: Cartoon.surface(Colors.white)),
+          style: Cartoon.text(
+            size: TypeScale.body,
+            color: Cartoon.surface(Colors.white),
+          ),
         ),
       ),
       const SizedBox(height: 4),
       Text(
         '$score',
         style: Cartoon.text(
-          size: leading ? 34 : 28,
+          size: leading ? TypeScale.score : TypeScale.display,
           color: leading ? color : Cartoon.ink,
         ),
       ),
@@ -506,7 +525,7 @@ void showTichuScoreHistoryDialog(
           : Text(
               l10n.spectatorTargetScore(targetScore),
               style: Cartoon.text(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -542,7 +561,7 @@ void showTichuScoreHistoryDialog(
                 child: Text(
                   'TEAM $myLabel',
                   textAlign: TextAlign.right,
-                  style: Cartoon.text(size: 13, color: myColor),
+                  style: Cartoon.text(size: TypeScale.body, color: myColor),
                 ),
               ),
               const SizedBox(width: 16),
@@ -550,7 +569,7 @@ void showTichuScoreHistoryDialog(
                 child: Text(
                   'TEAM $enemyLabel',
                   textAlign: TextAlign.right,
-                  style: Cartoon.text(size: 13, color: enemyColor),
+                  style: Cartoon.text(size: TypeScale.body, color: enemyColor),
                 ),
               ),
             ],
@@ -580,7 +599,7 @@ void showTichuScoreHistoryDialog(
                         child: Text(
                           'R$round',
                           style: Cartoon.text(
-                            size: 15,
+                            size: TypeScale.bodyLarge,
                             color: Cartoon.ink.withValues(alpha: 0.78),
                           ),
                         ),
@@ -590,7 +609,7 @@ void showTichuScoreHistoryDialog(
                           rMy >= 0 ? '+$rMy' : '$rMy',
                           textAlign: TextAlign.right,
                           style: Cartoon.text(
-                            size: 18,
+                            size: TypeScale.title,
                             color: myWon ? myColor : Cartoon.ink,
                           ),
                         ),
@@ -601,7 +620,7 @@ void showTichuScoreHistoryDialog(
                           rEnemy >= 0 ? '+$rEnemy' : '$rEnemy',
                           textAlign: TextAlign.right,
                           style: Cartoon.text(
-                            size: 18,
+                            size: TypeScale.title,
                             color: enemyWon ? enemyColor : Cartoon.ink,
                           ),
                         ),
@@ -643,7 +662,10 @@ void showLLScoreHistoryDialog(
         children: [
           Icon(Icons.favorite_rounded, size: 18, color: accent),
           const SizedBox(width: 3),
-          Text('$targetTokens', style: Cartoon.text(size: 17, color: accent)),
+          Text(
+            '$targetTokens',
+            style: Cartoon.text(size: TypeScale.title, color: accent),
+          ),
         ],
       ),
       children: [
@@ -659,7 +681,7 @@ void showLLScoreHistoryDialog(
                     p.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: 16),
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
                   ),
                 ),
                 Icon(
@@ -673,7 +695,7 @@ void showLLScoreHistoryDialog(
                 Text(
                   '${p.tokens}',
                   style: Cartoon.text(
-                    size: 20,
+                    size: TypeScale.headline,
                     color: isLeader ? accent : Cartoon.ink,
                   ),
                 ),
@@ -705,7 +727,7 @@ void showLLScoreHistoryDialog(
                         child: Text(
                           'R${r.round}',
                           style: Cartoon.text(
-                            size: 15,
+                            size: TypeScale.bodyLarge,
                             color: Cartoon.ink.withValues(alpha: 0.78),
                           ),
                         ),
@@ -717,14 +739,17 @@ void showLLScoreHistoryDialog(
                           names,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Cartoon.userText(size: 15),
+                          style: Cartoon.userText(size: TypeScale.bodyLarge),
                         ),
                       ),
                       if (r.isShared) ...[
                         const SizedBox(width: 6),
                         Text(
                           l10n.llRoundSharedWinners,
-                          style: Cartoon.text(size: 12, color: accent),
+                          style: Cartoon.text(
+                            size: TypeScale.caption,
+                            color: accent,
+                          ),
                         ),
                       ],
                     ],
@@ -814,7 +839,10 @@ class SpectatorHeader extends StatelessWidget {
                   game.currentRoomName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Cartoon.userText(size: 15, weight: FontWeight.w800),
+                  style: Cartoon.userText(
+                    size: TypeScale.bodyLarge,
+                    weight: FontWeight.w800,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -841,7 +869,7 @@ class SpectatorHeader extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       L10n.of(context).spectatorWatching,
-                      style: Cartoon.text(size: 12),
+                      style: Cartoon.text(size: TypeScale.caption),
                     ),
                   ],
                 ),
@@ -853,7 +881,7 @@ class SpectatorHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Cartoon.userText(
-                    size: 13,
+                    size: TypeScale.body,
                     weight: FontWeight.w600,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
@@ -908,7 +936,7 @@ class SpectatorStatusChip extends StatelessWidget {
           children: [
             Icon(icon, size: 14, color: Cartoon.ink),
             const SizedBox(width: 4),
-            Text(label, style: Cartoon.text(size: 12)),
+            Text(label, style: Cartoon.text(size: TypeScale.caption)),
           ],
         ),
       ),

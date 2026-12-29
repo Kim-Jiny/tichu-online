@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'cartoon_icons.dart';
 import '../l10n/app_localizations.dart';
@@ -78,7 +79,7 @@ class MidGameJoinButton extends StatelessWidget {
             Text(
               l10n.midJoinButton,
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: TypeScale.caption,
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),

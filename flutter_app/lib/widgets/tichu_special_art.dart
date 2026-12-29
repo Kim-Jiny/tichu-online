@@ -92,7 +92,6 @@ class _CornerBadge extends StatelessWidget {
               text!,
               style: TextStyle(
                 fontFamily: Cartoon.font,
-                fontFamilyFallback: Cartoon.fontFallback,
                 fontSize: size * 0.68,
                 height: 1.0,
                 color: _brown,

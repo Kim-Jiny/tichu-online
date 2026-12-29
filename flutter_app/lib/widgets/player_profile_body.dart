@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
 import 'dart:math' as math;
@@ -236,7 +237,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                                 Text(
                                   label,
                                   style: Cartoon.text(
-                                    size: 14.5,
+                                    size: TypeScale.body,
                                     color: on
                                         ? Cartoon.inkOn(color)
                                         : Cartoon.ink,
@@ -474,7 +475,10 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
-                style: Cartoon.text(size: 26, color: valueColor ?? Cartoon.ink),
+                style: Cartoon.text(
+                  size: TypeScale.display,
+                  color: valueColor ?? Cartoon.ink,
+                ),
               ),
             ),
             Text(
@@ -482,7 +486,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.userText(
-                size: 12,
+                size: TypeScale.caption,
                 weight: FontWeight.w800,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
@@ -492,7 +496,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.userText(
-                size: 10.5,
+                size: TypeScale.micro,
                 weight: FontWeight.w500,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
@@ -585,8 +589,11 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 ),
                 const SizedBox(width: 5),
                 on
-                    ? Cartoon.outlinedText(label, size: 15)
-                    : Text(label, style: Cartoon.text(size: 15)),
+                    ? Cartoon.outlinedText(label, size: TypeScale.bodyLarge)
+                    : Text(
+                        label,
+                        style: Cartoon.text(size: TypeScale.bodyLarge),
+                      ),
               ],
             ),
           ),
@@ -705,7 +712,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 child: Text(
                   t.label,
                   style: Cartoon.text(
-                    size: 14.5,
+                    size: TypeScale.body,
                     color: faded
                         ? Cartoon.ink.withValues(alpha: 0.4)
                         : Cartoon.ink,
@@ -718,7 +725,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                   l10n.lobbyRecordFormat(t.games, t.wins, t.losses),
                   textAlign: TextAlign.right,
                   style: Cartoon.userText(
-                    size: 12.5,
+                    size: TypeScale.caption,
                     weight: FontWeight.w600,
                     color: Cartoon.ink.withValues(alpha: faded ? 0.35 : 0.7),
                   ),
@@ -732,7 +739,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                   faded ? '-' : '${t.winRate}%',
                   textAlign: TextAlign.right,
                   style: Cartoon.text(
-                    size: 15,
+                    size: TypeScale.bodyLarge,
                     color: faded
                         ? Cartoon.ink.withValues(alpha: 0.35)
                         : Cartoon.ink,
@@ -822,7 +829,12 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             children: [
               Icon(icon, color: iconColor, size: 22),
               const SizedBox(width: 8),
-              Expanded(child: Text(title, style: Cartoon.text(size: 15.5))),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Cartoon.text(size: TypeScale.bodyLarge),
+                ),
+              ),
               if (mainText.isNotEmpty)
                 number != null
                     ? TweenAnimationBuilder<int>(
@@ -831,12 +843,18 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                         curve: Curves.easeOutCubic,
                         builder: (context, v, _) => Text(
                           '$v',
-                          style: Cartoon.text(size: 28, color: accent),
+                          style: Cartoon.text(
+                            size: TypeScale.display,
+                            color: accent,
+                          ),
                         ),
                       )
                     : Text(
                         mainText,
-                        style: Cartoon.text(size: 28, color: accent),
+                        style: Cartoon.text(
+                          size: TypeScale.display,
+                          color: accent,
+                        ),
                       ),
             ],
           ),
@@ -858,13 +876,13 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
         Text(
           label,
           style: Cartoon.userText(
-            size: 12.5,
+            size: TypeScale.caption,
             weight: FontWeight.w600,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
         const SizedBox(width: 6),
-        Text(value, style: Cartoon.text(size: 15)),
+        Text(value, style: Cartoon.text(size: TypeScale.bodyLarge)),
       ],
     );
   }
@@ -885,7 +903,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             children: [
               Text(
                 L10n.of(context).lobbyRecentMatches(_recentMatchesShown),
-                style: Cartoon.text(size: 15.5),
+                style: Cartoon.text(size: TypeScale.bodyLarge),
               ),
               const Spacer(),
               if (recentMatches.length > _recentMatchesShown)
@@ -901,7 +919,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             Text(
               L10n.of(context).lobbyNoRecentMatches,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: TypeScale.body,
                 color: Cartoon.onSurface(const Color(0xFF9A8E8A)),
               ),
             )
@@ -1155,7 +1173,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                       child: Text(
                         _outcomeLabel(l10n, outcome),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: TypeScale.caption,
                           fontWeight: FontWeight.w800,
                           color: _outcomeInk(outcome),
                         ),
@@ -1165,7 +1183,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                     Text(
                       date,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: TypeScale.caption,
                         color: Cartoon.onSurface(const Color(0xFF8A8A8A)),
                       ),
                     ),
@@ -1187,7 +1205,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                               ? l10n.lobbyMatchTypeRanked
                               : l10n.lobbyMatchTypeNormal,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: TypeScale.caption,
                             fontWeight: FontWeight.bold,
                             color: isRanked
                                 ? Cartoon.onSurface(const Color(0xFFE65100))
@@ -1201,7 +1219,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                 Text.rich(
                   TextSpan(children: playerSpans),
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: TypeScale.body,
                     fontWeight: FontWeight.bold,
                     color: Cartoon.onSurface(const Color(0xFF5A4038)),
                   ),
@@ -1214,7 +1232,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
           Text(
             scoreText,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: TypeScale.body,
               fontWeight: FontWeight.w800,
               // Won or lost, readable without finding the badge first. Draws
               // and walk-outs keep the neutral ink: there is nothing to win.
@@ -1290,7 +1308,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
           Text(
             l10n.profilePrivateHidePhoto,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: TypeScale.body,
               fontWeight: FontWeight.w800,
               color: Cartoon.onSurface(const Color(0xFF5A4038)),
             ),
@@ -1304,7 +1322,10 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             preferBelow: false,
             margin: const EdgeInsets.symmetric(horizontal: 24),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            textStyle: const TextStyle(fontSize: 12, color: Colors.white),
+            textStyle: const TextStyle(
+              fontSize: TypeScale.caption,
+              color: Colors.white,
+            ),
             decoration: BoxDecoration(
               color: const Color(0xE6473A55),
               borderRadius: BorderRadius.circular(10),
@@ -1514,7 +1535,7 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
           child: Text(
             label,
             style: Cartoon.text(
-              size: 14.5,
+              size: TypeScale.body,
               color: on ? Cartoon.inkOn(color) : Cartoon.ink,
             ),
           ),
@@ -1557,7 +1578,7 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
                   Expanded(
                     child: Text(
                       l10n.profileMatchHistoryTitle,
-                      style: Cartoon.text(size: 22),
+                      style: Cartoon.text(size: TypeScale.headline),
                     ),
                   ),
                   CartoonPressable(
@@ -1600,7 +1621,7 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
                             : Text(
                                 l10n.lobbyNoRecentMatches,
                                 style: Cartoon.userText(
-                                  size: 14,
+                                  size: TypeScale.body,
                                   color: Cartoon.ink.withValues(alpha: 0.78),
                                 ),
                               ),

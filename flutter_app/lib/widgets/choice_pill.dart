@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
@@ -44,7 +45,7 @@ class ChoicePill extends StatelessWidget {
         child: Text(
           label,
           style: Cartoon.text(
-            size: 14.5,
+            size: TypeScale.body,
             color: selected ? Colors.white : Cartoon.ink,
           ),
         ),
@@ -57,7 +58,7 @@ class ChoicePill extends StatelessWidget {
 Widget formFieldLabel(String text) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Text(text, style: Cartoon.text(size: 14.5)),
+    child: Text(text, style: Cartoon.text(size: TypeScale.body)),
   );
 }
 
@@ -72,12 +73,12 @@ InputDecoration formFieldDecoration(String hint, {int? maxLines}) {
     // 기본 색이라 어두운 한 벌에서 사라진다. 꾸밈을 만드는 이곳에 두면
     // 모든 호출처가 함께 해결된다 — 문의 제목·내용, 신고 사유.
     counterStyle: Cartoon.text(
-      size: 12,
+      size: TypeScale.caption,
       color: Cartoon.ink.withValues(alpha: 0.78),
     ),
     hintText: hint,
     hintStyle: TextStyle(
-      fontSize: 13.5,
+      fontSize: TypeScale.body,
       color: Cartoon.ink.withValues(alpha: 0.4),
     ),
     filled: true,

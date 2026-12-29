@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -383,7 +384,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           children: [
             Text(
               title.isEmpty ? l10n.serviceInquiryDefault : title,
-              style: Cartoon.userText(size: 15),
+              style: Cartoon.userText(size: TypeScale.bodyLarge),
             ),
             const SizedBox(height: 12),
             // 방 초대 팝업과 같은 크림색 상자 안에 답변을 담는다.
@@ -395,7 +396,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
               child: Text(
                 l10n.inquiryAnswerLabel,
-                style: Cartoon.text(size: 12),
+                style: Cartoon.text(size: TypeScale.caption),
               ),
             ),
             const SizedBox(height: 8),
@@ -437,7 +438,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         Flexible(
           child: Text(
             text,
-            style: Cartoon.text(size: 20),
+            style: Cartoon.text(size: TypeScale.headline),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -458,7 +459,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       onPressed: onPressed,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        child: CartoonButton.label(label, size: 17),
+        child: CartoonButton.label(label, size: TypeScale.title),
       ),
     );
   }
@@ -484,7 +485,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           children: [
             Text(
               l10n.lobbyRoomInviteMessage(fromNickname),
-              style: Cartoon.userText(size: 16),
+              style: Cartoon.userText(size: TypeScale.bodyLarge),
             ),
             const SizedBox(height: 12),
             Container(
@@ -501,7 +502,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     const SizedBox(width: 6),
                   ],
                   Expanded(
-                    child: Text(roomName, style: Cartoon.userText(size: 16)),
+                    child: Text(
+                      roomName,
+                      style: Cartoon.userText(size: TypeScale.bodyLarge),
+                    ),
                   ),
                 ],
               ),
@@ -547,7 +551,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       child: Text(
                         l10n.lobbyNoOnlineFriends,
                         style: Cartoon.text(
-                          size: 16,
+                          size: TypeScale.bodyLarge,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
                       ),
@@ -584,7 +588,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   nickname,
                                   overflow: TextOverflow.ellipsis,
                                   style: Cartoon.userText(
-                                    size: 16,
+                                    size: TypeScale.bodyLarge,
                                     color: Cartoon.inkOn(Cartoon.green),
                                   ),
                                 ),
@@ -612,7 +616,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   ),
                                   child: CartoonButton.label(
                                     l10n.lobbyInvite,
-                                    size: 15,
+                                    size: TypeScale.bodyLarge,
                                   ),
                                 ),
                               ),
@@ -640,7 +644,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
   Widget _settingsSectionLabel(String text) {
     return Text(
       text,
-      style: Cartoon.text(size: 14, color: Cartoon.ink.withValues(alpha: 0.78)),
+      style: Cartoon.text(
+        size: TypeScale.body,
+        color: Cartoon.ink.withValues(alpha: 0.78),
+      ),
     );
   }
 
@@ -678,7 +685,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     TextField(
                       controller: controller,
                       maxLength: 20,
-                      style: Cartoon.userText(size: 16),
+                      style: Cartoon.userText(size: TypeScale.bodyLarge),
                       decoration: InputDecoration(
                         isDense: true,
                         // The 0/20 counter added a whole line of chrome under a
@@ -718,13 +725,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 children: [
                                   Text(
                                     l10n.midJoinCreateOption,
-                                    style: Cartoon.text(size: 16),
+                                    style: Cartoon.text(
+                                      size: TypeScale.bodyLarge,
+                                    ),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
                                     l10n.midJoinCreateOptionHint,
                                     style: Cartoon.text(
-                                      size: 12.5,
+                                      size: TypeScale.caption,
                                       color: Cartoon.ink.withValues(
                                         alpha: 0.78,
                                       ),
@@ -735,7 +744,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   Text(
                                     l10n.lobbyAppliesImmediately,
                                     style: Cartoon.text(
-                                      size: 12,
+                                      size: TypeScale.caption,
                                       color: Cartoon.orangeDeep,
                                     ),
                                   ),
@@ -949,11 +958,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
             return InputDecoration(
               hintText: hintText,
               hintStyle: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: Cartoon.ink.withValues(alpha: 0.4),
               ),
               suffixText: suffixText,
-              suffixStyle: Cartoon.text(size: 14),
+              suffixStyle: Cartoon.text(size: TypeScale.body),
               filled: true,
               fillColor: Cartoon.paper,
               border: b(Cartoon.ink, 2.5),
@@ -972,7 +981,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           // picker), which is most of the dialog's height and none of its
           // information. The parameter stays so call sites don't all change.
           Widget sectionTitle(String title, String subtitle) {
-            return Text(title, style: Cartoon.text(size: 16));
+            return Text(title, style: Cartoon.text(size: TypeScale.bodyLarge));
           }
 
           Widget optionCard({
@@ -1032,7 +1041,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           Text(
                             title,
                             style: Cartoon.text(
-                              size: 15,
+                              size: TypeScale.bodyLarge,
                               color: enabled
                                   ? Cartoon.ink
                                   : Cartoon.ink.withValues(alpha: 0.45),
@@ -1045,7 +1054,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             Text(
                               description,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: TypeScale.caption,
                                 color: enabled
                                     ? Cartoon.onSurface(const Color(0xFF7E7069))
                                     : const Color(0xFFAAA09C),
@@ -1204,7 +1213,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: Cartoon.text(
-                                                  size: 14,
+                                                  size: TypeScale.body,
                                                   color: selectedGameType == t
                                                       ? Colors.white
                                                       : Cartoon.ink,
@@ -1225,7 +1234,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   style: TextStyle(
                                     color: Cartoon.ink,
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 12,
+                                    fontSize: TypeScale.caption,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -1345,7 +1354,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                         '$emoji ${entry[1]}',
                                                         maxLines: 1,
                                                         style: Cartoon.userText(
-                                                          size: 13,
+                                                          size: TypeScale.body,
                                                           weight:
                                                               FontWeight.w800,
                                                           color: selected
@@ -1365,7 +1374,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: Cartoon.userText(
-                                                        size: 11,
+                                                        size: TypeScale.caption,
                                                         weight: FontWeight.w600,
                                                         color: selected
                                                             ? Colors.white
@@ -1397,7 +1406,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 children: [
                                   Expanded(
                                     child: TextField(
-                                      style: Cartoon.userText(size: 15),
+                                      style: Cartoon.userText(
+                                        size: TypeScale.bodyLarge,
+                                      ),
                                       controller: controller,
                                       decoration: fieldDecoration(randomName),
                                     ),
@@ -1464,7 +1475,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                       const SizedBox(width: 8),
                                       Text(
                                         l10n.lobbyGameSettings,
-                                        style: Cartoon.text(size: 16),
+                                        style: Cartoon.text(
+                                          size: TypeScale.bodyLarge,
+                                        ),
                                       ),
                                       const SizedBox(width: 10),
                                       Expanded(
@@ -1479,7 +1492,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                           overflow: TextOverflow.ellipsis,
                                           textAlign: TextAlign.end,
                                           style: Cartoon.text(
-                                            size: 13,
+                                            size: TypeScale.body,
                                             color: Cartoon.ink.withValues(
                                               alpha: 0.78,
                                             ),
@@ -1527,7 +1540,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                       if (isPrivate) ...[
                                         const SizedBox(height: 10),
                                         TextField(
-                                          style: Cartoon.userText(size: 15),
+                                          style: Cartoon.userText(
+                                            size: TypeScale.bodyLarge,
+                                          ),
                                           controller: passwordController,
                                           obscureText: true,
                                           decoration: fieldDecoration(
@@ -1619,12 +1634,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                   style: TextStyle(
                                                     color: Cartoon.ink,
                                                     fontWeight: FontWeight.w700,
-                                                    fontSize: 12,
+                                                    fontSize: TypeScale.caption,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 6),
                                                 TextField(
-                                                  style: Cartoon.text(size: 15),
+                                                  style: Cartoon.text(
+                                                    size: TypeScale.bodyLarge,
+                                                  ),
                                                   controller:
                                                       timeLimitController,
                                                   keyboardType:
@@ -1660,13 +1677,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                       color: Cartoon.ink,
                                                       fontWeight:
                                                           FontWeight.w700,
-                                                      fontSize: 12,
+                                                      fontSize:
+                                                          TypeScale.caption,
                                                     ),
                                                   ),
                                                   const SizedBox(height: 6),
                                                   TextField(
                                                     style: Cartoon.text(
-                                                      size: 15,
+                                                      size: TypeScale.bodyLarge,
                                                     ),
                                                     controller:
                                                         targetScoreController,
@@ -1729,7 +1747,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   child: Text(
                                     errorText!,
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: TypeScale.caption,
                                       color: Cartoon.onSurface(
                                         const Color(0xFFB54A4A),
                                       ),
@@ -1810,7 +1828,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       foregroundColor: Cartoon.inkOn(accent),
                       textStyle: const TextStyle(
                         fontFamily: Cartoon.font,
-                        fontSize: 16,
+                        fontSize: TypeScale.bodyLarge,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -2230,7 +2248,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   const SizedBox(width: 6),
                   Text(
                     game.walletLoaded ? _withCommas(game.gold) : '…',
-                    style: Cartoon.text(size: 17, color: scenicHudInk),
+                    style: Cartoon.text(
+                      size: TypeScale.title,
+                      color: scenicHudInk,
+                    ),
                   ),
                 ],
               ),
@@ -2535,7 +2556,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     const SizedBox(width: 6),
                     Text(
                       game.walletLoaded ? _withCommas(game.gold) : '…',
-                      style: Cartoon.text(size: 18),
+                      style: Cartoon.text(size: TypeScale.title),
                     ),
                   ],
                 ),
@@ -2583,7 +2604,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       labels[i],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(size: 12, color: scenicDockInk),
+                      style: Cartoon.text(
+                        size: TypeScale.caption,
+                        color: scenicDockInk,
+                      ),
                     ),
                   ],
                 ),
@@ -2741,7 +2765,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   '${game.pendingFriendRequestCount + game.totalUnreadDmCount}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: TypeScale.caption,
                     fontWeight: FontWeight.bold,
                   ),
                   textAlign: TextAlign.center,
@@ -2809,7 +2833,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         : '${game.missionBadgeCount}',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 11,
+                      fontSize: TypeScale.caption,
                       fontWeight: FontWeight.w800,
                     ),
                     textAlign: TextAlign.center,
@@ -2894,7 +2918,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       : '${game.unreadNoticeCount + game.unreadInquiryReplyCount + game.unreadMailCount}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: TypeScale.caption,
                     fontWeight: FontWeight.w800,
                   ),
                   textAlign: TextAlign.center,
@@ -2934,7 +2958,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             child: Text(
               L10n.of(context).lobbyMatchIncoming,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: TypeScale.body,
                 fontWeight: FontWeight.w600,
                 color: Cartoon.onSurface(const Color(0xFF4A4080)),
               ),
@@ -2978,8 +3002,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
     Widget? trailing,
   }) {
     final style = userText
-        ? Cartoon.userText(size: 15)
-        : Cartoon.text(size: 16, height: 1.25);
+        ? Cartoon.userText(size: TypeScale.bodyLarge)
+        : Cartoon.text(size: TypeScale.bodyLarge, height: 1.25);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
@@ -3010,7 +3034,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   Text(
                     subText,
                     style: Cartoon.text(
-                      size: 13,
+                      size: TypeScale.body,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
@@ -3182,12 +3206,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Cartoon.outlinedText('Zzz…', size: 24, fill: Cartoon.skyTop),
+            Cartoon.outlinedText(
+              'Zzz…',
+              size: TypeScale.headline,
+              fill: Cartoon.skyTop,
+            ),
             const SizedBox(height: 10),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Cartoon.text(size: 17, height: 1.4),
+              style: Cartoon.text(size: TypeScale.title, height: 1.4),
             ),
           ],
         ),
@@ -3257,7 +3285,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 child: Text(
                   label,
                   style: Cartoon.text(
-                    size: 14,
+                    size: TypeScale.body,
                     color: _roomGameFilter == type ? Colors.white : Cartoon.ink,
                   ),
                 ),
@@ -3510,7 +3538,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                         child: Text(
                                           badgeText,
                                           style: Cartoon.text(
-                                            size: 13,
+                                            size: TypeScale.body,
                                             color: badgeTextColor,
                                           ),
                                         ),
@@ -3532,10 +3560,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                       Expanded(
                                         child: Text(
                                           room.name,
-                                          // 방 이름은 사용자가 정한 글자라 Jua 서브셋에
-                                          // 없는 글자가 올 수 있다 — 기본 글꼴로.
+                                          // 방 이름은 사용자가 정한 글자라 userText 를
+                                          // 쓴다.
                                           style: Cartoon.userText(
-                                            size: 18,
+                                            size: TypeScale.title,
                                             color: highlight?.inkOn,
                                           ),
                                           maxLines: 1,
@@ -3573,7 +3601,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                       room.targetScore,
                                                     ),
                                               style: Cartoon.text(
-                                                size: 13,
+                                                size: TypeScale.body,
                                                 // 강조 아이템을 쓴 방은 바탕이 그
                                                 // 상품 색이다. 팔레트 잉크를 쓰면
                                                 // 어두운 한 벌에서 밝은 바탕 위에
@@ -3616,7 +3644,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                         )
                                                       : _skExpansionEmoji(exp),
                                                   style: Cartoon.userText(
-                                                    size: 12,
+                                                    size: TypeScale.caption,
                                                     color: Colors.white,
                                                     weight: FontWeight.w800,
                                                     height: 1.0,
@@ -3690,7 +3718,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                       Text(
                                                         '${room.spectatorCount}',
                                                         style: TextStyle(
-                                                          fontSize: 13,
+                                                          fontSize:
+                                                              TypeScale.body,
                                                           fontWeight:
                                                               FontWeight.w700,
                                                           // 관전자 수도 같은 바탕
@@ -3808,7 +3837,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         ),
         content: Text(
           l10n.lobbySocialLinkRequiredDesc,
-          style: Cartoon.text(size: 16, height: 1.4),
+          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actions: [
           TextButton(
@@ -3875,14 +3904,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
           children: [
             const _LockChip(size: 36),
             const SizedBox(width: 10),
-            Expanded(child: Text(title, style: Cartoon.text(size: 20))),
+            Expanded(
+              child: Text(title, style: Cartoon.text(size: TypeScale.headline)),
+            ),
           ],
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
           obscureText: true,
-          style: Cartoon.userText(size: 18),
+          style: Cartoon.userText(size: TypeScale.title),
           onSubmitted: (_) => submit(ctx),
           decoration: Cartoon.inputDecoration(
             hint: l10n.lobbyPassword,
@@ -3893,7 +3924,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonCancel, style: Cartoon.text(size: 17)),
+            child: Text(
+              l10n.commonCancel,
+              style: Cartoon.text(size: TypeScale.title),
+            ),
           ),
           CartoonButton(
             expand: false,
@@ -3901,7 +3935,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             onPressed: () => submit(ctx),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: CartoonButton.label(buttonText, size: 18),
+              child: CartoonButton.label(buttonText, size: TypeScale.title),
             ),
           ),
         ],
@@ -4099,7 +4133,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(l10n.lobbyShareSheetTitle, style: Cartoon.text(size: 21)),
+              Text(
+                l10n.lobbyShareSheetTitle,
+                style: Cartoon.text(size: TypeScale.headline),
+              ),
               const SizedBox(height: 8),
               _shareSheetTile(
                 icon: Icons.link,
@@ -4162,7 +4199,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         ),
         child: Icon(icon, color: Cartoon.ink),
       ),
-      title: Text(label, style: Cartoon.text(size: 17)),
+      title: Text(label, style: Cartoon.text(size: TypeScale.title)),
       trailing: Icon(Icons.chevron_right_rounded, color: Cartoon.ink),
       onTap: onTap,
     );
@@ -4239,7 +4276,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   badge > 99 ? '99+' : '$badge',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: TypeScale.caption,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -4377,7 +4414,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: TypeScale.caption,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -4392,7 +4429,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: Cartoon.userText(
-                  size: 11,
+                  size: TypeScale.caption,
                   weight: FontWeight.w800,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
@@ -4457,7 +4494,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       Text(
                         game.currentRoomName,
                         style: Cartoon.userText(
-                          size: 18,
+                          size: TypeScale.title,
                           weight: FontWeight.w900,
                           color: titleInk,
                         ),
@@ -4481,7 +4518,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           return Text.rich(
                             TextSpan(
                               style: Cartoon.userText(
-                                size: 12.5,
+                                size: TypeScale.caption,
                                 weight: FontWeight.w700,
                                 color: titleInk.withValues(alpha: 0.8),
                               ),
@@ -4637,7 +4674,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
-      child: Cartoon.outlinedText(label, size: 15),
+      child: Cartoon.outlinedText(label, size: TypeScale.bodyLarge),
     );
   }
 
@@ -4672,7 +4709,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         ? L10n.of(context).lobbyMightyRanked
                         : L10n.of(context).lobbyTichuRanked,
                     style: Cartoon.text(
-                      size: 15,
+                      size: TypeScale.bodyLarge,
                       color: Cartoon.onSurface(const Color(0xFFB45309)),
                     ),
                   ),
@@ -4842,7 +4879,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         L10n.of(context).lobbyNeedMorePlayers(need),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(size: 17, color: Colors.white),
+                        style: Cartoon.text(
+                          size: TypeScale.title,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   );
@@ -4881,13 +4921,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           const SizedBox(width: 6),
                           CartoonButton.label(
                             L10n.of(context).lobbyReadyDone,
-                            size: 20,
+                            size: TypeScale.headline,
                           ),
                         ],
                       )
                     : Text(
                         L10n.of(context).lobbyReady,
-                        style: Cartoon.text(size: 22),
+                        style: Cartoon.text(size: TypeScale.headline),
                       ),
               ),
             ),
@@ -4981,7 +5021,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             child: Text(
               L10n.of(context).lobbySpectatorLabel,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: TypeScale.caption,
                 height: 1.35,
                 fontWeight: FontWeight.w800,
                 color: Cartoon.onSurface(const Color(0xFFA1887F)),
@@ -4998,7 +5038,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               child: Text(
                 '${shown[i]}${i < shown.length - 1 || hidden > 0 ? ', ' : ''}',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: TypeScale.caption,
                   height: 1.35,
                   color: Cartoon.onSurface(const Color(0xFF8A7A72)),
                 ),
@@ -5011,7 +5051,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               child: Text(
                 L10n.of(context).lobbySpectatorMore(hidden),
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: TypeScale.caption,
                   height: 1.35,
                   fontWeight: FontWeight.w700,
                   color: Cartoon.onSurface(const Color(0xFF7E57C2)),
@@ -5199,7 +5239,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
           Expanded(
             child: Text(
               l10n.lobbyFillEmptyWithBots,
-              style: Cartoon.userText(size: 13, weight: FontWeight.w900),
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: FontWeight.w900,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -5256,7 +5299,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       child: Text(
         label,
         style: Cartoon.userText(
-          size: 12.5,
+          size: TypeScale.caption,
           weight: FontWeight.w900,
           color: Cartoon.inkOn(Cartoon.ink),
         ),
@@ -5291,7 +5334,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           Text(
             L10n.of(context).midJoinRoomBadge,
             style: Cartoon.userText(
-              size: 12.5,
+              size: TypeScale.caption,
               weight: FontWeight.w900,
               color: Cartoon.onSurface(const Color(0xFF4A4080)),
             ),
@@ -5333,7 +5376,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
             const SizedBox(width: 6),
             Text(
               on ? randomLabel : fixedLabel,
-              style: Cartoon.userText(size: 13, weight: FontWeight.w900),
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: FontWeight.w900,
+              ),
             ),
           ],
         ),
@@ -5372,7 +5418,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               Text(
                 label,
                 style: Cartoon.userText(
-                  size: 13,
+                  size: TypeScale.body,
                   weight: FontWeight.w900,
                   color: selected ? Colors.white : Cartoon.ink,
                 ),
@@ -5692,7 +5738,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               child: Text(
                                 _shortStrategyLabel(strategy),
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: TypeScale.caption,
                                   fontWeight: FontWeight.bold,
                                   color: Cartoon.onSurface(
                                     const Color(0xFF6A1B9A),
@@ -5804,7 +5850,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                     context,
                                                   ).lobbyEmptySlot),
                                         style: TextStyle(
-                                          fontSize: 16,
+                                          fontSize: TypeScale.bodyLarge,
                                           color:
                                               bannerTextOverride ??
                                               defaultColor,
@@ -5846,7 +5892,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             child: Text(
                               L10n.of(context).lobbyTakeSeat,
                               style: Cartoon.text(
-                                size: 14,
+                                size: TypeScale.body,
                                 color: Colors.white,
                               ),
                             ),
@@ -5973,7 +6019,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 Text(
                                   L10n.of(context).lobbyBot,
                                   style: Cartoon.userText(
-                                    size: 12.5,
+                                    size: TypeScale.caption,
                                     weight: FontWeight.w900,
                                     color: Cartoon.onSurface(
                                       const Color(0xFF3949AB),
@@ -6008,7 +6054,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             child: Text(
                               '${player.seasonRating}',
                               style: Cartoon.text(
-                                size: 14,
+                                size: TypeScale.body,
                                 color: Cartoon.onSurface(
                                   const Color(0xFFB45309),
                                 ),
@@ -6153,7 +6199,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         title: _dialogTitle(Icons.logout_rounded, Cartoon.red, l10n.lobbyKick),
         content: Text(
           l10n.lobbyKickConfirm(playerName),
-          style: Cartoon.userText(size: 16, height: 1.4),
+          style: Cartoon.userText(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [

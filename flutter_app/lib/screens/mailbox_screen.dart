@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -218,7 +219,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                         Flexible(
                           child: Cartoon.outlinedText(
                             l10n.mailboxTitle,
-                            size: 28,
+                            size: TypeScale.display,
                             maxLines: 1,
                           ),
                         ),
@@ -251,7 +252,9 @@ class _MailboxScreenState extends State<MailboxScreen> {
                                     game.mailboxError!,
                                     l10n,
                                   ),
-                                  style: Cartoon.userText(size: 15),
+                                  style: Cartoon.userText(
+                                    size: TypeScale.bodyLarge,
+                                  ),
                                   textAlign: TextAlign.center,
                                 ),
                                 const SizedBox(height: 14),
@@ -284,13 +287,13 @@ class _MailboxScreenState extends State<MailboxScreen> {
                               const SizedBox(height: 8),
                               Text(
                                 l10n.mailboxEmpty,
-                                style: Cartoon.text(size: 19),
+                                style: Cartoon.text(size: TypeScale.title),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 l10n.mailboxEmptyHint,
                                 style: Cartoon.userText(
-                                  size: 13.5,
+                                  size: TypeScale.body,
                                   weight: FontWeight.w500,
                                   color: Cartoon.ink.withValues(alpha: 0.78),
                                 ),
@@ -340,7 +343,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                                           const SizedBox(width: 8),
                                           CartoonButton.label(
                                             '${l10n.mailboxClaimAll} (${claimable.length})',
-                                            size: 18,
+                                            size: TypeScale.title,
                                           ),
                                         ],
                                       ),
@@ -365,7 +368,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                                 child: Text(
                                   l10n.mailboxRetention(_retentionDays),
                                   style: Cartoon.userText(
-                                    size: 12,
+                                    size: TypeScale.caption,
                                     weight: FontWeight.w500,
                                     color: Cartoon.ink.withValues(alpha: 0.78),
                                   ),
@@ -463,14 +466,17 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     // and still holding something.
                     child: Text(
                       unread ? l10n.mailboxUnreadBadge : l10n.mailboxClaim,
-                      style: Cartoon.text(size: 12, color: Colors.white),
+                      style: Cartoon.text(
+                        size: TypeScale.caption,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 Expanded(
                   child: Text(
                     (mail['title'] ?? '').toString(),
                     style: Cartoon.userText(
-                      size: 16,
+                      size: TypeScale.bodyLarge,
                       weight: pending ? FontWeight.w900 : FontWeight.w700,
                     ),
                   ),
@@ -490,7 +496,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                       if (sentAt != null) _shortDate(sentAt),
                     ].join(' · '),
                     style: Cartoon.userText(
-                      size: 12,
+                      size: TypeScale.caption,
                       weight: FontWeight.w500,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
@@ -527,7 +533,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Cartoon.userText(
-                                  size: 12.5,
+                                  size: TypeScale.caption,
                                   weight: FontWeight.w900,
                                 ),
                               ),
@@ -549,7 +555,10 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     onPressed: _claiming == id ? null : () => _claim(game, id),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: CartoonButton.label(l10n.mailboxClaim, size: 15),
+                      child: CartoonButton.label(
+                        l10n.mailboxClaim,
+                        size: TypeScale.bodyLarge,
+                      ),
                     ),
                   )
                 : null,
@@ -607,7 +616,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                             Text(
                               rewardLabel,
                               style: Cartoon.userText(
-                                size: 15,
+                                size: TypeScale.bodyLarge,
                                 weight: FontWeight.w900,
                               ),
                             ),
@@ -615,7 +624,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                               Text(
                                 l10n.mailboxExpiresAt(_shortDate(expiresAt)),
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: TypeScale.caption,
                                   color: expired
                                       ? Cartoon.onSurface(
                                           const Color(0xFFC62828),
@@ -649,7 +658,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             child: CartoonButton.label(
                               l10n.mailboxClaim,
-                              size: 16,
+                              size: TypeScale.bodyLarge,
                             ),
                           ),
                         ),
@@ -671,6 +680,9 @@ class _MailboxScreenState extends State<MailboxScreen> {
       borderRadius: BorderRadius.circular(999),
       border: Border.all(color: Cartoon.ink, width: 1.5),
     ),
-    child: Text(label, style: Cartoon.text(size: 13, color: color)),
+    child: Text(
+      label,
+      style: Cartoon.text(size: TypeScale.body, color: color),
+    ),
   );
 }

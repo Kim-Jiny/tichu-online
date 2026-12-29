@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -149,7 +150,7 @@ void showPlayerProfileDialog(
                             ? Text(
                                 subtitle ?? l10n.lobbyPlayerProfile,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: TypeScale.body,
                                   color:
                                       ink?.withValues(alpha: 0.78) ??
                                       Cartoon.onSurface(
@@ -230,7 +231,7 @@ void showPlayerProfileDialog(
                                 onPressed: () => Navigator.pop(ctx),
                                 child: CartoonButton.label(
                                   l10n.commonClose,
-                                  size: 17,
+                                  size: TypeScale.title,
                                 ),
                               ),
                             ),

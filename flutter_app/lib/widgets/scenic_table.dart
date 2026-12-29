@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -206,7 +207,10 @@ class ScenicGhostButton extends StatelessWidget {
                 width: 1.8,
               ),
             ),
-            child: Text(label, style: Cartoon.text(size: 19, color: ink)),
+            child: Text(
+              label,
+              style: Cartoon.text(size: TypeScale.title, color: ink),
+            ),
           ),
         ),
       ),

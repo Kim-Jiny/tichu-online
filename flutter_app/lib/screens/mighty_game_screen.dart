@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -685,7 +686,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 Text(
                   l10n.spectatorTargetScore(game.roomTargetScore),
                   style: Cartoon.text(
-                    size: 12,
+                    size: TypeScale.caption,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -773,7 +774,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                               state.round.toString(),
                               _phaseLabel(state.phase),
                             ),
-                      style: Cartoon.text(size: 14, color: scenicHudInk),
+                      style: Cartoon.text(
+                        size: TypeScale.body,
+                        color: scenicHudInk,
+                      ),
                     ),
                   ],
                 ),
@@ -866,7 +870,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 Expanded(
                   child: Text(
                     L10n.of(context).gameViewingMyCards,
-                    style: Cartoon.text(size: 15),
+                    style: Cartoon.text(size: TypeScale.bodyLarge),
                   ),
                 ),
                 GestureDetector(
@@ -884,7 +888,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               Text(
                 L10n.of(context).skGameNoViewers,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               )
@@ -905,7 +909,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       Expanded(
                         child: Text(
                           nickname,
-                          style: Cartoon.userText(size: 14),
+                          style: Cartoon.userText(size: TypeScale.body),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -976,7 +980,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 child: Text(
                   label,
                   style: Cartoon.text(
-                    size: 13,
+                    size: TypeScale.body,
                     color: selected ? color : Cartoon.ink,
                   ),
                 ),
@@ -992,7 +996,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.gameCardViewPolicyTitle, style: Cartoon.text(size: 14)),
+        Text(
+          l10n.gameCardViewPolicyTitle,
+          style: Cartoon.text(size: TypeScale.body),
+        ),
         const SizedBox(height: 6),
         radio(
           value: 'ask',
@@ -1219,7 +1226,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (leaderName.isNotEmpty)
-                Text(leaderName, style: Cartoon.text(size: 14)),
+                Text(leaderName, style: Cartoon.text(size: TypeScale.body)),
               if (leaderName.isNotEmpty && hasBid) const SizedBox(width: 7),
               if (hasBid)
                 Container(
@@ -1248,7 +1255,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                           context,
                         ).mtContractWithPoints(bidPoints.toInt()),
                         style: Cartoon.text(
-                          size: 16,
+                          size: TypeScale.bodyLarge,
                           color: Cartoon.inkOn(
                             _bidFillColor(bidSuit?.toString()),
                           ),
@@ -1262,7 +1269,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 Text(
                   '/',
                   style: Cartoon.text(
-                    size: 14,
+                    size: TypeScale.body,
                     color: Cartoon.ink.withValues(alpha: 0.4),
                   ),
                 ),
@@ -1277,7 +1284,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   Text(
                     '$friendCardRank$friendSuffixText',
                     style: Cartoon.text(
-                      size: 14,
+                      size: TypeScale.body,
                       color: _bidAccentColor(friendCardSuit),
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1286,7 +1293,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   Text(
                     '${friendSpecialText ?? ''}$friendSuffixText',
                     style: Cartoon.text(
-                      size: 14,
+                      size: TypeScale.body,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1311,7 +1318,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         : L10n.of(
                             context,
                           ).mtDealMissPool(state.dealMissPool.toString()),
-                    style: Cartoon.text(size: 12, color: Cartoon.red),
+                    style: Cartoon.text(
+                      size: TypeScale.caption,
+                      color: Cartoon.red,
+                    ),
                   ),
                 )
               : null;
@@ -1354,7 +1364,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         children: [
           SuitIcon(suit: suit, size: 17, color: tone),
           const SizedBox(width: 4),
-          Text('$count', style: Cartoon.text(size: 18, color: tone)),
+          Text(
+            '$count',
+            style: Cartoon.text(size: TypeScale.title, color: tone),
+          ),
         ],
       ),
     );
@@ -1427,7 +1440,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             child: Text(
               L10n.of(context).lobbySpectatorLabel,
               style: Cartoon.text(
-                size: 12.5,
+                size: TypeScale.caption,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ).copyWith(height: 1.35),
             ),
@@ -1440,7 +1453,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 '${shown[i]}${i < shown.length - 1 || hidden > 0 ? ', ' : ''}',
                 style: Cartoon.userText(
-                  size: 12.5,
+                  size: TypeScale.caption,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                   height: 1.35,
                 ),
@@ -1453,7 +1466,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 L10n.of(context).lobbySpectatorMore(hidden),
                 style: Cartoon.text(
-                  size: 12.5,
+                  size: TypeScale.caption,
                   color: Cartoon.blue,
                 ).copyWith(height: 1.35),
               ),
@@ -1546,7 +1559,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         ),
         title: Text(
           L10n.of(context).mtLeaveGame,
-          style: Cartoon.text(size: 22),
+          style: Cartoon.text(size: TypeScale.headline),
         ),
         // A mid-game-join room hands the seat to a bot instead of ending
         // the match; say so rather than warning about the wrong outcome.
@@ -1556,7 +1569,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   context,
                 ).midLeaveConfirmBody(kMidGameJoinCooldownMinutes)
               : L10n.of(context).mtLeaveConfirm,
-          style: Cartoon.text(size: 16.5, height: 1.4),
+          style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
@@ -1565,7 +1578,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
             child: Text(
               L10n.of(context).mtCancel,
-              style: Cartoon.text(size: 17),
+              style: Cartoon.text(size: TypeScale.title),
             ),
           ),
           gameButton(L10n.of(context).mtLeave, () {
@@ -1584,7 +1597,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       return Text(
         'PASS',
         style: Cartoon.text(
-          size: 13,
+          size: TypeScale.body,
           color: Cartoon.ink.withValues(alpha: 0.4),
         ),
       );
@@ -1599,7 +1612,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         children: [
           SuitIcon(suit: suit, size: 13, color: accent),
           const SizedBox(width: 3),
-          Text('$points', style: Cartoon.text(size: 14, color: accent)),
+          Text(
+            '$points',
+            style: Cartoon.text(size: TypeScale.body, color: accent),
+          ),
         ],
       );
     }
@@ -2100,7 +2116,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       roleLabel = Text(
         L10n.of(context).mtReservePassed,
         style: Cartoon.text(
-          size: 12,
+          size: TypeScale.caption,
           color: Cartoon.ink.withValues(alpha: 0.4),
         ),
       );
@@ -2147,9 +2163,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             final timeoutHeight = (compact ? 12.5 : 14.0) * seatScale;
             final roleLabelHeight = (compact ? 18.0 : 20.0) * seatScale;
             final offlineIconSize = (compact ? 12.0 : 13.0) * seatScale;
-            final nameFontSize = (compact ? 13.0 : 15.0) * seatScale;
-            final scoreFontSize = (compact ? 17.0 : 19.5) * seatScale;
-            final metaFontSize = (compact ? 10.0 : 11.0) * seatScale;
+            final nameFontSize =
+                (compact ? TypeScale.body : TypeScale.bodyLarge) * seatScale;
+            final scoreFontSize =
+                (compact ? TypeScale.title : TypeScale.headline) * seatScale;
+            final metaFontSize =
+                (compact ? TypeScale.micro : TypeScale.caption) * seatScale;
             final spacing = compact ? 1.0 : 2.0;
             // Same source as the board's card placement — see
             // _mightySeatMetrics.
@@ -2333,7 +2352,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                     Text(
                                                       '${player.pointCount}',
                                                       style: Cartoon.text(
-                                                        size: 12,
+                                                        size: TypeScale.caption,
                                                         color: Cartoon.red,
                                                       ),
                                                     ),
@@ -2468,7 +2487,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
       decoration: gamePillDecoration(radius: 10, color: color),
-      child: Text(text, style: Cartoon.text(size: 12, color: Colors.white)),
+      child: Text(
+        text,
+        style: Cartoon.text(size: TypeScale.caption, color: Colors.white),
+      ),
     );
   }
 
@@ -2635,8 +2657,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     // 위치도 어긋난다.
     final roleLabelHeight = (compact ? 18.0 : 20.0) * seatScale;
     final spacing = compact ? 1.0 : 2.0;
-    final nameFontSize = (compact ? 13.0 : 15.0) * seatScale;
-    final scoreFontSize = (compact ? 17.0 : 19.5) * seatScale;
+    final nameFontSize =
+        (compact ? TypeScale.body : TypeScale.bodyLarge) * seatScale;
+    final scoreFontSize =
+        (compact ? TypeScale.title : TypeScale.headline) * seatScale;
     // Web 는 폭도 함께 고려해 사진이 좌석 폭을 넘지 않게 한다.
     final avatar = kIsWeb
         ? math
@@ -2827,7 +2851,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
           child: Text(
             '+$extra',
-            style: Cartoon.text(size: 11, color: Cartoon.surface(Colors.white)),
+            style: Cartoon.text(
+              size: TypeScale.caption,
+              color: Cartoon.surface(Colors.white),
+            ),
           ),
         ),
     ];
@@ -2899,7 +2926,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         children: [
           const Icon(Icons.person_rounded, size: 14, color: Colors.white),
           const SizedBox(width: 3),
-          Text(label, style: Cartoon.text(size: 13, color: Colors.white)),
+          Text(
+            label,
+            style: Cartoon.text(size: TypeScale.body, color: Colors.white),
+          ),
         ],
       ),
     );
@@ -2934,7 +2964,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
           child: Text(
             '+$extra',
-            style: Cartoon.text(size: 11, color: Cartoon.surface(Colors.white)),
+            style: Cartoon.text(
+              size: TypeScale.caption,
+              color: Cartoon.surface(Colors.white),
+            ),
           ),
         ),
     ];
@@ -2953,7 +2986,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               color: Cartoon.orangeDeep,
             ),
             const SizedBox(width: 3),
-            Text('${me.pointCount}', style: Cartoon.text(size: 13)),
+            Text('${me.pointCount}', style: Cartoon.text(size: TypeScale.body)),
             const SizedBox(width: 6),
             for (var i = 0; i < cardItems.length; i++) ...[
               if (i > 0) const SizedBox(width: 2),
@@ -2996,7 +3029,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         p.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Cartoon.userText(size: 17),
+                        style: Cartoon.userText(size: TypeScale.title),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -3016,7 +3049,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                           const SizedBox(width: 3),
                           Text(
                             '${p.pointCount}',
-                            style: Cartoon.text(size: 14, color: Cartoon.red),
+                            style: Cartoon.text(
+                              size: TypeScale.body,
+                              color: Cartoon.red,
+                            ),
                           ),
                         ],
                       ),
@@ -3031,7 +3067,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       child: Text(
                         L10n.of(context).mtNoPointCards,
                         style: Cartoon.text(
-                          size: 15,
+                          size: TypeScale.bodyLarge,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
                       ),
@@ -3064,7 +3100,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     L10n.of(context).mtClose,
                     () => Navigator.pop(ctx),
                     height: 42,
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                   ),
                 ),
               ],
@@ -3097,14 +3133,17 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         children: [
           const Icon(Icons.gavel_rounded, size: 22, color: Cartoon.blue),
           const SizedBox(height: 4),
-          Text(L10n.of(context).mtBidInProgress, style: Cartoon.text(size: 15)),
+          Text(
+            L10n.of(context).mtBidInProgress,
+            style: Cartoon.text(size: TypeScale.bodyLarge),
+          ),
           if (_remainingSeconds > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 '${_remainingSeconds}s',
                 style: Cartoon.text(
-                  size: 14,
+                  size: TypeScale.body,
                   color: _remainingSeconds <= 5
                       ? Cartoon.red
                       : Cartoon.ink.withValues(alpha: 0.78),
@@ -3141,7 +3180,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Cartoon.text(size: 15),
+              style: Cartoon.text(size: TypeScale.bodyLarge),
             ),
           ),
           if (_remainingSeconds > 0)
@@ -3150,7 +3189,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 '${_remainingSeconds}s',
                 style: Cartoon.text(
-                  size: 14,
+                  size: TypeScale.body,
                   color: _remainingSeconds <= 5
                       ? Cartoon.red
                       : Cartoon.ink.withValues(alpha: 0.78),
@@ -3192,7 +3231,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   : L10n.of(context).mtWaiting,
               textAlign: TextAlign.center,
               style: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: state.isMyTurn ? Cartoon.orangeDeep : Cartoon.ink,
               ),
             ),
@@ -3202,7 +3241,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 child: Text(
                   '${_remainingSeconds}s',
                   style: Cartoon.text(
-                    size: 14,
+                    size: TypeScale.body,
                     color: _remainingSeconds <= 5
                         ? Cartoon.red
                         : Cartoon.ink.withValues(alpha: 0.78),
@@ -3267,7 +3306,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     children: [
                       Text(
                         '${L10n.of(context).mtLead} ',
-                        style: Cartoon.text(size: 15, color: accent),
+                        style: Cartoon.text(
+                          size: TypeScale.bodyLarge,
+                          color: accent,
+                        ),
                       ),
                       SuitIcon(suit: leadSuit, size: 20, color: accent),
                     ],
@@ -3285,7 +3327,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     child: Text(
                       '${_remainingSeconds}s',
                       style: Cartoon.text(
-                        size: 14,
+                        size: TypeScale.body,
                         color: _remainingSeconds <= 5
                             ? Cartoon.red
                             : Cartoon.ink.withValues(alpha: 0.78),
@@ -3321,7 +3363,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               decoration: gamePillDecoration(radius: 16, color: Cartoon.green),
               child: Text(
                 L10n.of(context).mtWins(winnerName),
-                style: Cartoon.userText(size: 16, color: Colors.white),
+                style: Cartoon.userText(
+                  size: TypeScale.bodyLarge,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -3333,7 +3378,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   /// Renders a friend card (e.g. selected friend in the kitty UI) as a small
   /// Row of SuitIcon + rank text, falling back to a plain Text widget for
   /// special variants (joker / no-friend / first-trick) where no suit applies.
-  Widget _buildFriendCardInline(String cardId, {double fontSize = 11}) {
+  Widget _buildFriendCardInline(
+    String cardId, {
+    double fontSize = TypeScale.caption,
+  }) {
     final l10n = L10n.of(context);
     if (cardId == 'mighty_joker') {
       return Text(
@@ -3396,7 +3444,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     final parts = bodyText.split(_trumpChangeSentinel);
     return RichText(
       text: TextSpan(
-        style: Cartoon.userText(size: 15, weight: FontWeight.w600),
+        style: Cartoon.userText(
+          size: TypeScale.bodyLarge,
+          weight: FontWeight.w600,
+        ),
         children: [
           if (parts.isNotEmpty) TextSpan(text: parts[0]),
           WidgetSpan(
@@ -3425,9 +3476,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           borderRadius: BorderRadius.circular(26),
           side: BorderSide(color: Cartoon.ink, width: 2.5),
         ),
-        title: Text(title, style: Cartoon.text(size: 20)),
+        title: Text(title, style: Cartoon.text(size: TypeScale.headline)),
         content: DefaultTextStyle.merge(
-          style: Cartoon.userText(size: 15, weight: FontWeight.w600),
+          style: Cartoon.userText(
+            size: TypeScale.bodyLarge,
+            weight: FontWeight.w600,
+          ),
           child: body,
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -3435,7 +3489,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-            child: Text(l10n.mtCancel, style: Cartoon.text(size: 17)),
+            child: Text(
+              l10n.mtCancel,
+              style: Cartoon.text(size: TypeScale.title),
+            ),
           ),
           gameButton(
             l10n.mtConfirm,
@@ -3459,17 +3516,26 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           borderRadius: BorderRadius.circular(26),
           side: BorderSide(color: Cartoon.ink, width: 2.5),
         ),
-        title: Text(l10n.mtDealMiss, style: Cartoon.text(size: 20)),
+        title: Text(
+          l10n.mtDealMiss,
+          style: Cartoon.text(size: TypeScale.headline),
+        ),
         content: Text(
           l10n.mtDealMissConfirmBody,
-          style: Cartoon.userText(size: 15, weight: FontWeight.w600),
+          style: Cartoon.userText(
+            size: TypeScale.bodyLarge,
+            weight: FontWeight.w600,
+          ),
         ),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-            child: Text(l10n.mtCancel, style: Cartoon.text(size: 17)),
+            child: Text(
+              l10n.mtCancel,
+              style: Cartoon.text(size: TypeScale.title),
+            ),
           ),
           gameButton(
             l10n.mtDealMiss,
@@ -3535,7 +3601,13 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ),
             ),
         child: suit == 'no_trump'
-            ? Text(label, style: Cartoon.text(size: 19, color: effectiveColor))
+            ? Text(
+                label,
+                style: Cartoon.text(
+                  size: TypeScale.title,
+                  color: effectiveColor,
+                ),
+              )
             : SuitIcon(suit: suit, size: 22, color: effectiveColor),
       ),
     );
@@ -3581,7 +3653,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               L10n.of(context).mtExchangingKitty,
               textAlign: TextAlign.center,
-              style: Cartoon.text(size: 16),
+              style: Cartoon.text(size: TypeScale.bodyLarge),
             ),
             // Show the declarer's remaining time so others know how long to wait.
             if (_remainingSeconds > 0) ...[
@@ -3589,7 +3661,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               Text(
                 '${_remainingSeconds}s',
                 style: Cartoon.text(
-                  size: 15,
+                  size: TypeScale.bodyLarge,
                   color: _remainingSeconds <= 5
                       ? Cartoon.red
                       : Cartoon.ink.withValues(alpha: 0.78),
@@ -3617,7 +3689,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   () => _showContractChangeDialog(game),
                   color: Cartoon.orange,
                   height: 42,
-                  size: 15,
+                  size: TypeScale.bodyLarge,
                   expand: true,
                   hPad: 10,
                 ),
@@ -3638,7 +3710,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   child: Text(
                     '${_remainingSeconds}s',
                     style: Cartoon.text(
-                      size: 15,
+                      size: TypeScale.bodyLarge,
                       color: _remainingSeconds <= 5 ? Cartoon.red : Cartoon.ink,
                     ),
                   ),
@@ -3651,7 +3723,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             children: [
               Icon(Icons.swap_horiz_rounded, size: 20, color: Cartoon.ink),
               const SizedBox(width: 6),
-              Text(L10n.of(context).mtDiscard3, style: Cartoon.text(size: 16)),
+              Text(
+                L10n.of(context).mtDiscard3,
+                style: Cartoon.text(size: TypeScale.bodyLarge),
+              ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -3667,7 +3742,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 child: Text(
                   '${_discardSelection.length}/3',
                   style: Cartoon.text(
-                    size: 14,
+                    size: TypeScale.body,
                     color: _discardSelection.length == 3
                         ? Colors.white
                         : Cartoon.ink,
@@ -3677,7 +3752,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(L10n.of(context).mtFriendColon, style: Cartoon.text(size: 14)),
+          Text(
+            L10n.of(context).mtFriendColon,
+            style: Cartoon.text(size: TypeScale.body),
+          ),
           const SizedBox(height: 6),
           // Step 1: Friend mode
           Wrap(
@@ -3750,7 +3828,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         radius: 10,
                       ),
                       child: Center(
-                        child: Text(rank, style: Cartoon.text(size: 14)),
+                        child: Text(
+                          rank,
+                          style: Cartoon.text(size: TypeScale.body),
+                        ),
                       ),
                     ),
                   ),
@@ -3778,7 +3859,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 : null,
             color: Cartoon.blue,
             height: 48,
-            size: 18,
+            size: TypeScale.title,
             expand: true,
           ),
         ],
@@ -3831,7 +3912,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         child: Text(
           label,
           style: Cartoon.text(
-            size: 14,
+            size: TypeScale.body,
             color: isSelected ? Cartoon.blue : Cartoon.ink,
           ),
         ),
@@ -3922,7 +4003,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                             Expanded(
                               child: Text(
                                 L10n.of(dialogCtx).mtChangeContract,
-                                style: Cartoon.text(size: 19),
+                                style: Cartoon.text(size: TypeScale.title),
                               ),
                             ),
                             IconButton(
@@ -4016,7 +4097,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               Text(
                 l10n.mtContractWithPoints(bidPoints),
                 style: Cartoon.text(
-                  size: 20,
+                  size: TypeScale.headline,
                   color: _bidAccentColor(trumpSuit),
                 ),
               ),
@@ -4030,7 +4111,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   decoration: gamePillDecoration(radius: 8, color: Cartoon.red),
                   child: Text(
                     'MAX',
-                    style: Cartoon.text(size: 12, color: Colors.white),
+                    style: Cartoon.text(
+                      size: TypeScale.caption,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
             ],
@@ -4042,7 +4126,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           Text(
             l10n.mtRaiseBidConfirmTitle,
             style: Cartoon.text(
-              size: 14,
+              size: TypeScale.body,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -4065,7 +4149,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             },
             color: Cartoon.blue,
             height: 46,
-            size: 17,
+            size: TypeScale.title,
             expand: true,
           ),
           const SizedBox(height: 16),
@@ -4076,7 +4160,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               l10n.mtChangeTrump,
               style: Cartoon.text(
-                size: 14,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -4092,7 +4176,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 ),
                 child: Text(
                   l10n.mtTrumpPenalty(2),
-                  style: Cartoon.text(size: 12, color: Cartoon.red),
+                  style: Cartoon.text(
+                    size: TypeScale.caption,
+                    color: Cartoon.red,
+                  ),
                 ),
               ),
           ],
@@ -4153,7 +4240,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                 ? Text(
                                     entry.$2,
                                     style: Cartoon.text(
-                                      size: 17,
+                                      size: TypeScale.title,
                                       color: entry.$3,
                                     ),
                                   )
@@ -4234,7 +4321,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       },
                 color: isSameTrump ? Cartoon.blue : Cartoon.orange,
                 height: 48,
-                size: 18,
+                size: TypeScale.title,
                 expand: true,
               );
             },
@@ -4288,7 +4375,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     text,
     textAlign: TextAlign.center,
     style: Cartoon.userText(
-      size: 14,
+      size: TypeScale.body,
       color: Cartoon.ink.withValues(alpha: 0.78),
     ),
   );
@@ -4345,7 +4432,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 L10n.of(context).skGamePlayerHand(viewingPlayer.name),
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.userText(size: 13),
+                style: Cartoon.userText(size: TypeScale.body),
               ),
             ),
             const SizedBox(width: 4),
@@ -4381,7 +4468,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 L10n.of(context).skGameNoCards,
                 style: Cartoon.text(
-                  size: 13,
+                  size: TypeScale.body,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -4500,7 +4587,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 L10n.of(context).mtWaiting,
                 style: Cartoon.text(
-                  size: 15,
+                  size: TypeScale.bodyLarge,
                   color: scenicHandInk(game).withValues(alpha: 0.78),
                 ),
               ),
@@ -4573,7 +4660,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       child: Text(
                         L10n.of(context).mtExchangingKitty,
                         textAlign: TextAlign.center,
-                        style: Cartoon.text(size: 15),
+                        style: Cartoon.text(size: TypeScale.bodyLarge),
                       ),
                     ),
                     if (_remainingSeconds > 0) ...[
@@ -4581,7 +4668,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       Text(
                         '${_remainingSeconds}s',
                         style: Cartoon.text(
-                          size: 14,
+                          size: TypeScale.body,
                           color: _remainingSeconds <= 5
                               ? Cartoon.red
                               : Cartoon.ink.withValues(alpha: 0.78),
@@ -4679,7 +4766,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       _remainingSeconds > 0
                           ? L10n.of(context).mtPlayTimer(_remainingSeconds)
                           : L10n.of(context).mtPlay,
-                      size: 18,
+                      size: TypeScale.title,
                     ),
                   ],
                 ),
@@ -4698,14 +4785,17 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                             _jokerSuitChoice == null)
                         ? L10n.of(context).mtJokerSelectSuit
                         : L10n.of(context).mtSelectCard,
-                    style: Cartoon.text(size: 16, color: scenicHandInk(game)),
+                    style: Cartoon.text(
+                      size: TypeScale.bodyLarge,
+                      color: scenicHandInk(game),
+                    ),
                   ),
                   if (_remainingSeconds > 0) ...[
                     const SizedBox(width: 8),
                     Text(
                       '(${_remainingSeconds}s)',
                       style: Cartoon.text(
-                        size: 15,
+                        size: TypeScale.bodyLarge,
                         color: _remainingSeconds <= 5
                             ? scenicTeamThem
                             : scenicHandInk(game).withValues(alpha: 0.78),
@@ -4751,7 +4841,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       state.tricks.isEmpty
                           ? L10n.of(context).mtJokerLoses1st
                           : L10n.of(context).mtJokerLosesLast,
-                      style: Cartoon.text(size: 13),
+                      style: Cartoon.text(size: TypeScale.body),
                     ),
                   ],
                 ),
@@ -4819,7 +4909,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         L10n.of(context).mtBidInProgress,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(size: 15),
+                        style: Cartoon.text(size: TypeScale.bodyLarge),
                       )
                     : Row(
                         mainAxisSize: MainAxisSize.min,
@@ -4832,7 +4922,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Cartoon.text(size: 15),
+                              style: Cartoon.text(size: TypeScale.bodyLarge),
                             ),
                           ),
                           const SizedBox(width: 5),
@@ -4850,7 +4940,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 Text(
                   '${_remainingSeconds}s',
                   style: Cartoon.text(
-                    size: 14,
+                    size: TypeScale.body,
                     color: _remainingSeconds <= 5
                         ? Cartoon.red
                         : Cartoon.ink.withValues(alpha: 0.78),
@@ -4880,7 +4970,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           Text(
             l10n.mtWaitingFor(waitingName),
             style: Cartoon.text(
-              size: 14,
+              size: TypeScale.body,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -4893,7 +4983,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 () => game.mightyReservePass(),
                 color: state.reservedPass ? Cartoon.green : Cartoon.blue,
                 height: 40,
-                size: 15,
+                size: TypeScale.bodyLarge,
                 hPad: 16,
               ),
             ),
@@ -4958,7 +5048,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       children: [
         Row(
           children: [
-            Text(L10n.of(context).mtPoints, style: Cartoon.text(size: 14)),
+            Text(
+              L10n.of(context).mtPoints,
+              style: Cartoon.text(size: TypeScale.body),
+            ),
             if (minBid >= 20)
               const Spacer()
             else
@@ -4980,7 +5073,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ),
               child: Text(
                 '${_bidPoints.clamp(minBid, 20)}',
-                style: Cartoon.text(size: 17, color: Colors.white),
+                style: Cartoon.text(size: TypeScale.title, color: Colors.white),
               ),
             ),
           ],
@@ -5039,7 +5132,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               canBid ? () => game.mightySubmitBid(_bidPoints, _bidSuit) : null,
               color: _bidAccentColor(_bidSuit),
               height: 44,
-              size: 16,
+              size: TypeScale.bodyLarge,
               hPad: 18,
             ),
             gameButton(
@@ -5047,7 +5140,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               () => game.mightyPass(),
               color: Cartoon.onSurface(const Color(0xFF9A8F86)),
               height: 44,
-              size: 16,
+              size: TypeScale.bodyLarge,
               hPad: 18,
             ),
             if (state.canDeclareDealMiss)
@@ -5056,7 +5149,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 () => _confirmDealMiss(game),
                 color: Cartoon.red,
                 height: 44,
-                size: 16,
+                size: TypeScale.bodyLarge,
                 hPad: 18,
               ),
           ],
@@ -5106,7 +5199,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 l10n.mtKillPhaseWait(declarerName),
                 textAlign: TextAlign.center,
-                style: Cartoon.text(size: 15),
+                style: Cartoon.text(size: TypeScale.bodyLarge),
               ),
             ),
             if (_remainingSeconds > 0) ...[
@@ -5114,7 +5207,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               Text(
                 '${_remainingSeconds}s',
                 style: Cartoon.text(
-                  size: 14,
+                  size: TypeScale.body,
                   color: _remainingSeconds <= 5
                       ? Cartoon.red
                       : Cartoon.ink.withValues(alpha: 0.78),
@@ -5140,14 +5233,17 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               Expanded(
                 child: Text(
                   l10n.mtKillPhasePrompt,
-                  style: Cartoon.text(size: 15, color: Cartoon.red),
+                  style: Cartoon.text(
+                    size: TypeScale.bodyLarge,
+                    color: Cartoon.red,
+                  ),
                 ),
               ),
               if (_remainingSeconds > 0)
                 Text(
                   '${_remainingSeconds}s',
                   style: Cartoon.text(
-                    size: 14,
+                    size: TypeScale.body,
                     color: _remainingSeconds <= 5
                         ? Cartoon.red
                         : Cartoon.ink.withValues(alpha: 0.78),
@@ -5215,7 +5311,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   },
             color: Cartoon.red,
             height: 46,
-            size: 17,
+            size: TypeScale.title,
             expand: true,
           ),
         ],
@@ -5518,7 +5614,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(L10n.of(context).mtJokerSuit, style: Cartoon.text(size: 14)),
+          Text(
+            L10n.of(context).mtJokerSuit,
+            style: Cartoon.text(size: TypeScale.body),
+          ),
           const SizedBox(width: 4),
           ...[
             ('spade', Cartoon.onSurface(const Color(0xFF2B2B2B))),
@@ -5549,7 +5648,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         textAlign: TextAlign.right,
         overflow: TextOverflow.ellipsis,
         style: Cartoon.text(
-          size: 12,
+          size: TypeScale.caption,
           color: Cartoon.ink.withValues(alpha: 0.78),
         ),
       ),
@@ -5569,7 +5668,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               child: Text(
                 L10n.of(context).mtRoundResult(state.round),
                 style: Cartoon.text(
-                  size: 18,
+                  size: TypeScale.title,
                   color: Cartoon.inkOn(Cartoon.yellow),
                 ),
               ),
@@ -5593,7 +5692,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       : L10n.of(
                           context,
                         ).mtDeclarerFails(result['declarerPoints']),
-                  style: Cartoon.text(size: 15, color: Colors.white),
+                  style: Cartoon.text(
+                    size: TypeScale.bodyLarge,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -5643,7 +5745,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         p.name,
                         overflow: TextOverflow.ellipsis,
                         style: Cartoon.userText(
-                          size: 14,
+                          size: TypeScale.body,
                           weight: isSelf ? FontWeight.w800 : FontWeight.w600,
                         ),
                       ),
@@ -5654,7 +5756,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         roundScore == null ? '' : '$roundScore',
                         textAlign: TextAlign.right,
                         style: Cartoon.text(
-                          size: 15,
+                          size: TypeScale.bodyLarge,
                           color: (roundScore ?? 0) < 0
                               ? Cartoon.red
                               : Cartoon.ink,
@@ -5667,7 +5769,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         '$totalScore',
                         textAlign: TextAlign.right,
                         style: Cartoon.text(
-                          size: 17,
+                          size: TypeScale.title,
                           color: totalScore < 0 ? Cartoon.red : Cartoon.ink,
                         ),
                       ),
@@ -5680,7 +5782,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               L10n.of(context).mtNextRound,
               style: Cartoon.text(
-                size: 13,
+                size: TypeScale.body,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -5753,7 +5855,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 Expanded(
                   child: Text(
                     L10n.of(context).gameCardViewRequest(spectatorNickname),
-                    style: Cartoon.userText(size: 15),
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
                   ),
                 ),
               ],
@@ -5767,7 +5869,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     () => game.respondCardViewRequest(spectatorId, false),
                     color: Cartoon.red,
                     height: 44,
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                     expand: true,
                   ),
                 ),
@@ -5778,7 +5880,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     () => game.respondCardViewRequest(spectatorId, true),
                     color: Cartoon.blue,
                     height: 44,
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                     expand: true,
                   ),
                 ),
@@ -5809,7 +5911,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               '${game.myTimeoutCount}/3',
               style: Cartoon.text(
-                size: 13,
+                size: TypeScale.body,
                 color: Cartoon.inkOn(Cartoon.yellow),
               ),
             ),
@@ -5817,7 +5919,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               L10n.of(context).gameReset,
               style: Cartoon.text(
-                size: 12,
+                size: TypeScale.caption,
                 color: Cartoon.inkOn(Cartoon.yellow),
               ),
             ),
@@ -5872,7 +5974,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           Flexible(
             child: Text(
               text,
-              style: Cartoon.text(size: 18 * ts, color: Colors.white),
+              style: Cartoon.text(
+                size: TypeScale.title * ts,
+                color: Colors.white,
+              ),
             ),
           ),
         ],
@@ -5883,7 +5988,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   Widget _revealHint(String text, {double ts = 1}) => Text(
     text,
     style: Cartoon.text(
-      size: 12 * ts,
+      size: TypeScale.caption * ts,
       color: Cartoon.ink.withValues(alpha: 0.78),
     ),
   );
@@ -5921,7 +6026,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       _formatHandScore(event.handScore),
                     ),
                     textAlign: TextAlign.center,
-                    style: Cartoon.userText(size: 15),
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
                   ),
                   const SizedBox(height: 12),
                   _buildDealMissCardRows(event.cards),
@@ -6014,7 +6119,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         Text(
                           l10n.mtSettingRevealBody(event.playerName),
                           textAlign: TextAlign.center,
-                          style: Cartoon.userText(size: 15 * ts),
+                          style: Cartoon.userText(
+                            size: TypeScale.bodyLarge * ts,
+                          ),
                         ),
                         SizedBox(height: 12 * s),
                         _buildDealMissCardRows(
@@ -6056,7 +6163,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           child: Text(
             'NT',
             style: Cartoon.text(
-              size: 15,
+              size: TypeScale.bodyLarge,
               color: Cartoon.onSurface(const Color(0xFF7B1FA2)),
             ),
           ),
@@ -6076,7 +6183,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.mtChangeTrump, style: Cartoon.text(size: 14)),
+            Text(l10n.mtChangeTrump, style: Cartoon.text(size: TypeScale.body)),
             const SizedBox(width: 8),
             suitChip(info.oldTrump!),
             const SizedBox(width: 6),
@@ -6098,7 +6205,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               '${info.oldBid}',
               style: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -6107,7 +6214,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             const SizedBox(width: 6),
             Text(
               '${info.newBid}',
-              style: Cartoon.text(size: 18, color: Cartoon.red),
+              style: Cartoon.text(size: TypeScale.title, color: Cartoon.red),
             ),
           ],
         ),
@@ -6156,7 +6263,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             const SizedBox(width: 5),
             Text(
               L10n.of(context).mtSetting,
-              style: Cartoon.text(size: 12, color: Colors.white),
+              style: Cartoon.text(size: TypeScale.caption, color: Colors.white),
             ),
           ],
         ),
@@ -6187,7 +6294,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             const SizedBox(width: 5),
             Text(
               L10n.of(context).mtPrevTrick,
-              style: Cartoon.text(size: 12, color: Cartoon.inkOn(Cartoon.blue)),
+              style: Cartoon.text(
+                size: TypeScale.caption,
+                color: Cartoon.inkOn(Cartoon.blue),
+              ),
             ),
           ],
         ),
@@ -6241,7 +6351,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   const SizedBox(width: 6),
                   Text(
                     l10n.mtPrevTrickTitle(state.tricks.length),
-                    style: Cartoon.text(size: 18),
+                    style: Cartoon.text(size: TypeScale.title),
                   ),
                 ],
               ),
@@ -6357,7 +6467,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                             child: Text(
                                               l10n.mtLead,
                                               style: Cartoon.text(
-                                                size: 11,
+                                                size: TypeScale.caption,
                                                 color: Colors.white,
                                               ),
                                             ),
@@ -6385,7 +6495,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                     textAlign: TextAlign.center,
                                     overflow: TextOverflow.ellipsis,
                                     style: Cartoon.userText(
-                                      size: 11,
+                                      size: TypeScale.caption,
                                       weight: isWinner
                                           ? FontWeight.w800
                                           : FontWeight.w500,
@@ -6407,14 +6517,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               const SizedBox(height: 10),
               Text(
                 l10n.mtPrevTrickWinner(winnerName),
-                style: Cartoon.userText(size: 14),
+                style: Cartoon.userText(size: TypeScale.body),
               ),
               const SizedBox(height: 12),
               gameButton(
                 l10n.commonClose,
                 () => Navigator.of(ctx).pop(),
                 height: 42,
-                size: 16,
+                size: TypeScale.bodyLarge,
                 expand: true,
               ),
             ],
@@ -6534,8 +6644,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         child: isJoker
             ? Text(
                 'JOKER',
-                style: Cartoon.text(size: 16, color: inHand ? dead : textColor)
-                    .copyWith(
+                style:
+                    Cartoon.text(
+                      size: TypeScale.bodyLarge,
+                      color: inHand ? dead : textColor,
+                    ).copyWith(
                       decoration: inHand
                           ? TextDecoration.lineThrough
                           : TextDecoration.none,
@@ -6556,7 +6669,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     rank!,
                     style:
                         Cartoon.text(
-                          size: 15,
+                          size: TypeScale.bodyLarge,
                           color: inHand ? dead : textColor,
                         ).copyWith(
                           decoration: inHand
@@ -6595,7 +6708,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             event.victimName ?? '?',
           );
     final bodyParts = body.split(cardSentinel);
-    final bodyStyle = Cartoon.userText(size: 15);
+    final bodyStyle = Cartoon.userText(size: TypeScale.bodyLarge);
     final bodyWidget = targetSuit == null
         ? Text(
             body.replaceAll(cardSentinel, cardLabel),
@@ -6748,7 +6861,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(L10n.of(context).mtJokerCall, style: Cartoon.text(size: 14)),
+          Text(
+            L10n.of(context).mtJokerCall,
+            style: Cartoon.text(size: TypeScale.body),
+          ),
           const SizedBox(width: 4),
           _choiceChip(
             selected: _jokerCallChoice,
@@ -6757,7 +6873,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             child: Text(
               L10n.of(context).mtYes,
               style: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: _jokerCallChoice ? Cartoon.green : Cartoon.ink,
               ),
             ),
@@ -6769,7 +6885,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             child: Text(
               L10n.of(context).mtNo,
               style: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: !_jokerCallChoice ? Cartoon.red : Cartoon.ink,
               ),
             ),
@@ -6828,7 +6944,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   const SizedBox(width: 8),
                   Text(
                     L10n.of(context).mtScoreHistory,
-                    style: Cartoon.text(size: 22),
+                    style: Cartoon.text(size: TypeScale.headline),
                   ),
                   const SizedBox(width: 8),
                   // Spelled out, the same way Tichu's history popup does it:
@@ -6836,7 +6952,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   Text(
                     L10n.of(context).spectatorTargetScore(game.roomTargetScore),
                     style: Cartoon.text(
-                      size: 14,
+                      size: TypeScale.body,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
                   ),
@@ -6846,7 +6962,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Text(
               '${state.scoreHistory.length}R',
               style: Cartoon.text(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: Cartoon.ink.withValues(alpha: 0.78),
               ),
             ),
@@ -6859,7 +6975,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   L10n.of(ctx).gameNoCompletedRounds,
                   textAlign: TextAlign.center,
                   style: Cartoon.text(
-                    size: 16,
+                    size: TypeScale.bodyLarge,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
                 ),
@@ -6875,7 +6991,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         TextAlign align = TextAlign.center,
                         FontWeight fontWeight = FontWeight.w600,
                         Color? color,
-                        double fontSize = 12,
+                        double fontSize = TypeScale.caption,
                         EdgeInsets padding = const EdgeInsets.symmetric(
                           horizontal: 3,
                           vertical: 9,
@@ -6934,7 +7050,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: TypeScale.caption,
                                     fontWeight: FontWeight.w800,
                                     color: color,
                                   ),
@@ -6969,13 +7085,13 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                               cell(
                                 'R',
                                 fontWeight: FontWeight.w800,
-                                fontSize: 12,
+                                fontSize: TypeScale.caption,
                                 color: Cartoon.orangeDeep,
                               ),
                               cell(
                                 L10n.of(context).mtBidShort,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 12,
+                                fontSize: TypeScale.caption,
                                 color: Cartoon.orangeDeep,
                               ),
                               ...state.players.map(
@@ -6984,7 +7100,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                       ? p.name.substring(0, 4)
                                       : p.name,
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 12,
+                                  fontSize: TypeScale.caption,
                                   color: p.position == 'self'
                                       ? Cartoon.blue
                                       : Cartoon.orangeDeep,
@@ -7027,7 +7143,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                 cell(
                                   '${entry.round}',
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 12,
+                                  fontSize: TypeScale.caption,
                                   color: Cartoon.ink.withValues(alpha: 0.55),
                                 ),
                                 bidCell(
@@ -7063,7 +7179,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                 '$base',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
-                                                  fontSize: 14,
+                                                  fontSize: TypeScale.body,
                                                   fontWeight:
                                                       p.position == 'self'
                                                       ? FontWeight.w800
@@ -7076,7 +7192,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                                 '+$bonus',
                                                 textAlign: TextAlign.center,
                                                 style: const TextStyle(
-                                                  fontSize: 11,
+                                                  fontSize: TypeScale.caption,
                                                   fontWeight: FontWeight.w700,
                                                   color: Cartoon.orangeDeep,
                                                   height: 1.1,
@@ -7090,7 +7206,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
-                                              fontSize: 14,
+                                              fontSize: TypeScale.body,
                                               fontWeight: p.position == 'self'
                                                   ? FontWeight.w800
                                                   : FontWeight.w600,
@@ -7119,7 +7235,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                 L10n.of(context).mtTotal,
                                 align: TextAlign.left,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 12,
+                                fontSize: TypeScale.caption,
                                 color: Cartoon.ink,
                               ),
                               ...state.players.map((p) {
@@ -7127,7 +7243,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                 return cell(
                                   '$total',
                                   fontWeight: FontWeight.w900,
-                                  fontSize: 15,
+                                  fontSize: TypeScale.bodyLarge,
                                   color: total < 0 ? Cartoon.red : Cartoon.ink,
                                 );
                               }),

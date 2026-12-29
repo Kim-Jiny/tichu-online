@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -34,13 +35,13 @@ Widget _goldDialogHeader(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Cartoon.text(size: 22)),
+            Text(title, style: Cartoon.text(size: TypeScale.headline)),
             if (subtitle != null) ...[
               const SizedBox(height: 1),
               Text(
                 subtitle,
                 style: Cartoon.text(
-                  size: 15,
+                  size: TypeScale.bodyLarge,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                 ),
               ),
@@ -176,8 +177,8 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                 Icon(icon, size: 20, color: on ? Colors.white : Cartoon.ink),
                 const SizedBox(width: 6),
                 on
-                    ? Cartoon.outlinedText(label, size: 17)
-                    : Text(label, style: Cartoon.text(size: 17)),
+                    ? Cartoon.outlinedText(label, size: TypeScale.title)
+                    : Text(label, style: Cartoon.text(size: TypeScale.title)),
               ],
             ),
           ),
@@ -225,7 +226,7 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
             text,
             textAlign: TextAlign.center,
             style: Cartoon.userText(
-              size: 15,
+              size: TypeScale.bodyLarge,
               color: Cartoon.ink.withValues(alpha: 0.78),
             ),
           ),
@@ -297,7 +298,7 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
         Text(
           l10n.goldSummaryRecent(all.length),
           style: Cartoon.userText(
-            size: 11.5,
+            size: TypeScale.caption,
             weight: FontWeight.w500,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
@@ -327,7 +328,10 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                     if (row is String) {
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(2, 6, 0, 8),
-                        child: Text(row, style: Cartoon.text(size: 15)),
+                        child: Text(
+                          row,
+                          style: Cartoon.text(size: TypeScale.bodyLarge),
+                        ),
                       );
                     }
                     return CartoonEntrance(
@@ -362,9 +366,12 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
       ),
       child: Row(
         children: [
-          Text(label, style: Cartoon.text(size: 14)),
+          Text(label, style: Cartoon.text(size: TypeScale.body)),
           const Spacer(),
-          Text(value, style: Cartoon.text(size: 19, color: color)),
+          Text(
+            value,
+            style: Cartoon.text(size: TypeScale.title, color: color),
+          ),
         ],
       ),
     );
@@ -387,7 +394,10 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
         ),
         child: Text(
           label,
-          style: Cartoon.text(size: 14, color: on ? Colors.white : Cartoon.ink),
+          style: Cartoon.text(
+            size: TypeScale.body,
+            color: on ? Colors.white : Cartoon.ink,
+          ),
         ),
       ),
     );
@@ -442,7 +452,10 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Cartoon.userText(size: 14.5, weight: FontWeight.w800),
+                  style: Cartoon.userText(
+                    size: TypeScale.body,
+                    weight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -451,7 +464,7 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Cartoon.userText(
-                    size: 11.5,
+                    size: TypeScale.caption,
                     weight: FontWeight.w500,
                     color: Cartoon.ink.withValues(alpha: 0.78),
                   ),
@@ -469,7 +482,10 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
             ),
             child: Text(
               '${positive ? '+' : ''}${formatGold(delta)}',
-              style: Cartoon.text(size: 16, color: Cartoon.inkOn(Cartoon.ink)),
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge,
+                color: Cartoon.inkOn(Cartoon.ink),
+              ),
             ),
           ),
         ],
@@ -538,7 +554,7 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
           child: Text(
             l10n.shopGoldGuideDesc,
             style: Cartoon.userText(
-              size: 13,
+              size: TypeScale.body,
               weight: FontWeight.w500,
               color: Cartoon.ink.withValues(alpha: 0.78),
               height: 1.45,
@@ -599,7 +615,10 @@ Widget _buildGoldGuideItem({
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Cartoon.userText(size: 14.5, weight: FontWeight.w800),
+                style: Cartoon.userText(
+                  size: TypeScale.body,
+                  weight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
@@ -607,7 +626,7 @@ Widget _buildGoldGuideItem({
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Cartoon.userText(
-                  size: 11.5,
+                  size: TypeScale.caption,
                   weight: FontWeight.w500,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                   height: 1.3,
@@ -617,7 +636,10 @@ Widget _buildGoldGuideItem({
           ),
         ),
         const SizedBox(width: 8),
-        Text(value, style: Cartoon.text(size: 17, color: accent)),
+        Text(
+          value,
+          style: Cartoon.text(size: TypeScale.title, color: accent),
+        ),
       ],
     ),
   );

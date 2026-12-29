@@ -1,3 +1,4 @@
+import 'type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -8,7 +9,7 @@ import 'package:flutter/material.dart';
 /// 규칙 세 가지만 지키면 어느 화면이든 같은 결이 난다.
 ///  1. 모든 면은 진한 [Cartoon.ink] 테두리(2.5~3px)로 둘러싼다.
 ///  2. 그림자는 번지지 않는 단색, 아래로만 어긋나게 (스티커처럼).
-///  3. 제목·버튼 글자는 [Cartoon.font](Jua) 에 두꺼운 외곽선.
+///  3. 제목·버튼 글자는 [Cartoon.font] 에 두꺼운 외곽선.
 ///
 /// 화면은 이 파일의 위젯만 쓰고 색·그림자를 직접 정하지 않는다 — 스타일을
 /// 바꾸고 싶을 때 여기 한 곳만 고치면 된다.
@@ -88,12 +89,9 @@ const CartoonPalette cartoonDark = CartoonPalette(
 class Cartoon {
   Cartoon._();
 
-  static const String font = 'Jua';
-
-  /// Jua 는 앱 문자열 글자만 담은 서브셋이라, 없는 글자가 나오면 이쪽으로 넘어간다.
-  /// (웹은 Pretendard, 네이티브는 이름이 없으면 시스템 글꼴.) 사용자가 입력한
-  /// 글자(방 이름, 닉네임, 입력창)에는 Jua 를 아예 쓰지 않는다.
-  static const List<String> fontFallback = ['Pretendard'];
+  /// 앱의 글꼴은 Pretendard 하나다. main() 이 시작할 때 올린다(main.dart).
+  /// 크기는 theme/type_scale.dart 의 단계만 쓴다.
+  static const String font = 'Pretendard';
 
   /// 지금 쓰는 색 한 벌.
   ///
@@ -145,12 +143,12 @@ class Cartoon {
   static const double shadow = 3;
 
   /// 외곽선 + 채움을 겹쳐 그린 글자. 어떤 배경 위에서도 읽힌다.
-  /// 외곽선을 두른 Jua 글자.
+  /// 외곽선을 두른 글자.
   ///
-  /// [strokeWidth] 를 넘기지 않으면 글자 크기에 비례한다(0.28). 그 비율은
+  /// [strokeWidth] 를 넘기지 않으면 글자 크기에 비례한다(0.2). 그 비율은
   /// 버튼·제목 크기(11~30)에 맞춰 둔 값이고, 더 큰 글자에서는 두꺼워진다 —
   /// 외곽선은 획 '가운데' 에 그려지므로 절반이 안쪽을 먹는다. 36~42 에서는
-  /// 10~12px 이 되어 Jua 의 획보다 두꺼워지고, 속이 남지 않아 글자가
+  /// 10~12px 이 되어 글자의 획보다 두꺼워지고, 속이 남지 않아 글자가
   /// 뭉개진다. 큰 글자를 쓸 때는 [strokeWidth] 로 직접 주면 된다.
   /// 밝은 바탕을 전제로 고른 연한 면.
   ///
@@ -298,7 +296,7 @@ class Cartoon {
 
   static Widget outlinedText(
     String text, {
-    double size = 32,
+    double size = TypeScale.score,
     Color fill = Colors.white,
     Color? stroke,
     double letterSpacing = 0,
@@ -308,7 +306,7 @@ class Cartoon {
   }) {
     TextStyle style({required bool outline}) => TextStyle(
       fontFamily: font,
-      fontFamilyFallback: fontFallback,
+      fontWeight: FontWeight.w700,
       fontSize: size,
       letterSpacing: letterSpacing,
       height: 1.1,
@@ -316,7 +314,7 @@ class Cartoon {
       foreground: outline
           ? (Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = strokeWidth ?? size * 0.28
+              ..strokeWidth = strokeWidth ?? size * 0.2
               ..strokeJoin = StrokeJoin.round
               ..color = stroke ?? _outlineFor(fill))
           : null,
@@ -340,25 +338,30 @@ class Cartoon {
     );
   }
 
-  /// 본문용 글자: 진한 갈색, Jua.
-  static TextStyle text({double size = 16, Color? color, double? height}) =>
-      TextStyle(
-        fontFamily: font,
-        fontFamilyFallback: fontFallback,
-        fontSize: size,
-        // 안 넘기면 팔레트의 글자색. 기본값으로 박아 두면 앱을 켤 때의
-        // 색이 굳어서, 한 벌을 갈아 끼워도 글자만 그대로 남는다.
-        color: color ?? ink,
-        height: height,
-      );
-
-  /// 사용자가 입력하거나 서버가 내려준 글자용: Jua 없이 기본 글꼴, 같은 색.
-  static TextStyle userText({
-    double size = 16,
+  /// 본문용 글자: 진한 갈색.
+  static TextStyle text({
+    double size = TypeScale.bodyLarge,
     Color? color,
     FontWeight weight = FontWeight.w700,
     double? height,
   }) => TextStyle(
+    fontFamily: font,
+    fontWeight: weight,
+    fontSize: size,
+    // 안 넘기면 팔레트의 글자색. 기본값으로 박아 두면 앱을 켤 때의
+    // 색이 굳어서, 한 벌을 갈아 끼워도 글자만 그대로 남는다.
+    color: color ?? ink,
+    height: height,
+  );
+
+  /// 사용자가 입력하거나 서버가 내려준 글자용: 굵기를 덜 준다, 같은 색.
+  static TextStyle userText({
+    double size = TypeScale.bodyLarge,
+    Color? color,
+    FontWeight weight = FontWeight.w700,
+    double? height,
+  }) => TextStyle(
+    fontFamily: font,
     fontSize: size,
     color: color ?? ink,
     fontWeight: weight,
@@ -487,8 +490,8 @@ class CartoonButton extends StatefulWidget {
   final double radius;
   final bool expand;
 
-  /// 버튼 안에 넣을 기본 글자: Jua + 외곽선.
-  static Widget label(String text, {double size = 20}) =>
+  /// 버튼 안에 넣을 기본 글자: 외곽선.
+  static Widget label(String text, {double size = TypeScale.headline}) =>
       Cartoon.outlinedText(text, size: size, maxLines: 1);
 
   @override
@@ -755,12 +758,8 @@ class _CartoonPulseState extends State<CartoonPulse>
 /// 되고, 나중에 앱 전체 테마로 올리기도 쉽다.
 ThemeData cartoonTheme(ThemeData base) {
   final ink = Cartoon.ink;
-  TextStyle jua(double size, {Color? color}) => TextStyle(
-    fontFamily: Cartoon.font,
-    fontFamilyFallback: Cartoon.fontFallback,
-    fontSize: size,
-    color: color ?? ink,
-  );
+  TextStyle themed(double size, {Color? color}) =>
+      TextStyle(fontFamily: Cartoon.font, fontSize: size, color: color ?? ink);
   final side = BorderSide(color: ink, width: 2.5);
   RoundedRectangleBorder shape(double r) => RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(r),
@@ -778,10 +777,10 @@ ThemeData cartoonTheme(ThemeData base) {
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: ink, width: 3),
       ),
-      titleTextStyle: jua(21),
+      titleTextStyle: themed(TypeScale.headline),
       contentTextStyle: base.textTheme.bodyMedium?.copyWith(
         color: ink,
-        fontSize: 15,
+        fontSize: TypeScale.bodyLarge,
         height: 1.5,
       ),
     ),
@@ -798,20 +797,23 @@ ThemeData cartoonTheme(ThemeData base) {
         backgroundColor: Cartoon.orange,
         foregroundColor: Colors.white,
         elevation: 0,
-        textStyle: jua(16, color: Colors.white),
+        textStyle: themed(TypeScale.bodyLarge, color: Colors.white),
         padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         shape: shape(14),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: ink, textStyle: jua(16)),
+      style: TextButton.styleFrom(
+        foregroundColor: ink,
+        textStyle: themed(TypeScale.bodyLarge),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: Cartoon.orange,
         foregroundColor: Colors.white,
         elevation: 0,
-        textStyle: jua(16, color: Colors.white),
+        textStyle: themed(TypeScale.bodyLarge, color: Colors.white),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         shape: shape(14),
       ),
@@ -820,12 +822,12 @@ ThemeData cartoonTheme(ThemeData base) {
       color: Cartoon.paper,
       surfaceTintColor: Colors.transparent,
       shape: shape(16),
-      textStyle: jua(16),
+      textStyle: themed(TypeScale.bodyLarge),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: ink,
-        textStyle: jua(15),
+        textStyle: themed(TypeScale.bodyLarge),
         side: side,
         shape: shape(14),
       ),
@@ -853,7 +855,7 @@ ThemeData cartoonTheme(ThemeData base) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: Cartoon.paper,
-      contentTextStyle: jua(16),
+      contentTextStyle: themed(TypeScale.bodyLarge),
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       insetPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -1051,7 +1053,7 @@ class _CartoonDotsTextState extends State<CartoonDotsText>
 
   @override
   Widget build(BuildContext context) {
-    final style = widget.style ?? Cartoon.text(size: 19);
+    final style = widget.style ?? Cartoon.text(size: TypeScale.title);
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -1130,7 +1132,7 @@ class CartoonLoadingCard extends StatelessWidget {
                 subtitle!,
                 textAlign: TextAlign.center,
                 style: Cartoon.userText(
-                  size: 13,
+                  size: TypeScale.body,
                   weight: FontWeight.w500,
                   color: Cartoon.ink.withValues(alpha: 0.78),
                   height: 1.4,

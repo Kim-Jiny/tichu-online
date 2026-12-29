@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -81,7 +82,7 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
               used != null && !canWatch
                   ? l10n.shopAdRewardDone
                   : l10n.shopAdWatchTitle,
-              style: Cartoon.text(size: 20),
+              style: Cartoon.text(size: TypeScale.headline),
             ),
           ),
         ],
@@ -94,14 +95,20 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
             : canWatch
             ? l10n.shopAdWatchProgress(used, widget.maxRewards)
             : l10n.shopAdRewardDoneSubtitle,
-        style: Cartoon.userText(size: 15, weight: FontWeight.w600),
+        style: Cartoon.userText(
+          size: TypeScale.bodyLarge,
+          weight: FontWeight.w600,
+        ),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
-          child: Text(l10n.commonClose, style: Cartoon.text(size: 17)),
+          child: Text(
+            l10n.commonClose,
+            style: Cartoon.text(size: TypeScale.title),
+          ),
         ),
         if (!_loading && used == null)
           TextButton(onPressed: _load, child: Text(l10n.noticeRetry)),
@@ -121,7 +128,7 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
                       }
                     : null,
                 color: Cartoon.onSurface(const Color(0xFF7E57C2)),
-                size: 16,
+                size: TypeScale.bodyLarge,
                 hPad: 14,
               );
             },

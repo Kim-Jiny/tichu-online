@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -275,7 +276,7 @@ class _SeatHandoffBanner extends StatelessWidget {
                       text,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Cartoon.userText(size: 13.5),
+                      style: Cartoon.userText(size: TypeScale.body),
                     ),
                   ),
                 ],

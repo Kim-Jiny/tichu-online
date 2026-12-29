@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
@@ -131,7 +132,10 @@ class _ChatPanelBodyState extends State<ChatPanelBody> {
                       vertical: 10,
                     ),
                   ),
-                  style: Cartoon.userText(size: 14, weight: FontWeight.w500),
+                  style: Cartoon.userText(
+                    size: TypeScale.body,
+                    weight: FontWeight.w500,
+                  ),
                   onSubmitted: (_) => _sendKeepingFocus(),
                 ),
               ),

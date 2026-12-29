@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -136,7 +137,7 @@ class ScenicResult extends StatelessWidget {
                         Text(
                           '$roundLabel  $roundUs : $roundThem',
                           style: Cartoon.text(
-                            size: 15,
+                            size: TypeScale.bodyLarge,
                             color: scenicHudInk.withValues(alpha: 0.8),
                           ),
                         ),
@@ -149,7 +150,7 @@ class ScenicResult extends StatelessWidget {
                         footer,
                         textAlign: TextAlign.center,
                         style: Cartoon.text(
-                          size: 14,
+                          size: TypeScale.body,
                           color: scenicHudInk.withValues(alpha: 0.75),
                         ),
                       ),
@@ -186,7 +187,7 @@ class ScenicResult extends StatelessWidget {
           child: Text(
             title,
             maxLines: 1,
-            style: Cartoon.text(size: 30, color: Colors.white),
+            style: Cartoon.text(size: TypeScale.display, color: Colors.white),
           ),
         ),
       ),
@@ -197,7 +198,10 @@ class ScenicResult extends StatelessWidget {
     Widget side(String label, int score, Color color, double size) => Expanded(
       child: Column(
         children: [
-          Text(label, style: Cartoon.text(size: 14, color: scenicHudInk)),
+          Text(
+            label,
+            style: Cartoon.text(size: TypeScale.body, color: scenicHudInk),
+          ),
           TweenAnimationBuilder<double>(
             tween: Tween(
               begin: still ? score.toDouble() : 0,
@@ -226,13 +230,13 @@ class ScenicResult extends StatelessWidget {
           usLabel,
           us,
           gameOver && ahead ? scenicGold : scenicTeamUs,
-          ahead ? 52 : 40,
+          ahead ? TypeScale.hero : TypeScale.score,
         ),
         side(
           themLabel,
           them,
           gameOver && !ahead ? scenicGold : scenicTeamThem,
-          ahead ? 40 : 52,
+          ahead ? TypeScale.score : TypeScale.hero,
         ),
       ],
     );
@@ -259,7 +263,7 @@ class ScenicResult extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.userText(
-                size: 15,
+                size: TypeScale.bodyLarge,
                 color: scenicHudInk,
                 weight: FontWeight.w800,
               ),
@@ -269,7 +273,7 @@ class ScenicResult extends StatelessWidget {
             Text(
               row.tichuLabel!,
               style: Cartoon.text(
-                size: 13,
+                size: TypeScale.body,
                 color: row.tichuSucceeded ? scenicGold : scenicTeamThem,
               ),
             ),
@@ -283,7 +287,10 @@ class ScenicResult extends StatelessWidget {
           if (row.rankLabel != null)
             Text(
               row.rankLabel!,
-              style: Cartoon.text(size: 16, color: scenicHudInk),
+              style: Cartoon.text(
+                size: TypeScale.bodyLarge,
+                color: scenicHudInk,
+              ),
             ),
           if (row.score != null) ...[
             const SizedBox(width: 12),
@@ -291,7 +298,10 @@ class ScenicResult extends StatelessWidget {
               Icon(row.scoreIcon, size: 16, color: scenicTeamThem),
               const SizedBox(width: 3),
             ],
-            Text(row.score!, style: Cartoon.text(size: 20, color: scenicGold)),
+            Text(
+              row.score!,
+              style: Cartoon.text(size: TypeScale.headline, color: scenicGold),
+            ),
           ],
         ],
       ),

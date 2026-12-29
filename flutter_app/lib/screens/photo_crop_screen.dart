@@ -8,6 +8,7 @@
 /// on iOS. Nothing here needs a platform channel.
 library;
 
+import '../theme/type_scale.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -235,7 +236,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                         l10n.profilePhotoCropTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(size: 22),
+                        style: Cartoon.text(size: TypeScale.headline),
                       ),
                     ),
                     gameButton(
@@ -243,7 +244,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                       canConfirm ? _confirm : null,
                       color: Cartoon.green,
                       height: 44,
-                      size: 17,
+                      size: TypeScale.title,
                       hPad: 18,
                     ),
                   ],
@@ -267,7 +268,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     l10n.profilePhotoCropHint,
                     textAlign: TextAlign.center,
                     style: Cartoon.userText(
-                      size: 13.5,
+                      size: TypeScale.body,
                       weight: FontWeight.w600,
                       color: Cartoon.ink.withValues(alpha: 0.78),
                     ),
@@ -285,7 +286,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
     if (_failed) {
       return Text(
         L10n.of(context).profilePhotoUploadFailed,
-        style: Cartoon.userText(size: 15, color: Cartoon.red),
+        style: Cartoon.userText(size: TypeScale.bodyLarge, color: Cartoon.red),
       );
     }
     final image = _image;

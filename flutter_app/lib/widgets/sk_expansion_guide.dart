@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -115,7 +116,7 @@ void showSkExpansionGuide(
                     child: Text(
                       l10n.skGameIncludedExpansions,
                       textAlign: TextAlign.center,
-                      style: Cartoon.text(size: 19),
+                      style: Cartoon.text(size: TypeScale.title),
                     ),
                   ),
                   SizedBox(
@@ -159,13 +160,16 @@ void showSkExpansionGuide(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(e.name, style: Cartoon.text(size: 17)),
+                                Text(
+                                  e.name,
+                                  style: Cartoon.text(size: TypeScale.title),
+                                ),
                                 if (e.desc.isNotEmpty) ...[
                                   const SizedBox(height: 6),
                                   Text(
                                     e.desc,
                                     style: Cartoon.userText(
-                                      size: 13,
+                                      size: TypeScale.body,
                                       color: Cartoon.ink.withValues(alpha: 0.8),
                                       weight: FontWeight.w600,
                                       height: 1.45,

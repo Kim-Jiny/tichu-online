@@ -1,3 +1,4 @@
+import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -102,7 +103,7 @@ class SeatChatBubble extends StatelessWidget {
   const SeatChatBubble({
     super.key,
     required this.text,
-    this.fontSize = 13,
+    this.fontSize = TypeScale.body,
     this.textAlign = TextAlign.start,
     this.maxLines = 2,
     this.tail = false,
@@ -221,7 +222,7 @@ class SeatBubbleAnchor extends StatefulWidget {
     required this.text,
     this.suppressed = false,
     this.maxWidth = 178,
-    this.fontSize = 11,
+    this.fontSize = TypeScale.caption,
     this.maxLines = 1,
     this.gap = 2,
     this.styleKey,

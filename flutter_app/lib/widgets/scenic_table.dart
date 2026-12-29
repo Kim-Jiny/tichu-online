@@ -107,7 +107,15 @@ class _SobanPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final top = Rect.fromLTWH(0, 0, size.width, size.height - _depth);
+    // Never much taller than it is wide: stretched over a phone's whole board
+    // it reads as a chopping board rather than a table.
+    final height = math.min(size.height - _depth, size.width * 1.3);
+    final top = Rect.fromLTWH(
+      0,
+      (size.height - _depth - height) / 2,
+      size.width,
+      height,
+    );
     Paint line(Color color, double width) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width

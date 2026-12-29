@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/cartoon.dart';
-import '../widgets/game_chrome.dart' show gameButton, gamePillDecoration;
+import '../widgets/scenic_art_page.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_table.dart';
 import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
 import '../services/session_service.dart';
@@ -115,135 +117,92 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> {
 
     final isEnded = _remaining == Duration.zero && _autoReconnectTriggered;
 
-    return Scaffold(
-      body: CartoonBackground(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 380),
-                child: CartoonEntrance(
-                  from: const Offset(0, 24),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-                    decoration: Cartoon.panelDecoration(
-                      radius: 28,
-                      shadowOffset: 4,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CartoonFloat(
-                          amplitude: 4,
-                          child: Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              color: Cartoon.yellow,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Cartoon.inkOn(Cartoon.yellow),
-                                width: 2.5,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.construction_rounded,
-                              color: Cartoon.inkOn(Cartoon.yellow),
-                              size: 46,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          l10n.maintenanceTitle,
-                          textAlign: TextAlign.center,
-                          style: Cartoon.text(size: TypeScale.headline),
-                        ),
-                        const SizedBox(height: 12),
-                        if (game.maintenanceMessage.isNotEmpty)
-                          Text(
-                            game.maintenanceMessage,
-                            textAlign: TextAlign.center,
-                            style: Cartoon.userText(
-                              size: TypeScale.bodyLarge,
-                              weight: FontWeight.w600,
-                              height: 1.5,
-                            ),
-                          ),
-                        if (timeText.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: gamePillDecoration(radius: 99),
-                            child: Text(
-                              timeText,
-                              style: Cartoon.text(size: TypeScale.body),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                        if (isEnded && _reconnecting)
-                          Column(
-                            children: [
-                              Text(
-                                l10n.maintenanceEnded,
-                                style: Cartoon.text(
-                                  size: TypeScale.bodyLarge,
-                                  color: Cartoon.green,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              const CartoonLoader(size: 36),
-                            ],
-                          )
-                        else if (!isEnded && _remaining > Duration.zero)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 22,
-                              vertical: 10,
-                            ),
-                            decoration: gamePillDecoration(
-                              radius: 18,
-                              color: Cartoon.myTurn,
-                            ),
-                            child: Text(
-                              l10n.maintenanceCountdown(
-                                _formatCountdown(_remaining),
-                              ),
-                              style: Cartoon.text(size: TypeScale.title),
-                            ),
-                          ),
-                        if (_reconnectError != null) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            _reconnectError!,
-                            textAlign: TextAlign.center,
-                            style: Cartoon.userText(
-                              size: TypeScale.body,
-                              color: Cartoon.red,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 22),
-                        gameButton(
-                          l10n.maintenanceRetry,
-                          _reconnecting ? null : _attemptReconnect,
-                          height: 52,
-                          size: TypeScale.title,
-                          expand: true,
-                        ),
-                      ],
+    Widget dark(Widget child) => Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2B1D3B),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: child,
+    );
+    final soft = Cartoon.ink.withValues(alpha: 0.78);
+
+    return ScenicArtPage(
+      card: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.maintenanceTitle,
+            textAlign: TextAlign.center,
+            style: Cartoon.text(size: TypeScale.headline),
+          ),
+          if (game.maintenanceMessage.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              game.maintenanceMessage,
+              textAlign: TextAlign.center,
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: FontWeight.w600,
+                height: 1.6,
+                color: soft,
+              ),
+            ),
+          ],
+          if (timeText.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              timeText,
+              style: Cartoon.text(size: TypeScale.body, color: soft),
+            ),
+          ],
+          if (isEnded && _reconnecting)
+            dark(
+              Column(
+                children: [
+                  Text(
+                    l10n.maintenanceEnded,
+                    textAlign: TextAlign.center,
+                    style: Cartoon.text(
+                      size: TypeScale.bodyLarge,
+                      color: const Color(0xFF7BE0A8),
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  const CartoonLoader(size: 36),
+                ],
+              ),
+            )
+          else if (!isEnded && _remaining > Duration.zero)
+            dark(
+              Text(
+                l10n.maintenanceCountdown(_formatCountdown(_remaining)),
+                textAlign: TextAlign.center,
+                style: Cartoon.text(
+                  size: TypeScale.headline,
+                  color: scenicGold,
                 ),
               ),
             ),
+          if (_reconnectError != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _reconnectError!,
+              textAlign: TextAlign.center,
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                color: Cartoon.onSurface(const Color(0xFFC62828)),
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
+          ScenicPrimaryButton(
+            label: l10n.maintenanceRetry,
+            onTap: _reconnecting ? null : _attemptReconnect,
           ),
-        ),
+        ],
       ),
     );
   }

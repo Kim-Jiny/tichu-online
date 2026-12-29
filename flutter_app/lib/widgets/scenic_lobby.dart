@@ -23,7 +23,11 @@ class ScenicBackdrop extends StatelessWidget {
     required this.image,
     required this.height,
     required this.fadeTo,
+    this.alignment,
   });
+
+  /// Which part of the art shows; null picks one from the shape.
+  final Alignment? alignment;
 
   final ImageProvider image;
   final double height;
@@ -34,9 +38,9 @@ class ScenicBackdrop extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     // Top-aligned, so a tall image and the square bundled one both show their
     // upper part. A very wide window has to look lower or it is all sky.
-    final alignment = width > height * 1.2
-        ? const Alignment(0, 0.4)
-        : Alignment.topCenter;
+    final alignment =
+        this.alignment ??
+        (width > height * 1.2 ? const Alignment(0, 0.4) : Alignment.topCenter);
     Widget picture(ImageProvider provider) => Image(
       image: provider,
       fit: BoxFit.cover,

@@ -66,7 +66,9 @@ class ScenicPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final panel = scenicPanelColors(context.watch<GameService>());
-    final image = context.watch<AppAssetsService>().backgroundImage;
+    final image =
+        context.watch<AppAssetsService?>()?.backgroundImage ??
+        const AssetImage('assets/splash.webp');
     final top = MediaQuery.paddingOf(context).top;
     final short = MediaQuery.sizeOf(context).height < 500;
     return Theme(
@@ -85,6 +87,10 @@ class ScenicPage extends StatelessWidget {
                 // Tall enough to reach under the panel's rounded corners.
                 height: top + (hero == null || short ? 100 : 390),
                 fadeTo: panel.first,
+                // A short strip shows the sky, not half of the dragon.
+                alignment: hero == null || short
+                    ? const Alignment(0, -0.3)
+                    : null,
               ),
             ),
             Column(
@@ -267,7 +273,7 @@ class ScenicSegment extends StatelessWidget {
                         size: TypeScale.body,
                         color: i == selected
                             ? Cartoon.onSurface(scenicAccentInk)
-                            : Cartoon.ink.withValues(alpha: 0.6),
+                            : Cartoon.ink.withValues(alpha: 0.78),
                       ),
                     ),
                   ),

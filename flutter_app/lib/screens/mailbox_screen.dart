@@ -9,6 +9,9 @@ import '../theme/cartoon.dart';
 import '../utils/gold_format.dart';
 import '../utils/mail_status.dart';
 import '../utils/server_time.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/notice_body.dart';
 
 /// 운영자 우편함 — letters the staff sent to this player.
@@ -168,231 +171,139 @@ class _MailboxScreenState extends State<MailboxScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final themeColors = context.watch<GameService>().themeGradient;
-
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        resizeToAvoidBottomInset: kIsWeb ? false : null,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                CartoonEntrance(
-                  from: const Offset(0, -30),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                    child: Row(
-                      children: [
-                        CartoonPressable(
-                          scale: 0.88,
-                          onTap: () => Navigator.pop(context),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Cartoon.paper,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Cartoon.ink, width: 2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Cartoon.ink,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              color: Cartoon.ink,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Cartoon.outlinedText(
-                            l10n.mailboxTitle,
-                            size: TypeScale.display,
-                            maxLines: 1,
-                          ),
-                        ),
-                      ],
+    return ScenicPage(
+      title: l10n.mailboxTitle,
+      resizeToAvoidBottomInset: kIsWeb ? false : null,
+      child: Consumer<GameService>(
+        builder: (context, game, _) {
+          _drainClaimOutcome(game);
+          if (game.mailboxLoading && game.mailbox.isEmpty) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: Cartoon.orange,
+                strokeWidth: 4,
+              ),
+            );
+          }
+          // A failed load is not an empty box.
+          if (game.mailbox.isEmpty && game.mailboxError != null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      localizeServiceMessage(game.mailboxError!, l10n),
+                      style: Cartoon.userText(size: TypeScale.bodyLarge),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 14),
+                    CartoonButton(
+                      height: 48,
+                      color: Cartoon.orange,
+                      onPressed: game.loadMailbox,
+                      child: CartoonButton.label(l10n.noticeRetry),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+          if (game.mailbox.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CartoonFloat(
+                    amplitude: 8,
+                    child: Image.asset(
+                      'assets/dragon_head.webp',
+                      width: 96,
+                      height: 96,
+                      color: Colors.white.withValues(alpha: 0.35),
+                      colorBlendMode: BlendMode.modulate,
                     ),
                   ),
-                ),
-                Expanded(
-                  child: Consumer<GameService>(
-                    builder: (context, game, _) {
-                      _drainClaimOutcome(game);
-                      if (game.mailboxLoading && game.mailbox.isEmpty) {
-                        return const Center(
-                          child: CircularProgressIndicator(
-                            color: Cartoon.orange,
-                            strokeWidth: 4,
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.mailboxEmpty,
+                    style: Cartoon.text(size: TypeScale.title),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.mailboxEmptyHint,
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      weight: FontWeight.w500,
+                      color: Cartoon.ink.withValues(alpha: 0.78),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            );
+          }
+          final claimable = [
+            for (final m in game.mailbox)
+              if (_canClaim(m)) (m['id'] as num).toInt(),
+          ];
+          return Stack(
+            children: [
+              Column(
+                children: [
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                      // 맨 뒤는 보관 기간 안내 — 규칙이지 열자마자 읽을 것은
+                      // 아니다.
+                      itemCount: game.mailbox.length + 1,
+                      itemBuilder: (_, idx) {
+                        if (idx < game.mailbox.length) {
+                          final mail = game.mailbox[idx];
+                          return CartoonEntrance(
+                            key: ValueKey('mail-${mail['id']}'),
+                            delay: Duration(milliseconds: 40 * idx.clamp(0, 7)),
+                            from: const Offset(0, 18),
+                            child: _letter(game, mail, l10n),
+                          );
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                          child: Text(
+                            l10n.mailboxRetention(_retentionDays),
+                            style: Cartoon.userText(
+                              size: TypeScale.caption,
+                              weight: FontWeight.w500,
+                              color: Cartoon.ink.withValues(alpha: 0.78),
+                            ),
+                            textAlign: TextAlign.center,
                           ),
                         );
-                      }
-                      // A failed load is not an empty box.
-                      if (game.mailbox.isEmpty && game.mailboxError != null) {
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  localizeServiceMessage(
-                                    game.mailboxError!,
-                                    l10n,
-                                  ),
-                                  style: Cartoon.userText(
-                                    size: TypeScale.bodyLarge,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 14),
-                                CartoonButton(
-                                  height: 48,
-                                  color: Cartoon.orange,
-                                  onPressed: game.loadMailbox,
-                                  child: CartoonButton.label(l10n.noticeRetry),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                      if (game.mailbox.isEmpty) {
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CartoonFloat(
-                                amplitude: 8,
-                                child: Image.asset(
-                                  'assets/dragon_head.webp',
-                                  width: 96,
-                                  height: 96,
-                                  color: Colors.white.withValues(alpha: 0.35),
-                                  colorBlendMode: BlendMode.modulate,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                l10n.mailboxEmpty,
-                                style: Cartoon.text(size: TypeScale.title),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.mailboxEmptyHint,
-                                style: Cartoon.userText(
-                                  size: TypeScale.body,
-                                  weight: FontWeight.w500,
-                                  color: Cartoon.ink.withValues(alpha: 0.78),
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                      final claimable = [
-                        for (final m in game.mailbox)
-                          if (_canClaim(m)) (m['id'] as num).toInt(),
-                      ];
-                      return Stack(
-                        children: [
-                          ListView.builder(
-                            padding: EdgeInsets.fromLTRB(
-                              16,
-                              0,
-                              16,
-                              24 + MediaQuery.viewPaddingOf(context).bottom,
-                            ),
-                            // 맨 앞은 "모두 받기"(받을 게 둘 이상일 때), 맨 뒤는 보관
-                            // 기간 안내 — 규칙이지 열자마자 읽을 것은 아니다.
-                            itemCount: game.mailbox.length + 2,
-                            itemBuilder: (_, i) {
-                              if (i == 0) {
-                                if (claimable.length < 2) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 14),
-                                  child: CartoonPulse(
-                                    child: CartoonButton(
-                                      height: 52,
-                                      color: Cartoon.orange,
-                                      onPressed: () =>
-                                          _claimAll(game, claimable),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.card_giftcard_rounded,
-                                            color: Colors.white,
-                                            size: 24,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          CartoonButton.label(
-                                            '${l10n.mailboxClaimAll} (${claimable.length})',
-                                            size: TypeScale.title,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }
-                              final idx = i - 1;
-                              if (idx < game.mailbox.length) {
-                                final mail = game.mailbox[idx];
-                                return CartoonEntrance(
-                                  key: ValueKey('mail-${mail['id']}'),
-                                  delay: Duration(
-                                    milliseconds: 40 * idx.clamp(0, 7),
-                                  ),
-                                  from: const Offset(0, 18),
-                                  child: _letter(game, mail, l10n),
-                                );
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-                                child: Text(
-                                  l10n.mailboxRetention(_retentionDays),
-                                  style: Cartoon.userText(
-                                    size: TypeScale.caption,
-                                    weight: FontWeight.w500,
-                                    color: Cartoon.ink.withValues(alpha: 0.78),
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              );
-                            },
-                          ),
-                          if (_burst > 0)
-                            Positioned.fill(
-                              child: CartoonConfetti(
-                                key: ValueKey('mail-burst-$_burst'),
-                                seed: _burst,
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+                      },
+                    ),
+                  ),
+                  // "모두 받기"는 받을 게 둘 이상일 때 아래에 고정.
+                  if (claimable.length >= 2)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(40, 6, 40, 12),
+                      child: ScenicPrimaryButton(
+                        label: '${l10n.mailboxClaimAll} (${claimable.length})',
+                        onTap: () => _claimAll(game, claimable),
+                      ),
+                    ),
+                ],
+              ),
+              if (_burst > 0)
+                Positioned.fill(
+                  child: CartoonConfetti(
+                    key: ValueKey('mail-burst-$_burst'),
+                    seed: _burst,
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -414,74 +325,41 @@ class _MailboxScreenState extends State<MailboxScreen> {
     // Material, not a decorated Container: an ExpansionTile is a ListTile, and
     // a ListTile paints its highlight and ink splash onto the nearest Material
     // ancestor. A coloured box in between hides them — Flutter asserts about
-    // exactly this — so the fill and the border live on the Material itself.
-    // 상자 없이: 안 읽은 편지만 연한 노란 바탕, 아래에 구분선 한 줄.
-    final fill = unread
-        ? Cartoon.surface(const Color(0xFFFFF3D0))
-        : Colors.transparent;
+    // exactly this — so the fill lives on the Material itself.
+    final done = claimed || (hasReward && expired);
     return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Cartoon.ink.withValues(alpha: 0.12),
-            width: 1.5,
-          ),
-        ),
-      ),
+      margin: const EdgeInsets.only(bottom: 9),
+      decoration: scenicCard(color: Colors.transparent),
       child: Material(
-        color: fill,
+        color: Cartoon.paper,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: pending
+              ? const BorderSide(color: scenicGold, width: 2)
+              : BorderSide.none,
+        ),
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 2,
-            ),
+            tilePadding: const EdgeInsets.fromLTRB(14, 4, 12, 4),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            leading: Opacity(
+              opacity: done ? 0.5 : 1,
+              child: _Envelope(sealed: pending),
+            ),
             // Opening the letter is what marks it read — the same gesture a
             // person would call "reading it".
             onExpansionChanged: (open) {
               if (open && unread) game.markMailRead(id);
             },
-            title: Row(
-              children: [
-                if (pending)
-                  Container(
-                    margin: const EdgeInsets.only(right: 7),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Cartoon.red,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: Cartoon.inkOn(Cartoon.red),
-                        width: 1.5,
-                      ),
-                    ),
-                    // Says which of the two it is: still unopened, or opened
-                    // and still holding something.
-                    child: Text(
-                      unread ? l10n.mailboxUnreadBadge : l10n.mailboxClaim,
-                      style: Cartoon.text(
-                        size: TypeScale.caption,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: Text(
-                    (mail['title'] ?? '').toString(),
-                    style: Cartoon.userText(
-                      size: TypeScale.bodyLarge,
-                      weight: pending ? FontWeight.w900 : FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+            title: Text(
+              (mail['title'] ?? '').toString(),
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: pending ? FontWeight.w900 : FontWeight.w700,
+                color: done ? Cartoon.ink.withValues(alpha: 0.78) : null,
+              ),
             ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -511,12 +389,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: Cartoon.yellow,
+                          color: Cartoon.surface(const Color(0xFFFFF1D2)),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: Cartoon.inkOn(Cartoon.yellow),
-                            width: 1.5,
-                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -524,7 +398,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
                             Icon(
                               Icons.card_giftcard_rounded,
                               size: 15,
-                              color: Cartoon.inkOn(Cartoon.yellow),
+                              color: Cartoon.onSurface(const Color(0xFFA5601A)),
                             ),
                             const SizedBox(width: 4),
                             Flexible(
@@ -535,6 +409,9 @@ class _MailboxScreenState extends State<MailboxScreen> {
                                 style: Cartoon.userText(
                                   size: TypeScale.caption,
                                   weight: FontWeight.w900,
+                                  color: Cartoon.onSurface(
+                                    const Color(0xFFA5601A),
+                                  ),
                                 ),
                               ),
                             ),
@@ -547,20 +424,12 @@ class _MailboxScreenState extends State<MailboxScreen> {
             ),
             // 한 번에 받기: 펼쳐서 버튼을 찾지 않아도 줄에서 바로.
             trailing: _canClaim(mail)
-                ? CartoonButton(
-                    expand: false,
-                    height: 40,
-                    radius: 14,
-                    color: Cartoon.orange,
-                    onPressed: _claiming == id ? null : () => _claim(game, id),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: CartoonButton.label(
-                        l10n.mailboxClaim,
-                        size: TypeScale.bodyLarge,
-                      ),
-                    ),
+                ? ScenicPill(
+                    label: l10n.mailboxClaim,
+                    onTap: _claiming == id ? null : () => _claim(game, id),
                   )
+                : claimed && hasReward
+                ? _stateChip(l10n.mailboxClaimed, Cartoon.green)
                 : null,
             children: [
               // 공지·문의 답변·약관과 같은 위젯을 쓴다. 우편은 운영자가
@@ -599,7 +468,6 @@ class _MailboxScreenState extends State<MailboxScreen> {
                   decoration: BoxDecoration(
                     color: Cartoon.cream,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Cartoon.ink, width: 1.6),
                   ),
                   child: Row(
                     children: [
@@ -646,21 +514,11 @@ class _MailboxScreenState extends State<MailboxScreen> {
                           Cartoon.onSurface(const Color(0xFF8A7A72)),
                         )
                       else
-                        CartoonButton(
-                          expand: false,
-                          height: 44,
-                          radius: 15,
-                          color: Cartoon.orange,
-                          onPressed: _claiming == id
+                        ScenicPill(
+                          label: l10n.mailboxClaim,
+                          onTap: _claiming == id
                               ? null
                               : () => _claim(game, id),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: CartoonButton.label(
-                              l10n.mailboxClaim,
-                              size: TypeScale.bodyLarge,
-                            ),
-                          ),
                         ),
                     ],
                   ),
@@ -678,11 +536,42 @@ class _MailboxScreenState extends State<MailboxScreen> {
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.16),
       borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: Cartoon.ink, width: 1.5),
     ),
     child: Text(
       label,
-      style: Cartoon.text(size: TypeScale.body, color: color),
+      style: Cartoon.text(
+        size: TypeScale.caption,
+        color: Cartoon.onSurface(const Color(0xFF2C8A5E)),
+      ),
+    ),
+  );
+}
+
+/// The letter itself: closed with a seal while there is something left to do.
+class _Envelope extends StatelessWidget {
+  const _Envelope({required this.sealed});
+
+  final bool sealed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 40,
+    height: 30,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Icon(
+          sealed ? Icons.mail_rounded : Icons.drafts_rounded,
+          size: 34,
+          color: const Color(0xFFE5B25A),
+        ),
+        if (sealed)
+          const Positioned(
+            right: 1,
+            top: 1,
+            child: CircleAvatar(radius: 5, backgroundColor: Color(0xFFD8431F)),
+          ),
+      ],
     ),
   );
 }

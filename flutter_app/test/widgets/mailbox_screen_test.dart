@@ -13,6 +13,8 @@ class _FakeGame extends ChangeNotifier implements GameService {
   bool mailboxLoading = false;
   @override
   List<Color> get themeGradient => const [Color(0xFF9ADCFF), Color(0xFFFFF1D6)];
+  @override
+  String? get equippedTheme => null;
   final calls = <String>[];
   @override
   void loadMailbox() => calls.add('load');

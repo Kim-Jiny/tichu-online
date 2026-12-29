@@ -1,3 +1,5 @@
+import '../services/app_icon_service.dart';
+import '../widgets/app_icon_picker.dart';
 import '../theme/type_scale.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart'
@@ -1988,6 +1990,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ]);
                   },
                 ),
+                if (AppIconService.supported) ...[
+                  const SizedBox(height: 12),
+                  _buildSection(l10n.settingsAppIcon, const [AppIconPicker()]),
+                ],
                 const SizedBox(height: 12),
                 // Moved here from the lobby header. The rulebook is
                 // read once when a game is new to you and then never

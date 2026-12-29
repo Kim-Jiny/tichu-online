@@ -141,6 +141,54 @@ abstract class L10n {
   /// **'Language'**
   String get settingsLanguage;
 
+  /// No description provided for @settingsAppIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get settingsAppIcon;
+
+  /// No description provided for @settingsAppIconAndroidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes when you leave for the home screen. The app may close then.'**
+  String get settingsAppIconAndroidHint;
+
+  /// No description provided for @settingsAppIconFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the icon'**
+  String get settingsAppIconFailed;
+
+  /// No description provided for @settingsAppIconDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get settingsAppIconDefault;
+
+  /// No description provided for @settingsAppIconBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get settingsAppIconBlue;
+
+  /// No description provided for @settingsAppIconCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get settingsAppIconCream;
+
+  /// No description provided for @settingsAppIconGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get settingsAppIconGold;
+
+  /// No description provided for @settingsAppIconOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get settingsAppIconOrange;
+
   /// No description provided for @settingsAppInfo.
   ///
   /// In en, this message translates to:

@@ -113,6 +113,7 @@ flutter_launcher_icons:
   # sampled from it. Regenerate with:  dart run flutter_launcher_icons
   adaptive_icon_background: "#2A9BF5"
   adaptive_icon_foreground: "assets_src/icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -147,6 +148,7 @@ flutter:
     - assets/dragon_full.webp
     - assets/splash.webp
     - assets/background.webp
+    - assets/app_icons/
     - assets/dragon_icon.webp
     # fonts: 가 아니라 일반 에셋이다 — main.dart 의 _loadFonts 가 읽는다
     # (assets/fonts/README.md)

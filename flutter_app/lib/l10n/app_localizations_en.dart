@@ -30,6 +30,31 @@ class L10nEn extends L10n {
   String get settingsLanguage => 'Language';
 
   @override
+  String get settingsAppIcon => 'App icon';
+
+  @override
+  String get settingsAppIconAndroidHint =>
+      'Changes when you leave for the home screen. The app may close then.';
+
+  @override
+  String get settingsAppIconFailed => 'Couldn\'t change the icon';
+
+  @override
+  String get settingsAppIconDefault => 'Default';
+
+  @override
+  String get settingsAppIconBlue => 'Blue';
+
+  @override
+  String get settingsAppIconCream => 'Cream';
+
+  @override
+  String get settingsAppIconGold => 'Gold';
+
+  @override
+  String get settingsAppIconOrange => 'Orange';
+
+  @override
   String get settingsAppInfo => 'App Info';
 
   @override

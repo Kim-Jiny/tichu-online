@@ -1,6 +1,8 @@
 package com.jiny.tichuOnline
 
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -34,5 +36,65 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, iconChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "get" -> result.success(pendingIcon() ?: enabledIcon())
+                    "set" -> {
+                        val name = call.arguments as? String
+                        if (name != null && name in icons) {
+                            iconPrefs().edit().putString("pending", name).apply()
+                            result.success(true)
+                        } else {
+                            result.success(false)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    // Changing the launcher alias can make Android close the app, so a choice
+    // is only remembered while the app is in front and applied once it leaves.
+    private val iconChannel = "com.jiny.tichuOnline/app_icon"
+
+    private val icons = mapOf(
+        "default" to "IconDefault",
+        "blue" to "IconBlue",
+        "cream" to "IconCream",
+        "gold" to "IconGold",
+        "orange" to "IconOrange",
+    )
+
+    private fun iconPrefs() = getSharedPreferences("app_icon", MODE_PRIVATE)
+
+    private fun pendingIcon(): String? = iconPrefs().getString("pending", null)
+
+    private fun iconComponent(alias: String) =
+        ComponentName(packageName, "${MainActivity::class.java.name.substringBeforeLast('.')}.$alias")
+
+    private fun enabledIcon(): String = icons.entries.firstOrNull {
+        packageManager.getComponentEnabledSetting(iconComponent(it.value)) ==
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    }?.key ?: "default"
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) applyPendingIcon()
+    }
+
+    private fun applyPendingIcon() {
+        val name = pendingIcon() ?: return
+        iconPrefs().edit().remove("pending").apply()
+        if (name == enabledIcon()) return
+        val chosen = icons[name] ?: return
+        fun setState(alias: String, state: Int) = packageManager.setComponentEnabledSetting(
+            iconComponent(alias), state, PackageManager.DONT_KILL_APP,
+        )
+        // The new one first, so there is never a moment without a launcher icon.
+        setState(chosen, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+        icons.values.filter { it != chosen }.forEach {
+            setState(it, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        }
     }
 }

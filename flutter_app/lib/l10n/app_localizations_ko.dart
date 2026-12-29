@@ -30,6 +30,30 @@ class L10nKo extends L10n {
   String get settingsLanguage => '언어';
 
   @override
+  String get settingsAppIcon => '앱 아이콘';
+
+  @override
+  String get settingsAppIconAndroidHint => '홈 화면으로 나가면 바뀌어요. 그때 앱이 종료될 수 있어요.';
+
+  @override
+  String get settingsAppIconFailed => '아이콘을 바꾸지 못했어요';
+
+  @override
+  String get settingsAppIconDefault => '기본';
+
+  @override
+  String get settingsAppIconBlue => '파랑';
+
+  @override
+  String get settingsAppIconCream => '크림';
+
+  @override
+  String get settingsAppIconGold => '골드';
+
+  @override
+  String get settingsAppIconOrange => '주황';
+
+  @override
   String get settingsAppInfo => '앱 정보';
 
   @override

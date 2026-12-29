@@ -27,6 +27,7 @@ import FirebaseMessaging
     // any plugin would, through its own registrar.
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AppSettingsChannel") {
       registerAppSettingsChannel(registrar.messenger())
+      registerAppIconChannel(registrar.messenger())
       pushTapChannel = FlutterMethodChannel(
         name: "com.jiny.tichuOnline/push_tap",
         binaryMessenger: registrar.messenger()
@@ -55,6 +56,35 @@ import FirebaseMessaging
         return
       }
       UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
+    }
+  }
+
+  // Alternate app icons (the appiconsets named AppIconBlue and so on). iOS
+  // changes them on the spot and tells the user with its own alert.
+  private func registerAppIconChannel(_ messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "com.jiny.tichuOnline/app_icon",
+      binaryMessenger: messenger
+    )
+    let prefix = "AppIcon"
+    channel.setMethodCallHandler { call, result in
+      let app = UIApplication.shared
+      switch call.method {
+      case "get":
+        let current = app.alternateIconName
+        result(current.map { $0.dropFirst(prefix.count).lowercased() } ?? "default")
+      case "set":
+        guard app.supportsAlternateIcons, let name = call.arguments as? String else {
+          result(false)
+          return
+        }
+        let icon = name == "default" ? nil : prefix + name.capitalized
+        app.setAlternateIconName(icon) { error in
+          DispatchQueue.main.async { result(error == nil) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
   }
 

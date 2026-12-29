@@ -30,6 +30,31 @@ class L10nDe extends L10n {
   String get settingsLanguage => 'Sprache';
 
   @override
+  String get settingsAppIcon => 'App-Symbol';
+
+  @override
+  String get settingsAppIconAndroidHint =>
+      'Wird geändert, wenn du zum Startbildschirm gehst. Die App kann sich dabei schließen.';
+
+  @override
+  String get settingsAppIconFailed => 'Symbol konnte nicht geändert werden';
+
+  @override
+  String get settingsAppIconDefault => 'Standard';
+
+  @override
+  String get settingsAppIconBlue => 'Blau';
+
+  @override
+  String get settingsAppIconCream => 'Creme';
+
+  @override
+  String get settingsAppIconGold => 'Gold';
+
+  @override
+  String get settingsAppIconOrange => 'Orange';
+
+  @override
   String get settingsAppInfo => 'App-Info';
 
   @override

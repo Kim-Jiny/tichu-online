@@ -17,6 +17,7 @@ class ResultRow {
     this.tichuLabel,
     this.tichuSucceeded = false,
     this.score,
+    this.scoreIcon,
   });
 
   final String name;
@@ -30,6 +31,7 @@ class ResultRow {
 
   /// Free-for-all games show each player's own score.
   final String? score;
+  final IconData? scoreIcon;
 }
 
 /// Full-screen result of a round or a whole game, over the blurred table.
@@ -267,6 +269,10 @@ class ScenicResult extends StatelessWidget {
             ),
           if (row.score != null) ...[
             const SizedBox(width: 12),
+            if (row.scoreIcon != null) ...[
+              Icon(row.scoreIcon, size: 16, color: scenicTeamThem),
+              const SizedBox(width: 3),
+            ],
             Text(row.score!, style: Cartoon.text(size: 20, color: scenicGold)),
           ],
         ],

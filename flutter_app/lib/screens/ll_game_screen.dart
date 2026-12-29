@@ -7,9 +7,12 @@ import 'package:provider/provider.dart';
 import '../services/game_service.dart';
 import '../models/ll_game_state.dart';
 import '../widgets/afk_kick_badge.dart';
+import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_result.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/game_chrome.dart';
-import '../widgets/turn_name_pill.dart';
 import '../widgets/love_letter_card.dart';
 import '../widgets/connection_overlay.dart';
 import '../widgets/draggable_chat_panel.dart';
@@ -190,16 +193,16 @@ class _LLGameScreenState extends State<LLGameScreen> {
             // when the chat keyboard opens, and on the web the engine has
             // already shrunk the canvas by then anyway.
             resizeToAvoidBottomInset: false,
-            body: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: themeColors,
-                ),
-              ),
+            body: SizedBox.expand(
               child: Stack(
                 children: [
+                  Positioned.fill(
+                    child: ScenicGameBackground(
+                      image: context.watch<AppAssetsService>().backgroundImage,
+                      themeColors: themeColors,
+                      themed: context.read<GameService>().equippedTheme != null,
+                    ),
+                  ),
                   SpectatorBottomFill(
                     // 관전자 전용이었다. 그런데 아래에 창을 그리는 것은
                     // 플레이어도 같아서, 정작 대부분의 사람이 잘린 화면을
@@ -311,6 +314,8 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       ),
                     ),
                   ),
+                  if (llState.phase == 'game_end' && !_chatOpen)
+                    Positioned.fill(child: _buildGameEnd(context, gs, llState)),
                 ],
               ),
             ),
@@ -476,12 +481,16 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       horizontal: 12,
                       vertical: 5,
                     ),
-                    decoration: gamePillDecoration(),
+                    decoration: BoxDecoration(
+                      color: scenicGlass,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: scenicGlassEdge),
+                    ),
                     child: Text(
                       '${l10n.llRound} ${state.round}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(size: 15),
+                      style: Cartoon.text(size: 15, color: scenicHudInk),
                     ),
                   ),
                 ),
@@ -491,15 +500,19 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     horizontal: 9,
                     vertical: 5,
                   ),
-                  decoration: gamePillDecoration(),
+                  decoration: BoxDecoration(
+                    color: scenicGlass,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: scenicGlassEdge),
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.style, color: Cartoon.ink, size: 15),
+                      const Icon(Icons.style, color: scenicHudInk, size: 15),
                       const SizedBox(width: 4),
                       Text(
                         '${state.drawPileCount}',
-                        style: Cartoon.text(size: 14),
+                        style: Cartoon.text(size: 14, color: scenicHudInk),
                       ),
                     ],
                   ),
@@ -683,6 +696,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       onTap: onTap,
       badgeCount: badgeCount,
       iconColor: iconColor,
+      glass: true,
     );
   }
 
@@ -874,9 +888,8 @@ class _LLGameScreenState extends State<LLGameScreen> {
     LLGameStateData state,
   ) {
     _seatChat.consume(gs);
-    if (state.phase == 'game_end') {
-      return _buildGameEnd(context, gs, state);
-    }
+    // 게임 결과는 build 의 맨 위 겹에서 전체 화면으로 그린다.
+    if (state.phase == 'game_end') return const SizedBox.shrink();
     if (state.phase == 'round_end') {
       return _buildRoundEnd(context, gs, state);
     }
@@ -998,9 +1011,28 @@ class _LLGameScreenState extends State<LLGameScreen> {
             );
           }
 
+          // 상대 자리를 잇는 타원. 맨 위 자리의 사진이 위 끝에 온다.
+          final tableTop = math.max(
+            0.0,
+            centerY - seatRadiusY - seatHeight * 0.2,
+          );
+          // 손패 창 높이에 따라 흔들리지 않게 stableLayoutH 를 기준으로 한다.
+          final tableBottom = math.min(
+            constraints.maxHeight - 2,
+            math.max(centerY + (centerY - tableTop), stableLayoutH * 0.95),
+          );
+
           return Stack(
             clipBehavior: Clip.none,
             children: [
+              if (seatRadiusX > 0 && tableBottom > tableTop)
+                Positioned(
+                  left: centerX - seatRadiusX,
+                  width: seatRadiusX * 2,
+                  top: tableTop,
+                  height: tableBottom - tableTop,
+                  child: const FeltTable(),
+                ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -1136,7 +1168,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               L10n.of(context).llSetAsideFaceUp,
               style: Cartoon.text(
                 size: 12,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
             const SizedBox(height: 5),
@@ -1381,6 +1413,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                   player.photoUrl,
                                 ),
                                 size: avatarDiameter,
+                                borderRadius: avatarDiameter / 2,
                                 blocked:
                                     _gameService?.blockedUsers.contains(
                                       player.name,
@@ -1392,10 +1425,10 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                           !player.eliminated
                                       ? (highlighted
                                             ? Cartoon.blue
-                                            : Cartoon.yellow)
+                                            : scenicGold)
                                       : (player.protected && !player.eliminated)
                                       ? Cartoon.blue
-                                      : Cartoon.ink,
+                                      : scenicHudInk,
                                   width:
                                       ((isCurrent || highlighted) &&
                                               !player.eliminated) ||
@@ -1415,31 +1448,25 @@ class _LLGameScreenState extends State<LLGameScreen> {
                           ),
                         ),
                         if (player.eliminated)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.only(
-                                bottomLeft: Radius.circular(
-                                  avatarDiameter * 17 / 60,
-                                ),
-                                bottomRight: Radius.circular(
-                                  avatarDiameter * 17 / 60,
-                                ),
-                              ),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: ultraTight ? 1.0 : 2.0,
-                                ),
-                                color: Cartoon.scrim(),
-                                child: Text(
-                                  L10n.of(context).llEliminated,
-                                  textAlign: TextAlign.center,
-                                  style: Cartoon.text(
-                                    size:
-                                        (ultraTight ? 10.0 : 11.5) * seatScale,
-                                    color: Colors.white,
+                          Positioned.fill(
+                            child: ClipOval(
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: ultraTight ? 1.0 : 2.0,
+                                  ),
+                                  color: Cartoon.scrim(),
+                                  child: Text(
+                                    L10n.of(context).llEliminated,
+                                    textAlign: TextAlign.center,
+                                    style: Cartoon.text(
+                                      size:
+                                          (ultraTight ? 10.0 : 11.5) *
+                                          seatScale,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1449,7 +1476,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     ),
                   ),
                   // 지금 차례면 이름에 노란 알약 — 티츄 판과 같은 표시.
-                  TurnNamePill(
+                  ScenicNamePill(
                     isTurn: isCurrent && !player.eliminated,
                     horizontal: 6,
                     vertical: 1,
@@ -1467,8 +1494,8 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                 Cartoon.userText(
                                   size: nameFontSize,
                                   color: player.eliminated
-                                      ? Cartoon.ink.withValues(alpha: 0.4)
-                                      : Cartoon.ink,
+                                      ? scenicHudInk.withValues(alpha: 0.5)
+                                      : ScenicNamePill.ink(isCurrent),
                                   weight: isCurrent
                                       ? FontWeight.w800
                                       : FontWeight.w700,
@@ -1516,49 +1543,52 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   // used to own a row below them, and that row cost the
                   // photo the same height whether or not it was that
                   // player's turn.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (int i = 0; i < state.targetTokens; i++)
-                        Padding(
-                          padding: EdgeInsets.only(right: ultraTight ? 1 : 2),
-                          child: Icon(
-                            Icons.favorite_rounded,
-                            color: i < player.tokens
-                                ? player.eliminated
-                                      ? Cartoon.onSurface(
-                                          const Color(0xFFB98B95),
-                                        )
-                                      : Cartoon.red
-                                : Cartoon.ink.withValues(alpha: 0.18),
-                            size: tokenSize,
-                          ),
-                        ),
-                      if (isCurrent && _remainingSeconds > 0)
-                        Container(
-                          margin: EdgeInsets.only(left: ultraTight ? 2 : 3),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: ultraTight ? 4 : 5,
-                            vertical: ultraTight ? 1 : 2,
-                          ),
-                          decoration: gamePillDecoration(
-                            radius: 99,
-                            color: _remainingSeconds <= 5
-                                ? Cartoon.surface(const Color(0xFFFFD9D6))
-                                : Cartoon.cream,
-                          ),
-                          child: Text(
-                            '${_remainingSeconds}s',
-                            style: Cartoon.text(
-                              size: chipFontSize + 1,
-                              color: _remainingSeconds <= 5
-                                  ? Cartoon.red
-                                  : Cartoon.ink,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (int i = 0; i < state.targetTokens; i++)
+                          Padding(
+                            padding: EdgeInsets.only(right: ultraTight ? 1 : 2),
+                            child: Icon(
+                              Icons.favorite_rounded,
+                              color: i < player.tokens
+                                  ? player.eliminated
+                                        ? Cartoon.onSurface(
+                                            const Color(0xFFB98B95),
+                                          )
+                                        : Cartoon.red
+                                  : scenicHudInk.withValues(alpha: 0.4),
+                              size: tokenSize,
                             ),
                           ),
-                        ),
-                    ],
+                        if (isCurrent && _remainingSeconds > 0)
+                          Container(
+                            margin: EdgeInsets.only(left: ultraTight ? 2 : 3),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: ultraTight ? 4 : 5,
+                              vertical: ultraTight ? 1 : 2,
+                            ),
+                            decoration: gamePillDecoration(
+                              radius: 99,
+                              color: _remainingSeconds <= 5
+                                  ? Cartoon.surface(const Color(0xFFFFD9D6))
+                                  : Cartoon.cream,
+                            ),
+                            child: Text(
+                              '${_remainingSeconds}s',
+                              style: Cartoon.text(
+                                size: chipFontSize + 1,
+                                color: _remainingSeconds <= 5
+                                    ? Cartoon.red
+                                    : Cartoon.ink,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -2756,138 +2786,54 @@ class _LLGameScreenState extends State<LLGameScreen> {
     final lastRound = state.roundHistory.isNotEmpty
         ? state.roundHistory.last
         : null;
+    const size = 34.0;
 
-    return Stack(
-      children: [
-        const Positioned.fill(child: CartoonConfetti(seed: 9, count: 48)),
-        _buildGameEndCard(context, gs, state, l10n, sorted, winner, lastRound),
-      ],
-    );
-  }
-
-  Widget _buildGameEndCard(
-    BuildContext context,
-    GameService gs,
-    LLGameStateData state,
-    L10n l10n,
-    List<LLPlayer> sorted,
-    LLPlayer? winner,
-    LLRoundHistory? lastRound,
-  ) {
-    return Center(
-      child: SingleChildScrollView(
-        child: CartoonEntrance(
-          from: const Offset(0, 28),
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 380),
-            margin: const EdgeInsets.all(24),
-            padding: const EdgeInsets.all(20),
-            decoration: Cartoon.panelDecoration(radius: 26, shadowOffset: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 7,
-                  ),
-                  decoration: gamePillDecoration(
-                    radius: 18,
-                    color: Cartoon.yellow,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.emoji_events_rounded,
-                        size: 22,
-                        color: Cartoon.orangeDeep,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.llGameEnd,
-                        style: Cartoon.text(
-                          size: 20,
-                          color: Cartoon.inkOn(Cartoon.yellow),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (winner != null)
-                  Text(
-                    '${winner.name} ${l10n.llWins}!',
-                    style: Cartoon.userText(size: 19, weight: FontWeight.w800),
-                  ),
-                if (lastRound != null)
-                  ..._buildRoundDetailsContent(context, state, lastRound, l10n),
-                const SizedBox(height: 16),
-                ...sorted.asMap().entries.map((entry) {
-                  final i = entry.key;
-                  final p = entry.value;
-                  return Container(
-                    margin: const EdgeInsets.symmetric(vertical: 2),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: i == 0
-                        ? gamePillDecoration(radius: 14, color: Cartoon.myTurn)
-                        : BoxDecoration(
-                            color: Cartoon.cream,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '#${i + 1} ',
-                          style: Cartoon.text(
-                            size: 16,
-                            color: i == 0
-                                ? Cartoon.orangeDeep
-                                : Cartoon.ink.withValues(alpha: 0.78),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 80,
-                          child: Text(
-                            p.name,
-                            style: Cartoon.userText(size: 15),
-                          ),
-                        ),
-                        ...List.generate(
-                          state.targetTokens,
-                          (j) => Padding(
-                            padding: const EdgeInsets.only(right: 2),
-                            child: Icon(
-                              Icons.favorite_rounded,
-                              color: j < p.tokens
-                                  ? Cartoon.red
-                                  : Cartoon.ink.withValues(alpha: 0.18),
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-                const SizedBox(height: 16),
-                if (_gameEndCountdown > 0)
-                  Text(
-                    '${l10n.llReturnIn} $_gameEndCountdown...',
-                    style: Cartoon.text(
-                      size: 13,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
-                    ),
-                  ),
-              ],
+    return ScenicResult(
+      title: l10n.llGameEnd,
+      gameOver: true,
+      won: winner != null && winner.position == 'self',
+      rows: [
+        for (final (i, p) in sorted.indexed)
+          ResultRow(
+            name: p.name,
+            mine: p.position == 'self',
+            rankLabel: l10n.gameFinishRank(i + 1),
+            score: '${p.tokens}',
+            scoreIcon: Icons.favorite_rounded,
+            avatar: ProfileAvatar(
+              photoUrl: gs.blockedUsers.contains(p.name)
+                  ? null
+                  : gs.resolvePhotoUrl(p.photoUrl),
+              size: size,
+              borderRadius: size / 2,
+              blocked: gs.blockedUsers.contains(p.name),
+              fallback: p.isBot
+                  ? BotAvatar(size: size, name: p.name)
+                  : const DefaultAvatar(size: size),
             ),
           ),
-        ),
-      ),
+      ],
+      extra: lastRound == null
+          ? null
+          : Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              decoration: BoxDecoration(
+                color: Cartoon.paper,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                children: _buildRoundDetailsContent(
+                  context,
+                  state,
+                  lastRound,
+                  l10n,
+                ),
+              ),
+            ),
+      footer: _gameEndCountdown > 0
+          ? '${l10n.llReturnIn} $_gameEndCountdown...'
+          : '',
     );
   }
 
@@ -3090,7 +3036,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
   /// 관전 창은 차례와 무관하게 종이색이다.
   static Color _bottomAreaColor(GameService gs, LLGameStateData? state) {
     if (state == null || gs.isSpectator) return Cartoon.paper;
-    return state.isMyTurn ? Cartoon.myTurn : Cartoon.paper;
+    return scenicHandColor(gs, myTurn: state.isMyTurn);
   }
 
   Widget _buildBottomArea(
@@ -3111,13 +3057,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
     final isMyTurn = state.isMyTurn;
 
     return Container(
-      // 내 차례엔 노란 바탕과 두꺼운 윗줄, 아니면 크림 바탕(티츄와 같은 규칙).
-      decoration: BoxDecoration(
-        color: _bottomAreaColor(gs, state),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(color: Cartoon.ink, width: isMyTurn ? 3.2 : 2.2),
-        ),
+      decoration: scenicHandDecoration(
+        _bottomAreaColor(gs, state),
+        myTurn: isMyTurn,
       ),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
@@ -3127,7 +3069,11 @@ class _LLGameScreenState extends State<LLGameScreen> {
             children: [
               Text(
                 selfPlayer.name,
-                style: Cartoon.userText(size: 14, weight: FontWeight.w800),
+                style: Cartoon.userText(
+                  size: 14,
+                  weight: FontWeight.w800,
+                  color: scenicHandInk(gs),
+                ),
               ),
               if (selfPlayer.protected)
                 const Padding(
@@ -3222,7 +3168,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
                                   L10n.of(context).llPlayed,
                                   style: Cartoon.text(
                                     size: 11,
-                                    color: Cartoon.ink.withValues(alpha: 0.78),
+                                    color: scenicHandInk(
+                                      gs,
+                                    ).withValues(alpha: 0.78),
                                   ),
                                 ),
                               ),
@@ -3252,7 +3200,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     Icons.favorite_rounded,
                     color: i < selfPlayer.tokens
                         ? Cartoon.red
-                        : Cartoon.ink.withValues(alpha: 0.18),
+                        : scenicHandInk(gs).withValues(alpha: 0.25),
                     size: 17,
                   ),
                 ),
@@ -3272,7 +3220,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               child: Text(
                 L10n.of(context).llCountessMustPlay,
                 textAlign: TextAlign.center,
-                style: Cartoon.text(size: 13, color: Cartoon.red),
+                style: Cartoon.text(size: 13, color: scenicTeamThem),
               ),
             ),
           // My cards

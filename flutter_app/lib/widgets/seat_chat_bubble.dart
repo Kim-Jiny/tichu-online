@@ -173,7 +173,7 @@ class SeatChatBubble extends StatelessWidget {
       key: ValueKey(text),
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
         child: Transform.scale(

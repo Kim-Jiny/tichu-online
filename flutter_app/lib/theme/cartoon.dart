@@ -628,6 +628,7 @@ class _CartoonFloatState extends State<CartoonFloat>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     return AnimatedBuilder(
       animation: _c,
       builder: (context, child) {
@@ -642,10 +643,11 @@ class _CartoonFloatState extends State<CartoonFloat>
   }
 }
 
-/// 처음 나타날 때 통통 튀어 들어온다. [delay] 로 여러 개를 차례로 띄울 수 있다.
+/// 처음 나타날 때 조금 아래에서 스며들듯 올라온다. [delay] 로 여러 개를 차례로
+/// 띄울 수 있다. 튕기지 않는다. '동작 줄이기'를 켠 기기에서는 바로 보인다.
 ///
-/// 한 번 재생하고 끝이다 — 같은 State 가 살아 있는 동안 다시 빌드돼도 반복하지
-/// 않으니, 목록 항목은 안정적인 key 를 붙여 새로 생긴 것만 등장하게 한다.
+/// 목록 안에서도 한 번만 재생한다: 화면 밖으로 밀렸다가 돌아온 항목이 다시
+/// 등장하지 않도록 상태를 살려 둔다.
 class CartoonEntrance extends StatefulWidget {
   const CartoonEntrance({
     super.key,
@@ -658,10 +660,10 @@ class CartoonEntrance extends StatefulWidget {
   final Widget child;
   final Duration delay;
 
-  /// 시작 위치(최종 위치 기준 px).
+  /// 시작 위치(최종 위치 기준 px). 실제로는 절반만 움직인다.
   final Offset from;
 
-  /// true 면 살짝 커졌다 자리잡는 탄성, false 면 부드럽게만.
+  /// true 면 아주 살짝 커지며(튕김 없이), false 면 올라오기만.
   final bool pop;
 
   @override
@@ -669,12 +671,15 @@ class CartoonEntrance extends StatefulWidget {
 }
 
 class _CartoonEntranceState extends State<CartoonEntrance>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    duration: const Duration(milliseconds: 260),
   );
   Timer? _timer;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -697,20 +702,21 @@ class _CartoonEntranceState extends State<CartoonEntrance>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final still = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
       animation: _c,
       child: widget.child,
       builder: (context, child) {
-        final t = _c.value;
-        final move = Curves.easeOutCubic.transform((t / 0.7).clamp(0.0, 1.0));
-        final scale = widget.pop
-            ? 0.82 + 0.18 * Curves.elasticOut.transform(t)
-            : 1.0;
+        final t = still ? 1.0 : Curves.easeOutCubic.transform(_c.value);
         return Opacity(
-          opacity: (t / 0.35).clamp(0.0, 1.0),
+          opacity: t,
           child: Transform.translate(
-            offset: widget.from * (1 - move),
-            child: Transform.scale(scale: scale, child: child),
+            offset: widget.from * (0.5 * (1 - t)),
+            child: Transform.scale(
+              scale: widget.pop ? 0.96 + 0.04 * t : 1.0,
+              child: child,
+            ),
           ),
         );
       },
@@ -748,8 +754,10 @@ class _CartoonPressableState extends State<CartoonPressable> {
       onTap: widget.onTap,
       child: AnimatedScale(
         scale: _down ? widget.scale : 1.0,
-        duration: Duration(milliseconds: _down ? 70 : 380),
-        curve: _down ? Curves.easeOut : Curves.elasticOut,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : Duration(milliseconds: _down ? 70 : 160),
+        curve: _down ? Curves.easeOut : Curves.easeOutCubic,
         child: widget.child,
       ),
     );
@@ -782,6 +790,7 @@ class _CartoonPulseState extends State<CartoonPulse>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     return AnimatedBuilder(
       animation: _c,
       child: widget.child,

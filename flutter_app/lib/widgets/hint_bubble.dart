@@ -67,7 +67,7 @@ class HintBubble extends StatelessWidget {
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
         duration: const Duration(milliseconds: 380),
-        curve: Curves.elasticOut,
+        curve: Curves.easeOutCubic,
         builder: (context, t, child) => Opacity(
           opacity: t.clamp(0.0, 1.0) * opacity,
           child: Transform.scale(

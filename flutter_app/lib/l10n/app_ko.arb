@@ -2339,5 +2339,8 @@
   "blockConfirmTitle": "차단할까요?",
   "blockConfirmBody": "{name}님의 채팅과 쪽지가 보이지 않게 됩니다. 설정 → 차단 목록에서 언제든 해제할 수 있어요.",
   "settingsBlockedUsers": "차단 목록",
-  "settingsBlockedEmpty": "차단한 사용자가 없어요."
+  "settingsBlockedEmpty": "차단한 사용자가 없어요.",
+  "loginForgotPassword": "비밀번호를 잊으셨나요?",
+  "loginForgotPasswordBody": "아이디와 닉네임을 적어 아래 주소로 메일을 보내 주세요. 확인 후 도와드릴게요.",
+  "loginForgotPasswordMail": "메일 보내기"
 }

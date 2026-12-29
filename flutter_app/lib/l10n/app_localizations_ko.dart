@@ -5943,4 +5943,14 @@ class L10nKo extends L10n {
 
   @override
   String get settingsBlockedEmpty => '차단한 사용자가 없어요.';
+
+  @override
+  String get loginForgotPassword => '비밀번호를 잊으셨나요?';
+
+  @override
+  String get loginForgotPasswordBody =>
+      '아이디와 닉네임을 적어 아래 주소로 메일을 보내 주세요. 확인 후 도와드릴게요.';
+
+  @override
+  String get loginForgotPasswordMail => '메일 보내기';
 }

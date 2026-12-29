@@ -541,7 +541,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   size: compact ? 20 : 22,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: _showPasswordHelp,
+                child: Text(
+                  l10n.loginForgotPassword,
+                  style: Cartoon.userText(
+                    size: 13,
+                    color: Cartoon.ink.withValues(alpha: 0.78),
+                  ),
+                ),
+              ),
               TextButton(
                 onPressed: _showRegisterDialog,
                 child: Text(
@@ -711,6 +721,44 @@ class _LoginScreenState extends State<LoginScreen> {
         visualDensity: VisualDensity.compact,
       ),
       child: Text(label, style: const TextStyle(fontSize: 12.5)),
+    );
+  }
+
+  /// Accounts carry no e-mail, so there is nothing to send a reset link to —
+  /// the way back in is through support.
+  void _showPasswordHelp() {
+    const email = 'kjinyz@naver.com'; // same default as server SUPPORT_EMAIL
+    final l10n = L10n.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.loginForgotPassword),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.loginForgotPasswordBody),
+            const SizedBox(height: 12),
+            const SelectableText(email),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonOk),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final uri = Uri(scheme: 'mailto', path: email);
+              // No mail app configured: the address stays on screen to copy.
+              try {
+                await launchUrl(uri);
+              } catch (_) {}
+            },
+            child: Text(l10n.loginForgotPasswordMail),
+          ),
+        ],
+      ),
     );
   }
 

@@ -2339,5 +2339,8 @@
   "blockConfirmTitle": "Spieler blockieren?",
   "blockConfirmBody": "Du siehst keine Chats und Nachrichten mehr von {name}. Unter Einstellungen → Blockierte Spieler kannst du das rückgängig machen.",
   "settingsBlockedUsers": "Blockierte Spieler",
-  "settingsBlockedEmpty": "Du hast niemanden blockiert."
+  "settingsBlockedEmpty": "Du hast niemanden blockiert.",
+  "loginForgotPassword": "Passwort vergessen?",
+  "loginForgotPasswordBody": "Schicke uns deinen Benutzernamen und Spitznamen per E-Mail an die Adresse unten, dann helfen wir dir.",
+  "loginForgotPasswordMail": "E-Mail senden"
 }

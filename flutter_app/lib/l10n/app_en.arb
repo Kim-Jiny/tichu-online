@@ -3655,5 +3655,8 @@
   "blockConfirmBody": "You won't see chat or messages from {name}. You can undo this in Settings → Blocked players.",
   "@blockConfirmBody": {"placeholders": {"name": {"type": "String"}}},
   "settingsBlockedUsers": "Blocked players",
-  "settingsBlockedEmpty": "You have not blocked anyone."
+  "settingsBlockedEmpty": "You have not blocked anyone.",
+  "loginForgotPassword": "Forgot your password?",
+  "loginForgotPasswordBody": "Email us your username and nickname at the address below and we will help you.",
+  "loginForgotPasswordMail": "Send email"
 }

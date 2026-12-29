@@ -6102,4 +6102,14 @@ class L10nEn extends L10n {
 
   @override
   String get settingsBlockedEmpty => 'You have not blocked anyone.';
+
+  @override
+  String get loginForgotPassword => 'Forgot your password?';
+
+  @override
+  String get loginForgotPasswordBody =>
+      'Email us your username and nickname at the address below and we will help you.';
+
+  @override
+  String get loginForgotPasswordMail => 'Send email';
 }

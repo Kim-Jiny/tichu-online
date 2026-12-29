@@ -10688,6 +10688,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You have not blocked anyone.'**
   String get settingsBlockedEmpty;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginForgotPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Email us your username and nickname at the address below and we will help you.'**
+  String get loginForgotPasswordBody;
+
+  /// No description provided for @loginForgotPasswordMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get loginForgotPasswordMail;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

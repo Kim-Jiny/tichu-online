@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'token_shop_screen.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/token_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
@@ -40,6 +43,8 @@ class ShopScreen extends StatefulWidget {
 
 class _ShopScreenState extends State<ShopScreen> {
   final _inventoryTabController = ValueNotifier<int>(0);
+  // 테마 탭 미리보기에 올려 둔 테마.
+  String? _previewTheme;
   // Item keys with an in-flight use/equip action, to disable the button and
   // block rapid double-taps (a consumable could otherwise be spent twice).
   final Set<String> _busyItemKeys = {};
@@ -363,7 +368,6 @@ class _ShopScreenState extends State<ShopScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
     _maybeShowAttendanceBubble(context.watch<GameService>());
     final isAndroid = Theme.of(context).platform == TargetPlatform.android;
     final baseScale = MediaQuery.of(context).textScaler.scale(1.0);
@@ -378,52 +382,33 @@ class _ShopScreenState extends State<ShopScreen> {
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.linear(adjustedScale)),
-          child: Scaffold(
-            // On the web the engine has already shrunk its canvas to the visual
-            // viewport by the time the keyboard is up, so letting the Scaffold
-            // subtract viewInsets on top of that takes the keyboard height off
-            // twice and leaves an empty band above the keyboard. Native keeps the
-            // default, where the inset is the only thing doing the resizing.
-            resizeToAvoidBottomInset: kIsWeb ? false : null,
-            body: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: themeColors,
-                ),
-              ),
-              // 아래 안전영역은 비워 두지 않는다: 시트가 화면 끝까지 내려가고, 목록
-              // 아래 여백(viewPadding)이 그만큼 띄워서 마지막 줄이 가려지지 않는다.
-              child: SafeArea(
-                bottom: false,
-                child: Consumer<GameService>(
-                  builder: (context, game, _) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-                      _maybeShowShopActionResult(context, game);
-                      _maybeShowPurchaseDialog(context, game);
-                      _maybeShowNicknameChangeResult(context, game);
-                      _maybeShowCustomTitleResult(context, game);
-                      _maybeShowAdRewardResult(context, game);
-                      _syncAdCount(game);
-                      _syncInventoryNew(game);
-                    });
-                    // Header and wallet are one flat bar, the two reward actions
-                    // are one short strip, and everything below is a single sheet.
-                    // Before this the screen was six stacked white cards with the
-                    // item list squeezed into what was left — under half the
-                    // screen on a phone.
-                    return Column(
-                      children: [
-                        _buildTopBar(context, game),
-                        Expanded(child: _buildContentSheet(game)),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
+          child: Consumer<GameService>(
+            builder: (context, game, _) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                _maybeShowShopActionResult(context, game);
+                _maybeShowPurchaseDialog(context, game);
+                _maybeShowNicknameChangeResult(context, game);
+                _maybeShowCustomTitleResult(context, game);
+                _maybeShowAdRewardResult(context, game);
+                _syncAdCount(game);
+                _syncInventoryNew(game);
+              });
+              return ScenicPage(
+                title: L10n.of(context).shopTitle,
+                // On the web the engine has already shrunk its canvas to the
+                // visual viewport by the time the keyboard is up, so letting
+                // the Scaffold subtract viewInsets on top of that takes the
+                // keyboard height off twice. Native keeps the default.
+                resizeToAvoidBottomInset: kIsWeb ? false : null,
+                trailing: _headerButtons(context, game),
+                hero: _buildWalletRow(context, game),
+                // 아래 안전영역은 비워 두지 않는다: 시트가 화면 끝까지 내려가고,
+                // 목록 아래 여백(viewPadding)이 마지막 줄을 띄운다.
+                bottom: const SizedBox.shrink(),
+                child: _buildContentSheet(game),
+              );
+            },
           ),
         ),
       ),
@@ -443,77 +428,35 @@ class _ShopScreenState extends State<ShopScreen> {
     _syncInventoryNew(context.read<GameService>());
   }
 
-  /// 카툰 헤더: 뒤로가기 · 제목 · 쿠폰 · 내 프로필, 그 아래 지갑(골드 내역)과 충전.
-  Widget _buildTopBar(BuildContext context, GameService game) {
+  /// 헤더 오른쪽: 출석·광고 보상, 쿠폰, 내 프로필. 받을 게 남아 있으면 점이 뜬다.
+  List<Widget> _headerButtons(BuildContext context, GameService game) {
     final l10n = L10n.of(context);
-    Widget chip({required Widget child, required VoidCallback onTap}) {
-      return CartoonPressable(
-        onTap: onTap,
-        scale: 0.88,
-        child: Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Cartoon.paper,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Cartoon.ink, width: 2),
-          ),
-          child: child,
-        ),
-      );
-    }
-
-    // 일일 보상(출석·광고)은 줄을 따로 두지 않고 헤더의 작은 칩으로. 받을 게
-    // 남아 있으면 빨간 점이 뜬다.
     Widget rewardChip({
       required IconData icon,
       required Color color,
       required String tooltip,
       required bool dot,
       String? badge,
-      required VoidCallback? onTap,
+      required VoidCallback onTap,
     }) {
       return Tooltip(
         message: tooltip,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Opacity(
-              opacity: onTap == null ? 0.55 : 1,
-              child: chip(
-                onTap: onTap ?? () {},
-                child: Icon(icon, size: 26, color: color),
-              ),
+            ScenicHudChip(
+              onTap: onTap,
+              width: 44,
+              child: Icon(icon, size: 24, color: color),
             ),
             if (badge != null)
               Positioned(
                 right: -4,
                 top: -5,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 18),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  height: 18,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Cartoon.red,
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(
-                      color: Cartoon.inkOn(Cartoon.red),
-                      width: 1.4,
-                    ),
-                  ),
-                  child: Text(
-                    badge,
-                    style: Cartoon.text(
-                      size: TypeScale.caption,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                child: ScenicBadge(count: int.tryParse(badge) ?? 0),
               )
             else if (dot)
-              Positioned(right: -2, top: -2, child: _newDot()),
+              Positioned(right: 0, top: 0, child: _newDot()),
           ],
         ),
       );
@@ -525,190 +468,112 @@ class _ShopScreenState extends State<ShopScreen> {
     final attendanceClaimed = attendance?['claimedToday'] == true;
     final adCanWatch = _todayAdCount < AdService.maxDailyRewards;
 
-    return CartoonEntrance(
-      from: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                chip(
-                  onTap: () => Navigator.pop(context),
-                  child: Icon(
-                    Icons.arrow_back_rounded,
-                    color: Cartoon.ink,
-                    size: 24,
+    return [
+      if (attendance != null)
+        CompositedTransformTarget(
+          link: _attendanceLink,
+          child: rewardChip(
+            icon: attendanceClaimed
+                ? Icons.event_available_rounded
+                : Icons.calendar_month_rounded,
+            color: attendanceClaimed
+                ? const Color(0xFF7BE0A8)
+                : const Color(0xFFFFC46B),
+            tooltip: attendanceClaimed
+                ? l10n.attendanceBannerCompletedSubtitle
+                : l10n.attendanceBannerTitle(
+                    (attendance['todayDay'] as int?) ?? 1,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Cartoon.outlinedText(
-                      l10n.shopTitle,
-                      size: TypeScale.display,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                if (attendance != null) ...[
-                  CompositedTransformTarget(
-                    link: _attendanceLink,
-                    child: rewardChip(
-                      icon: attendanceClaimed
-                          ? Icons.event_available_rounded
-                          : Icons.calendar_month_rounded,
-                      color: attendanceClaimed
-                          ? Cartoon.green
-                          : Cartoon.orangeDeep,
-                      tooltip: attendanceClaimed
-                          ? l10n.attendanceBannerCompletedSubtitle
-                          : l10n.attendanceBannerTitle(
-                              (attendance['todayDay'] as int?) ?? 1,
-                            ),
-                      dot: !attendanceClaimed,
-                      onTap: () {
-                        _hideAttendanceBubble();
-                        _showAttendanceDialog(game);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                if (!kIsWeb) ...[
-                  rewardChip(
-                    icon: Icons.play_circle_rounded,
-                    color: (adCanWatch && _rewardedAdReady)
-                        ? Cartoon.onSurface(const Color(0xFF7E57C2))
-                        : Cartoon.ink.withValues(alpha: 0.4),
-                    tooltip: adCanWatch
-                        ? l10n.shopAdWatchTitle
-                        : l10n.shopAdRewardDone,
-                    dot: false,
-                    badge: adCanWatch
-                        ? '${AdService.maxDailyRewards - _todayAdCount}'
-                        : null,
-                    onTap: () {
-                      // 로드에 실패했거나 아직이면 다시 불러 두고 팝업을 연다.
-                      if (!_rewardedAdReady) _preloadRewardedAd();
-                      _showAdRewardInfo(game);
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                // 코드를 들고 온 사람은 쓰려고 상점을 연다 — 쿠폰 입구는 여기.
-                // iOS 앱에는 없다 (couponRedeemAllowed).
-                if (couponRedeemAllowed) ...[
-                  chip(
-                    onTap: () => showCouponRedeemDialog(context),
-                    child: couponIcon(size: 26),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                _buildMyProfileButton(game),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                CartoonPressable(
-                  scale: 0.95,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const TokenShopScreen()),
-                  ),
-                  child: Tooltip(
-                    message: l10n.tokenShopTitle,
-                    child: Container(
-                      height: 50,
-                      width: 50,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Cartoon.cream,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Cartoon.ink, width: 2),
-                      ),
-                      child: const TokenCoin(size: 28),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: CartoonPressable(
-                    scale: 0.97,
-                    onTap: () => showGoldHistoryDialog(context, game),
-                    child: Container(
-                      height: 50,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: Cartoon.cream,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Cartoon.ink, width: 2),
-                      ),
-                      child: Row(
-                        children: [
-                          GoldIcon(size: 28, amount: game.gold),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                l10n.shopGoldAmount(game.gold),
-                                maxLines: 1,
-                                style: Cartoon.text(size: TypeScale.headline),
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            Icons.history_rounded,
-                            size: 20,
-                            color: Cartoon.ink,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                CartoonPulse(
-                  child: CartoonButton(
-                    expand: false,
-                    height: 46,
-                    color: Cartoon.green,
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const GoldShopScreen(),
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 10, right: 14),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.add_rounded,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                          CartoonButton.label(
-                            l10n.shopChargeGold,
-                            size: TypeScale.title,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            dot: !attendanceClaimed,
+            onTap: () {
+              _hideAttendanceBubble();
+              _showAttendanceDialog(game);
+            },
+          ),
         ),
+      if (!kIsWeb)
+        rewardChip(
+          icon: Icons.play_circle_rounded,
+          color: (adCanWatch && _rewardedAdReady)
+              ? const Color(0xFFD9C2FF)
+              : scenicHudInk.withValues(alpha: 0.4),
+          tooltip: adCanWatch ? l10n.shopAdWatchTitle : l10n.shopAdRewardDone,
+          dot: false,
+          badge: adCanWatch
+              ? '${AdService.maxDailyRewards - _todayAdCount}'
+              : null,
+          onTap: () {
+            // 로드에 실패했거나 아직이면 다시 불러 두고 팝업을 연다.
+            if (!_rewardedAdReady) _preloadRewardedAd();
+            _showAdRewardInfo(game);
+          },
+        ),
+      // 코드를 들고 온 사람은 쓰려고 상점을 연다 — 쿠폰 입구는 여기.
+      // iOS 앱에는 없다 (couponRedeemAllowed).
+      if (couponRedeemAllowed)
+        ScenicHudChip(
+          onTap: () => showCouponRedeemDialog(context),
+          width: 44,
+          child: couponIcon(size: 24),
+        ),
+      if (game.playerName.isNotEmpty) _buildMyProfileButton(game),
+    ];
+  }
+
+  /// 지갑: 토큰 상점, 보유 골드(누르면 내역), 충전.
+  Widget _buildWalletRow(BuildContext context, GameService game) {
+    final l10n = L10n.of(context);
+    const gold = Color(0xFFFFE29A);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Row(
+        children: [
+          Tooltip(
+            message: l10n.tokenShopTitle,
+            child: ScenicHudChip(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TokenShopScreen()),
+              ),
+              width: 44,
+              child: const TokenCoin(size: 26),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ScenicHudChip(
+              onTap: () => showGoldHistoryDialog(context, game),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  GoldIcon(size: 26, amount: game.gold),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.shopGoldAmount(game.gold),
+                        maxLines: 1,
+                        style: Cartoon.text(size: TypeScale.title, color: gold),
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.history_rounded, size: 20, color: gold),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ScenicPill(
+            label: l10n.shopChargeGold,
+            icon: Icons.add_rounded,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const GoldShopScreen()),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -736,7 +601,7 @@ class _ShopScreenState extends State<ShopScreen> {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(avatarCornerRadius(40)),
-              border: Border.all(color: Cartoon.ink, width: 2),
+              border: Border.all(color: scenicHudInk, width: 2),
             ),
             child: ProfileAvatar(
               photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
@@ -754,37 +619,25 @@ class _ShopScreenState extends State<ShopScreen> {
   /// The list gets everything below the header: one surface instead of a tab
   /// card, a category card and a card per item.
   Widget _buildContentSheet(GameService game) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Cartoon.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(color: Cartoon.ink, width: 2.2),
-          left: BorderSide(color: Cartoon.ink, width: 2.2),
-          right: BorderSide(color: Cartoon.ink, width: 2.2),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Builder(
-        builder: (sheetCtx) {
-          final outer = DefaultTabController.of(sheetCtx);
-          if (!identical(_shopTabs, outer)) {
-            _shopTabs?.removeListener(_handleShopTabChanged);
-            _shopTabs = outer;
-            _shopTabs?.addListener(_handleShopTabChanged);
-          }
-          return Column(
-            children: [
-              _buildTabs(game),
-              Expanded(
-                child: TabBarView(
-                  children: [_buildShopTab(game), _buildInventoryTab(game)],
-                ),
+    return Builder(
+      builder: (sheetCtx) {
+        final outer = DefaultTabController.of(sheetCtx);
+        if (!identical(_shopTabs, outer)) {
+          _shopTabs?.removeListener(_handleShopTabChanged);
+          _shopTabs = outer;
+          _shopTabs?.addListener(_handleShopTabChanged);
+        }
+        return Column(
+          children: [
+            _buildTabs(game),
+            Expanded(
+              child: TabBarView(
+                children: [_buildShopTab(game), _buildInventoryTab(game)],
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -810,64 +663,13 @@ class _ShopScreenState extends State<ShopScreen> {
         return AnimatedBuilder(
           animation: controller.animation ?? controller,
           builder: (context, _) {
-            Widget segment(
-              int i,
-              String label,
-              IconData icon, {
-              bool dot = false,
-            }) {
-              final selected = controller.index == i;
-              return Expanded(
-                child: CartoonPressable(
-                  scale: 0.95,
-                  onTap: () => controller.animateTo(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: selected ? Cartoon.orange : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: selected ? Cartoon.ink : Colors.transparent,
-                        width: 2.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          icon,
-                          size: 22,
-                          color: selected ? Colors.white : Cartoon.ink,
-                        ),
-                        const SizedBox(width: 6),
-                        selected
-                            ? Cartoon.outlinedText(label, size: TypeScale.title)
-                            : Text(
-                                label,
-                                style: Cartoon.text(size: TypeScale.title),
-                              ),
-                        if (dot) ...[const SizedBox(width: 6), _newDot()],
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }
-
             return Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
-              child: Row(
-                children: [
-                  segment(0, l10n.shopTabShop, Icons.storefront_rounded),
-                  const SizedBox(width: 4),
-                  segment(
-                    1,
-                    l10n.shopTabInventory,
-                    Icons.backpack_rounded,
-                    dot: inventoryHasNew,
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
+              child: ScenicSegment(
+                labels: [l10n.shopTabShop, l10n.shopTabInventory],
+                badges: [0, inventoryHasNew ? 1 : 0],
+                selected: controller.index,
+                onSelect: controller.animateTo,
               ),
             );
           },
@@ -1062,7 +864,7 @@ class _ShopScreenState extends State<ShopScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
-        final cols = w < 520 ? 1 : (w < 860 ? 2 : 3);
+        final cols = w < 520 ? 3 : (w < 860 ? 4 : 6);
         final rows = <Widget>[];
         final groupOf = <Map<String, dynamic>, List<Map<String, dynamic>>>{};
         var pending = <Map<String, dynamic>>[];
@@ -1077,13 +879,13 @@ class _ShopScreenState extends State<ShopScreen> {
               delay: Duration(milliseconds: 40 * rowIndex.clamp(0, 6)),
               from: const Offset(0, 18),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = 0; i < cols; i++) ...[
-                        if (i > 0) const SizedBox(width: 10),
+                        if (i > 0) const SizedBox(width: 8),
                         Expanded(
                           child: i < chunk.length
                               ? ((groupOf[chunk[i]]?.length ?? 1) > 1
@@ -1111,18 +913,131 @@ class _ShopScreenState extends State<ShopScreen> {
           if (pending.length == cols) flush();
         }
         flush();
+        final themes =
+            ordered.isNotEmpty &&
+            ordered.every((g) => g.first['category'] == 'theme');
         return ListView(
           padding: EdgeInsets.only(
             top: 6,
             bottom: 28 + MediaQuery.viewPaddingOf(context).bottom,
           ),
-          children: rows,
+          children: [
+            if (themes) _buildThemePreview(context, game, ordered),
+            ...rows,
+          ],
         );
       },
     );
   }
 
-  /// 카툰 아이템 카드: 큰 썸네일 → 이름 → 종류 → 가격 알약. 누르면 상세 시트.
+  /// 테마 탭 맨 위의 미리보기: 고른 테마가 게임 화면에서 어떻게 보이는지.
+  Widget _buildThemePreview(
+    BuildContext context,
+    GameService game,
+    List<List<Map<String, dynamic>>> themes,
+  ) {
+    final picked = themes
+        .map((g) => g.first)
+        .where((i) => i['item_key'] == _previewTheme);
+    final item = picked.isEmpty ? themes.first.first : picked.first;
+    final key = item['item_key']?.toString() ?? '';
+    final colors = game.themeGradientFor(key);
+    final back = game.cardBackColorsFor(key);
+    final owned = game.inventoryItems.any((i) => i['item_key'] == key);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: scenicCard(),
+        child: Row(
+          children: [
+            // 작은 게임판: 배경, 낸 카드 세 장, 손패 창.
+            Container(
+              width: 104,
+              height: 92,
+              clipBehavior: Clip.antiAlias,
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Cartoon.ink.withValues(alpha: 0.18),
+                  width: 1.5,
+                ),
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: colors,
+                ),
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          Container(
+                            width: 18,
+                            height: 28,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              color: back.first,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: back.last, width: 1.5),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: colors.last,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(12),
+                      ),
+                      border: const Border(
+                        top: BorderSide(color: scenicGold, width: 2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _getLocalizedItemName(item),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Cartoon.userText(size: TypeScale.bodyLarge),
+                  ),
+                  const SizedBox(height: 8),
+                  ScenicPill(
+                    label: owned
+                        ? L10n.of(context).shopItemOwned
+                        : L10n.of(context).shopGoldAmount(
+                            (item['price'] as num?)?.toInt() ?? 0,
+                          ),
+                    icon: owned ? Icons.check_rounded : null,
+                    onTap: () => _showItemDetailSheet(context, item),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 진열대 한 칸: 그림 → 이름 → 종류 → 값(또는 장착). 누르면 상세 시트.
   Widget _buildShopCard(
     BuildContext context,
     GameService game,
@@ -1161,21 +1076,19 @@ class _ShopScreenState extends State<ShopScreen> {
     if (isSeason) {
       ribbon = _cartoonTag(l10n.shopTagSeason, Cartoon.blue);
     } else if (owned) {
-      final worn = ownedInv['is_active'] == true;
       ribbon = _cartoonTag(
-        worn ? l10n.shopStatusInUse : l10n.shopItemOwned,
-        worn ? Cartoon.blue : Cartoon.green,
+        isWorn ? l10n.shopStatusInUse : l10n.shopItemOwned,
+        isWorn ? Cartoon.blue : Cartoon.green,
       );
     } else if (onSale) {
       ribbon = _cartoonTag(l10n.shopTagLimited, Cartoon.red);
     }
 
-    // 작은 한 줄 카드: 썸네일 · 이름/태그 · 오른쪽에 가격(또는 장착). 두 칸짜리
-    // 큰 카드는 상품 하나가 화면을 너무 차지해서 한 번에 몇 개 안 보였다.
     Widget? trailing;
     if (canQuickEquip) {
-      trailing = CartoonPressable(
-        scale: 0.92,
+      trailing = ScenicPill(
+        label: isWorn ? l10n.shopButtonUnequip : l10n.shopButtonEquip,
+        outlined: isWorn,
         onTap: _busyItemKeys.contains(itemKey)
             ? null
             : () => _runItemAction(
@@ -1184,128 +1097,162 @@ class _ShopScreenState extends State<ShopScreen> {
                     ? game.unequipCategory(category)
                     : game.equipItem(itemKey),
               ),
-        child: Container(
-          width: 74,
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          decoration: BoxDecoration(
-            color: isWorn ? Cartoon.cream : Cartoon.blue,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            isWorn ? l10n.shopButtonUnequip : l10n.shopButtonEquip,
-            textAlign: TextAlign.center,
-            style: Cartoon.text(
-              size: TypeScale.bodyLarge,
-              color: isWorn ? Cartoon.ink : Colors.white,
-            ),
-          ),
-        ),
       );
     } else if (!ownedPermanent) {
-      trailing = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: onSale
-              ? Cartoon.surface(const Color(0xFFFFE3E3))
-              : Cartoon.cream,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GoldIcon(size: 18, amount: price is int ? price : null),
-            const SizedBox(width: 4),
-            Text(
-              formatGold(price),
-              style: Cartoon.text(
-                size: TypeScale.bodyLarge,
-                color: onSale
-                    ? Cartoon.onSurface(const Color(0xFFD32F2F))
-                    : Cartoon.ink,
-              ),
-            ),
-          ],
-        ),
-      );
+      trailing = _priceLine(price, onSale: onSale);
     }
 
-    return CartoonPressable(
-      scale: 0.97,
-      onTap: () => _showItemDetailSheet(context, item),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 2),
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        decoration: BoxDecoration(
-          color: Cartoon.surface(Colors.white).withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(16),
+    return _shopCell(
+      item: item,
+      name: name,
+      ribbon: ribbon,
+      // 테마 칸을 처음 누르면 위 미리보기가 바뀌고, 다시 누르면 상세.
+      onTap: () {
+        if (category == 'theme' && _previewTheme != itemKey) {
+          setState(() => _previewTheme = itemKey);
+        } else {
+          _showItemDetailSheet(context, item);
+        }
+      },
+      selected: category == 'theme' && _previewTheme == itemKey,
+      details: [
+        Text(
+          _buildItemTag(context, isSeason, isPermanent, durationDays, category),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: Cartoon.userText(
+            size: TypeScale.micro,
+            weight: FontWeight.w500,
+            color: Cartoon.ink.withValues(alpha: 0.78),
+          ),
         ),
-        child: Row(
-          children: [
-            _buildShopRowVisual(item, 52, isNew: _isNew(item)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: TypeScale.body, height: 1.2),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      if (ribbon != null) ...[ribbon, const SizedBox(width: 6)],
-                      Flexible(
-                        child: Text(
-                          _buildItemTag(
-                            context,
-                            isSeason,
-                            isPermanent,
-                            durationDays,
-                            category,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Cartoon.userText(
-                            size: TypeScale.caption,
-                            weight: FontWeight.w500,
-                            color: Cartoon.ink.withValues(alpha: 0.78),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (ownedExpiryText != null)
-                    Text(
-                      ownedExpiryText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.userText(
-                        size: TypeScale.caption,
-                        color: Cartoon.onSurface(const Color(0xFF2E8B57)),
-                      ),
-                    ),
-                  if (saleWindow != null)
-                    Text(
-                      saleWindow,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.userText(
-                        size: TypeScale.micro,
-                        color: onSale
-                            ? Cartoon.onSurface(const Color(0xFFD32F2F))
-                            : Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                ],
-              ),
+        if (ownedExpiryText != null)
+          Text(
+            ownedExpiryText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Cartoon.userText(
+              size: TypeScale.micro,
+              color: Cartoon.onSurface(const Color(0xFF2E8B57)),
             ),
-            if (trailing != null) ...[const SizedBox(width: 8), trailing],
+          ),
+        if (saleWindow != null)
+          Text(
+            saleWindow,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Cartoon.userText(
+              size: TypeScale.micro,
+              color: onSale
+                  ? Cartoon.onSurface(const Color(0xFFD32F2F))
+                  : Cartoon.ink.withValues(alpha: 0.78),
+            ),
+          ),
+      ],
+      footer: trailing,
+    );
+  }
+
+  Widget _priceLine(Object price, {String? prefix, bool onSale = false}) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      GoldIcon(size: 16, amount: price is int ? price : null),
+      const SizedBox(width: 3),
+      Flexible(
+        child: Text(
+          prefix == null ? formatGold(price) : '$prefix ${formatGold(price)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Cartoon.text(
+            size: TypeScale.body,
+            color: onSale
+                ? Cartoon.onSurface(const Color(0xFFD32F2F))
+                : Cartoon.ink,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  /// 진열대 한 칸의 공통 틀.
+  Widget _shopCell({
+    required Map<String, dynamic> item,
+    required String name,
+    required VoidCallback onTap,
+    required List<Widget> details,
+    Widget? ribbon,
+    Widget? footer,
+    bool selected = false,
+  }) {
+    return CartoonPressable(
+      scale: 0.96,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+        decoration: scenicCard(
+          radius: 16,
+          edge: selected ? scenicAccent : null,
+        ),
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                _buildShopSwatch(item),
+                if (ribbon != null) Positioned(left: 4, top: 4, child: ribbon),
+                if (_isNew(item))
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: _cartoonTag('NEW', const Color(0xFFD8431F)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: Cartoon.userText(size: TypeScale.caption, height: 1.2),
+            ),
+            ...details,
+            const Spacer(),
+            if (footer != null) ...[const SizedBox(height: 6), footer],
           ],
         ),
+      ),
+    );
+  }
+
+  /// 칸 위쪽의 넓은 그림. 테마는 실제 배경색 그대로.
+  Widget _buildShopSwatch(Map<String, dynamic> item) {
+    final category = item['category']?.toString() ?? '';
+    final itemKey = item['item_key']?.toString() ?? '';
+    final visual = _resolveThumbnailStyle(itemKey, category, item);
+    final gradient = category == 'theme'
+        ? context.read<GameService>().themeGradientFor(itemKey)
+        : (visual['gradient'] as List<Color>?) ??
+              [Colors.white, Colors.grey.shade100];
+    return Container(
+      height: 62,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradient,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        (visual['icon'] as IconData?) ?? Icons.flag,
+        color:
+            (visual['iconColor'] as Color?) ??
+            Cartoon.onSurface(const Color(0xFF888888)),
+        size: 28,
       ),
     );
   }
@@ -1466,22 +1413,18 @@ class _ShopScreenState extends State<ShopScreen> {
 
   /// 카드 모서리에 붙는 작은 라벨(시즌 / 보유중 / 한정).
   Widget _cartoonTag(String text, Color color) {
-    return Transform.rotate(
-      angle: 0.08,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Cartoon.ink, width: 1.5),
-        ),
-        child: Text(
-          text,
-          style: Cartoon.userText(
-            size: TypeScale.micro,
-            color: Cartoon.inkOn(Cartoon.ink),
-            weight: FontWeight.w900,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: Cartoon.userText(
+          size: TypeScale.micro,
+          color: Cartoon.inkOn(color),
+          weight: FontWeight.w900,
         ),
       ),
     );
@@ -1528,116 +1471,45 @@ class _ShopScreenState extends State<ShopScreen> {
         ? _formatExpire(context, ownedExpiry)
         : null;
 
-    // 한 줄 카드: 썸네일 · 이름 · 오른쪽에 기간별 칩이 세로로.
-    return CartoonPressable(
-      scale: 0.97,
-      // 카드 어디를 눌러도 같은 시트가 열린다: 두 기간을 한 시트에서 고른다.
+    // 기간이 여럿이면 칸에는 가장 싼 값만. 누르면 시트에서 기간을 고른다.
+    return _shopCell(
+      item: first,
+      name: baseName,
+      ribbon: ownedActive
+          ? _cartoonTag(l10n.shopItemOwned, Cartoon.green)
+          : null,
       onTap: () => _showItemDetailSheet(context, first, tiers: tiers),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 2),
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-        decoration: BoxDecoration(
-          color: Cartoon.surface(Colors.white).withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            _buildShopRowVisual(first, 52, isNew: _isNew(first)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    baseName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: TypeScale.body, height: 1.2),
-                  ),
-                  if (ownedActive) ...[
-                    const SizedBox(height: 3),
-                    _cartoonTag(l10n.shopItemOwned, Cartoon.green),
-                  ],
-                  if (ownedExpiryText != null)
-                    Text(
-                      ownedExpiryText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.userText(
-                        size: TypeScale.caption,
-                        color: Cartoon.onSurface(const Color(0xFF2E8B57)),
-                      ),
-                    ),
-                ],
-              ),
+      details: [
+        if (ownedExpiryText != null)
+          Text(
+            ownedExpiryText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Cartoon.userText(
+              size: TypeScale.micro,
+              color: Cartoon.onSurface(const Color(0xFF2E8B57)),
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 124,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < tiers.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 5),
-                    _buildTierChip(context, tiers[i], tiers),
-                  ],
-                ],
-              ),
+          ),
+      ],
+      footer: Column(
+        children: [
+          for (final tier in tiers)
+            _priceLine(
+              tier['price'] ?? 0,
+              prefix: _durationLabel(tier),
+              onSale: _isOnSale(tier),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  // 기간 칩: 왼쪽에 "7일", 오른쪽에 가격. 칸 폭을 꽉 채운다. 누르면 그 기간이
-  // 아니라 같은 시트가 열린다(두 기간 모두 거기서 살 수 있다).
-  Widget _buildTierChip(
-    BuildContext context,
-    Map<String, dynamic> tier,
-    List<Map<String, dynamic>> tiers,
-  ) {
-    final name = _getLocalizedItemName(tier);
-    final match = RegExp(r'\(([^)]*)\)\s*$').firstMatch(name);
-    final durationLabel = match != null
-        ? match.group(1)!
-        : '${tier['duration_days'] ?? ''}';
-    final price = tier['price'] ?? 0;
-    final onSale = _isOnSale(tier);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: onSale
-            ? Cartoon.surface(const Color(0xFFFFE3E3))
-            : Cartoon.cream,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
-      ),
-      child: Row(
-        children: [
-          Text(
-            durationLabel,
-            style: Cartoon.userText(
-              size: TypeScale.body,
-              weight: FontWeight.w900,
-            ),
-          ),
-          const Spacer(),
-          GoldIcon(size: 16, amount: price is int ? price : null),
-          const SizedBox(width: 4),
-          Text(
-            formatGold(price),
-            style: Cartoon.text(
-              size: TypeScale.bodyLarge,
-              color: onSale
-                  ? Cartoon.onSurface(const Color(0xFFD32F2F))
-                  : Cartoon.ink,
-            ),
-          ),
-        ],
-      ),
-    );
+  String _durationLabel(Map<String, dynamic> tier) {
+    final match = RegExp(
+      r'\(([^)]*)\)\s*$',
+    ).firstMatch(_getLocalizedItemName(tier));
+    return match?.group(1) ?? '${tier['duration_days'] ?? ''}';
   }
 
   Widget _buildShopRowVisual(
@@ -1665,7 +1537,6 @@ class _ShopScreenState extends State<ShopScreen> {
           colors: gradient,
         ),
         borderRadius: BorderRadius.circular(size >= 70 ? 18 : 12),
-        border: Border.all(color: Cartoon.ink, width: size >= 70 ? 2.5 : 1.5),
       ),
       child: Center(
         child: Icon(iconData, color: iconColor, size: size * 0.45),
@@ -1980,19 +1851,10 @@ class _ShopScreenState extends State<ShopScreen> {
         : null;
     final equipped = isActive && !noEquipAction;
 
-    // 상자 없이 한 줄: 착용 중인 것만 연한 파랑 바탕, 아래 구분선.
+    // 한 줄 카드: 착용 중인 것은 주황 테두리.
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-      decoration: BoxDecoration(
-        color: equipped ? Cartoon.surface(const Color(0xFFE6F2FF)) : null,
-        borderRadius: BorderRadius.circular(14),
-        border: Border(
-          bottom: BorderSide(
-            color: Cartoon.ink.withValues(alpha: 0.12),
-            width: 1.5,
-          ),
-        ),
-      ),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      decoration: scenicCard(radius: 16, edge: equipped ? scenicAccent : null),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(20),
@@ -2106,7 +1968,7 @@ class _ShopScreenState extends State<ShopScreen> {
                             minimumSize: const Size(0, 34),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                           ),
                           child: Text(
@@ -2152,7 +2014,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                     game.equippedTitle?.startsWith('custom:') ==
                                         true
                                     ? Cartoon.cream
-                                    : Cartoon.blue,
+                                    : scenicAccent,
                                 foregroundColor:
                                     game.equippedTitle?.startsWith('custom:') ==
                                         true
@@ -2165,7 +2027,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                 minimumSize: const Size(0, 34),
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
                               ),
                               child: Text(
@@ -2185,14 +2047,14 @@ class _ShopScreenState extends State<ShopScreen> {
                               ? null
                               : () => _showCustomTitleDialog(context, game),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Cartoon.blue,
+                            backgroundColor: scenicAccent,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             minimumSize: const Size(0, 34),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                           ),
                           child: Text(
@@ -2240,13 +2102,13 @@ class _ShopScreenState extends State<ShopScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isConsumable
                                 ? Cartoon.orange
-                                : (equipped ? Cartoon.cream : Cartoon.blue),
+                                : (equipped ? Cartoon.cream : scenicAccent),
                             foregroundColor: (equipped && !isConsumable)
                                 ? Cartoon.ink
                                 : Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             minimumSize: const Size(0, 34),
@@ -4541,38 +4403,29 @@ class _ShopScreenState extends State<ShopScreen> {
     required VoidCallback onTap,
     bool badge = false,
   }) {
+    final fill = Cartoon.ink;
     return CartoonPressable(
       onTap: onTap,
-      child: AnimatedScale(
-        scale: selected ? 1.06 : 1.0,
-        duration: const Duration(milliseconds: 380),
-        curve: Curves.elasticOut,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 3),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected ? Cartoon.blue : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected ? Cartoon.ink : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: Cartoon.text(
-                  size: TypeScale.body,
-                  color: selected
-                      ? Colors.white
-                      : Cartoon.ink.withValues(alpha: 0.78),
-                ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? fill : fill.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: Cartoon.text(
+                size: TypeScale.body,
+                color: selected
+                    ? Cartoon.inkOn(fill)
+                    : Cartoon.ink.withValues(alpha: 0.78),
               ),
-              if (badge) ...[const SizedBox(width: 5), _newDot()],
-            ],
-          ),
+            ),
+            if (badge) ...[const SizedBox(width: 5), _newDot()],
+          ],
         ),
       ),
     );

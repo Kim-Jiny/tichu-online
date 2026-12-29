@@ -775,7 +775,13 @@ class SpectatorHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own card: the art or felt behind would swallow the text otherwise.
     return Container(
+      margin: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+      decoration: BoxDecoration(
+        color: Cartoon.paper.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(18),
+      ),
       padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,

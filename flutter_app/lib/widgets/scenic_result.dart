@@ -16,6 +16,7 @@ class ResultRow {
     this.rankLabel,
     this.tichuLabel,
     this.tichuSucceeded = false,
+    this.score,
   });
 
   final String name;
@@ -26,6 +27,9 @@ class ResultRow {
   final String? rankLabel;
   final String? tichuLabel;
   final bool tichuSucceeded;
+
+  /// Free-for-all games show each player's own score.
+  final String? score;
 }
 
 /// Full-screen result of a round or a whole game, over the blurred table.
@@ -34,10 +38,10 @@ class ScenicResult extends StatelessWidget {
     super.key,
     required this.title,
     required this.footer,
-    required this.usLabel,
-    required this.themLabel,
-    required this.us,
-    required this.them,
+    this.usLabel = '',
+    this.themLabel = '',
+    this.us,
+    this.them,
     required this.rows,
     this.roundLabel,
     this.roundUs,
@@ -51,8 +55,10 @@ class ScenicResult extends StatelessWidget {
   final String footer;
   final String usLabel;
   final String themLabel;
-  final int us;
-  final int them;
+
+  /// Team totals. Null in free-for-all games.
+  final int? us;
+  final int? them;
   final List<ResultRow> rows;
   final String? roundLabel;
   final int? roundUs;
@@ -104,7 +110,7 @@ class ScenicResult extends StatelessWidget {
                         ),
                       _ribbon(),
                       const SizedBox(height: 14),
-                      _scores(still),
+                      if (us != null && them != null) _scores(still),
                       if (roundLabel != null) ...[
                         const SizedBox(height: 4),
                         Text(
@@ -190,6 +196,8 @@ class ScenicResult extends StatelessWidget {
         ],
       ),
     );
+    final us = this.us!;
+    final them = this.them!;
     final ahead = us >= them;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -257,6 +265,10 @@ class ScenicResult extends StatelessWidget {
               row.rankLabel!,
               style: Cartoon.text(size: 16, color: scenicHudInk),
             ),
+          if (row.score != null) ...[
+            const SizedBox(width: 12),
+            Text(row.score!, style: Cartoon.text(size: 20, color: scenicGold)),
+          ],
         ],
       ),
     );

@@ -2253,20 +2253,15 @@ class _GameScreenState extends State<GameScreen> {
     final isMyTurn = state?.isMyTurn == true;
     // 내 차례에 5초 이하로 남으면 바탕이 붉어져 시간이 없다는 걸 한눈에 보여 준다.
     final urgent = isMyTurn && _remainingSeconds > 0 && _remainingSeconds <= 5;
-    if (context.read<GameService>().equippedTheme == null) {
-      if (urgent) return scenicPlumUrgent;
-      return isMyTurn ? scenicPlumTurn : scenicPlum;
-    }
-    // 테마를 쓰면 그 테마의 색 그대로.
-    if (urgent) return Cartoon.myTurnUrgent;
-    if (isMyTurn) return Cartoon.myTurn;
-    return context.read<GameService>().themeGradient.last;
+    return scenicHandColor(
+      context.read<GameService>(),
+      myTurn: isMyTurn,
+      urgent: urgent,
+    );
   }
 
   /// 손패 창 위의 글자색.
-  Color _handInk() => context.read<GameService>().equippedTheme == null
-      ? scenicHudInk
-      : Cartoon.ink;
+  Color _handInk() => scenicHandInk(context.read<GameService>());
 
   Widget _buildBottomArea(GameStateData state, GameService game) {
     final myTrickWins =
@@ -2280,16 +2275,9 @@ class _GameScreenState extends State<GameScreen> {
       padding: EdgeInsets.all(10 * _s),
       // 내 차례엔 노란 바탕과 두꺼운 윗줄, 아니면 크림 바탕. 번지는 그림자 대신
       // 윗줄 하나로만 구분한다.
-      // 둥근 모서리에는 한 가지 색 테두리만 그릴 수 있어 윗줄만 둔다.
-      decoration: BoxDecoration(
-        color: _bottomAreaColor(state),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(
-            color: isMyTurn ? scenicGold : scenicGlassEdge,
-            width: isMyTurn ? 3 : 1.5,
-          ),
-        ),
+      decoration: scenicHandDecoration(
+        _bottomAreaColor(state),
+        myTurn: isMyTurn,
       ),
       child: Column(
         children: [

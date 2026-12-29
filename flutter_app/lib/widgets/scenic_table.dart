@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import 'scenic_lobby.dart' show scenicHudInk;
 
@@ -206,6 +207,70 @@ class ScenicGhostButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The hand panel: plum without a theme, the theme's colour with one.
+Color scenicHandColor(
+  GameService game, {
+  required bool myTurn,
+  bool urgent = false,
+}) {
+  if (game.equippedTheme == null) {
+    if (urgent) return scenicPlumUrgent;
+    return myTurn ? scenicPlumTurn : scenicPlum;
+  }
+  if (urgent) return Cartoon.myTurnUrgent;
+  return myTurn ? Cartoon.myTurn : game.themeGradient.last;
+}
+
+/// Text on [scenicHandColor].
+Color scenicHandInk(GameService game) =>
+    game.equippedTheme == null ? scenicHudInk : Cartoon.ink;
+
+/// The hand panel's shape. Rounded corners allow only a single-colour border,
+/// so there is just a top line.
+BoxDecoration scenicHandDecoration(Color color, {required bool myTurn}) =>
+    BoxDecoration(
+      color: color,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      border: Border(
+        top: BorderSide(
+          color: myTurn ? scenicGold : scenicGlassEdge,
+          width: myTurn ? 3 : 1.5,
+        ),
+      ),
+    );
+
+/// A seat's nickname on the felt: gold while it is their turn.
+class ScenicNamePill extends StatelessWidget {
+  const ScenicNamePill({
+    super.key,
+    required this.isTurn,
+    required this.child,
+    this.horizontal = 8,
+    this.vertical = 2,
+  });
+
+  final bool isTurn;
+  final Widget child;
+  final double horizontal;
+  final double vertical;
+
+  static Color ink(bool isTurn) =>
+      isTurn ? const Color(0xFF3A2410) : scenicHudInk;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical),
+      decoration: BoxDecoration(
+        color: isTurn ? scenicGold : scenicGlass,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: child,
     );
   }
 }

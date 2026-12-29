@@ -6,12 +6,15 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
+import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_result.dart';
+import '../widgets/scenic_table.dart';
 import '../services/game_service.dart';
 import '../services/session_service.dart';
 import '../models/sk_game_state.dart';
 import '../widgets/afk_kick_badge.dart';
-import '../widgets/turn_name_pill.dart';
 import '../widgets/connection_overlay.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/seat_chat_bubble.dart';
@@ -201,16 +204,16 @@ class _SKGameScreenState extends State<SKGameScreen> {
         },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: themeColors,
-              ),
-            ),
+          body: SizedBox.expand(
             child: Stack(
               children: [
+                Positioned.fill(
+                  child: ScenicGameBackground(
+                    image: context.watch<AppAssetsService>().backgroundImage,
+                    themeColors: themeColors,
+                    themed: context.read<GameService>().equippedTheme != null,
+                  ),
+                ),
                 // 손패 창 아래의 안전 영역(홈 바 자리)을 창과 같은 색으로
                 // 채운다. 안 채우면 그 띠에 배경 그라데이션이 비쳐 창이
                 // 거기서 잘린 것처럼 보인다.
@@ -226,10 +229,12 @@ class _SKGameScreenState extends State<SKGameScreen> {
                     'trick_end',
                     'pirate_ability',
                   ].contains(g.skGameState?.phase),
-                  color: (g) =>
-                      !g.isSpectator && g.skGameState?.isMyTurn == true
-                      ? Cartoon.myTurn
-                      : Cartoon.paper,
+                  color: (g) => g.isSpectator
+                      ? Cartoon.paper
+                      : scenicHandColor(
+                          g,
+                          myTurn: g.skGameState?.isMyTurn == true,
+                        ),
                 ),
                 Positioned.fill(
                   child: SafeArea(
@@ -415,10 +420,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                 if (state.phase == 'game_end')
                                   _buildBoardStage(
                                     board: _buildScoreboard(state, game),
-                                    bottomOverlay: _buildGameEndUI(state, game),
                                   ),
                               ],
                             ),
+                            if (state.phase == 'game_end')
+                              Positioned.fill(
+                                child: _buildGameEndUI(state, game),
+                              ),
                             if (game.errorMessage != null)
                               _buildSKErrorBanner(game.errorMessage!),
                             if (game.timeoutPlayerName != null)
@@ -535,17 +543,21 @@ class _SKGameScreenState extends State<SKGameScreen> {
           // Round/Trick info
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: gamePillDecoration(),
+            decoration: BoxDecoration(
+              color: scenicGlass,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: scenicGlassEdge),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.anchor_rounded, size: 17, color: Cartoon.ink),
+                const Icon(Icons.anchor_rounded, size: 17, color: scenicHudInk),
                 const SizedBox(width: 6),
                 Text(
                   L10n.of(
                     context,
                   ).skGameRoundTrick(state.round, state.trickNumber),
-                  style: Cartoon.text(size: 16),
+                  style: Cartoon.text(size: 16, color: scenicHudInk),
                 ),
               ],
             ),
@@ -837,9 +849,23 @@ class _SKGameScreenState extends State<SKGameScreen> {
             math.min(_seatRadiusYCap(height, spectator: true), maxSeatRadiusY),
           );
 
+          final tableTop = math.max(0.0, centerY - seatRadiusY - 20);
+          final tableBottom = math.min(
+            height - 2,
+            centerY + (centerY - tableTop),
+          );
+
           return Stack(
             clipBehavior: Clip.none,
             children: [
+              if (seatRadiusX > 0 && tableBottom > tableTop)
+                Positioned(
+                  left: centerX - seatRadiusX,
+                  width: seatRadiusX * 2,
+                  top: tableTop,
+                  height: tableBottom - tableTop,
+                  child: const FeltTable(),
+                ),
               Positioned.fill(
                 child: Align(
                   // 인원과 상관없이 한자리. 예전에는 2~6인이 세 갈래로
@@ -1091,12 +1117,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
         ? '${currentPlayerName.substring(0, 8)}…'
         : currentPlayerName;
     final urgent = _remainingSeconds <= 10;
-    final primaryColor = urgent ? Cartoon.red : Cartoon.ink;
+    final primaryColor = urgent ? scenicTeamThem : scenicHudInk;
     final timerText = L10n.of(context).skGameSecondsShort(_remainingSeconds);
 
-    final boxDecoration = gamePillDecoration(
-      radius: 16,
-      color: urgent ? Cartoon.surface(const Color(0xFFFFD9D6)) : Cartoon.cream,
+    final boxDecoration = BoxDecoration(
+      color: urgent ? scenicPlumUrgent : scenicGlass,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: scenicGlassEdge),
     );
 
     // Bidding badge lays out label / name / timer vertically so long
@@ -1118,8 +1145,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 style: Cartoon.text(
                   size: 13,
                   color: urgent
-                      ? Cartoon.red
-                      : Cartoon.ink.withValues(alpha: 0.78),
+                      ? scenicTeamThem
+                      : scenicHudInk.withValues(alpha: 0.8),
                 ),
               ),
               const SizedBox(height: 2),
@@ -1192,6 +1219,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       onTap: onTap,
       badgeCount: badgeCount,
       iconColor: iconColor,
+      glass: true,
     );
   }
 
@@ -1351,9 +1379,30 @@ class _SKGameScreenState extends State<SKGameScreen> {
               ? (isLandscape ? 18.0 : 24.0)
               : 0.0;
 
+          // 상대 자리를 잇는 타원. 맨 위 자리의 사진이 위 끝에 온다.
+          final tableTop = math.max(
+            0.0,
+            centerY -
+                seatRadiusY -
+                seatHeight / 2 +
+                _skSeatMetrics(seatWidth, seatHeight).avatar / 2,
+          );
+          final tableBottom = math.min(
+            height - 2,
+            centerY + (centerY - tableTop),
+          );
+
           return Stack(
             clipBehavior: Clip.none,
             children: [
+              if (seatRadiusX > 0 && tableBottom > tableTop)
+                Positioned(
+                  left: centerX - seatRadiusX,
+                  width: seatRadiusX * 2,
+                  top: tableTop,
+                  height: tableBottom - tableTop,
+                  child: const FeltTable(),
+                ),
               Positioned.fill(
                 child: Align(
                   // 상대 2~3명은 상단에 몰리므로 트릭을 -0.15 로 올리고,
@@ -1769,13 +1818,14 @@ class _SKGameScreenState extends State<SKGameScreen> {
                               ProfileAvatar(
                                 photoUrl: game.resolvePhotoUrl(p.photoUrl),
                                 size: avatarSize,
+                                borderRadius: avatarSize / 2,
                                 blocked: game.blockedUsers.contains(p.name),
                                 border: Border.all(
                                   color: isViewing
                                       ? Cartoon.blue
                                       : isCurrentTurn
-                                      ? Cartoon.orange
-                                      : Cartoon.ink,
+                                      ? scenicGold
+                                      : scenicHudInk,
                                   width: (isCurrentTurn || isViewing)
                                       ? 3.0
                                       : 2.0,
@@ -1816,7 +1866,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                           ),
                         ),
                         // 지금 차례면 이름에 노란 알약 — 티츄 판과 같은 표시.
-                        TurnNamePill(
+                        ScenicNamePill(
                           isTurn: isCurrentTurn,
                           horizontal: compact ? 5 : 7,
                           vertical: 1,
@@ -1841,8 +1891,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                   style: Cartoon.userText(
                                     size: nameFontSize,
                                     color: p.connected
-                                        ? Cartoon.ink
-                                        : Cartoon.red,
+                                        ? ScenicNamePill.ink(isCurrentTurn)
+                                        : scenicTeamThem,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -1862,7 +1912,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                           children: [
                             Text(
                               '${p.totalScore}',
-                              style: Cartoon.text(size: scoreFontSize),
+                              style: Cartoon.text(
+                                size: scoreFontSize,
+                                color: scenicHudInk,
+                              ),
                             ),
                             SizedBox(
                               height: bidHeight,
@@ -1998,10 +2051,11 @@ class _SKGameScreenState extends State<SKGameScreen> {
                           child: ProfileAvatar(
                             photoUrl: game.resolvePhotoUrl(p.photoUrl),
                             size: avatarDiameter,
+                            borderRadius: avatarDiameter / 2,
                             blocked: game.blockedUsers.contains(p.name),
                             border: isCurrentTurn
-                                ? Border.all(color: Cartoon.orange, width: 3)
-                                : Border.all(color: Cartoon.ink, width: 2),
+                                ? Border.all(color: scenicGold, width: 4)
+                                : Border.all(color: scenicHudInk, width: 2),
                             fallback: p.isBot
                                 ? BotAvatar(size: avatarDiameter, name: p.name)
                                 : DefaultAvatar(size: avatarDiameter),
@@ -2009,7 +2063,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         ),
                       ),
                       // 지금 차례면 이름에 노란 알약 — 티츄 판과 같은 표시.
-                      TurnNamePill(
+                      ScenicNamePill(
                         isTurn: isCurrentTurn,
                         horizontal: compact ? 5 : 7,
                         vertical: 1,
@@ -2036,8 +2090,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                 style: Cartoon.userText(
                                   size: nameFontSize + 1,
                                   color: p.connected
-                                      ? Cartoon.ink
-                                      : Cartoon.red,
+                                      ? ScenicNamePill.ink(isCurrentTurn)
+                                      : scenicTeamThem,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -2050,7 +2104,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       SizedBox(height: spacing),
                       Text(
                         '${p.totalScore}',
-                        style: Cartoon.text(size: scoreFontSize + 3),
+                        style: Cartoon.text(
+                          size: scoreFontSize + 3,
+                          color: scenicHudInk,
+                        ),
                       ),
                       SizedBox(
                         height: bidHeight,
@@ -2840,7 +2897,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             Icon(
               Icons.anchor_rounded,
               size: 26,
-              color: Cartoon.ink.withValues(alpha: 0.35),
+              color: scenicHudInk.withValues(alpha: 0.4),
             ),
             const SizedBox(height: 4),
             Text(
@@ -2849,7 +2906,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   : L10n.of(context).skGamePlayCard,
               style: Cartoon.text(
                 size: 17,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
             _buildCenterTimerBadge(state),
@@ -2949,7 +3006,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               L10n.of(context).skGameCheckingCards,
               style: Cartoon.text(
                 size: 16,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHudInk.withValues(alpha: 0.85),
               ),
             ),
           // 선 무늬 — 따라 내야 하는 무늬를 가운데에 늘 보여 준다.
@@ -3228,12 +3285,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
     return Container(
       padding: EdgeInsets.fromLTRB(16, 10, 16, isLandscape ? 12 : 16),
-      decoration: BoxDecoration(
-        color: isMyBidTurn ? Cartoon.myTurn : Cartoon.paper,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(color: Cartoon.ink, width: isMyBidTurn ? 3.2 : 2.2),
-        ),
+      decoration: scenicHandDecoration(
+        scenicHandColor(game, myTurn: isMyBidTurn),
+        myTurn: isMyBidTurn,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3244,7 +3298,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
           ),
           Text(
             L10n.of(context).skGameBidPrompt,
-            style: Cartoon.text(size: isLandscape ? 16 : 18),
+            style: Cartoon.text(
+              size: isLandscape ? 16 : 18,
+              color: scenicHandInk(game),
+            ),
           ),
           SizedBox(height: isLandscape ? 6 : 8),
           // Card preview (overlapping like Tichu)
@@ -3337,15 +3394,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
     return Container(
       padding: EdgeInsets.fromLTRB(8, 8, 8, isLandscape ? 8 : 12),
-      decoration: BoxDecoration(
-        color: state.isMyTurn ? _handMyTurn : _handPaper,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(
-          top: BorderSide(
-            color: Cartoon.ink,
-            width: state.isMyTurn ? 3.2 : 2.2,
-          ),
-        ),
+      decoration: scenicHandDecoration(
+        scenicHandColor(game, myTurn: state.isMyTurn),
+        myTurn: state.isMyTurn,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3382,7 +3433,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
               margin: const EdgeInsets.only(bottom: 6),
               child: Text(
                 L10n.of(context).skGameSelectCard,
-                style: Cartoon.text(size: isLandscape ? 16 : 18),
+                style: Cartoon.text(
+                  size: isLandscape ? 16 : 18,
+                  color: scenicHandInk(game),
+                ),
               ),
             ),
           // Hand cards (overlapping like Tichu)
@@ -4060,106 +4114,39 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
   // ── Game End ──
   Widget _buildGameEndUI(SKGameStateData state, GameService game) {
+    final l10n = L10n.of(context);
     final sorted = List<SKPlayer>.from(state.players)
       ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
+    const size = 34.0;
+    final won = sorted.isNotEmpty && sorted.first.position == 'self';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.all(16),
-      decoration: Cartoon.panelDecoration(radius: 24, shadowOffset: 3),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: Cartoon.yellow,
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(
-                color: Cartoon.inkOn(Cartoon.yellow),
-                width: 1.8,
-              ),
-            ),
-            child: Text(
-              L10n.of(context).skGameGameOver,
-              style: Cartoon.userText(
-                size: 18 + 2,
-                color: Cartoon.inkOn(Cartoon.yellow),
-              ),
+    return ScenicResult(
+      title: l10n.skGameGameOver,
+      gameOver: true,
+      won: won,
+      rows: [
+        for (final (i, p) in sorted.indexed)
+          ResultRow(
+            name: p.name,
+            mine: p.position == 'self',
+            rankLabel: l10n.gameFinishRank(i + 1),
+            score: '${p.totalScore}',
+            avatar: ProfileAvatar(
+              photoUrl: game.blockedUsers.contains(p.name)
+                  ? null
+                  : game.resolvePhotoUrl(p.photoUrl),
+              size: size,
+              borderRadius: size / 2,
+              blocked: game.blockedUsers.contains(p.name),
+              fallback: p.isBot
+                  ? BotAvatar(size: size, name: p.name)
+                  : const DefaultAvatar(size: size),
             ),
           ),
-          const SizedBox(height: 16),
-          ...sorted.asMap().entries.map((entry) {
-            final rank = entry.key + 1;
-            final p = entry.value;
-            final isWinner = rank == 1;
-            return Container(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                color: isWinner ? Cartoon.myTurn : Cartoon.cream,
-                borderRadius: BorderRadius.circular(14),
-                border: isWinner
-                    ? Border.all(color: Cartoon.ink, width: 1.8)
-                    : null,
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: isWinner
-                          ? Cartoon.yellow
-                          : Cartoon.surface(Colors.white),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Cartoon.ink, width: 1.8),
-                    ),
-                    child: Center(
-                      child: Text('$rank', style: Cartoon.text(size: 17)),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      p.name,
-                      style: Cartoon.userText(
-                        size: isWinner ? 18 : 16,
-                        color: Cartoon.ink,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${p.totalScore}',
-                    style: Cartoon.userText(
-                      size: isWinner ? 20 : 17,
-                      color: Cartoon.ink,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: Cartoon.surface(const Color(0xFFD6EAFF)),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              _gameEndCountdown > 0
-                  ? L10n.of(
-                      context,
-                    ).skGameAutoReturnCountdown(_gameEndCountdown)
-                  : L10n.of(context).skGameReturningToRoom,
-              textAlign: TextAlign.center,
-              style: Cartoon.userText(size: 14 + 2, color: Cartoon.ink),
-            ),
-          ),
-        ],
-      ),
+      ],
+      footer: _gameEndCountdown > 0
+          ? l10n.skGameAutoReturnCountdown(_gameEndCountdown)
+          : l10n.skGameReturningToRoom,
     );
   }
 
@@ -4205,14 +4192,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
     'white_whale': 'WHITE\nWHALE',
     'loot': 'LOOT',
   };
-
-  /// 손패 창의 바탕색. 내 차례면 노랗다.
-  ///
-  /// 창 아래 안전 영역을 채우는 띠(SpectatorBottomFill)가 같은 값을 써야
-  /// 한다 — 두 곳에 숫자를 적어 두면 한쪽만 고쳐져 이음새가 생긴다.
-  // 팔레트가 바뀌면 같이 바뀌어야 하므로 getter 다.
-  static Color get _handPaper => Cartoon.paper;
-  static Color get _handMyTurn => Cartoon.myTurn;
 
   static Map<String, Color> get _specialBgColors => {
     'skull_king': Cartoon.onSurface(Color(0xFF1A1A1A)),

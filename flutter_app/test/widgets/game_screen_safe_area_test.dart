@@ -88,7 +88,10 @@ void main() {
           );
         }
       }
-      expect(src['티츄']!.contains('Cartoon.myTurn'), isTrue);
+      // 손패 창 색은 게임들이 같이 쓰는 scenicHandColor 가 정한다.
+      final shared = File('lib/widgets/scenic_table.dart').readAsStringSync();
+      expect(shared.contains('Cartoon.myTurn'), isTrue);
+      expect(src['티츄']!.contains('scenicHandColor('), isTrue);
     });
   });
 }

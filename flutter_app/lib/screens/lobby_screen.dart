@@ -41,6 +41,7 @@ import '../widgets/player_profile_dialog.dart';
 import '../widgets/title_chip.dart';
 import '../theme/cartoon.dart';
 import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_table.dart';
 import '../utils/banner_ink.dart';
 import '../widgets/gold_history_dialog.dart';
 import '../widgets/gold_icon.dart';
@@ -1947,8 +1948,26 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
                   if (destination != AppDestination.lobby || _inRoom) {
                     _inRoom = true;
-                    return SafeArea(
-                      child: _buildRoomView(game, isLandscape: isLandscape),
+                    final room = _buildRoomView(game, isLandscape: isLandscape);
+                    if (isLandscape) return SafeArea(child: room);
+                    return Stack(
+                      children: [
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          child: ScenicBackdrop(
+                            image: context
+                                .watch<AppAssetsService>()
+                                .backgroundImage,
+                            height: MediaQuery.paddingOf(context).top + 110,
+                            fadeTo: _scenicPanel(game).first,
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: SafeArea(bottom: false, child: room),
+                        ),
+                      ],
                     );
                   }
                   final lobby = _buildLobbyView(game, isLandscape: isLandscape);
@@ -3983,35 +4002,72 @@ class _LobbyScreenState extends State<LobbyScreen> {
           Column(
             children: [
               _buildRoomHeader(game, isLandscape: isLandscape),
-
-              // Maintenance notice banner (in waiting room)
-              if (game.hasMaintenanceNotice) _buildMaintenanceBanner(game),
-
-              // Error message banner
-              if (game.errorMessage != null)
-                _buildErrorBanner(game.errorMessage!),
-
-              Expanded(child: _buildRoomBody(game)),
-              if (_roomBannerAd != null && _roomBannerLoaded)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Center(
-                    child: SizedBox(
-                      height: _roomBannerAd!.size.height.toDouble(),
-                      width: _roomBannerAd!.size.width.toDouble(),
-                      child: AdWidget(
-                        ad: _roomBannerAd!,
-                        key: ValueKey(_roomBannerAd!.hashCode),
-                      ),
-                    ),
-                  ),
-                ),
+              Expanded(
+                child: isLandscape
+                    ? _buildRoomContent(game)
+                    : _buildRoomSheet(game),
+              ),
             ],
           ),
           if (!_roomChatDocked && _roomChatOpen) _buildRoomChatPanel(game),
           if (_roomMoreOpen) _buildRoomMoreMenu(game, isKoreanUser),
         ],
       ),
+    );
+  }
+
+  /// 세로 대기실: 그림 위로 올라온 테마색 패널.
+  Widget _buildRoomSheet(GameService game) {
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: EdgeInsets.only(
+        top: 10,
+        bottom: MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _scenicPanel(game),
+        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x473C1420),
+            blurRadius: 20,
+            offset: Offset(0, -5),
+          ),
+        ],
+      ),
+      child: _buildRoomContent(game),
+    );
+  }
+
+  Widget _buildRoomContent(GameService game) {
+    return Column(
+      children: [
+        // Maintenance notice banner (in waiting room)
+        if (game.hasMaintenanceNotice) _buildMaintenanceBanner(game),
+
+        // Error message banner
+        if (game.errorMessage != null) _buildErrorBanner(game.errorMessage!),
+
+        Expanded(child: _buildRoomBody(game)),
+        if (_roomBannerAd != null && _roomBannerLoaded)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Center(
+              child: SizedBox(
+                height: _roomBannerAd!.size.height.toDouble(),
+                width: _roomBannerAd!.size.width.toDouble(),
+                child: AdWidget(
+                  ad: _roomBannerAd!,
+                  key: ValueKey(_roomBannerAd!.hashCode),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -4137,6 +4193,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     required VoidCallback onTap,
     bool active = false,
     int badge = 0,
+    bool glass = false,
   }) {
     return CartoonPressable(
       scale: 0.88,
@@ -4151,13 +4208,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
             decoration: BoxDecoration(
               color: active
                   ? Cartoon.orange
+                  : glass
+                  ? scenicGlass
                   : Colors.white.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(glass ? 19 : 13),
             ),
             child: Icon(
               icon,
               size: 21,
-              color: active ? Colors.white : Cartoon.ink,
+              color: active
+                  ? Colors.white
+                  : (glass ? scenicHudInk : Cartoon.ink),
             ),
           ),
           if (badge > 0)
@@ -4347,6 +4408,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
     // Flat bar, not a floating card — same treatment as the spectator header.
     // Three stacked cards (header, players, chat) put three elevations on one
     // screen, and the 16dp margin on every side cost width the room title needs.
+    final glass = !isLandscape;
+    final titleInk = glass ? scenicHudInk : Cartoon.ink;
     return Container(
       // 상자 없이 화면 위에 바로 — 헤더까지 상자면 대기실이 상자투성이였다.
       margin: EdgeInsets.fromLTRB(8, isLandscape ? 2 : 4, 8, 2),
@@ -4365,75 +4428,91 @@ class _LobbyScreenState extends State<LobbyScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Cartoon.surface(Colors.white).withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(13),
+                color: glass
+                    ? scenicGlass
+                    : Cartoon.surface(Colors.white).withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(glass ? 20 : 13),
               ),
-              child: Icon(Icons.arrow_back_rounded, color: Cartoon.ink),
+              child: Icon(Icons.arrow_back_rounded, color: titleInk),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Builder(
-              builder: (_) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      game.currentRoomName,
-                      style: Cartoon.userText(
-                        size: 18,
-                        weight: FontWeight.w900,
+            child: Container(
+              padding: glass
+                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 3)
+                  : EdgeInsets.zero,
+              decoration: glass
+                  ? BoxDecoration(
+                      color: scenicGlass,
+                      borderRadius: BorderRadius.circular(18),
+                    )
+                  : null,
+              child: Builder(
+                builder: (_) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        game.currentRoomName,
+                        style: Cartoon.userText(
+                          size: 18,
+                          weight: FontWeight.w900,
+                          color: titleInk,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    // 방 정보는 이 한 줄로 — 알약 줄을 따로 두면 화면을 너무 먹었다.
-                    Builder(
-                      builder: (_) {
-                        final l10n = L10n.of(context);
-                        final type = game.currentGameType;
-                        final total = game.effectiveRoomMaxPlayers;
-                        final full = game.playerCount >= total;
-                        final hasScore = type == 'tichu' || type == 'mighty';
-                        final info = [
-                          gameTypeLabel(l10n, type),
-                          '${game.roomTurnTimeLimit}${l10n.lobbySuffixSeconds}',
-                          if (hasScore)
-                            '${game.roomTargetScore}${l10n.lobbySuffixPoints}',
-                        ].join(' · ');
-                        return Text.rich(
-                          TextSpan(
-                            style: Cartoon.userText(
-                              size: 12.5,
-                              weight: FontWeight.w700,
-                              color: Cartoon.ink.withValues(alpha: 0.78),
-                            ),
-                            children: [
-                              TextSpan(text: '$info · '),
-                              TextSpan(
-                                text: '${game.playerCount}/$total',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  color: full
-                                      ? Cartoon.onSurface(
-                                          const Color(0xFF2E9E4F),
-                                        )
-                                      : Cartoon.onSurface(
-                                          const Color(0xFFE5791A),
-                                        ),
-                                ),
+                      // 방 정보는 이 한 줄로 — 알약 줄을 따로 두면 화면을 너무 먹었다.
+                      Builder(
+                        builder: (_) {
+                          final l10n = L10n.of(context);
+                          final type = game.currentGameType;
+                          final total = game.effectiveRoomMaxPlayers;
+                          final full = game.playerCount >= total;
+                          final hasScore = type == 'tichu' || type == 'mighty';
+                          final info = [
+                            gameTypeLabel(l10n, type),
+                            '${game.roomTurnTimeLimit}${l10n.lobbySuffixSeconds}',
+                            if (hasScore)
+                              '${game.roomTargetScore}${l10n.lobbySuffixPoints}',
+                          ].join(' · ');
+                          return Text.rich(
+                            TextSpan(
+                              style: Cartoon.userText(
+                                size: 12.5,
+                                weight: FontWeight.w700,
+                                color: titleInk.withValues(alpha: 0.8),
                               ),
-                            ],
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        );
-                      },
-                    ),
-                  ],
-                );
-              },
+                              children: [
+                                TextSpan(text: '$info · '),
+                                TextSpan(
+                                  text: '${game.playerCount}/$total',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    color: glass
+                                        ? scenicGold
+                                        : full
+                                        ? Cartoon.onSurface(
+                                            const Color(0xFF2E9E4F),
+                                          )
+                                        : Cartoon.onSurface(
+                                            const Color(0xFFE5791A),
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(width: 6),
@@ -4442,6 +4521,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           // with no way back that looks like a way back.
           if (!_roomChatDocked)
             _roomIconButton(
+              glass: glass,
               icon: Icons.chat_bubble_outline_rounded,
               active: _roomChatOpen,
               badge: _roomChatOpen
@@ -4467,6 +4547,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           if (game.currentGameType == 'skull_king' &&
               game.roomSkExpansions.isNotEmpty)
             _roomIconButton(
+              glass: glass,
               icon: Icons.style_rounded,
               onTap: () => showSkExpansionGuide(context, game.roomSkExpansions),
             ),
@@ -4474,6 +4555,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           // and a spectator has no standing to fill it.
           if (!game.isSpectator)
             _roomIconButton(
+              glass: glass,
               icon: Icons.person_add_alt_1,
               onTap: () => _showInviteFriendsDialog(game),
             ),
@@ -4481,10 +4563,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
           // not save a non-host anything.
           if (game.isHost)
             _roomIconButton(
+              glass: glass,
               icon: Icons.settings,
               onTap: () => _showRoomSettingsDialog(game),
             ),
           _roomIconButton(
+            glass: glass,
             icon: Icons.more_horiz,
             active: _roomMoreOpen,
             onTap: () => setState(() => _roomMoreOpen = !_roomMoreOpen),
@@ -4765,14 +4849,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 }
                 final everyoneReady = _allNonHostReady(game);
                 // 모두 준비되면 시작 버튼이 숨 쉬듯 움직여 "지금 눌러" 를 알린다.
-                final startButton = CartoonButton(
-                  height: 56,
-                  color: Cartoon.green,
-                  onPressed: () => game.startGame(),
-                  child: CartoonButton.label(
-                    L10n.of(context).lobbyStartGame,
-                    size: 22,
-                  ),
+                final startButton = ScenicPrimaryButton(
+                  label: L10n.of(context).lobbyStartGame,
+                  onTap: () => game.startGame(),
                 );
                 return FractionallySizedBox(
                   widthFactor: 0.8,

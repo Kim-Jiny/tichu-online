@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -109,10 +110,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
     // and should surface the new balance.
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Cartoon.paper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      builder: (ctx) => AppDialog(
         scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -145,7 +143,6 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             ),
           ],
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           gameButton(
             L10n.of(ctx).commonOk,
@@ -515,10 +512,7 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
     final controller = TextEditingController(text: game.playerName);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Cartoon.paper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      builder: (ctx) => AppDialog(
         scrollable: true,
         title: Text(
           l10n.goldBankDialogTitle,
@@ -556,7 +550,6 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
             ),
           ],
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),

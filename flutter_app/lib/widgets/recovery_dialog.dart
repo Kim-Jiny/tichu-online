@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -103,7 +104,7 @@ class _RecoveryDialogState extends State<RecoveryDialog> {
       size: TypeScale.caption,
       color: Cartoon.ink.withValues(alpha: 0.78),
     );
-    return AlertDialog(
+    return AppDialog(
       title: Text(l10n.loginForgotPassword),
       content: SizedBox(
         width: 340,

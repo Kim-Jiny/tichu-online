@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'cartoon_icons.dart';
@@ -35,10 +36,7 @@ class MidGameJoinButton extends StatelessWidget {
       onTap: () async {
         final ok = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
+          builder: (ctx) => AppDialog(
             title: Text(l10n.midJoinConfirmTitle),
             content: Text(l10n.midJoinConfirmBody),
             actions: [

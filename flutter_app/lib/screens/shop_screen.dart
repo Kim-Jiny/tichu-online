@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -1380,7 +1381,7 @@ class _ShopScreenState extends State<ShopScreen> {
                         Expanded(
                           child: CartoonButton(
                             height: 50,
-                            color: const Color(0xFFB9B0A8),
+                            color: Cartoon.neutralFill,
                             onPressed: () => Navigator.pop(ctx),
                             child: CartoonButton.label(
                               l10n.commonClose,
@@ -1633,7 +1634,7 @@ class _ShopScreenState extends State<ShopScreen> {
   ) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(L10n.of(context).shopUseConfirmTitle),
         content: Text(L10n.of(context).shopUseConfirmBody(name)),
         actions: [
@@ -1665,7 +1666,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(L10n.of(context).shopBuyConfirmTitle),
         content: Text(
           L10n.of(
@@ -1701,7 +1702,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(L10n.of(context).shopExtendTitle),
         content: Text(
           L10n.of(
@@ -4026,11 +4027,7 @@ class _ShopScreenState extends State<ShopScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           final text = controller.text.trim();
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            backgroundColor: Cartoon.surface(const Color(0xFFFDFBFA)),
+          return AppDialog(
             title: Text(
               l10n.customTitleEditTitle,
               style: TextStyle(
@@ -4224,10 +4221,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Cartoon.surface(const Color(0xFFFDFBFA)),
-        titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+      builder: (ctx) => AppDialog(
         contentPadding: const EdgeInsets.fromLTRB(22, 12, 22, 8),
         title: Text(
           currentlyOn
@@ -4283,7 +4277,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final controller = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         scrollable: true,
         title: Text(L10n.of(context).shopNicknameChangeTitle),
         content: Column(
@@ -4576,7 +4570,7 @@ class _ShopScreenState extends State<ShopScreen> {
           final s = g.attendanceState;
           final l = L10n.of(context);
           if (s == null) {
-            return const AlertDialog(
+            return const AppDialog(
               content: SizedBox(
                 height: 80,
                 child: Center(child: CircularProgressIndicator()),
@@ -4618,10 +4612,6 @@ class _ShopScreenState extends State<ShopScreen> {
                             decoration: BoxDecoration(
                               color: Cartoon.yellow,
                               borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: Cartoon.inkOn(Cartoon.yellow),
-                                width: 2,
-                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: Cartoon.inkOn(Cartoon.yellow),

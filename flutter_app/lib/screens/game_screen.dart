@@ -1,3 +1,5 @@
+import '../widgets/card_view_popups.dart';
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'rules_screen.dart';
 import '../utils/tichu_combo.dart';
@@ -923,10 +925,7 @@ class _GameScreenState extends State<GameScreen> {
   void _showLeaveGameDialog(GameService game) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Cartoon.paper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      builder: (ctx) => AppDialog(
         title: Text(
           L10n.of(context).gameLeaveTitle,
           style: Cartoon.text(size: TypeScale.headline),
@@ -942,7 +941,6 @@ class _GameScreenState extends State<GameScreen> {
               : L10n.of(context).gameLeaveConfirm,
           style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -1021,55 +1019,12 @@ class _GameScreenState extends State<GameScreen> {
       top: 60,
       left: 20,
       right: 20,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.visibility_rounded, color: Cartoon.blue),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    L10n.of(context).gameCardViewRequest(spectatorNickname),
-                    style: Cartoon.userText(size: TypeScale.bodyLarge),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: gameButton(
-                    L10n.of(context).gameReject,
-                    () => game.respondCardViewRequest(spectatorId, false),
-                    color: Cartoon.red,
-                    height: 44,
-                    size: TypeScale.bodyLarge,
-                    expand: true,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: gameButton(
-                    L10n.of(context).gameAllow,
-                    () => game.respondCardViewRequest(spectatorId, true),
-                    color: Cartoon.blue,
-                    height: 44,
-                    size: TypeScale.bodyLarge,
-                    expand: true,
-                  ),
-                ),
-              ],
-            ),
-            // Always-allow / always-deny live on the eye-icon viewers
-            // panel (and in app settings) since they're a policy about
-            // "my cards", not about this single request.
-          ],
-        ),
+      child: CardViewRequestCard(
+        message: L10n.of(context).gameCardViewRequest(spectatorNickname),
+        rejectLabel: L10n.of(context).gameReject,
+        allowLabel: L10n.of(context).gameAllow,
+        onReject: () => game.respondCardViewRequest(spectatorId, false),
+        onAllow: () => game.respondCardViewRequest(spectatorId, true),
       ),
     );
   }
@@ -1201,81 +1156,9 @@ class _GameScreenState extends State<GameScreen> {
   /// Mirrors what the user can change from app settings; the choice
   /// persists per account on the server.
   Widget _buildCardViewPrefSection(GameService game) {
-    final l10n = L10n.of(context);
-    Widget radio({
-      required String value,
-      required String label,
-      required IconData icon,
-      required Color color,
-    }) {
-      final selected = game.cardViewPref == value;
-      return GestureDetector(
-        onTap: () => game.setCardViewPref(value),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration:
-              gamePillDecoration(
-                radius: 12,
-                color: selected ? Cartoon.tint(color, 0.8) : Cartoon.cream,
-              ).copyWith(
-                border: Border.all(
-                  color: selected ? color : Cartoon.ink.withValues(alpha: 0.35),
-                  width: selected ? 2.4 : 1.6,
-                ),
-              ),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? color : Cartoon.ink.withValues(alpha: 0.5),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  style: Cartoon.text(
-                    size: TypeScale.body,
-                    color: selected ? color : Cartoon.ink,
-                  ),
-                ),
-              ),
-              if (selected) Icon(Icons.check_rounded, size: 16, color: color),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          l10n.gameCardViewPolicyTitle,
-          style: Cartoon.text(size: TypeScale.body),
-        ),
-        const SizedBox(height: 6),
-        radio(
-          value: 'ask',
-          label: l10n.gameCardViewPolicyAsk,
-          icon: Icons.help_outline,
-          color: Cartoon.blue,
-        ),
-        radio(
-          value: 'always_allow',
-          label: l10n.gameCardViewPolicyAllow,
-          icon: Icons.check_circle_rounded,
-          color: Cartoon.green,
-        ),
-        radio(
-          value: 'always_deny',
-          label: l10n.gameCardViewPolicyDeny,
-          icon: Icons.block_rounded,
-          color: Cartoon.red,
-        ),
-      ],
+    return CardViewPolicy(
+      value: game.cardViewPref,
+      onChanged: game.setCardViewPref,
     );
   }
 

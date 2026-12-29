@@ -481,7 +481,7 @@ class CartoonPanel extends StatelessWidget {
   }
 }
 
-/// 누르면 그림자만큼 쑥 들어가는 통통한 버튼.
+/// 누르면 살짝 내려앉는 알약 버튼.
 class CartoonButton extends StatefulWidget {
   const CartoonButton({
     super.key,
@@ -529,10 +529,17 @@ class _CartoonButtonState extends State<CartoonButton> {
     final enabled = widget.onPressed != null;
     final color = enabled ? widget.color : Cartoon.disabledFill;
     final depth = _down ? 1.0 : 3.0;
+    // "Pass / not now" is a quiet cream pill, not a grey slab.
+    final quiet = enabled && widget.color == Cartoon.neutralFill;
     // Pale fills take ink lettering, deep ones white.
-    final light = color.computeLuminance() > 0.55;
-    final (top, bottom) = color == Cartoon.orange
-        ? (const Color(0xFFF08A4B), const Color(0xFFCE4A2A))
+    final light = quiet || color.computeLuminance() > 0.55;
+    final (top, bottom) = quiet
+        ? (
+            Cartoon.surface(const Color(0xFFFFF7E8)),
+            Cartoon.surface(const Color(0xFFFBECD2)),
+          )
+        : color == Cartoon.orange
+        ? (const Color(0xFFF0743A), const Color(0xFFD94A1E))
         : light
         ? (color, color)
         : (
@@ -558,13 +565,11 @@ class _CartoonButtonState extends State<CartoonButton> {
           ),
           borderRadius: radius,
           border: light ? Border.all(color: Cartoon.hairline) : null,
+          // A soft lift rather than a solid ledge under the button.
           boxShadow: [
             BoxShadow(
-              color: Color.lerp(
-                bottom,
-                Colors.black,
-                0.35,
-              )!.withValues(alpha: light ? 0.18 : 0.7),
+              color: const Color(0xFF5A2A10).withValues(alpha: 0.22),
+              blurRadius: depth * 2.5,
               offset: Offset(0, depth),
             ),
           ],
@@ -580,7 +585,7 @@ class _CartoonButtonState extends State<CartoonButton> {
               style: TextStyle(
                 // A button that cannot be pressed reads in ink: white on the
                 // pale grey all but vanished.
-                color: !enabled
+                color: !enabled || quiet
                     ? Cartoon.ink
                     : light
                     ? Cartoon.inkOn(color)
@@ -821,7 +826,7 @@ ThemeData cartoonTheme(ThemeData base) {
   );
   return base.copyWith(
     dialogTheme: DialogThemeData(
-      backgroundColor: Cartoon.paper,
+      backgroundColor: Cartoon.surface(const Color(0xFFFFF5E4)),
       surfaceTintColor: Colors.transparent,
       shape: shape(28),
       titleTextStyle: themed(
@@ -834,7 +839,7 @@ ThemeData cartoonTheme(ThemeData base) {
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: Cartoon.paper,
+      backgroundColor: Cartoon.surface(const Color(0xFFFFF5E4)),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

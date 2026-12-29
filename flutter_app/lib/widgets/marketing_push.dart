@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -166,19 +167,14 @@ class _MarketingPushGateState extends State<MarketingPushGate> {
 }
 
 /// 마케팅 팝업 공통 틀: 카툰 패널 모양의 팝업.
-AlertDialog _marketingShell({
+AppDialog _marketingShell({
   Widget? title,
   required Widget content,
   required List<Widget> actions,
 }) {
-  return AlertDialog(
-    backgroundColor: Cartoon.paper,
-    surfaceTintColor: Colors.transparent,
+  return AppDialog(
     scrollable: true,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-    titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
     contentPadding: const EdgeInsets.fromLTRB(22, 14, 22, 8),
-    actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
     title: title,
     content: content,
     actions: actions,
@@ -442,10 +438,7 @@ class PushRewardDialog extends StatelessWidget {
             decoration: BoxDecoration(
               color: Cartoon.yellow,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: Cartoon.inkOn(Cartoon.yellow),
-                width: 2.5,
-              ),
+              boxShadow: Cartoon.softShadow,
             ),
             child: Icon(
               isGold ? Icons.savings_rounded : Icons.card_giftcard_rounded,

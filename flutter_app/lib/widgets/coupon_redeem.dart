@@ -426,7 +426,7 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                             flex: 2,
                             child: CartoonButton(
                               height: 48,
-                              color: const Color(0xFF9AA5B1),
+                              color: Cartoon.neutralFill,
                               onPressed: _busy
                                   ? null
                                   : () => Navigator.pop(context, false),

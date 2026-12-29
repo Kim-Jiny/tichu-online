@@ -1,3 +1,5 @@
+import '../widgets/card_view_popups.dart';
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'rules_screen.dart';
 import '../widgets/spectator_bottom_fill.dart';
@@ -1259,10 +1261,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
   void _showExitConfirmDialog(GameService game) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Cartoon.paper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      builder: (ctx) => AppDialog(
         title: Text(
           L10n.of(context).skGameLeaveTitle,
           style: Cartoon.text(size: TypeScale.headline),
@@ -1277,7 +1276,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
               : L10n.of(context).skGameLeaveConfirm,
           style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.4),
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -2394,58 +2392,12 @@ class _SKGameScreenState extends State<SKGameScreen> {
       top: 72,
       left: 16,
       right: 16,
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 420),
-          padding: const EdgeInsets.all(16),
-          decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.visibility_rounded, color: Cartoon.blue),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      L10n.of(context).skGameCardViewRequest(spectatorNickname),
-                      style: Cartoon.userText(size: TypeScale.bodyLarge),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: gameButton(
-                      L10n.of(context).skGameReject,
-                      () => game.respondCardViewRequest(spectatorId, false),
-                      color: Cartoon.red,
-                      height: 44,
-                      size: TypeScale.bodyLarge,
-                      expand: true,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: gameButton(
-                      L10n.of(context).skGameAllow,
-                      () => game.respondCardViewRequest(spectatorId, true),
-                      color: Cartoon.blue,
-                      height: 44,
-                      size: TypeScale.bodyLarge,
-                      expand: true,
-                    ),
-                  ),
-                ],
-              ),
-              // Always-allow / always-deny moved to app settings + the
-              // eye-icon viewers panel since it's a per-account policy
-              // about "my cards", not a per-request choice.
-            ],
-          ),
-        ),
+      child: CardViewRequestCard(
+        message: L10n.of(context).skGameCardViewRequest(spectatorNickname),
+        rejectLabel: L10n.of(context).skGameReject,
+        allowLabel: L10n.of(context).skGameAllow,
+        onReject: () => game.respondCardViewRequest(spectatorId, false),
+        onAllow: () => game.respondCardViewRequest(spectatorId, true),
       ),
     );
   }
@@ -2578,81 +2530,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
   /// bottom of the viewers panel so users can change their card-view
   /// policy without leaving the game.
   Widget _buildCardViewPrefSection(GameService game) {
-    final l10n = L10n.of(context);
-    Widget radio({
-      required String value,
-      required String label,
-      required IconData icon,
-      required Color color,
-    }) {
-      final selected = game.cardViewPref == value;
-      return GestureDetector(
-        onTap: () => game.setCardViewPref(value),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration:
-              gamePillDecoration(
-                radius: 12,
-                color: selected ? Cartoon.tint(color, 0.8) : Cartoon.cream,
-              ).copyWith(
-                border: Border.all(
-                  color: selected ? color : Cartoon.ink.withValues(alpha: 0.35),
-                  width: selected ? 2.4 : 1.6,
-                ),
-              ),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? color : Cartoon.ink.withValues(alpha: 0.5),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  style: Cartoon.text(
-                    size: TypeScale.body,
-                    color: selected ? color : Cartoon.ink,
-                  ),
-                ),
-              ),
-              if (selected) Icon(Icons.check_rounded, size: 16, color: color),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          l10n.gameCardViewPolicyTitle,
-          style: Cartoon.text(size: TypeScale.body),
-        ),
-        const SizedBox(height: 6),
-        radio(
-          value: 'ask',
-          label: l10n.gameCardViewPolicyAsk,
-          icon: Icons.help_outline,
-          color: Cartoon.blue,
-        ),
-        radio(
-          value: 'always_allow',
-          label: l10n.gameCardViewPolicyAllow,
-          icon: Icons.check_circle_rounded,
-          color: Cartoon.green,
-        ),
-        radio(
-          value: 'always_deny',
-          label: l10n.gameCardViewPolicyDeny,
-          icon: Icons.block_rounded,
-          color: Cartoon.red,
-        ),
-      ],
+    return CardViewPolicy(
+      value: game.cardViewPref,
+      onChanged: game.setCardViewPref,
     );
   }
 
@@ -2680,11 +2560,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-        backgroundColor: Cartoon.paper,
-        surfaceTintColor: Colors.transparent,
-        titlePadding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+      builder: (ctx) => AppDialog(
         contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
         title: Row(
           children: [
@@ -2697,10 +2573,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
                     decoration: BoxDecoration(
                       color: Cartoon.yellow,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Cartoon.inkOn(Cartoon.yellow),
-                        width: 2,
-                      ),
                     ),
                     child: Icon(
                       Icons.emoji_events_rounded,

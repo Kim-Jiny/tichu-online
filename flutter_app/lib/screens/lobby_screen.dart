@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -229,7 +230,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final adminNote = item['admin_note']?.toString() ?? '';
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         scrollable: true,
         // 문의 제목까지 제목에 넣으면 항상 길어서 잘렸다. 제목은 짧게 두고
         // 문의 제목은 본문에서 여러 줄로 보여 준다.
@@ -273,7 +274,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ),
           ],
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [_dialogPrimary(l10n.commonClose, () => Navigator.pop(ctx))],
       ),
     ).then((_) {
@@ -332,7 +332,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         scrollable: true,
         title: _dialogTitle(
           Icons.mail_rounded,
@@ -372,7 +372,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ),
           ],
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -398,7 +397,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           final onlineFriends = game.friendsData
               .where((f) => f['isOnline'] == true && f['roomId'] == null)
               .toList();
-          return AlertDialog(
+          return AppDialog(
             title: _dialogTitle(
               Icons.person_add_rounded,
               Cartoon.green,
@@ -516,14 +515,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: _dialogTitle(
           Icons.tune_rounded,
           Cartoon.orange,
           l10n.lobbyRoomSettingsTitle,
         ),
         contentPadding: const EdgeInsets.fromLTRB(24, 14, 24, 4),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         // Consumer, not StatefulBuilder: the switch reflects room state that
         // the SERVER owns, and it only changes when the room_state broadcast
         // comes back. A local setState repainted with the old value, so the
@@ -612,8 +610,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               ),
                             ),
                             Switch(
-                              activeThumbColor: Colors.white,
-                              activeTrackColor: Cartoon.green,
                               value: gs.roomAllowMidGameJoin,
                               onChanged: (v) => gs.setMidGameJoin(v),
                             ),
@@ -804,7 +800,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               fillColor: Cartoon.paper,
               border: b(Cartoon.hairline, 1.4),
               enabledBorder: b(Cartoon.hairline, 1.4),
-              focusedBorder: b(Cartoon.orange, 3),
+              focusedBorder: b(Cartoon.accent, 2),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 14,
@@ -905,12 +901,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     Switch(
                       value: value,
                       onChanged: enabled ? onChanged : null,
-                      activeTrackColor: Cartoon.green,
-                      activeThumbColor: Colors.white,
-                      inactiveTrackColor: Colors.white,
-                      inactiveThumbColor: Cartoon.ink,
-                      trackOutlineColor: WidgetStatePropertyAll(Cartoon.ink),
-                      trackOutlineWidth: const WidgetStatePropertyAll(2.5),
                     ),
                   ],
                 ),
@@ -952,11 +942,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: AlertDialog(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                backgroundColor: Cartoon.paper,
+              child: AppDialog(
                 contentPadding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
                 content: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
@@ -1164,14 +1150,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                   borderRadius:
                                                       BorderRadius.circular(14),
                                                   border: Border.all(
-                                                    color: selected
-                                                        ? Cartoon.ink
-                                                        : Cartoon.ink
-                                                              .withValues(
-                                                                alpha: 0.4,
-                                                              ),
-                                                    width: selected ? 2.6 : 1.8,
+                                                    color: Cartoon.hairline,
                                                   ),
+                                                  boxShadow: selected
+                                                      ? Cartoon.softShadow
+                                                      : null,
                                                 ),
                                                 child: Column(
                                                   children: [
@@ -1242,7 +1225,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   Material(
-                                    color: Colors.white,
+                                    color: Cartoon.cream,
                                     borderRadius: BorderRadius.circular(12),
                                     child: InkWell(
                                       borderRadius: BorderRadius.circular(12),
@@ -1260,7 +1243,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                             12,
                                           ),
                                           border: Border.all(
-                                            color: const Color(0xFFD8CCC6),
+                                            color: Cartoon.hairline,
                                           ),
                                         ),
                                         // Dark, not the pale theme accent — it was
@@ -3250,7 +3233,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: _dialogTitle(
           Icons.lock_rounded,
           Cartoon.yellow,
@@ -3313,11 +3296,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         scrollable: true,
-        backgroundColor: Cartoon.paper,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         title: Row(
           children: [
             const _LockChip(size: 36),
@@ -3338,7 +3318,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
             icon: Icons.vpn_key_rounded,
           ),
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -4806,13 +4785,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: _dialogTitle(Icons.logout_rounded, Cartoon.red, l10n.lobbyKick),
         content: Text(
           l10n.lobbyKickConfirm(playerName),
           style: Cartoon.userText(size: TypeScale.bodyLarge, height: 1.4),
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

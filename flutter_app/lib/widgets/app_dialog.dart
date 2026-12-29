@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import '../theme/cartoon.dart';
+import '../theme/type_scale.dart';
+
+/// The one shape every question and notice in the app is asked in: a warm
+/// paper card, its heading in the middle, and equal-width pill buttons along
+/// the bottom — quiet for backing out, filled for going ahead.
+///
+/// Takes what an [AlertDialog] takes, so a popup is written the same way; the
+/// look is decided here and nowhere else.
+class AppDialog extends StatelessWidget {
+  const AppDialog({
+    super.key,
+    this.title,
+    this.content,
+    this.actions,
+    this.icon,
+    this.contentPadding,
+    this.insetPadding,
+    this.scrollable = false,
+  });
+
+  final Widget? title;
+  final Widget? content;
+  final List<Widget>? actions;
+  final Widget? icon;
+  final EdgeInsetsGeometry? contentPadding;
+  final EdgeInsets? insetPadding;
+  final bool scrollable;
+
+  /// Paper the card is made of.
+  static Color get paper => Cartoon.surface(const Color(0xFFFFF5E4));
+
+  @override
+  Widget build(BuildContext context) {
+    final buttons = actions ?? const <Widget>[];
+    final base = Theme.of(context);
+    final pill = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+    );
+    const size = Size(0, 46);
+    const padding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
+    final label = TextStyle(
+      fontFamily: Cartoon.font,
+      fontSize: TypeScale.title,
+      color: Cartoon.ink,
+      fontWeight: FontWeight.w800,
+    );
+    final filled = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(size),
+      padding: const WidgetStatePropertyAll(padding),
+      shape: WidgetStatePropertyAll(pill),
+      textStyle: WidgetStatePropertyAll(label),
+      elevation: const WidgetStatePropertyAll(0),
+    );
+
+    return Theme(
+      data: base.copyWith(
+        // A text button in a popup is its "not now": a quiet paper pill.
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: Cartoon.ink,
+            backgroundColor: Cartoon.surface(const Color(0xFFF4E4C8)),
+            minimumSize: size,
+            padding: padding,
+            shape: pill,
+            textStyle: label,
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: filled.merge(base.elevatedButtonTheme.style),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: filled.merge(base.filledButtonTheme.style),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: filled.merge(base.outlinedButtonTheme.style),
+        ),
+      ),
+      child: AlertDialog(
+        backgroundColor: paper,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        insetPadding:
+            insetPadding ??
+            const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        icon: icon,
+        title: title == null
+            ? null
+            // Headings are often a row of icon and words; either way it sits
+            // in the middle.
+            : DefaultTextStyle.merge(
+                textAlign: TextAlign.center,
+                child: Center(heightFactor: 1, child: title),
+              ),
+        titleTextStyle: Cartoon.text(
+          size: TypeScale.headline,
+          weight: FontWeight.w800,
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+        // A plain sentence sits under its heading; forms and lists keep their
+        // own alignment.
+        content: content is Text
+            ? DefaultTextStyle.merge(
+                textAlign: TextAlign.center,
+                child: content!,
+              )
+            : content,
+        contentPadding:
+            contentPadding ?? const EdgeInsets.fromLTRB(22, 12, 22, 6),
+        scrollable: scrollable,
+        actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        actions: buttons.isEmpty ? null : [_actionBar(buttons)],
+      ),
+    );
+  }
+
+  /// Two buttons share the width; three or more stack, the main one on top.
+  Widget _actionBar(List<Widget> buttons) {
+    if (buttons.length <= 2) {
+      return Row(
+        children: [
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(child: buttons[i]),
+          ],
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = buttons.length - 1; i >= 0; i--) ...[
+          if (i < buttons.length - 1) const SizedBox(height: 8),
+          buttons[i],
+        ],
+      ],
+    );
+  }
+}

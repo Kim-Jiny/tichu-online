@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
@@ -198,15 +199,8 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
       return Consumer<GameService>(
         builder: (ctx, gs, _) {
           final spectators = gs.spectators;
-          return AlertDialog(
-            backgroundColor: Cartoon.paper,
-            surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(26),
-            ),
-            titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+          return AppDialog(
             contentPadding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-            actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
             title: Row(
               children: [
                 Container(
@@ -215,10 +209,6 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
                   decoration: BoxDecoration(
                     color: Cartoon.blue,
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(
-                      color: Cartoon.inkOn(Cartoon.blue),
-                      width: 2,
-                    ),
                   ),
                   child: const EyeIcon(width: 26, height: 20),
                 ),
@@ -387,10 +377,6 @@ Widget _historyShell(
                   decoration: BoxDecoration(
                     color: Cartoon.yellow,
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(
-                      color: Cartoon.inkOn(Cartoon.yellow),
-                      width: 2,
-                    ),
                   ),
                   child: Icon(
                     Icons.emoji_events_rounded,

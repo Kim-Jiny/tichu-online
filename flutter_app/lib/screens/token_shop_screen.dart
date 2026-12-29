@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -192,7 +193,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(l10n.shopBuyConfirmTitle),
         content: Text(
           l10n.tokenShopBuyConfirm(

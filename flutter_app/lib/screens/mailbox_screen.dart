@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -118,7 +119,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
   Future<void> _confirmDelete(GameService game, int id, L10n l10n) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(l10n.mailboxDeleteConfirm),
         content: Text(l10n.mailboxDeleteConfirmBody),
         actions: [

@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -1393,7 +1394,7 @@ class _FriendsScreenState extends State<FriendsScreen>
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(l10n.friendsRemoveTitle),
         content: Text(l10n.friendsRemoveConfirm(nickname)),
         actions: [

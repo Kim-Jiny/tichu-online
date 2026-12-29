@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
@@ -596,7 +597,7 @@ class PlayerProfileMenuButton extends StatelessWidget {
     }
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(l10n.blockConfirmTitle),
         content: Text(l10n.blockConfirmBody(nickname)),
         actions: [
@@ -688,13 +689,8 @@ Future<void> confirmDeleteProfilePhoto(
   final messenger = ScaffoldMessenger.of(context);
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-      backgroundColor: Cartoon.paper,
-      surfaceTintColor: Colors.transparent,
-      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+    builder: (ctx) => AppDialog(
       contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       title: Text(
         l10n.profilePhotoDelete,
         style: Cartoon.text(size: TypeScale.title),
@@ -944,10 +940,7 @@ Future<void> _promptOpenSettings(
   final l10n = L10n.of(context);
   final go = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-      backgroundColor: Cartoon.paper,
-      surfaceTintColor: Colors.transparent,
+    builder: (ctx) => AppDialog(
       title: Text(title, style: Cartoon.text(size: TypeScale.title)),
       content: Text(
         body,
@@ -957,7 +950,6 @@ Future<void> _promptOpenSettings(
           height: 1.5,
         ),
       ),
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
@@ -1082,13 +1074,7 @@ void showProfileReportDialog(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-          child: AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(26),
-            ),
-            backgroundColor: Cartoon.paper,
-            surfaceTintColor: Colors.transparent,
-            titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: AppDialog(
             contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
             title: Row(
               children: [
@@ -1193,7 +1179,6 @@ void showProfileReportDialog(
                 ),
               ),
             ),
-            actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),

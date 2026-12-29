@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../services/app_icon_service.dart';
 import '../widgets/app_icon_picker.dart';
 import '../theme/type_scale.dart';
@@ -295,7 +296,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // 현재 닉네임을 똑같이 쳐야만 탈퇴 버튼이 켜진다 — 실수 탈퇴 방지.
           final matches =
               nickname.isNotEmpty && controller.text.trim() == nickname;
-          return AlertDialog(
+          return AppDialog(
             title: _dialogTitle(
               Icons.warning_amber_rounded,
               Cartoon.onSurface(const Color(0xFFC62828)),
@@ -438,8 +439,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (dialogCtx, setState) => AlertDialog(
-          titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        builder: (dialogCtx, setState) => AppDialog(
           contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
           title: _dialogTitle(
             Icons.help_rounded,
@@ -693,7 +693,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     game.markInquiriesRead();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: _dialogTitle(
           Icons.mark_email_read_rounded,
           Cartoon.onSurface(const Color(0xFF1E88E5)),
@@ -899,7 +899,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         scrollable: true,
         // 제목은 잘리지 않게 여러 줄로 두고, 상태·분류·날짜는 그 위 한 줄로.
         title: Column(
@@ -1050,7 +1050,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
           ],
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         actions: [
           CartoonButton(
             expand: false,
@@ -1330,7 +1329,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: _dialogTitle(
           Icons.link_rounded,
           Cartoon.onSurface(const Color(0xFF7E57C2)),
@@ -1515,7 +1514,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = L10n.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AppDialog(
         title: Text(l10n.settingsBlockedUsers),
         content: SizedBox(
           width: 320,
@@ -2327,7 +2326,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return AlertDialog(
+    return AppDialog(
       title: Text(l10n.settingsChangePassword),
       content: SingleChildScrollView(
         child: Column(

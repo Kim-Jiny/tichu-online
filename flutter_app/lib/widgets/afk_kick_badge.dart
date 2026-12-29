@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -111,7 +112,7 @@ Future<void> confirmAfkKick(
   final l10n = L10n.of(context);
   final ok = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => AppDialog(
       title: Text(
         reason == 'disconnected'
             ? l10n.kickAfkConfirmTitleOffline(nickname)

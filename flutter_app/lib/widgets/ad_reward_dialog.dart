@@ -1,3 +1,4 @@
+import 'app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -62,10 +63,7 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
     final l10n = L10n.of(context);
     final used = _used;
     final canWatch = used != null && used < widget.maxRewards;
-    return AlertDialog(
-      backgroundColor: Cartoon.paper,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+    return AppDialog(
       title: Row(
         children: [
           Icon(
@@ -97,7 +95,6 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
           weight: FontWeight.w600,
         ),
       ),
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),

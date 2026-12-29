@@ -6070,4 +6070,83 @@ class L10nKo extends L10n {
 
   @override
   String get profileManner => '매너';
+
+  @override
+  String get waitingForFriends => '친구를 기다리는 중';
+
+  @override
+  String get waitingForReady => '준비를 기다리는 중';
+
+  @override
+  String waitingForReadyCount(int ready, int total) {
+    return '준비를 기다리는 중 $ready/$total';
+  }
+
+  @override
+  String get waitingAllReady => '모두 준비됐어요';
+
+  @override
+  String get waitingReadyMark => '준비';
+
+  @override
+  String get waitingReadyUp => '준비하기';
+
+  @override
+  String get waitingSeatEmpty => '빈 자리';
+
+  @override
+  String get waitingSeatPartner => '파트너 자리';
+
+  @override
+  String get waitingSeatLocked => '잠김';
+
+  @override
+  String waitingSeatMe(String name) {
+    return '$name (나)';
+  }
+
+  @override
+  String get waitingSeatPartnerAsk => '파트너 자리에 누구를 앉힐까요';
+
+  @override
+  String get waitingTeamUs => '우리 팀';
+
+  @override
+  String get waitingTeamThem => '상대 팀';
+
+  @override
+  String get waitingRandomPartner => '파트너는 시작할 때 정해져요';
+
+  @override
+  String get waitingFillBots => '봇으로 채우기';
+
+  @override
+  String get waitingSpectatorHint => '빈 자리를 누르면 앉을 수 있어요';
+
+  @override
+  String get waitingInviteHint => '접속 중인 친구에게 보내요';
+
+  @override
+  String get waitingAddBot => '봇 넣기';
+
+  @override
+  String get waitingAddBotHint => '봇 속도를 고르세요';
+
+  @override
+  String get waitingMoveHere => '이 자리로 옮기기';
+
+  @override
+  String get waitingLockSeat => '자리 잠그기';
+
+  @override
+  String get waitingLockSeatHint => '아무도 앉지 못해요';
+
+  @override
+  String get waitingViewProfile => '프로필 보기';
+
+  @override
+  String get waitingViewProfileHint => '전적과 최근 경기';
+
+  @override
+  String get waitingKickHint => '방에서 나가게 해요';
 }

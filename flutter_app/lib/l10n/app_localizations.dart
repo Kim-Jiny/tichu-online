@@ -10928,6 +10928,156 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Manner'**
   String get profileManner;
+
+  /// No description provided for @waitingForFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for friends'**
+  String get waitingForFriends;
+
+  /// No description provided for @waitingForReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for ready'**
+  String get waitingForReady;
+
+  /// No description provided for @waitingForReadyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for ready {ready}/{total}'**
+  String waitingForReadyCount(int ready, int total);
+
+  /// No description provided for @waitingAllReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is ready'**
+  String get waitingAllReady;
+
+  /// No description provided for @waitingReadyMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get waitingReadyMark;
+
+  /// No description provided for @waitingReadyUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready'**
+  String get waitingReadyUp;
+
+  /// No description provided for @waitingSeatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Open seat'**
+  String get waitingSeatEmpty;
+
+  /// No description provided for @waitingSeatPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner seat'**
+  String get waitingSeatPartner;
+
+  /// No description provided for @waitingSeatLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get waitingSeatLocked;
+
+  /// No description provided for @waitingSeatMe.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String waitingSeatMe(String name);
+
+  /// No description provided for @waitingSeatPartnerAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should be your partner?'**
+  String get waitingSeatPartnerAsk;
+
+  /// No description provided for @waitingTeamUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team'**
+  String get waitingTeamUs;
+
+  /// No description provided for @waitingTeamThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Other team'**
+  String get waitingTeamThem;
+
+  /// No description provided for @waitingRandomPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners are drawn at the start'**
+  String get waitingRandomPartner;
+
+  /// No description provided for @waitingFillBots.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill with bots'**
+  String get waitingFillBots;
+
+  /// No description provided for @waitingSpectatorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an open seat to sit down'**
+  String get waitingSpectatorHint;
+
+  /// No description provided for @waitingInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends to friends who are online'**
+  String get waitingInviteHint;
+
+  /// No description provided for @waitingAddBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a bot'**
+  String get waitingAddBot;
+
+  /// No description provided for @waitingAddBotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the bot speed'**
+  String get waitingAddBotHint;
+
+  /// No description provided for @waitingMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to this seat'**
+  String get waitingMoveHere;
+
+  /// No description provided for @waitingLockSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock this seat'**
+  String get waitingLockSeat;
+
+  /// No description provided for @waitingLockSeatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No one can sit here'**
+  String get waitingLockSeatHint;
+
+  /// No description provided for @waitingViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get waitingViewProfile;
+
+  /// No description provided for @waitingViewProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record and recent games'**
+  String get waitingViewProfileHint;
+
+  /// No description provided for @waitingKickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes them from the room'**
+  String get waitingKickHint;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

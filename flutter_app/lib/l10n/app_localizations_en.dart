@@ -6234,4 +6234,83 @@ class L10nEn extends L10n {
 
   @override
   String get profileManner => 'Manner';
+
+  @override
+  String get waitingForFriends => 'Waiting for friends';
+
+  @override
+  String get waitingForReady => 'Waiting for ready';
+
+  @override
+  String waitingForReadyCount(int ready, int total) {
+    return 'Waiting for ready $ready/$total';
+  }
+
+  @override
+  String get waitingAllReady => 'Everyone is ready';
+
+  @override
+  String get waitingReadyMark => 'Ready';
+
+  @override
+  String get waitingReadyUp => 'Get ready';
+
+  @override
+  String get waitingSeatEmpty => 'Open seat';
+
+  @override
+  String get waitingSeatPartner => 'Partner seat';
+
+  @override
+  String get waitingSeatLocked => 'Locked';
+
+  @override
+  String waitingSeatMe(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get waitingSeatPartnerAsk => 'Who should be your partner?';
+
+  @override
+  String get waitingTeamUs => 'Our team';
+
+  @override
+  String get waitingTeamThem => 'Other team';
+
+  @override
+  String get waitingRandomPartner => 'Partners are drawn at the start';
+
+  @override
+  String get waitingFillBots => 'Fill with bots';
+
+  @override
+  String get waitingSpectatorHint => 'Tap an open seat to sit down';
+
+  @override
+  String get waitingInviteHint => 'Sends to friends who are online';
+
+  @override
+  String get waitingAddBot => 'Add a bot';
+
+  @override
+  String get waitingAddBotHint => 'Pick the bot speed';
+
+  @override
+  String get waitingMoveHere => 'Move to this seat';
+
+  @override
+  String get waitingLockSeat => 'Lock this seat';
+
+  @override
+  String get waitingLockSeatHint => 'No one can sit here';
+
+  @override
+  String get waitingViewProfile => 'View profile';
+
+  @override
+  String get waitingViewProfileHint => 'Record and recent games';
+
+  @override
+  String get waitingKickHint => 'Removes them from the room';
 }

@@ -6286,4 +6286,84 @@ class L10nDe extends L10n {
 
   @override
   String get profileManner => 'Manieren';
+
+  @override
+  String get waitingForFriends => 'Warten auf Freunde';
+
+  @override
+  String get waitingForReady => 'Warten auf Bereitschaft';
+
+  @override
+  String waitingForReadyCount(int ready, int total) {
+    return 'Warten auf Bereitschaft $ready/$total';
+  }
+
+  @override
+  String get waitingAllReady => 'Alle sind bereit';
+
+  @override
+  String get waitingReadyMark => 'Bereit';
+
+  @override
+  String get waitingReadyUp => 'Bereit machen';
+
+  @override
+  String get waitingSeatEmpty => 'Freier Platz';
+
+  @override
+  String get waitingSeatPartner => 'Partnerplatz';
+
+  @override
+  String get waitingSeatLocked => 'Gesperrt';
+
+  @override
+  String waitingSeatMe(String name) {
+    return '$name (du)';
+  }
+
+  @override
+  String get waitingSeatPartnerAsk => 'Wer soll dein Partner sein?';
+
+  @override
+  String get waitingTeamUs => 'Unser Team';
+
+  @override
+  String get waitingTeamThem => 'Gegnerteam';
+
+  @override
+  String get waitingRandomPartner => 'Die Partner werden beim Start ausgelost';
+
+  @override
+  String get waitingFillBots => 'Mit Bots auffüllen';
+
+  @override
+  String get waitingSpectatorHint =>
+      'Tippe auf einen freien Platz, um dich zu setzen';
+
+  @override
+  String get waitingInviteHint => 'Geht an Freunde, die online sind';
+
+  @override
+  String get waitingAddBot => 'Bot hinzufügen';
+
+  @override
+  String get waitingAddBotHint => 'Wähle das Bot-Tempo';
+
+  @override
+  String get waitingMoveHere => 'Auf diesen Platz wechseln';
+
+  @override
+  String get waitingLockSeat => 'Platz sperren';
+
+  @override
+  String get waitingLockSeatHint => 'Hier kann niemand sitzen';
+
+  @override
+  String get waitingViewProfile => 'Profil ansehen';
+
+  @override
+  String get waitingViewProfileHint => 'Bilanz und letzte Spiele';
+
+  @override
+  String get waitingKickHint => 'Entfernt die Person aus dem Raum';
 }

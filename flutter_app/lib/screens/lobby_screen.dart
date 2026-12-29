@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'mailbox_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
@@ -33,11 +32,10 @@ import '../widgets/game_type_icon.dart';
 import '../util/image_precache.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/bot_avatar.dart';
-import '../widgets/host_crown.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/draggable_chat_panel.dart';
-import '../widgets/docked_chat_panel.dart';
 import '../widgets/seat_chat_bubble.dart';
+import '../widgets/waiting_room.dart';
 import '../widgets/player_profile_dialog.dart';
 import '../widgets/title_chip.dart';
 import '../theme/cartoon.dart';
@@ -112,120 +110,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
   final ScrollController _chatScrollController = ScrollController();
   int _lastChatMessageCount = 0;
 
-  /// Waiting-room chat, while it is floating: whether the panel is up.
-  /// Meaningless while docked — a docked chat is always there.
+  /// The waiting room's full chat panel; closed it is two lines under the table.
   bool _roomChatOpen = false;
   int _roomChatRead = 0;
-
-  /// Docked (a strip under the start/ready button) or floating (the same
-  /// draggable panel the game screens use). Docked by default: a waiting room
-  /// has nothing underneath worth hiding, and the floating panel was a chat
-  /// you had to open before you knew there was anything to read.
-  ///
-  /// Persisted, because it is a preference rather than a per-room choice.
-  bool _roomChatDocked = true;
-  static const String _kRoomChatDocked = 'room_chat_docked';
-
-  /// Last-resort floor for the docked chat: below this it is a title bar and
-  /// a text field with nothing between them, which reads as broken.
-  ///
-  /// Deliberately small, because whatever the chat reserves comes out of the
-  /// seats. A generous floor looked like the safe choice and was not: at 260
-  /// a six-seat Skull King room went into a scroller on a phone even though
-  /// its seats (~510dp) fit in the ~700dp available with ~190dp to spare.
-  /// Waiting for a room you can only see half of is worse than a shortish
-  /// chat, so the seats are served first and the chat takes the rest.
-  static const double _dockedChatMinHeight = 140;
-
-  /// The floor once the keyboard is fully up. The seats are not what you are
-  /// looking at mid-sentence, so here the chat does push into them.
-  static const double _dockedChatMinHeightTyping = 240;
-
-  /// Keyboard travel over which the floor moves between the two values.
-  /// Shorter than any real keyboard, so the floor has settled before the
-  /// keyboard finishes and nothing is still moving at the end of the slide.
-  static const double _dockedChatFloorRamp = 180;
-
-  /// The floor right now, blended by how far the keyboard is out.
-  ///
-  /// Blended rather than switched: `keyboard > 0 ? typing : normal` changes by
-  /// 100dp in the single frame the inset reaches zero, and since the floor is
-  /// what the seats are measured against, that frame moved the chat and the
-  /// seats at once — the visible hitch at the end of the keyboard sliding
-  /// away. Ramping it against the inset makes the last frame of the slide
-  /// look like every other one.
-  ///
-  /// The keyboard height has to come off the window rather than off
-  /// MediaQuery: the Scaffold resizes its body for the inset and strips it
-  /// from the body's MediaQuery, so down here it always reads zero. Same
-  /// reason DraggableChatPanel asks View.of — see its _keyboardInset.
-  double _dockedChatMinHeightNow() {
-    final view = View.of(context);
-    final ratio = view.devicePixelRatio == 0 ? 1.0 : view.devicePixelRatio;
-    final keyboard = math.max(
-      MediaQuery.of(context).viewInsets.bottom,
-      view.viewInsets.bottom / ratio,
-    );
-    // Returned unbounded on purpose — this is a wish, not a verdict. The seat
-    // floor can only be honoured against the box the two actually share, and
-    // that is known in the LayoutBuilder, not here.
-    final base = math.max(_dockedChatMinHeight, _dockedChatHeight ?? 0);
-    if (keyboard <= 0) return base;
-    final t = (keyboard / _dockedChatFloorRamp).clamp(0.0, 1.0);
-    return math.max(
-      base,
-      _dockedChatMinHeight +
-          (_dockedChatMinHeightTyping - _dockedChatMinHeight) * t,
-    );
-  }
-
-  /// Height the user dragged the docked chat to, if they ever have.
-  ///
-  /// Held as a floor rather than as the height: the chat already fills
-  /// whatever the seats leave, and pinning it to an exact value would open a
-  /// gap under the start button whenever that leftover was the larger of the
-  /// two. So dragging up takes space from the seats, dragging down gives it
-  /// back, and letting go all the way at the bottom lands back on the
-  /// automatic behaviour rather than on a stuck small panel.
-  double? _dockedChatHeight;
-  static const String _kRoomChatHeight = 'room_chat_height';
-
-  /// The chat may never take the seats below this. Enforced where the shared
-  /// box is actually known — see _buildRoomBody. Below it there is no room to
-  /// see who is in the room at all, which is the one thing a waiting room is
-  /// for.
-  static const double _dockedChatSeatMinHeight = 130;
-
-  /// Title bar plus input row, and nothing else. The chat is never drawn
-  /// shorter than the parts it cannot fold away; below this its own Column
-  /// overflows the box. Only reachable on a body too short for the seat
-  /// minimum as well — see _buildRoomBody.
-  static const double _dockedChatHardMinHeight = 96;
-
-  void _setDockedChatHeight(double height) {
-    // A coarse bound on what gets stored, so the number stays sane across
-    // devices. It is NOT the seat guarantee: the screen is taller than the box
-    // the seats and the chat share (header, safe areas, banner ad all come off
-    // first), so clamping here would promise the seats 130dp and deliver less.
-    // _buildRoomBody clamps against the real constraints.
-    final screen = MediaQuery.of(context).size.height;
-    final next =
-        height.clamp(
-              _dockedChatMinHeight,
-              math.max(_dockedChatMinHeight, screen - _dockedChatSeatMinHeight),
-            )
-            as double;
-    if (next == _dockedChatHeight) return;
-    setState(() => _dockedChatHeight = next);
-  }
-
-  void _saveDockedChatHeight() {
-    final height = _dockedChatHeight;
-    if (height == null) return;
-    SharedPreferences.getInstance().then(
-      (prefs) => prefs.setDouble(_kRoomChatHeight, height),
-    );
-  }
 
   /// The last thing each player said, shown briefly over their seat so a
   /// message is visible without opening the panel at all.
@@ -288,36 +175,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       game.addListener(_onInquiryUpdate);
       _onInquiryUpdate();
     });
-    _loadRoomChatPrefs();
-  }
-
-  /// Resolves long before anyone reaches a waiting room (this screen is built
-  /// right after login), so the docked default never visibly flips.
-  Future<void> _loadRoomChatPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final docked = prefs.getBool(_kRoomChatDocked);
-    final height = prefs.getDouble(_kRoomChatHeight);
-    if (!mounted) return;
-    if (docked == null && height == null) return;
-    setState(() {
-      if (docked != null) _roomChatDocked = docked;
-      if (height != null) _dockedChatHeight = height;
-    });
-  }
-
-  void _setRoomChatDocked(bool docked, GameService game) {
-    setState(() {
-      _roomChatDocked = docked;
-      // Popping out lands open rather than hidden — the tap that undocked it
-      // was a request to see the chat, not to dismiss it. Docking closes the
-      // floating panel so the two don't both show at once.
-      _roomChatOpen = !docked;
-      if (docked) _roomChatRead = game.chatMessages.length;
-    });
-    SharedPreferences.getInstance().then(
-      (prefs) => prefs.setBool(_kRoomChatDocked, docked),
-    );
-    _scrollChatToBottom();
   }
 
   @override
@@ -1939,25 +1796,22 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
                   if (destination != AppDestination.lobby || _inRoom) {
                     _inRoom = true;
-                    final room = _buildRoomView(game, isLandscape: isLandscape);
                     return Stack(
                       children: [
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          child: ScenicBackdrop(
+                        Positioned.fill(
+                          child: WaitingRoomBackground(
                             image: context
                                 .watch<AppAssetsService>()
                                 .backgroundImage,
-                            height:
-                                MediaQuery.paddingOf(context).top +
-                                (isLandscape ? 80 : 110),
-                            fadeTo: _scenicPanel(game).first,
+                            themeColors: themeColors,
+                            themed: game.equippedTheme != null,
                           ),
                         ),
                         Positioned.fill(
-                          child: SafeArea(bottom: false, child: room),
+                          child: SafeArea(
+                            bottom: false,
+                            child: _buildRoomView(game),
+                          ),
                         ),
                       ],
                     );
@@ -2153,9 +2007,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ? Duration.zero
                       : const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
-                  height: _lobbyRaised
-                      ? 8
-                      : _scenicSheetTop(context) - 72 - 30,
+                  height: _lobbyRaised ? 8 : _scenicSheetTop(context) - 72 - 30,
                 ),
                 Expanded(
                   child: Stack(
@@ -3520,87 +3372,26 @@ class _LobbyScreenState extends State<LobbyScreen> {
   /// nothing between them, and then fills everything left. Only when the seats
   /// would need more than that leaves do they scroll, and the chat keeps its
   /// floor — which rises while the keyboard is up.
-  Widget _buildRoomBody(GameService game) {
-    if (!_roomChatDocked) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
-        child: _buildRoomPlayersPanel(game),
-      );
-    }
-    // Built here rather than inside the builder below. LayoutBuilder runs its
-    // builder on every constraint change, which during the keyboard slide is
-    // every frame; handing it the same widget instances lets updateChild take
-    // its identity fast path instead of rebuilding six seats per frame.
-    final seats = SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-      child: _buildRoomPlayersPanel(game),
-    );
-    // Sideways there is no height to share, so the chat sits beside the seats.
-    if (!kIsWeb && MediaQuery.orientationOf(context) == Orientation.landscape) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 3, child: seats),
-          Expanded(
-            flex: 2,
-            child: _buildDockedRoomChat(game, resizable: false),
-          ),
-        ],
-      );
-    }
-    final chat = _buildDockedRoomChat(game);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Where the seat guarantee is actually made. These constraints are the
-        // box the seats and the chat share — the screen minus the header, the
-        // safe areas and the banner ad — so this is the only place that can
-        // hold 130dp back for the seats. Clamping the chat's floor against the
-        // full screen instead (as the drag handler must, not knowing this box)
-        // would let a height dragged on a tall screen swallow the entire body
-        // on a shorter one: seats zero, start button gone, chat only.
-        //
-        // Neither side may reach zero. A body too short for both minimums has
-        // to shortchange someone, and that is the seats: they scroll, so a
-        // thin strip of them is still usable, whereas a chat below its title
-        // bar plus input row just overflows and paints a stripe.
-        final chatCeiling = math.max(
-          _dockedChatHardMinHeight,
-          constraints.maxHeight - _dockedChatSeatMinHeight,
-        );
-        final minChat = math.min(
-          _dockedChatMinHeightNow(),
-          math.min(chatCeiling, constraints.maxHeight),
-        );
-        final seatMax = math.max(0.0, constraints.maxHeight - minChat);
-        return Column(
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: seatMax),
-              child: seats,
-            ),
-            Expanded(child: chat),
-          ],
-        );
-      },
-    );
-  }
-
   /// Leave the waiting room. Shared by the header's ← and the back button, so
   /// the two can't drift into meaning different things.
   void _leaveRoom(GameService game) {
     game.leaveRoom();
-    setState(() => _inRoom = false);
+    setState(() {
+      _inRoom = false;
+      _roomChatOpen = false;
+      _roomChatRead = 0;
+    });
     // No immediate re-check here: _inRoom flips to false before the server
     // confirms, so the strengthened _onInquiryUpdate guard would defer
     // anyway. The server-confirm notify re-fires the listener once truly on
     // the lobby.
   }
 
-  Widget _buildRoomView(GameService game, {required bool isLandscape}) {
+  Widget _buildRoomView(GameService game) {
     final isKoreanUser =
         context.read<LocaleService>().effectiveLocale.languageCode == 'ko';
     _seatChat.consume(game);
-    if (_roomChatDocked || _roomChatOpen) {
+    if (_roomChatOpen || _roomChatRead > game.chatMessages.length) {
       _roomChatRead = game.chatMessages.length;
     }
     return GestureDetector(
@@ -3612,56 +3403,46 @@ class _LobbyScreenState extends State<LobbyScreen> {
       },
       child: Stack(
         children: [
-          Column(
-            children: [
-              _buildRoomHeader(game, isLandscape: isLandscape),
-              Expanded(child: _buildRoomSheet(game)),
-            ],
+          Center(
+            // A wide window keeps the phone's proportions.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: _buildRoomContent(game),
+            ),
           ),
-          if (!_roomChatDocked && _roomChatOpen) _buildRoomChatPanel(game),
+          if (_roomChatOpen) _buildRoomChatPanel(game),
           if (_roomMoreOpen) _buildRoomMoreMenu(game, isKoreanUser),
         ],
       ),
     );
   }
 
-  /// 세로 대기실: 그림 위로 올라온 테마색 패널.
-  Widget _buildRoomSheet(GameService game) {
-    return Container(
-      margin: const EdgeInsets.only(top: 6),
-      padding: EdgeInsets.only(
-        top: 10,
-        bottom: MediaQuery.paddingOf(context).bottom,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: _scenicPanel(game),
-        ),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x473C1420),
-            blurRadius: 20,
-            offset: Offset(0, -5),
-          ),
-        ],
-      ),
-      child: _buildRoomContent(game),
-    );
-  }
-
   Widget _buildRoomContent(GameService game) {
     return Column(
       children: [
+        _buildRoomHeader(game),
         // Maintenance notice banner (in waiting room)
         if (game.hasMaintenanceNotice) _buildMaintenanceBanner(game),
 
         // Error message banner
         if (game.errorMessage != null) _buildErrorBanner(game.errorMessage!),
 
-        Expanded(child: _buildRoomBody(game)),
+        _buildRoomBadges(game),
+        Expanded(child: _buildRoomTable(game)),
+        _buildRoomLegend(game),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+          child: _buildRoomChatStrip(game),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            12,
+            10,
+            12,
+            12 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: _buildRoomActions(game),
+        ),
         if (_roomBannerAd != null && _roomBannerLoaded)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -3782,24 +3563,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   /// Icon-only action in the waiting room header.
   /// What [nickname] just said, or null once it has timed out.
-  Widget? _seatChatBubble(String nickname) {
-    final text = _seatChat.textFor(nickname);
-    if (text == null) return null;
-    return Positioned(
-      left: 62,
-      right: 10,
-      top: 6,
-      bottom: 6,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: SeatChatBubble(
-          text: text,
-          styleKey: _seatChat.styleFor(nickname),
-        ),
-      ),
-    );
-  }
-
   Widget _roomIconButton({
     required IconData icon,
     required VoidCallback onTap,
@@ -4009,14 +3772,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
     );
   }
 
-  Widget _buildRoomHeader(GameService game, {required bool isLandscape}) {
+  Widget _buildRoomHeader(GameService game) {
     // Flat bar, not a floating card — same treatment as the spectator header.
     // Three stacked cards (header, players, chat) put three elevations on one
     // screen, and the 16dp margin on every side cost width the room title needs.
     const titleInk = scenicHudInk;
     return Container(
       // 상자 없이 화면 위에 바로 — 헤더까지 상자면 대기실이 상자투성이였다.
-      margin: EdgeInsets.fromLTRB(8, isLandscape ? 2 : 4, 8, 2),
+      margin: const EdgeInsets.fromLTRB(8, 4, 8, 2),
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
       // One row: back, a title block (room name + its rules underneath), then
       // icon-only actions. It was two rows — title with two chips and a share
@@ -4067,7 +3830,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         builder: (_) {
                           final l10n = L10n.of(context);
                           final type = game.currentGameType;
-                          final total = game.effectiveRoomMaxPlayers;
                           final hasScore = type == 'tichu' || type == 'mighty';
                           final info = [
                             gameTypeLabel(l10n, type),
@@ -4075,26 +3837,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             if (hasScore)
                               '${game.roomTargetScore}${l10n.lobbySuffixPoints}',
                           ].join(' · ');
-                          return Text.rich(
-                            TextSpan(
-                              style: Cartoon.userText(
-                                size: TypeScale.caption,
-                                weight: FontWeight.w700,
-                                color: titleInk.withValues(alpha: 0.8),
-                              ),
-                              children: [
-                                TextSpan(text: '$info · '),
-                                TextSpan(
-                                  text: '${game.playerCount}/$total',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    color: scenicGold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          return Text(
+                            info,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: Cartoon.userText(
+                              size: TypeScale.caption,
+                              weight: FontWeight.w700,
+                              color: titleInk.withValues(alpha: 0.8),
+                            ),
                           );
                         },
                       ),
@@ -4105,25 +3856,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          // Only while the chat floats. Docked, it is always on screen, so a
-          // show/hide button would either do nothing or take the chat away
-          // with no way back that looks like a way back.
-          if (!_roomChatDocked)
-            _roomIconButton(
-              icon: Icons.chat_bubble_outline_rounded,
-              active: _roomChatOpen,
-              badge: _roomChatOpen
-                  ? 0
-                  : math.max(0, game.chatMessages.length - _roomChatRead),
-              onTap: () => setState(() {
-                _roomChatOpen = !_roomChatOpen;
-                if (_roomChatOpen) {
-                  _roomChatRead = game.chatMessages.length;
-                  _roomMoreOpen = false;
-                  _scrollChatToBottom();
-                }
-              }),
-            ),
           // 이 방에 들어간 확장팩 카드를 미리 본다.
           //
           // 확장팩은 방을 만들 때 정해지고 바꿀 수 없다. 처음 보는 카드가
@@ -4137,13 +3869,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
             _roomIconButton(
               icon: Icons.style_rounded,
               onTap: () => showSkExpansionGuide(context, game.roomSkExpansions),
-            ),
-          // Inviting is a seat-holder's business: an invitee joins the room,
-          // and a spectator has no standing to fill it.
-          if (!game.isSpectator)
-            _roomIconButton(
-              icon: Icons.person_add_alt_1,
-              onTap: () => _showInviteFriendsDialog(game),
             ),
           // Host-only anyway, so it belongs in the row — hiding it behind ⋯ did
           // not save a non-host anything.
@@ -4162,322 +3887,557 @@ class _LobbyScreenState extends State<LobbyScreen> {
     );
   }
 
-  /// Seats in two columns.
-  ///
-  /// One seat per row made a six-player Skull King room a column taller than
-  /// the phone it was on, and left the docked chat nothing. The same room in
-  /// two columns is half as tall. Tichu's fixed-team view already read this
-  /// way; this is the same shape for the games with no teams to separate.
-  ///
-  /// An odd seat count leaves the last cell empty rather than stretching that
-  /// seat across both columns — full width at the bottom of a grid reads as a
-  /// different kind of thing (a button, a banner) than the seats above it.
-  Widget _buildSeatGrid(GameService game) {
-    // Tight on purpose: the seats already read as separate cards (each has its
-    // own fill and border), so the gap only has to keep them from touching.
-    //
-    // The same 6 is used for the screen edge (see _buildRoomBody). A larger
-    // edge inset reads as the left and right margins being bigger than the top
-    // and bottom ones, because next to a 6 gap that is exactly what it is.
-    const gap = 6.0;
-    final slots = game.roomPlayers;
-    final rows = <Widget>[];
-    for (int i = 0; i < slots.length; i += 2) {
-      final right = i + 1;
-      rows.add(
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildClickablePlayerSlot(
-                slots[i],
-                slotIndex: i,
-                game: game,
-              ),
-            ),
-            const SizedBox(width: gap),
-            Expanded(
-              child: right < slots.length
-                  ? _buildClickablePlayerSlot(
-                      slots[right],
-                      slotIndex: right,
-                      game: game,
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
-      );
-      if (i + 2 < slots.length) rows.add(const SizedBox(height: gap));
-    }
-    return Column(children: rows);
-  }
+  // ── The table ─────────────────────────────────────────────────────────
 
-  Widget _teamPill(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Cartoon.hairline),
+  int _mySlot(GameService game) =>
+      game.roomPlayers.indexWhere((p) => p != null && p.id == game.playerId);
+
+  /// Ranked Tichu shuffles the seats when it starts, whatever the room says.
+  bool _isRandomTeams(GameService game) =>
+      game.roomRandomSeating || game.isRankedRoom;
+
+  /// Partners are worth pointing at only when the seats decide them.
+  bool _showsTeams(GameService game) =>
+      game.currentGameType == 'tichu' &&
+      game.roomPlayers.length == 4 &&
+      !_isRandomTeams(game);
+
+  /// What has to be true of the headcount before the host can start.
+  int _playersNeeded(GameService game) => switch (game.currentGameType) {
+    'skull_king' || 'love_letter' => 2,
+    'mighty' => 5,
+    _ => game.effectiveRoomMaxPlayers,
+  };
+
+  Widget _buildRoomBadges(GameService game) {
+    final l10n = L10n.of(context);
+    final badges = <Widget>[
+      if (game.isRankedRoom)
+        WaitingPill(
+          label: game.currentGameType == 'skull_king'
+              ? l10n.lobbySkullKingRanked
+              : game.currentGameType == 'mighty'
+              ? l10n.lobbyMightyRanked
+              : l10n.lobbyTichuRanked,
+          icon: Icons.emoji_events_rounded,
+          color: scenicGold,
+        ),
+      if (game.currentGameType == 'skull_king')
+        for (final exp in game.roomSkExpansions) _buildSkExpansionChip(exp),
+      _buildMidGameJoinBadge(game),
+    ];
+    if (badges.length == 1 && !game.roomAllowMidGameJoin) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 4,
+        children: badges,
       ),
-      child: Text(label, style: Cartoon.text(color: Cartoon.inkOn(color))),
     );
   }
 
-  Widget _buildRoomPlayersPanel(GameService game) {
-    // No card of its own: the seat rows inside already carry their own fills,
-    // and wrapping them in a white panel on a tinted page just added a border to
-    // look past.
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+  Widget _buildRoomTable(GameService game) {
+    final slots = game.roomPlayers;
+    final count = slots.length;
+    final mine = _mySlot(game);
+    // My seat at the bottom; a spectator sees the room from the first seat.
+    final first = mine < 0 ? 0 : mine;
+    return WaitingTable(
+      readyLabel: L10n.of(context).waitingReadyMark,
+      chatOpen: _roomChatOpen,
+      center: _buildRoomCenter(game),
+      seats: [
+        for (var i = 0; i < count; i++)
+          _seatData(game, (first + i) % count, mine),
+      ],
+    );
+  }
+
+  Widget _buildRoomCenter(GameService game) {
+    final l10n = L10n.of(context);
+    final need = _playersNeeded(game) - game.playerCount;
+    final String status;
+    if (need > 0) {
+      status = game.currentGameType == 'tichu'
+          ? l10n.waitingForFriends
+          : l10n.lobbyNeedMorePlayers(need);
+    } else if (_allNonHostReady(game)) {
+      status = l10n.waitingAllReady;
+    } else {
+      status = l10n.waitingForReady;
+    }
+    return SizedBox(
+      width: 190,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (game.isRankedRoom) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Cartoon.surface(const Color(0xFFFFE9B8)),
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: Cartoon.hairline),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // The artwork, not the emoji — same trophy the create
-                  // dialog's ranked switch shows, so the room you are sitting
-                  // in is recognisably the option you turned on.
-                  RankedIcon(width: 20, height: 17),
-                  const SizedBox(width: 6),
-                  Text(
-                    game.currentGameType == 'skull_king'
-                        ? L10n.of(context).lobbySkullKingRanked
-                        : game.currentGameType == 'mighty'
-                        ? L10n.of(context).lobbyMightyRanked
-                        : L10n.of(context).lobbyTichuRanked,
-                    style: Cartoon.text(
-                      size: TypeScale.bodyLarge,
-                      color: Cartoon.onSurface(const Color(0xFFB45309)),
-                    ),
-                  ),
-                ],
+          Text(
+            '${game.playerCount} / ${game.effectiveRoomMaxPlayers}',
+            style: Cartoon.text(size: TypeScale.score, color: scenicGold),
+          ),
+          Text(
+            status,
+            textAlign: TextAlign.center,
+            style: Cartoon.userText(
+              size: TypeScale.body,
+              color: const Color(0xFFE8F5EE),
+            ),
+          ),
+          if (game.currentGameType == 'tichu') ...[
+            const SizedBox(height: 10),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: WaitingTeamToggle(
+                fixedLabel: l10n.lobbyRandomSeatingOff,
+                randomLabel: l10n.lobbyRandomSeatingOn,
+                random: _isRandomTeams(game),
+                onChanged: game.isHost && !game.isRankedRoom
+                    ? (value) => game.setRandomSeating(value)
+                    : null,
               ),
             ),
-            // Same visibility the custom-room branch below gives — ranked SK
-            // expansions are host-picked too (nothing forces a fixed set for
-            // ranked), so without this chip row the only place to see them
-            // was mid-game, past the point of backing out.
-            if (game.currentGameType == 'skull_king' &&
-                game.roomSkExpansions.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final exp in game.roomSkExpansions)
-                    _buildSkExpansionChip(exp),
-                ],
-              ),
-            ],
-            const SizedBox(height: 12),
-            // Ranked Tichu stays one per row: its seats are teams (0+2 vs
-            // 1+3), and a grid would sit 0 next to 1 and say the opposite.
-            if (game.currentGameType == 'tichu')
-              for (int i = 0; i < game.roomPlayers.length; i++) ...[
-                _buildClickablePlayerSlot(
-                  game.roomPlayers[i],
-                  slotIndex: i,
-                  game: game,
-                ),
-                if (i < game.roomPlayers.length - 1) const SizedBox(height: 6),
-              ]
-            else
-              _buildSeatGrid(game),
-          ] else if (game.currentGameType == 'skull_king' ||
-              game.currentGameType == 'love_letter' ||
-              game.currentGameType == 'mighty') ...[
-            // (게임 종류·인원 배지는 위 방 정보 알약으로 옮겼다)
-            // SK expansion chips: give the waiting-room members visibility
-            // into which expansions the host enabled without having to leave
-            // and re-read the room tile.
-            if (game.currentGameType == 'skull_king' &&
-                game.roomSkExpansions.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final exp in game.roomSkExpansions)
-                    _buildSkExpansionChip(exp),
-                ],
-              ),
-            ],
-            if (game.roomAllowMidGameJoin) ...[
-              const SizedBox(height: 8),
-              _buildMidGameJoinBadge(game),
-            ],
-            const SizedBox(height: 12),
-            _buildSeatGrid(game),
-          ] else ...[
-            // Compact random-team chip for non-ranked Tichu. Host taps to
-            // toggle; non-hosts see the current state as read-only.
-            if (game.currentGameType == 'tichu' && !game.isRankedRoom) ...[
-              _buildRandomSeatingChip(game),
-              const SizedBox(height: 12),
-            ],
-            if (game.roomAllowMidGameJoin) ...[
-              _buildMidGameJoinBadge(game),
-              const SizedBox(height: 12),
-            ],
-            // 팀 배치는 네 자리(0·2 대 1·3)를 그대로 찍어 읽는다. 방을
-            // 옮기는 찰나에는 게임 종류가 아직 티츄인 채로 자리 수만 먼저
-            // 바뀌어 있을 수 있어서(스컬킹 2인 방에 들어가는 순간 등)
-            // roomPlayers[2] 를 읽다 터졌다. 자리가 모자라면 격자로 그린다.
-            if (game.roomRandomSeating || game.roomPlayers.length < 4)
-              // No teams to keep apart here — they are drawn at start — so
-              // the grid is free to pair whoever is adjacent.
-              _buildSeatGrid(game)
-            else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _teamPill('TEAM A', const Color(0xFF6AA9E8)),
-                        const SizedBox(height: 8),
-                        _buildClickablePlayerSlot(
-                          game.roomPlayers[0],
-                          slotIndex: 0,
-                          game: game,
-                        ),
-                        const SizedBox(height: 6),
-                        _buildClickablePlayerSlot(
-                          game.roomPlayers[2],
-                          slotIndex: 2,
-                          game: game,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _teamPill('TEAM B', const Color(0xFFF08A9A)),
-                        const SizedBox(height: 8),
-                        _buildClickablePlayerSlot(
-                          game.roomPlayers[1],
-                          slotIndex: 1,
-                          game: game,
-                        ),
-                        const SizedBox(height: 6),
-                        _buildClickablePlayerSlot(
-                          game.roomPlayers[3],
-                          slotIndex: 3,
-                          game: game,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
           ],
-          const SizedBox(height: 12),
-          if (game.isHost &&
-              !game.isRankedRoom &&
-              _hasFillableEmptySlot(game)) ...[
-            _buildFillEmptyBotsRow(game),
-            const SizedBox(height: 12),
-          ],
-          // Ready and start belong to whoever is sitting down. A spectator
-          // gets neither — the way in is the 착석 button on a seat.
-          if (game.isSpectator)
-            const SizedBox.shrink()
-          else if (game.isHost) ...[
-            Builder(
-              builder: (_) {
-                final canStart =
-                    game.currentGameType == 'skull_king' ||
-                        game.currentGameType == 'love_letter'
-                    ? game.playerCount >= 2
-                    : game.currentGameType == 'mighty'
-                    ? game.playerCount >= 5
-                    : game.playerCount >= game.effectiveRoomMaxPlayers;
-                if (!canStart) {
-                  // 숨기지 않고 비활성으로 보여 준다 — 버튼이 없으면 "왜 시작을
-                  // 못 하지?" 가 되고, 이렇게 두면 몇 명이 더 필요한지가 보인다.
-                  final need =
-                      (game.currentGameType == 'skull_king' ||
-                              game.currentGameType == 'love_letter'
-                          ? 2
-                          : game.currentGameType == 'mighty'
-                          ? 5
-                          : game.effectiveRoomMaxPlayers) -
-                      game.playerCount;
-                  return FractionallySizedBox(
-                    widthFactor: 0.8,
-                    child: CartoonButton(
-                      height: 56,
-                      onPressed: null,
-                      child: Text(
-                        L10n.of(context).lobbyNeedMorePlayers(need),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(
-                          size: TypeScale.title,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  );
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoomLegend(GameService game) {
+    final l10n = L10n.of(context);
+    final List<Widget> pills;
+    if (_showsTeams(game)) {
+      final spectating = _mySlot(game) < 0;
+      pills = [
+        WaitingPill(
+          label: spectating ? 'TEAM A' : l10n.waitingTeamUs,
+          icon: Icons.circle,
+          color: scenicTeamUs,
+        ),
+        WaitingPill(
+          label: spectating ? 'TEAM B' : l10n.waitingTeamThem,
+          icon: Icons.circle,
+          color: scenicTeamThem,
+        ),
+      ];
+    } else if (game.currentGameType == 'tichu') {
+      pills = [
+        WaitingPill(
+          label: l10n.waitingRandomPartner,
+          icon: Icons.shuffle_rounded,
+        ),
+      ];
+    } else {
+      return const SizedBox.shrink();
+    }
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 4,
+      children: pills,
+    );
+  }
+
+  WaitingSeatData _seatData(GameService game, int slot, int mine) {
+    final l10n = L10n.of(context);
+    final player = game.roomPlayers[slot];
+    // Spectators count the teams from the first seat.
+    final side = !_showsTeams(game)
+        ? SeatSide.none
+        : (slot - (mine < 0 ? 0 : mine)).isEven
+        ? SeatSide.us
+        : SeatSide.them;
+
+    if (player == null) {
+      final locked = game.roomBlockedSlots.contains(slot);
+      final VoidCallback? onTap;
+      if (locked) {
+        onTap = game.isHost ? () => game.unblockSlot(slot) : null;
+      } else if (game.isSpectator) {
+        // A spectator has no seat to move, so an empty one is an invitation
+        // to sit down.
+        onTap = () => game.switchToPlayer(slot);
+      } else {
+        onTap = () => _showEmptySeatSheet(game, slot);
+      }
+      final partner = _showsTeams(game) && mine >= 0 && slot == (mine + 2) % 4;
+      return WaitingSeatData(
+        id: locked ? 'locked' : 'empty',
+        label: locked
+            ? l10n.waitingSeatLocked
+            : game.isSpectator
+            ? l10n.lobbyTakeSeat
+            : partner
+            ? l10n.waitingSeatPartner
+            : l10n.waitingSeatEmpty,
+        empty: true,
+        locked: locked,
+        side: side,
+        onTap: onTap,
+      );
+    }
+
+    final isMe = slot == mine;
+    final isBot = player.id.startsWith('bot_');
+    final blocked = !isBot && !isMe && game.blockedUsers.contains(player.name);
+    final banner = isBot ? null : game.bannerGradient(player.bannerKey);
+    final strategy = player.botStrategy;
+    final showStrategy =
+        isBot &&
+        strategy != null &&
+        strategy != BotStrategy.heuristic &&
+        strategy != BotStrategy.winrate &&
+        strategy != BotStrategy.mixOracle &&
+        strategy != BotStrategy.legacyMixExpectimax;
+
+    final VoidCallback? onTap;
+    if (game.isHost && !isMe && !game.isSpectator) {
+      onTap = () => _showPlayerSeatSheet(game, slot, player);
+    } else if (!isBot) {
+      onTap = () => _showUserProfileDialog(player.name, game);
+    } else {
+      onTap = null;
+    }
+
+    return WaitingSeatData(
+      id: player.id,
+      label: isMe ? l10n.waitingSeatMe(player.name) : player.name,
+      side: side,
+      host: player.isHost && !isBot,
+      ready: !isBot && !player.isHost && player.isReady,
+      disconnected: !player.connected,
+      blockedUser: blocked,
+      plate: banner,
+      plateInk: banner == null
+          ? null
+          : profileBannerInk(banner, game.bannerTextColor(player.bannerKey)),
+      title: isBot || (player.titleName ?? '').isEmpty
+          ? null
+          : TitleChip(
+              titleKey: player.titleKey,
+              titleName: player.titleName,
+              onInk: scenicHudInk,
+            ),
+      avatar: (size) => isBot
+          ? BotAvatar(
+              size: size,
+              name: player.name,
+              showBadge: true,
+              speed: player.botSpeed,
+              borderRadius: size * 0.3,
+            )
+          : ProfileAvatar(
+              photoUrl: game.resolvePhotoUrl(player.photoUrl),
+              size: size,
+              blocked: blocked,
+              borderRadius: size * 0.3,
+              fallback: DefaultAvatar(size: size),
+            ),
+      corner: isBot || player.level == null
+          ? null
+          : LevelBadge(level: player.level, size: 18),
+      tag: showStrategy ? _shortStrategyLabel(strategy) : null,
+      rating: !isBot && game.isRankedRoom ? player.seasonRating : null,
+      bubble: _seatChat.textFor(player.name),
+      bubbleStyle: _seatChat.styleFor(player.name),
+      onTap: onTap,
+    );
+  }
+
+  // ── Under the table ───────────────────────────────────────────────────
+
+  Widget _buildRoomChatStrip(GameService game) {
+    final l10n = L10n.of(context);
+    final lines = <({String sender, String message})>[];
+    for (var i = game.chatMessages.length - 1; i >= 0; i--) {
+      if (lines.length == 2) break;
+      final msg = game.chatMessages[i];
+      final sender = msg['sender'] as String? ?? '';
+      if (sender.isNotEmpty && game.isBlocked(sender)) continue;
+      var message = msg['message'] as String? ?? '';
+      if (message == 'chat_banned') {
+        final mins = msg['remainingMinutes'] as int? ?? 0;
+        message = localizeChatBanned(mins, l10n);
+      }
+      lines.insert(0, (sender: sender, message: message));
+    }
+    return WaitingChatStrip(
+      lines: lines,
+      placeholder: l10n.lobbyMessageHint,
+      unread: math.max(0, game.chatMessages.length - _roomChatRead),
+      onTap: () {
+        setState(() {
+          _roomChatOpen = true;
+          _roomChatRead = game.chatMessages.length;
+          _roomMoreOpen = false;
+        });
+        _scrollChatToBottom();
+      },
+    );
+  }
+
+  /// One button for what there is to do now; filling with bots sits beside it
+  /// for the host.
+  Widget _buildRoomActions(GameService game) {
+    final l10n = L10n.of(context);
+    if (game.isSpectator) {
+      return Center(child: WaitingPill(label: l10n.waitingSpectatorHint));
+    }
+    if (!game.isHost) {
+      final ready = _isMyReady(game);
+      return Row(
+        children: [
+          Expanded(
+            child: WaitingButton(
+              label: ready ? l10n.lobbyReadyDone : l10n.waitingReadyUp,
+              kind: ready ? WaitingButtonKind.plain : WaitingButtonKind.ready,
+              icon: ready ? Icons.check_circle_rounded : null,
+              onTap: () => game.toggleReady(),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final Widget main;
+    if (game.playerCount < _playersNeeded(game)) {
+      main = WaitingButton(
+        label: l10n.lobbyInviteFriendsTitle,
+        onTap: () => _showInviteFriendsDialog(game),
+      );
+    } else if (!_allNonHostReady(game)) {
+      final others = game.roomPlayers
+          .whereType<Player>()
+          .where((p) => !p.isHost)
+          .toList();
+      final ready = others
+          .where((p) => p.id.startsWith('bot_') || p.isReady)
+          .length;
+      main = WaitingButton(
+        label: l10n.waitingForReadyCount(ready, others.length),
+        kind: WaitingButtonKind.waiting,
+        onTap: null,
+      );
+    } else {
+      // 모두 준비되면 시작 버튼이 숨 쉬듯 움직여 "지금 눌러" 를 알린다.
+      main = CartoonPulse(
+        child: WaitingButton(
+          label: l10n.lobbyStartGame,
+          onTap: () => game.startGame(),
+        ),
+      );
+    }
+    final canFill = !game.isRankedRoom && _hasFillableEmptySlot(game);
+    return Row(
+      children: [
+        if (canFill) ...[
+          Expanded(
+            child: WaitingButton(
+              label: l10n.waitingFillBots,
+              kind: WaitingButtonKind.plain,
+              onTap: () => _showFillBotsSheet(game),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+        Expanded(child: main),
+      ],
+    );
+  }
+
+  // ── Sheets ────────────────────────────────────────────────────────────
+
+  /// A sheet about the room as it is right now. It closes itself once
+  /// [stillApplies] stops being true — the seat was taken, the player left,
+  /// the game began — so no choice is ever made about something that is gone.
+  void _showRoomSheet({
+    required bool Function(GameService game) stillApplies,
+    required Widget Function(BuildContext sheet, GameService game) builder,
+  }) {
+    setState(() => _roomMoreOpen = false);
+    var closing = false;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Consumer<GameService>(
+        builder: (ctx, game, _) {
+          if (!game.isInRoomWithoutGame || !stillApplies(game)) {
+            if (!closing) {
+              closing = true;
+              final route = ModalRoute.of(ctx);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (route != null && route.isActive) {
+                  route.navigator?.removeRoute(route);
                 }
-                final everyoneReady = _allNonHostReady(game);
-                // 모두 준비되면 시작 버튼이 숨 쉬듯 움직여 "지금 눌러" 를 알린다.
-                final startButton = ScenicPrimaryButton(
-                  label: L10n.of(context).lobbyStartGame,
-                  onTap: () => game.startGame(),
-                );
-                return FractionallySizedBox(
-                  widthFactor: 0.8,
-                  child: everyoneReady
-                      ? CartoonPulse(child: startButton)
-                      : startButton,
-                );
+              });
+            }
+            return const SizedBox.shrink();
+          }
+          return builder(ctx, game);
+        },
+      ),
+    );
+  }
+
+  Map<String, String> _botSpeedLabels(L10n l10n) => {
+    'fast': l10n.lobbyBotSpeedFast,
+    'normal': l10n.lobbyBotSpeedNormal,
+    'slow': l10n.lobbyBotSpeedSlow,
+  };
+
+  String _defaultBotStrategy(GameService game) =>
+      switch (game.currentGameType) {
+        'tichu' => BotStrategy.winrate,
+        'mighty' => BotStrategy.mixOracle,
+        _ => BotStrategy.heuristic,
+      };
+
+  void _showEmptySeatSheet(GameService game, int slot) {
+    final l10n = L10n.of(context);
+    _showRoomSheet(
+      stillApplies: (game) =>
+          slot < game.roomPlayers.length &&
+          game.roomPlayers[slot] == null &&
+          !game.roomBlockedSlots.contains(slot),
+      builder: (sheet, game) {
+        final mine = _mySlot(game);
+        final partner =
+            _showsTeams(game) && mine >= 0 && slot == (mine + 2) % 4;
+        final canBot = game.isHost && !game.isRankedRoom;
+        // Skull King's seats are not for choosing.
+        final canMove = game.currentGameType != 'skull_king' && mine >= 0;
+        // Never lock away so many that the game could not start.
+        final canLock =
+            game.isHost &&
+            const [
+              'skull_king',
+              'love_letter',
+              'mighty',
+            ].contains(game.currentGameType) &&
+            game.effectiveRoomMaxPlayers - 1 >=
+                (game.currentGameType == 'mighty' ? 5 : 2);
+        return WaitingSheet(
+          title: partner ? l10n.waitingSeatPartner : l10n.waitingSeatEmpty,
+          subtitle: partner ? l10n.waitingSeatPartnerAsk : null,
+          children: [
+            WaitingSheetRow(
+              title: l10n.lobbyInviteFriendsTitle,
+              hint: l10n.waitingInviteHint,
+              onTap: () {
+                Navigator.pop(sheet);
+                _showInviteFriendsDialog(game);
               },
             ),
-          ] else
-            FractionallySizedBox(
-              widthFactor: 0.8,
-              child: CartoonButton(
-                height: 56,
-                // 준비 전엔 노랑(눌러라), 준비하면 초록(됐다).
-                color: _isMyReady(game) ? Cartoon.green : Cartoon.yellow,
-                onPressed: () => game.toggleReady(),
-                child: _isMyReady(game)
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                          const SizedBox(width: 6),
-                          CartoonButton.label(
-                            L10n.of(context).lobbyReadyDone,
-                            size: TypeScale.headline,
-                          ),
-                        ],
-                      )
-                    : Text(
-                        L10n.of(context).lobbyReady,
-                        style: Cartoon.text(size: TypeScale.headline),
-                      ),
+            if (canBot)
+              WaitingSheetRow(
+                title: l10n.waitingAddBot,
+                hint: l10n.waitingAddBotHint,
+                trailing: WaitingSpeedChoices(
+                  labels: _botSpeedLabels(l10n),
+                  onPick: (speed) {
+                    Navigator.pop(sheet);
+                    game.addBot(
+                      targetSlot: slot,
+                      speed: speed,
+                      strategy: _defaultBotStrategy(game),
+                    );
+                  },
+                ),
               ),
+            if (canMove)
+              WaitingSheetRow(
+                title: l10n.waitingMoveHere,
+                onTap: () {
+                  Navigator.pop(sheet);
+                  game.changeTeam(slot);
+                },
+              ),
+            if (canLock)
+              WaitingSheetRow(
+                title: l10n.waitingLockSeat,
+                hint: l10n.waitingLockSeatHint,
+                onTap: () {
+                  Navigator.pop(sheet);
+                  game.blockSlot(slot);
+                },
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The host's choices about someone else's seat.
+  void _showPlayerSeatSheet(GameService game, int slot, Player player) {
+    final l10n = L10n.of(context);
+    final isBot = player.id.startsWith('bot_');
+    _showRoomSheet(
+      stillApplies: (game) =>
+          game.isHost &&
+          slot < game.roomPlayers.length &&
+          game.roomPlayers[slot]?.id == player.id,
+      builder: (sheet, game) {
+        final String? subtitle;
+        if (isBot) {
+          subtitle = _botSpeedLabels(l10n)[player.botSpeed ?? 'normal'];
+        } else if (_showsTeams(game)) {
+          subtitle = (slot - _mySlot(game)).isEven
+              ? l10n.waitingTeamUs
+              : l10n.waitingTeamThem;
+        } else {
+          subtitle = null;
+        }
+        return WaitingSheet(
+          title: player.name,
+          subtitle: subtitle,
+          children: [
+            if (!isBot)
+              WaitingSheetRow(
+                title: l10n.waitingViewProfile,
+                hint: l10n.waitingViewProfileHint,
+                onTap: () {
+                  Navigator.pop(sheet);
+                  _showUserProfileDialog(player.name, game);
+                },
+              ),
+            WaitingSheetRow(
+              title: l10n.lobbyKick,
+              hint: l10n.waitingKickHint,
+              danger: true,
+              onTap: () {
+                Navigator.pop(sheet);
+                if (isBot) {
+                  game.kickPlayer(player.id);
+                } else {
+                  _showKickConfirmDialog(player.name, player.id, game);
+                }
+              },
             ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showFillBotsSheet(GameService game) {
+    final l10n = L10n.of(context);
+    _showRoomSheet(
+      stillApplies: (game) => game.isHost && _hasFillableEmptySlot(game),
+      builder: (sheet, game) => WaitingSheet(
+        title: l10n.lobbyFillEmptyWithBots,
+        subtitle: l10n.waitingAddBotHint,
+        children: [
+          WaitingSpeedChoices(
+            labels: _botSpeedLabels(l10n),
+            onPick: (speed) {
+              Navigator.pop(sheet);
+              _fillEmptySlotsWithBots(game, speed);
+            },
+          ),
         ],
       ),
     );
@@ -4497,27 +4457,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       scrollController: _chatScrollController,
       onSend: () => _sendRoomChatMessage(game),
       onClose: () => setState(() => _roomChatOpen = false),
-      onDock: () => _setRoomChatDocked(true, game),
-      itemCount: game.chatMessages.length,
-      itemBuilder: (context, index) => _buildRoomChatItem(game, index),
-      banner: _buildSpectatorStrip(game),
-    );
-  }
-
-  Widget _buildDockedRoomChat(GameService game, {bool resizable = true}) {
-    _followNewChatMessages(game);
-    final accent = _gameAccentColor(game.currentGameType);
-    return DockedChatPanel(
-      accentColor: accent,
-      sendIconColor: accent,
-      title: L10n.of(context).lobbyChat,
-      hintText: L10n.of(context).lobbyMessageHint,
-      controller: _chatController,
-      scrollController: _chatScrollController,
-      onSend: () => _sendRoomChatMessage(game),
-      onUndock: () => _setRoomChatDocked(false, game),
-      onResize: resizable ? _setDockedChatHeight : null,
-      onResizeEnd: resizable ? _saveDockedChatHeight : null,
       itemCount: game.chatMessages.length,
       itemBuilder: (context, index) => _buildRoomChatItem(game, index),
       banner: _buildSpectatorStrip(game),
@@ -4730,92 +4669,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
   // Bulk-fill all eligible empty slots with bots at the given speed. Uses
   // the game-specific default strategy that matches the per-slot popup.
   void _fillEmptySlotsWithBots(GameService game, String speed) {
-    final defaultStrategy = game.currentGameType == 'tichu'
-        ? BotStrategy.winrate
-        : game.currentGameType == 'mighty'
-        ? BotStrategy.mixOracle
-        : BotStrategy.heuristic;
     for (int i = 0; i < game.roomPlayers.length; i++) {
       if (game.roomPlayers[i] == null && !game.roomBlockedSlots.contains(i)) {
-        game.addBot(targetSlot: i, speed: speed, strategy: defaultStrategy);
+        game.addBot(
+          targetSlot: i,
+          speed: speed,
+          strategy: _defaultBotStrategy(game),
+        );
       }
     }
-  }
-
-  Widget _buildFillEmptyBotsRow(GameService game) {
-    final l10n = L10n.of(context);
-    Widget speedBtn(String speed, IconData icon, Color color, String tooltip) {
-      return Tooltip(
-        message: tooltip,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => _fillEmptySlotsWithBots(game, speed),
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Cartoon.paper,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: Cartoon.hairline),
-              ),
-              child: Icon(icon, size: 19, color: color),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Same surface as the seat rows above it — it used to have its own indigo
-    // tint and radius, so the panel read as two different kinds of thing.
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: Cartoon.panelDecoration(
-        color: Cartoon.surface(const Color(0xFFE9EEFF)),
-        radius: 18,
-        shadowOffset: 2,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.smart_toy_rounded,
-            size: 20,
-            color: Cartoon.onSurface(const Color(0xFF3949AB)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.lobbyFillEmptyWithBots,
-              style: Cartoon.userText(
-                size: TypeScale.body,
-                weight: FontWeight.w900,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          speedBtn(
-            'fast',
-            Icons.fast_forward,
-            Cartoon.onSurface(const Color(0xFFE65100)),
-            l10n.lobbyBotSpeedFast,
-          ),
-          const SizedBox(width: 6),
-          speedBtn(
-            'normal',
-            Icons.play_arrow,
-            Cartoon.onSurface(const Color(0xFF3949AB)),
-            l10n.lobbyBotSpeedNormal,
-          ),
-          const SizedBox(width: 6),
-          speedBtn(
-            'slow',
-            Icons.slow_motion_video,
-            Cartoon.onSurface(const Color(0xFF558B2F)),
-            l10n.lobbyBotSpeedSlow,
-          ),
-        ],
-      ),
-    );
   }
 
   // True when every seated non-host, non-bot player has toggled ready.
@@ -4887,817 +4749,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// Seating mode: fixed teams vs random teams.
-  ///
-  /// It used to be one chip showing only the current mode, which reads as a
-  /// label — nobody could tell it was a switch, and a non-host who did try got
-  /// no response because only the host may change it. Now the host sees both
-  /// options with the active one filled, and everyone else sees a plain
-  /// read-only chip.
-  Widget _buildRandomSeatingChip(GameService game) {
-    final on = game.roomRandomSeating;
-    final l10n = L10n.of(context);
-    final fixedLabel = l10n.lobbyRandomSeatingOff;
-    final randomLabel = l10n.lobbyRandomSeatingOn;
-
-    if (!game.isHost) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: Cartoon.cream,
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: Cartoon.hairline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              on ? Icons.shuffle : Icons.groups,
-              size: 14,
-              color: Cartoon.ink,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              on ? randomLabel : fixedLabel,
-              style: Cartoon.userText(
-                size: TypeScale.body,
-                weight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    Widget segment({
-      required String label,
-      required IconData icon,
-      required bool selected,
-      required VoidCallback onTap,
-    }) {
-      return GestureDetector(
-        onTap: selected ? null : onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: selected ? Cartoon.orange : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(
-              color: selected ? Cartoon.ink : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: selected ? Colors.white : Cartoon.ink,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: Cartoon.userText(
-                  size: TypeScale.body,
-                  weight: FontWeight.w900,
-                  color: selected ? Colors.white : Cartoon.ink,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Cartoon.cream,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Cartoon.hairline),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          segment(
-            label: fixedLabel,
-            icon: Icons.groups,
-            selected: !on,
-            onTap: () => game.setRandomSeating(false),
-          ),
-          const SizedBox(width: 2),
-          segment(
-            label: randomLabel,
-            icon: Icons.shuffle,
-            selected: on,
-            onTap: () => game.setRandomSeating(true),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildClickablePlayerSlot(
-    Player? player, {
-    required int slotIndex,
-    required GameService game,
-  }) {
-    // Find my current slot
-    final myIndex = game.roomPlayers.indexWhere(
-      (p) => p != null && p.id == game.playerId,
-    );
-    final isMySlot = myIndex == slotIndex;
-    final isEmpty = player == null;
-    final isBot = !isEmpty && player.id.startsWith('bot_');
-    final isBlockedPlayer =
-        !isEmpty &&
-        !isMySlot &&
-        !isBot &&
-        game.blockedUsers.contains(player.name);
-    final isReady = !isEmpty && !isBot && !player.isHost && player.isReady;
-    // 이 자리에 깔리는 배너와, 그 위에 올릴 글자색.
-    //
-    // 전에는 배너가 아래쪽 Builder 안에서만 계산돼서, 글자색 쪽은 서버가
-    // 지정한 색(metadata.visual.text.color)만 볼 수 있었다. 그 값이 비면
-    // 어두운 배너 위에 어두운 글자가 깔린다. 여기서 한 번 구해 두면 두
-    // 곳이 같은 배너를 보고 판단한다.
-    final slotBanner = (!isEmpty && !isBot)
-        ? game.bannerGradient(player.bannerKey)
-        : null;
-    final slotBannerOverride = (!isEmpty && !isBot && player.connected)
-        ? game.bannerTextColor(player.bannerKey)
-        : null;
-    final slotHasBanner = slotBanner != null;
-    final isSlotBlocked = isEmpty && game.roomBlockedSlots.contains(slotIndex);
-    final isFlexibleGame =
-        game.currentGameType == 'skull_king' ||
-        game.currentGameType == 'love_letter' ||
-        game.currentGameType == 'mighty';
-    // Host can block empty slots; keep at least the game-specific minimum
-    // (Mighty needs 5, SK/LL need 2)
-    final minEffective = game.currentGameType == 'mighty' ? 5 : 2;
-    final canBlockSlot =
-        game.isHost &&
-        isEmpty &&
-        !isSlotBlocked &&
-        isFlexibleGame &&
-        (game.roomMaxPlayers - game.roomBlockedSlots.length - 1 >=
-            minEffective);
-    final canUnblockSlot = game.isHost && isSlotBlocked;
-    // Can only move to empty slots (no swapping, no blocked)
-    final canMove =
-        game.currentGameType != 'skull_king' &&
-        !isMySlot &&
-        isEmpty &&
-        !isSlotBlocked &&
-        myIndex != -1;
-
-    return GestureDetector(
-      onTap: () {
-        // A spectator has no seat to move, so an empty one is an invitation to
-        // sit down rather than somewhere to slide across to. Taking it is the
-        // same switch_to_player the old spectator waiting room offered, minus
-        // the screen it used to live on.
-        if (game.isSpectator) {
-          if (isEmpty && !isSlotBlocked) {
-            game.switchToPlayer(slotIndex);
-          } else if (!isEmpty && !isBot) {
-            _showUserProfileDialog(player.name, game);
-          }
-          return;
-        }
-        if (canUnblockSlot) {
-          game.unblockSlot(slotIndex);
-        } else if (canMove) {
-          // Move to empty slot
-          game.changeTeam(slotIndex);
-        } else if (!isEmpty && !isBot) {
-          // Tapping a filled slot (including my slot): show player profile
-          _showUserProfileDialog(player.name, game);
-        }
-      },
-      child: _SeatPop(
-        key: ValueKey('${slotIndex}_${player?.id ?? 'empty'}'),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Builder(
-              builder: (_) {
-                // Equipped banner becomes the slot's background gradient when
-                // the player owns one — overrides the state-based pastel fill.
-                // The gradient comes from the server's visual catalog so it
-                // honors admin-edited angle/stops (not a hardcoded copy).
-                final bannerGradient = slotBanner;
-                // One neutral fill. Five different tints (ready green, bot indigo,
-                // blocked pink, blocked-slot grey, plain beige) made four seats look
-                // like four unrelated widgets; ready and "my slot" are already said
-                // by the border, and "bot" by the avatar's corner marker.
-                // 불투명해야 한다(단색 그림자가 비치지 않게). 빈 자리는 살짝 연한
-                // 크림, 막힌 자리는 회색.
-                // 자리는 테두리 없이 옅은 바탕만. 내 자리·준비한 자리는 연초록,
-                // 빈 자리는 거의 투명하게 두어 "아직 비었다"가 조용히 보인다.
-                final fallbackColor = isSlotBlocked
-                    ? const Color(0x14000000)
-                    : isBlockedPlayer
-                    ? Cartoon.surface(const Color(0xFFFAEDED))
-                    : isEmpty
-                    // 흰색을 그대로 덮으면 어두운 한 벌에서 어두운 방
-                    // 바탕 위의 밝은 판이 된다 — 빈 자리가 화면에서 제일
-                    // 눈에 띈다. 팔레트를 거치면 밝은 한 벌에서는 흰색
-                    // 그대로이고(변환이 통과한다), 어두운 한 벌에서만
-                    // 어두운 판이 된다.
-                    ? Cartoon.surface(Colors.white).withValues(alpha: 0.35)
-                    : Cartoon.surface(Colors.white).withValues(alpha: 0.7);
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOut,
-                  width: double.infinity,
-                  // Sized off the avatar: a 46dp photo with 7 above and below,
-                  // which is enough for the level chip that overhangs its bottom
-                  // corner by 3. Anything tighter starts clipping the chip
-                  // rather than trimming space.
-                  //
-                  // The side padding is that same 7, so the gap from the avatar
-                  // to the box is identical on all four edges. At 8 it wasn't,
-                  // and one pixel of difference is visible when the thing it
-                  // frames is a square.
-                  height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
-                  decoration: BoxDecoration(
-                    color: bannerGradient == null ? fallbackColor : null,
-                    gradient: bannerGradient,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Row(
-                    children: [
-                      // Left-side block X button (host, empty, SK/LL)
-                      if (canBlockSlot)
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => game.blockSlot(slotIndex),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Cartoon.surface(const Color(0xFFFFE0E0)),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(
-                              Icons.close,
-                              size: 14,
-                              color: Cartoon.onSurface(const Color(0xFFC62828)),
-                            ),
-                          ),
-                        ),
-                      // Blocked slot indicator
-                      if (isSlotBlocked)
-                        Padding(
-                          padding: EdgeInsets.only(right: 6),
-                          child: Icon(
-                            Icons.lock_outline,
-                            size: 16,
-                            color: Cartoon.onSurface(const Color(0xFF8A7A72)),
-                          ),
-                        ),
-                      // Ready state is now conveyed by the background check
-                      // watermark (see Stack below) so the inline check icon is
-                      // removed to keep the row layout stable.
-                      // Level badge takes the previous host-pill spot. The host
-                      // indicator itself is now a 👑 emoji overhanging the top-left
-                      // corner (see Positioned below).
-                      if (player != null && !isBot)
-                        Builder(
-                          builder: (_) {
-                            // The level badge used to BE the avatar, so a player with a paid
-                            // photo showed no level at all, and a photo-less one showed a
-                            // brown disc with a number where a face goes. One 38dp avatar —
-                            // photo, else a plain silhouette — with the level as a corner
-                            // chip, the same shape the bot marker uses. The seat row is 56
-                            // tall with no vertical padding.
-                            final resolved = game.resolvePhotoUrl(
-                              player.photoUrl,
-                            );
-                            final hidden = game.blockedUsers.contains(
-                              player.name,
-                            );
-                            const avatarSize = 46.0;
-                            final avatar = Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Cartoon.hairline),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: ProfileAvatar(
-                                  photoUrl: resolved,
-                                  size: avatarSize - 4,
-                                  blocked: hidden,
-                                  fallback: DefaultAvatar(size: avatarSize - 4),
-                                ),
-                              ),
-                            );
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: player.level == null
-                                  ? avatar
-                                  : SizedBox(
-                                      width: avatarSize,
-                                      height: avatarSize,
-                                      child: Stack(
-                                        clipBehavior: Clip.none,
-                                        children: [
-                                          avatar,
-                                          Positioned(
-                                            right: -3,
-                                            bottom: -3,
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: Cartoon.paper,
-                                                  width: 1.2,
-                                                ),
-                                              ),
-                                              child: LevelBadge(
-                                                level: player.level,
-                                                size: 14,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                            );
-                          },
-                        ),
-                      // Bots have no level and never had a photo, so this slot was empty
-                      // for them and every bot row looked alike apart from its number.
-                      // Sized like the other games' waiting rooms rather than like the
-                      // level badge it sits next to.
-                      if (player != null && isBot)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          // The corner marker replaces the "BOT" text chip that used to
-                          // sit beside the seat: avatar + chip together left the nickname
-                          // no width at all, and it rendered as nothing — so you could
-                          // not tell 봇 1 from 봇 2.
-                          child: BotAvatar(
-                            size: 44,
-                            name: player.name,
-                            showBadge: true,
-                            speed: player.botSpeed,
-                          ),
-                        ),
-                      // Strategy chip only. Speed used to have its own icon here; it is
-                      // now the colour of the avatar's corner marker (slow green, normal
-                      // blue, fast red), so the icon was saying the same thing twice.
-                      if (isBot)
-                        Builder(
-                          builder: (_) {
-                            final strategy = player.botStrategy;
-                            final showStrategy =
-                                strategy != null &&
-                                strategy != BotStrategy.heuristic &&
-                                strategy != BotStrategy.winrate &&
-                                strategy != BotStrategy.mixOracle &&
-                                strategy != BotStrategy.legacyMixExpectimax;
-                            if (!showStrategy) return const SizedBox.shrink();
-                            return Container(
-                              margin: const EdgeInsets.only(right: 6),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFC5CAE9),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                _shortStrategyLabel(strategy),
-                                style: TextStyle(
-                                  fontSize: TypeScale.caption,
-                                  fontWeight: FontWeight.bold,
-                                  color: Cartoon.onSurface(
-                                    const Color(0xFF6A1B9A),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      // Blocked indicator
-                      if (isBlockedPlayer)
-                        Padding(
-                          padding: EdgeInsets.only(right: 6),
-                          child: Icon(
-                            Icons.block,
-                            size: 14,
-                            color: Cartoon.onSurface(const Color(0xFFE57373)),
-                          ),
-                        ),
-                      // Bug #8: Disconnected indicator
-                      if (player != null && !player.connected)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 6),
-                          child: Icon(
-                            Icons.wifi_off,
-                            size: 14,
-                            color: Color(0xFFFF8A65),
-                          ),
-                        ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, cons) => FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: cons.maxWidth,
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  if (player != null &&
-                                      player.titleName != null)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 2),
-                                      child: TitleChip(
-                                        titleKey: player.titleKey,
-                                        titleName: player.titleName,
-                                        // Same override the nickname below uses,
-                                        // so both react to a dark banner together.
-                                        // 배너가 깔린 자리에서만 그 배너에
-                                        // 맞춘다. 배너가 없으면 칩이 제
-                                        // 기본색을 쓰게 둔다.
-                                        onInk: slotHasBanner
-                                            ? profileBannerInk(
-                                                slotBanner,
-                                                slotBannerOverride,
-                                              )
-                                            : null,
-                                      ),
-                                    ),
-                                  Builder(
-                                    builder: (_) {
-                                      // When the slot is showing an equipped banner, prefer the
-                                      // banner's admin-defined text color (white-on-galaxy,
-                                      // etc.) so the nickname stays readable on dark gradients.
-                                      // Falls through to the existing state-based palette for
-                                      // empty / bot / blocked / disconnected slots.
-                                      // 배너가 깔렸을 때만 배너 쪽 색을
-                                      // 쓴다. 봇·차단·연결 끊김은 아래
-                                      // 상태색이 뜻을 가지므로 건드리지
-                                      // 않는다.
-                                      final bannerTextOverride =
-                                          (slotHasBanner &&
-                                              player != null &&
-                                              !isBot &&
-                                              player.connected)
-                                          ? profileBannerInk(
-                                              slotBanner,
-                                              slotBannerOverride,
-                                            )
-                                          : null;
-                                      final defaultColor = isBot
-                                          ? Cartoon.onSurface(
-                                              const Color(0xFF3949AB),
-                                            )
-                                          : isBlockedPlayer
-                                          ? Cartoon.onSurface(
-                                              const Color(0xFFBB8888),
-                                            )
-                                          : (player != null &&
-                                                !player.connected)
-                                          ? const Color(0xFFBBAAAA)
-                                          : player != null
-                                          ? Cartoon.ink
-                                          : isSlotBlocked
-                                          ? Cartoon.onSurface(
-                                              const Color(0xFF8A7A72),
-                                            )
-                                          : Cartoon.ink.withValues(alpha: 0.4);
-                                      return Text(
-                                        player?.name ??
-                                            (isSlotBlocked
-                                                ? L10n.of(
-                                                    context,
-                                                  ).lobbySlotBlocked
-                                                : L10n.of(
-                                                    context,
-                                                  ).lobbyEmptySlot),
-                                        style: TextStyle(
-                                          fontSize: TypeScale.bodyLarge,
-                                          color:
-                                              bannerTextOverride ??
-                                              defaultColor,
-                                          fontWeight: isMySlot || player != null
-                                              ? FontWeight.w900
-                                              : FontWeight.w600,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // 착석. A spectator's way into the game, on the seat
-                      // itself rather than as a button somewhere else asking
-                      // which seat you meant. Tapping the row does the same
-                      // thing; this is the part that says so.
-                      if (game.isSpectator && isEmpty && !isSlotBlocked)
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => game.switchToPlayer(slotIndex),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Cartoon.green,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Cartoon.inkOn(Cartoon.green),
-                                width: 1.6,
-                              ),
-                            ),
-                            child: Text(
-                              L10n.of(context).lobbyTakeSeat,
-                              style: Cartoon.text(
-                                size: TypeScale.body,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      // Add bot button on empty slots (host only, not ranked, not blocked)
-                      if (!game.isSpectator &&
-                          isEmpty &&
-                          game.isHost &&
-                          !game.isRankedRoom &&
-                          !isSlotBlocked)
-                        PopupMenuButton<String>(
-                          onSelected: (speed) {
-                            final defaultStrategy =
-                                game.currentGameType == 'tichu'
-                                ? BotStrategy.winrate
-                                : game.currentGameType == 'mighty'
-                                ? BotStrategy.mixOracle
-                                : BotStrategy.heuristic;
-                            game.addBot(
-                              targetSlot: slotIndex,
-                              speed: speed,
-                              strategy: defaultStrategy,
-                            );
-                          },
-                          itemBuilder: (ctx) {
-                            final l10n = L10n.of(ctx);
-                            return [
-                              PopupMenuItem(
-                                value: 'fast',
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.fast_forward,
-                                      size: 16,
-                                      color: Cartoon.onSurface(
-                                        const Color(0xFFE65100),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        l10n.lobbyBotSpeedFast,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value: 'normal',
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.play_arrow,
-                                      size: 16,
-                                      color: Cartoon.onSurface(
-                                        const Color(0xFF3949AB),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        l10n.lobbyBotSpeedNormal,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value: 'slow',
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.slow_motion_video,
-                                      size: 16,
-                                      color: Cartoon.onSurface(
-                                        const Color(0xFF558B2F),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        l10n.lobbyBotSpeedSlow,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ];
-                          },
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          position: PopupMenuPosition.under,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Cartoon.surface(const Color(0xFFE9EEFF)),
-                              borderRadius: BorderRadius.circular(11),
-                              border: Border.all(color: Cartoon.hairline),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.smart_toy_rounded,
-                                  size: 16,
-                                  color: Cartoon.onSurface(
-                                    const Color(0xFF3949AB),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  L10n.of(context).lobbyBot,
-                                  style: Cartoon.userText(
-                                    size: TypeScale.caption,
-                                    weight: FontWeight.w900,
-                                    color: Cartoon.onSurface(
-                                      const Color(0xFF3949AB),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      // Season rating chip on the right — only in ranked rooms, only
-                      // for humans. Number-only, no emoji.
-                      if (player != null &&
-                          !isBot &&
-                          game.isRankedRoom &&
-                          player.seasonRating != null)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Cartoon.surface(const Color(0xFFFFE9B8)),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Cartoon.hairline),
-                            ),
-                            child: Text(
-                              '${player.seasonRating}',
-                              style: Cartoon.text(
-                                size: TypeScale.body,
-                                color: Cartoon.onSurface(
-                                  const Color(0xFFB45309),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      // Kick button: show only for host, on other players' occupied slots (including bots)
-                      if (game.isHost && !isEmpty && !isMySlot)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: GestureDetector(
-                            onTap: () {
-                              if (isBot) {
-                                game.kickPlayer(player.id);
-                              } else {
-                                _showKickConfirmDialog(
-                                  player.name,
-                                  player.id,
-                                  game,
-                                );
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: Cartoon.surface(const Color(0xFFFFE3E3)),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Cartoon.hairline),
-                              ),
-                              child: Icon(
-                                Icons.close_rounded,
-                                size: 18,
-                                color: Cartoon.onSurface(
-                                  const Color(0xFFC62828),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            if (isReady)
-              Builder(
-                builder: (_) {
-                  // Same override the nickname/title use — plain green at 18%
-                  // reads fine on the default light seat, but disappears against
-                  // a dark banner (개천절/크리스마스/한글날 etc). The banner's
-                  // own text color is already guaranteed readable against it, so
-                  // reuse that instead of a fixed color; bumped up a bit past the
-                  // nickname's alpha since a flat white/black watermark is
-                  // fainter at a given opacity than the original saturated green.
-                  // isReady already implies player != null (isReady's own
-                  // definition short-circuits on !isEmpty).
-                  // 준비 완료의 초록은 뜻이 있는 색이다. 밝은 배너
-                  // 위에서는 그대로 두고, 어두운 배너에서만 읽히게
-                  // 바꾼다 — 전부 배너색으로 넘기면 배너를 쓴 사람만
-                  // 준비 표시가 초록이 아니게 된다.
-                  final onDarkBanner =
-                      (!isBot && player.connected) && isDarkBanner(slotBanner);
-                  final readyColor = (!isBot && player.connected)
-                      ? onBannerAccent(
-                          slotBanner,
-                          slotBannerOverride,
-                          light: Cartoon.onSurface(const Color(0xFF43A047)),
-                        )
-                      : Cartoon.onSurface(const Color(0xFF43A047));
-                  final readyAlpha = onDarkBanner ? 0.3 : 0.4;
-                  return Positioned.fill(
-                    child: IgnorePointer(
-                      child: Center(
-                        // Scaled with the seat (was 56 in a 68-tall row). A
-                        // watermark that reaches the edges stops reading as a
-                        // background mark.
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.3, end: 1),
-                          duration: const Duration(milliseconds: 450),
-                          curve: Curves.easeOutCubic,
-                          builder: (_, v, child) =>
-                              Transform.scale(scale: v, child: child),
-                          child: Icon(
-                            Icons.check_circle,
-                            size: 48,
-                            color: readyColor.withValues(alpha: readyAlpha),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            if (player != null && !isBot && player.isHost)
-              const Positioned(
-                left: -3,
-                top: -7,
-                child: CartoonFloat(amplitude: 1.5, child: HostCrown(size: 22)),
-              ),
-            // What this player just said, for a couple of seconds. Laid over the
-            // seat so a line of chat is visible without opening the panel.
-            if (player != null) ?_seatChatBubble(player.name),
-          ],
-        ),
       ),
     );
   }
@@ -5956,27 +5007,6 @@ class _RefreshChipState extends State<_RefreshChip>
           child: Icon(Icons.refresh_rounded, color: Cartoon.ink, size: 22),
         ),
       ),
-    );
-  }
-}
-
-/// 자리에 사람이 앉거나 바뀔 때 살짝 커지며 나타난다(key 가 바뀔 때만 재생).
-class _SeatPop extends StatelessWidget {
-  const _SeatPop({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-      builder: (_, v, child) => Opacity(
-        opacity: v.clamp(0.0, 1.0),
-        child: Transform.scale(scale: 0.92 + 0.08 * v, child: child),
-      ),
-      child: child,
     );
   }
 }

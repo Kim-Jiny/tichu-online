@@ -287,15 +287,17 @@ class ScenicSegment extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Cartoon.text(
-                              size: TypeScale.body,
-                              color: i == selected
-                                  ? Cartoon.onSurface(scenicAccentInk)
-                                  : Cartoon.ink.withValues(alpha: 0.78),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              style: Cartoon.text(
+                                size: TypeScale.body,
+                                color: i == selected
+                                    ? Cartoon.onSurface(scenicAccentInk)
+                                    : Cartoon.ink.withValues(alpha: 0.78),
+                              ),
                             ),
                           ),
                         ),

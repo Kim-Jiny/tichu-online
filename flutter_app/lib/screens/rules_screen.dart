@@ -1,13 +1,11 @@
 import '../theme/type_scale.dart';
 import '../widgets/tichu_special_art.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
-import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import '../widgets/cartoon_icons.dart';
-import '../widgets/game_type_icon.dart';
 import '../widgets/playing_card.dart';
+import '../widgets/scenic_page.dart';
 import '../widgets/sk_number_card.dart';
 import '../widgets/sk_pirate_ability_panel.dart';
 
@@ -49,7 +47,6 @@ class _RulesScreenState extends State<RulesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
     // 본문부터 빌드해서 섹션 목록(목차)을 모은다.
     _toc.clear();
     _sectionIndex = 0;
@@ -60,168 +57,64 @@ class _RulesScreenState extends State<RulesScreen> {
       'mighty' => _buildMightyRules(),
       _ => _buildTichuRules(),
     };
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
+    return ScenicPage(
+      title: L10n.of(context).rulesTitle,
+      bottom: const SizedBox.shrink(),
+      child: Column(
+        children: [
+          // 게임 선택: 드롭다운 대신 네 게임을 한눈에 — 한 번 눌러 바로 전환.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            child: ScenicSegment(
+              labels: [for (final g in _games) _gameLabel(g)],
+              selected: _games.indexOf(_selectedGame),
+              onSelect: (i) => setState(() => _selectedGame = _games[i]),
             ),
           ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
+          // 목차: 이 게임의 섹션으로 바로 점프.
+          SizedBox(
+            height: 40,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
               children: [
-                CartoonEntrance(
-                  from: const Offset(0, -30),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                    child: Row(
-                      children: [
-                        CartoonPressable(
-                          scale: 0.88,
-                          onTap: () => Navigator.pop(context),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Cartoon.paper,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Cartoon.ink, width: 2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Cartoon.ink,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              color: Cartoon.ink,
-                            ),
-                          ),
+                for (final e in _toc)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: CartoonPressable(
+                      scale: 0.92,
+                      onTap: () => _jumpTo(e.key),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: Cartoon.ink.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Cartoon.outlinedText(
-                            L10n.of(context).rulesTitle,
-                            size: TypeScale.display,
-                            maxLines: 1,
-                          ),
+                        child: Text(
+                          e.title,
+                          style: Cartoon.text(size: TypeScale.caption),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-                // 게임 선택: 드롭다운 대신 네 게임을 한눈에 — 한 번 눌러 바로 전환.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                  child: Row(
-                    children: [
-                      for (final (i, g) in _games.indexed) ...[
-                        if (i > 0) const SizedBox(width: 6),
-                        Expanded(child: _gameTile(g)),
-                      ],
-                    ],
-                  ),
-                ),
-                // 목차: 이 게임의 섹션으로 바로 점프.
-                SizedBox(
-                  height: 46,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
-                    children: [
-                      for (final e in _toc)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: CartoonPressable(
-                            scale: 0.92,
-                            onTap: () => _jumpTo(e.key),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Cartoon.paper,
-                                borderRadius: BorderRadius.circular(13),
-                                border: Border.all(
-                                  color: Cartoon.ink,
-                                  width: 1.6,
-                                ),
-                              ),
-                              child: Text(
-                                e.title,
-                                style: Cartoon.text(size: TypeScale.body),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    // 게임을 바꾸면 새 스크롤로 시작해서 항상 맨 위부터 보여 준다.
-                    key: ValueKey(_selectedGame),
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      6,
-                      16,
-                      24 + MediaQuery.viewPaddingOf(context).bottom,
-                    ),
-                    child: body,
-                  ),
-                ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _gameTile(String key) {
-    final selected = key == _selectedGame;
-    return CartoonPressable(
-      onTap: () => setState(() => _selectedGame = key),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        decoration: BoxDecoration(
-          color: selected ? gameTypeColor(key) : Cartoon.paper,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [
-            BoxShadow(color: Cartoon.ink, offset: Offset(0, selected ? 4 : 2)),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedScale(
-              scale: selected ? 1.15 : 1.0,
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.elasticOut,
-              child: gameTypeSymbol(key, size: 30),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _gameLabel(key),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Cartoon.text(
-                size: TypeScale.body,
-                color: selected ? Colors.white : Cartoon.ink,
+          Expanded(
+            child: SingleChildScrollView(
+              // 게임을 바꾸면 새 스크롤로 시작해서 항상 맨 위부터 보여 준다.
+              key: ValueKey(_selectedGame),
+              padding: EdgeInsets.fromLTRB(
+                14,
+                6,
+                14,
+                24 + MediaQuery.viewPaddingOf(context).bottom,
               ),
+              child: body,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -241,19 +134,14 @@ class _RulesScreenState extends State<RulesScreen> {
   // ─── TICHU ─────────────────────────────────────────────────────────────────
 
   Widget _buildTichuRules() {
-    final tichuAccent = Cartoon.onSurface(const Color(0xFF6C63FF));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _section(
-          icon: Icons.flag,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuGoalTitle,
           child: _RuleText(L10n.of(context).rulesTichuGoalBody),
         ),
         _section(
-          icon: Icons.style,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuCardGuideTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,41 +202,46 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.campaign,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuDeclarationTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _RuleText(L10n.of(context).rulesTichuDeclarationBody),
               const SizedBox(height: 10),
-              _TichuDeclarationRow(
-                title: L10n.of(context).rulesTichuLargeTichu,
-                when: L10n.of(context).rulesTichuLargeTichuWhen,
-                success: '+200',
-                fail: '-200',
-                accent: Cartoon.onSurface(const Color(0xFFD32F2F)),
-              ),
-              const SizedBox(height: 8),
-              _TichuDeclarationRow(
-                title: L10n.of(context).rulesTichuSmallTichu,
-                when: L10n.of(context).rulesTichuSmallTichuWhen,
-                success: '+100',
-                fail: '-100',
-                accent: const Color(0xFFFF8F00),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _TichuDeclarationRow(
+                        title: L10n.of(context).rulesTichuLargeTichu,
+                        when: L10n.of(context).rulesTichuLargeTichuWhen,
+                        success: '+200',
+                        fail: '-200',
+                        accent: Cartoon.onSurface(const Color(0xFFD32F2F)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TichuDeclarationRow(
+                        title: L10n.of(context).rulesTichuSmallTichu,
+                        when: L10n.of(context).rulesTichuSmallTichuWhen,
+                        success: '+100',
+                        fail: '-100',
+                        accent: Cartoon.onSurface(const Color(0xFFB35B00)),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         _section(
-          icon: Icons.format_list_numbered,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuFlowTitle,
           child: _RuleText(L10n.of(context).rulesTichuFlowBody),
         ),
         _section(
-          icon: Icons.layers,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuPlayTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,8 +288,6 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.local_fire_department,
-          iconColor: Cartoon.onSurface(const Color(0xFFE53935)),
           title: L10n.of(context).rulesTichuBombTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,16 +314,11 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.calculate,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuScoringTitle,
           child: _RuleText(L10n.of(context).rulesTichuScoringBody),
         ),
         _section(
-          icon: Icons.emoji_events,
-          iconColor: tichuAccent,
           title: L10n.of(context).rulesTichuWinTitle,
-          art: 'assets/icons/crown.webp',
           child: _RuleText(L10n.of(context).rulesTichuWinBody),
         ),
       ],
@@ -442,19 +328,14 @@ class _RulesScreenState extends State<RulesScreen> {
   // ─── SKULL KING ────────────────────────────────────────────────────────────
 
   Widget _buildSkullKingRules() {
-    final skAccent = Cartoon.onSurface(const Color(0xFF2D2D3D));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _section(
-          icon: Icons.flag,
-          iconColor: skAccent,
           title: L10n.of(context).rulesSkGoalTitle,
           child: _RuleText(L10n.of(context).rulesSkGoalBody),
         ),
         _section(
-          icon: Icons.style,
-          iconColor: skAccent,
           title: L10n.of(context).rulesSkCardGuideTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -646,14 +527,10 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.format_list_numbered,
-          iconColor: skAccent,
           title: L10n.of(context).rulesSkFlowTitle,
           child: _RuleText(L10n.of(context).rulesSkFlowBody),
         ),
         _section(
-          icon: Icons.visibility,
-          iconColor: skAccent,
           title: L10n.of(context).rulesSkLeadDemoTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -693,8 +570,6 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.calculate,
-          iconColor: skAccent,
           title: L10n.of(context).rulesSkScoringTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -752,10 +627,7 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.emoji_events,
-          iconColor: Cartoon.onSurface(const Color(0xFF2D2D3D)),
           title: L10n.of(context).rulesSkWinTitle,
-          art: 'assets/icons/crown.webp',
           child: _RuleText(L10n.of(context).rulesSkWinBody),
         ),
       ],
@@ -765,19 +637,14 @@ class _RulesScreenState extends State<RulesScreen> {
   // ─── LOVE LETTER ──────────────────────────────────────────────────────────
 
   Widget _buildLoveLetterRules() {
-    final llAccent = Cartoon.onSurface(const Color(0xFFE91E63));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _section(
-          icon: Icons.flag,
-          iconColor: llAccent,
           title: L10n.of(context).rulesLlGoalTitle,
           child: _RuleText(L10n.of(context).rulesLlGoalBody),
         ),
         _section(
-          icon: Icons.style,
-          iconColor: llAccent,
           title: L10n.of(context).rulesLlCardGuideTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -861,16 +728,11 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.format_list_numbered,
-          iconColor: llAccent,
           title: L10n.of(context).rulesLlFlowTitle,
           child: _RuleText(L10n.of(context).rulesLlFlowBody),
         ),
         _section(
-          icon: Icons.emoji_events,
-          iconColor: llAccent,
           title: L10n.of(context).rulesLlWinTitle,
-          art: 'assets/icons/crown.webp',
           child: _RuleText(L10n.of(context).rulesLlWinBody),
         ),
       ],
@@ -880,19 +742,14 @@ class _RulesScreenState extends State<RulesScreen> {
   // ─── MIGHTY ──────────────────────────────────────────────────────────────
 
   Widget _buildMightyRules() {
-    final mtAccent = Cartoon.onSurface(const Color(0xFF1565C0));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _section(
-          icon: Icons.flag,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtGoalTitle,
           child: _RuleText(L10n.of(context).rulesMtGoalBody),
         ),
         _section(
-          icon: Icons.style,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtCardCompositionTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -904,8 +761,6 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.auto_awesome,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtSpecialTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -956,52 +811,35 @@ class _RulesScreenState extends State<RulesScreen> {
           ),
         ),
         _section(
-          icon: Icons.gavel,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtBiddingTitle,
           child: _RuleText(L10n.of(context).rulesMtBiddingBody),
         ),
         _section(
-          icon: Icons.block,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtDealMissTitle,
           child: _RuleText(L10n.of(context).rulesMtDealMissBody),
         ),
         _section(
-          icon: Icons.gps_fixed,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtKillTitle,
           child: _RuleText(L10n.of(context).rulesMtKillBody),
         ),
         _section(
-          icon: Icons.people,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtFriendTitle,
           child: _RuleText(L10n.of(context).rulesMtFriendBody),
         ),
         _section(
-          icon: Icons.swap_horiz,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtKittyTitle,
           child: _RuleText(L10n.of(context).rulesMtKittyBody),
         ),
         _section(
-          icon: Icons.format_list_numbered,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtTrickTitle,
           child: _RuleText(L10n.of(context).rulesMtTrickBody),
         ),
         _section(
-          icon: Icons.calculate,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtScoringTitle,
           child: _RuleText(L10n.of(context).rulesMtScoringBody),
         ),
         _section(
-          icon: Icons.emoji_events,
-          iconColor: mtAccent,
           title: L10n.of(context).rulesMtWinTitle,
-          art: 'assets/icons/crown.webp',
           child: _RuleText(L10n.of(context).rulesMtWinBody),
         ),
       ],
@@ -1010,13 +848,7 @@ class _RulesScreenState extends State<RulesScreen> {
 
   // ─── Shared section helper ─────────────────────────────────────────────────
 
-  Widget _section({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required Widget child,
-    String? art,
-  }) {
+  Widget _section({required String title, required Widget child}) {
     final key = _sectionKeys.putIfAbsent(
       '$_selectedGame/$title',
       () => GlobalKey(),
@@ -1030,28 +862,22 @@ class _RulesScreenState extends State<RulesScreen> {
       pop: false,
       child: Padding(
         key: key,
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: 10),
         child: Container(
+          width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 2.5),
+          decoration: scenicCard(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  art != null
-                      ? _SectionArt(art)
-                      : _SectionBadge(icon: icon, color: iconColor),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: Cartoon.text(size: TypeScale.headline),
-                    ),
-                  ),
-                ],
+              Text(
+                title,
+                style: Cartoon.text(
+                  size: TypeScale.title,
+                  color: Cartoon.onSurface(scenicAccentInk),
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               child,
             ],
           ),
@@ -1121,9 +947,8 @@ class _SpecialRule extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Cartoon.cream,
+        color: Cartoon.ink.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1357,7 +1182,6 @@ class _ExampleBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1425,62 +1249,52 @@ class _TichuDeclarationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget chip(String text, Color color) => Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: Cartoon.text(
+          size: TypeScale.caption,
+          color: Cartoon.surface(Colors.white),
+        ),
+      ),
+    );
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: (accent ?? Cartoon.ink).withValues(alpha: 0.07),
+        color: (accent ?? Cartoon.ink).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                title,
-                style: Cartoon.text(size: TypeScale.bodyLarge, color: accent),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Cartoon.onSurface(const Color(0xFF43A047)),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  L10n.of(context).rulesTichuDeclSuccess(success),
-                  style: Cartoon.text(
-                    size: TypeScale.caption,
-                    color: Cartoon.surface(Colors.white),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Cartoon.onSurface(const Color(0xFFC62828)),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  L10n.of(context).rulesTichuDeclFail(fail),
-                  style: Cartoon.text(
-                    size: TypeScale.caption,
-                    color: Cartoon.surface(Colors.white),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Cartoon.text(size: TypeScale.bodyLarge, color: accent),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             when,
+            textAlign: TextAlign.center,
             style: Cartoon.userText(
-              size: TypeScale.body,
+              size: TypeScale.caption,
               weight: FontWeight.w500,
               height: 1.45,
             ),
+          ),
+          const SizedBox(height: 4),
+          chip(
+            L10n.of(context).rulesTichuDeclSuccess(success),
+            Cartoon.onSurface(const Color(0xFF2E7D32)),
+          ),
+          chip(
+            L10n.of(context).rulesTichuDeclFail(fail),
+            Cartoon.onSurface(const Color(0xFFC62828)),
           ),
         ],
       ),
@@ -1504,9 +1318,8 @@ class _MightyDeckPreview extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: Cartoon.cream,
+        color: Cartoon.ink.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1773,9 +1586,8 @@ class _FlowDemo extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Cartoon.cream,
+        color: Cartoon.ink.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1827,87 +1639,6 @@ class _FlowDemo extends StatelessWidget {
 }
 
 /// 섹션 제목 앞의 그림: 그 게임의 실제 카드(또는 게임 심볼·왕관).
-class _SectionArt extends StatelessWidget {
-  const _SectionArt(this.asset);
-
-  final String asset;
-
-  @override
-  Widget build(BuildContext context) {
-    final isCard = asset.contains('/cards/');
-    final vector = cartoonIconForAsset(asset, width: 34);
-    if (vector != null) return vector;
-    final image = Image.asset(
-      asset,
-      width: isCard ? 28 : 34,
-      height: isCard ? 39 : 34,
-      fit: isCard ? BoxFit.cover : BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      errorBuilder: (_, _, _) => const SizedBox(width: 28, height: 39),
-    );
-    if (!isCard) return image;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 3,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      child: ClipRRect(borderRadius: BorderRadius.circular(4), child: image),
-    );
-  }
-}
-
-/// 카드 그림이 마땅치 않은 섹션(점수, 폭탄 등)의 아이콘: 색 입힌 둥근 배지.
-class _SectionBadge extends StatelessWidget {
-  const _SectionBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Cartoon.cream,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Cartoon.ink, width: 1.8),
-      ),
-      child: RuleGlyph(ruleGlyphFor(icon), size: 28),
-    );
-  }
-}
-
-/// 룰북이 쓰던 머티리얼 아이콘을 직접 그린 그림으로 바꿔 준다.
-RuleGlyphKind ruleGlyphFor(IconData icon) {
-  if (icon == Icons.flag) return RuleGlyphKind.goal;
-  if (icon == Icons.style) return RuleGlyphKind.cards;
-  if (icon == Icons.campaign) return RuleGlyphKind.megaphone;
-  if (icon == Icons.format_list_numbered) return RuleGlyphKind.order;
-  if (icon == Icons.layers) return RuleGlyphKind.combos;
-  if (icon == Icons.local_fire_department) return RuleGlyphKind.bomb;
-  if (icon == Icons.calculate) return RuleGlyphKind.score;
-  if (icon == Icons.emoji_events) return RuleGlyphKind.trophy;
-  if (icon == Icons.visibility) return RuleGlyphKind.eye;
-  if (icon == Icons.gavel) return RuleGlyphKind.gavel;
-  if (icon == Icons.block) return RuleGlyphKind.ban;
-  if (icon == Icons.people) return RuleGlyphKind.people;
-  if (icon == Icons.swap_horiz) return RuleGlyphKind.swap;
-  if (icon == Icons.auto_awesome) return RuleGlyphKind.sparkle;
-  if (icon == Icons.gps_fixed) return RuleGlyphKind.target;
-  if (icon == Icons.star) return RuleGlyphKind.star;
-  if (icon == Icons.extension) return RuleGlyphKind.puzzle;
-  if (icon == Icons.check) return RuleGlyphKind.check;
-  return RuleGlyphKind.star;
-}
-
 // ─── Card guide (구성 + 효과를 카드 단위로) ──────────────────────────────────
 
 class _GuideCardImage extends StatelessWidget {
@@ -2055,9 +1786,8 @@ class _CardGuide extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Cartoon.cream,
+        color: Cartoon.ink.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Cartoon.ink, width: 1.6),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

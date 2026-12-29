@@ -504,184 +504,195 @@ class _LoginScreenState extends State<LoginScreen> {
       from: const Offset(0, 70),
       child: CartoonPanel(
         padding: EdgeInsets.all(cardPadding),
-        child: Column(
-          children: [
-            _buildTextField(
-              controller: _usernameController,
-              hint: l10n.loginUsernameHint,
-              icon: Icons.person_outline,
-              fontSize: compact ? 16 : 18,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _passwordController,
-              hint: l10n.loginPasswordHint,
-              icon: Icons.lock_outline,
-              obscure: true,
-              fontSize: compact ? 16 : 18,
-            ),
-            if (!_isConnecting && session.hasRestoreError) ...[
-              const SizedBox(height: 16),
-              _buildAutoLoginNotice(session),
-            ],
-            const SizedBox(height: 20),
-            CartoonButton(
-              height: loginButtonHeight,
-              onPressed: _isConnecting ? null : _login,
-              child: CartoonButton.label(
-                l10n.loginButton,
-                size: compact ? 20 : 22,
+        child: AutofillGroup(
+          child: Column(
+            children: [
+              _buildTextField(
+                controller: _usernameController,
+                hint: l10n.loginUsernameHint,
+                icon: Icons.person_outline,
+                fontSize: compact ? 16 : 18,
+                autofillHints: const [AutofillHints.username],
+                textInputAction: TextInputAction.next,
               ),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: _showRegisterDialog,
-              child: Text(
-                l10n.loginRegisterButton,
-                style: Cartoon.text(size: 17),
+              const SizedBox(height: 12),
+              _buildTextField(
+                controller: _passwordController,
+                hint: l10n.loginPasswordHint,
+                icon: Icons.lock_outline,
+                obscure: true,
+                fontSize: compact ? 16 : 18,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) {
+                  if (!_isConnecting) _login();
+                },
               ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 16),
-              if (context.read<GameService>().loginErrorReason == 'maintenance')
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Cartoon.surface(const Color(0xFFFFF3E0)),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFB74D)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.construction,
-                        color: Cartoon.onSurface(const Color(0xFFE65100)),
-                        size: 24,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          _error!,
-                          style: TextStyle(
-                            color: Cartoon.onSurface(const Color(0xFFE65100)),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+              if (!_isConnecting && session.hasRestoreError) ...[
+                const SizedBox(height: 16),
+                _buildAutoLoginNotice(session),
+              ],
+              const SizedBox(height: 20),
+              CartoonButton(
+                height: loginButtonHeight,
+                onPressed: _isConnecting ? null : _login,
+                child: CartoonButton.label(
+                  l10n.loginButton,
+                  size: compact ? 20 : 22,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: _showRegisterDialog,
+                child: Text(
+                  l10n.loginRegisterButton,
+                  style: Cartoon.text(size: 17),
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                if (context.read<GameService>().loginErrorReason ==
+                    'maintenance')
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Cartoon.surface(const Color(0xFFFFF3E0)),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFFB74D)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.construction,
+                          color: Cartoon.onSurface(const Color(0xFFE65100)),
+                          size: 24,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _error!,
+                            style: TextStyle(
+                              color: Cartoon.onSurface(const Color(0xFFE65100)),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  )
+                else
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red, fontSize: 14),
+                    textAlign: TextAlign.center,
                   ),
-                )
-              else
+              ],
+              // "간편 로그인" heads a row that can now be empty — a build with no
+              // provider keys would otherwise show a divider labelling nothing.
+              if (SocialConfig.anyEnabled) ...[
+                SizedBox(height: compact ? 20 : 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Divider(
+                        color: const Color(0xFFD9CCC8).withValues(alpha: 0.5),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        l10n.loginQuickLogin,
+                        style: TextStyle(
+                          color: Cartoon.onSurface(const Color(0xFFAA9A92)),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Divider(
+                        color: const Color(0xFFD9CCC8).withValues(alpha: 0.5),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: socialSpacing,
+                  runSpacing: socialSpacing,
+                  // A provider only appears when this build can actually complete
+                  // it. Google and Kakao used to be unconditional, so on the web
+                  // they rendered, threw on tap and left the user staring at a
+                  // button that did nothing. SocialConfig answers off the same
+                  // keys main() initialises with, so the two can't drift.
+                  children: [
+                    if (SocialConfig.googleEnabled)
+                      _buildSocialButton(
+                        onTap: () => _handleSocialSignIn('google'),
+                        backgroundColor: Cartoon.paper,
+                        borderColor: const Color(0xFFDADADA),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Image.asset('assets/icons/google_logo.webp'),
+                        ),
+                      ),
+                    // Native Apple sign-in needs the iOS system sheet; on the web it
+                    // is an ordinary OAuth popup, so the browser gets it everywhere.
+                    if (SocialConfig.appleEnabled)
+                      _buildSocialButton(
+                        onTap: () => _handleSocialSignIn('apple'),
+                        backgroundColor: Colors.black,
+                        child: const Icon(
+                          Icons.apple,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                      ),
+                    if (SocialConfig.kakaoEnabled)
+                      _buildSocialButton(
+                        onTap: () => _handleSocialSignIn('kakao'),
+                        backgroundColor: const Color(0xFFFEE500),
+                        child: const KakaoLogo(size: 24),
+                      ),
+                  ],
+                ),
+              ],
+              // Store links, web only. The site root used to be a marketing page
+              // whose whole job was pointing at the stores; the web client took
+              // that spot, so the install path lives here now. Safari also draws
+              // its own Smart App Banner (see web/index.html) — this covers
+              // Android and desktop, where no such banner exists.
+              if (kIsWeb) ...[
+                SizedBox(height: compact ? 18 : 24),
                 Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 14),
-                  textAlign: TextAlign.center,
+                  l10n.loginGetTheApp,
+                  style: TextStyle(
+                    color: Cartoon.onSurface(const Color(0xFFAA9A92)),
+                    fontSize: 12,
+                  ),
                 ),
-            ],
-            // "간편 로그인" heads a row that can now be empty — a build with no
-            // provider keys would otherwise show a divider labelling nothing.
-            if (SocialConfig.anyEnabled) ...[
-              SizedBox(height: compact ? 20 : 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: Divider(
-                      color: const Color(0xFFD9CCC8).withValues(alpha: 0.5),
+                const SizedBox(height: 10),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildStoreButton(
+                      label: 'Google Play',
+                      url:
+                          'https://play.google.com/store/apps/details?id=com.jiny.tichuOnline',
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      l10n.loginQuickLogin,
-                      style: TextStyle(
-                        color: Cartoon.onSurface(const Color(0xFFAA9A92)),
-                        fontSize: 13,
-                      ),
+                    _buildStoreButton(
+                      label: 'App Store',
+                      url:
+                          'https://apps.apple.com/app/tichu-online/id6759035151',
                     ),
-                  ),
-                  Expanded(
-                    child: Divider(
-                      color: const Color(0xFFD9CCC8).withValues(alpha: 0.5),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: socialSpacing,
-                runSpacing: socialSpacing,
-                // A provider only appears when this build can actually complete
-                // it. Google and Kakao used to be unconditional, so on the web
-                // they rendered, threw on tap and left the user staring at a
-                // button that did nothing. SocialConfig answers off the same
-                // keys main() initialises with, so the two can't drift.
-                children: [
-                  if (SocialConfig.googleEnabled)
-                    _buildSocialButton(
-                      onTap: () => _handleSocialSignIn('google'),
-                      backgroundColor: Cartoon.paper,
-                      borderColor: const Color(0xFFDADADA),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Image.asset('assets/icons/google_logo.webp'),
-                      ),
-                    ),
-                  // Native Apple sign-in needs the iOS system sheet; on the web it
-                  // is an ordinary OAuth popup, so the browser gets it everywhere.
-                  if (SocialConfig.appleEnabled)
-                    _buildSocialButton(
-                      onTap: () => _handleSocialSignIn('apple'),
-                      backgroundColor: Colors.black,
-                      child: const Icon(
-                        Icons.apple,
-                        color: Colors.white,
-                        size: 30,
-                      ),
-                    ),
-                  if (SocialConfig.kakaoEnabled)
-                    _buildSocialButton(
-                      onTap: () => _handleSocialSignIn('kakao'),
-                      backgroundColor: const Color(0xFFFEE500),
-                      child: const KakaoLogo(size: 24),
-                    ),
-                ],
-              ),
-            ],
-            // Store links, web only. The site root used to be a marketing page
-            // whose whole job was pointing at the stores; the web client took
-            // that spot, so the install path lives here now. Safari also draws
-            // its own Smart App Banner (see web/index.html) — this covers
-            // Android and desktop, where no such banner exists.
-            if (kIsWeb) ...[
-              SizedBox(height: compact ? 18 : 24),
-              Text(
-                l10n.loginGetTheApp,
-                style: TextStyle(
-                  color: Cartoon.onSurface(const Color(0xFFAA9A92)),
-                  fontSize: 12,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _buildStoreButton(
-                    label: 'Google Play',
-                    url:
-                        'https://play.google.com/store/apps/details?id=com.jiny.tichuOnline',
-                  ),
-                  _buildStoreButton(
-                    label: 'App Store',
-                    url: 'https://apps.apple.com/app/tichu-online/id6759035151',
-                  ),
-                ],
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -709,10 +720,16 @@ class _LoginScreenState extends State<LoginScreen> {
     required IconData icon,
     bool obscure = false,
     double fontSize = 18,
+    Iterable<String>? autofillHints,
+    TextInputAction? textInputAction,
+    ValueChanged<String>? onSubmitted,
   }) {
     return TextField(
       controller: controller,
       obscureText: obscure,
+      autofillHints: autofillHints,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
       style: Cartoon.userText(size: fontSize),
       decoration: Cartoon.inputDecoration(hint: hint, icon: icon),
     );

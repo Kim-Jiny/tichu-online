@@ -294,6 +294,42 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
     );
   }
 
+  void _confirmBuy(
+    BuildContext context,
+    GameService game,
+    TokenShopState shop,
+    TokenProduct p,
+  ) {
+    final l10n = L10n.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.shopBuyConfirmTitle),
+        content: Text(
+          l10n.tokenShopBuyConfirm(
+            tokenProductName(l10n, p.key),
+            p.price,
+            shop.balance,
+            shop.balance - p.price,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonCancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              game.buyTokenItem(p.key);
+            },
+            child: Text(p.owned ? l10n.tokenShopExtend : l10n.tokenShopBuy),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _productCard(
     BuildContext context,
     GameService game,
@@ -378,7 +414,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                       radius: 12,
                       color: enabled ? Cartoon.orange : const Color(0xFF9AA5B1),
                       onPressed: enabled
-                          ? () => game.buyTokenItem(p.key)
+                          ? () => _confirmBuy(context, game, shop, p)
                           : null,
                       child: CartoonButton.label(
                         !p.canBuy

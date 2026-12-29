@@ -1,3 +1,4 @@
+import 'rules_screen.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -95,6 +96,9 @@ class _LLGameScreenState extends State<LLGameScreen> {
           ((deadline - DateTime.now().millisecondsSinceEpoch) / 1000).ceil();
       if (remaining != _remainingSeconds) {
         setState(() => _remainingSeconds = remaining.clamp(0, 999));
+        if (llState.isMyTurn && remaining > 0 && remaining <= 3) {
+          gs.vibrate(strong: true);
+        }
       }
     } else if (_remainingSeconds != 0) {
       setState(() => _remainingSeconds = 0);
@@ -618,6 +622,24 @@ class _LLGameScreenState extends State<LLGameScreen> {
                     _viewersOpen = false;
                   }
                 });
+              },
+            ),
+            const SizedBox(width: 6),
+            _buildTopActionButton(
+              icon: Icons.menu_book_rounded,
+              active: false,
+              onTap: () {
+                setState(() {
+                  _moreOpen = false;
+                  _soundPanelOpen = false;
+                });
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const RulesScreen(initialGame: 'love_letter'),
+                  ),
+                );
               },
             ),
             const SizedBox(width: 6),

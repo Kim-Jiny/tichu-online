@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'rules_screen.dart';
 import '../theme/cartoon.dart';
 import '../services/game_service.dart';
 import '../models/mighty_game_state.dart';
@@ -160,6 +161,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     final remaining = ((state.turnDeadline! - now) / 1000).ceil().clamp(0, 999);
     if (remaining != _remainingSeconds) {
       setState(() => _remainingSeconds = remaining);
+      if (state.isMyTurn && remaining > 0 && remaining <= 3) {
+        _gameService?.vibrate(strong: true);
+      }
     }
   }
 
@@ -1004,7 +1008,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       child: Container(
         // Players see 4 actions (incl. card-view); spectators have no cards so
         // the card-view button is hidden and the menu is narrower.
-        width: game.isSpectator ? 158 : 210,
+        width: game.isSpectator ? 206 : 258,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
         child: Row(
@@ -1051,6 +1055,22 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     _viewersOpen = false;
                   }
                 });
+              },
+            ),
+            _buildTopActionButton(
+              icon: Icons.menu_book_rounded,
+              active: false,
+              onTap: () {
+                setState(() {
+                  _moreOpen = false;
+                  _soundPanelOpen = false;
+                });
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const RulesScreen(initialGame: 'mighty'),
+                  ),
+                );
               },
             ),
             _buildTopActionButton(

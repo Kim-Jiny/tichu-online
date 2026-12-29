@@ -5894,4 +5894,39 @@ class L10nKo extends L10n {
 
   @override
   String get llCountessMustPlay => '백작부인을 내야 해요';
+
+  @override
+  String get settingsSoundSection => '소리·진동';
+
+  @override
+  String get settingsSoundVolume => '효과음';
+
+  @override
+  String get settingsVibration => '진동';
+
+  @override
+  String get settingsVibrationDesc => '내 차례와 마감 직전에 진동';
+
+  @override
+  String get gameLargeTichuConfirmTitle => '라지 티츄 선언';
+
+  @override
+  String get gameLargeTichuConfirmContent =>
+      '라지 티츄를 선언하시겠습니까?\n성공 시 +200점, 실패 시 -200점';
+
+  @override
+  String get shopBuyConfirmTitle => '구매 확인';
+
+  @override
+  String shopBuyConfirm(String name, int price, int gold, int after) {
+    return '$name\n\n비용: $price 골드\n보유: $gold → $after 골드';
+  }
+
+  @override
+  String get shopBuyAction => '구매';
+
+  @override
+  String tokenShopBuyConfirm(String name, int price, int balance, int after) {
+    return '$name\n\n비용: 토큰 $price개\n보유: $balance → $after개';
+  }
 }

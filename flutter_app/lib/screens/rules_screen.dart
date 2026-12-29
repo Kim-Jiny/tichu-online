@@ -15,14 +15,19 @@ import '../widgets/sk_pirate_ability_panel.dart';
 /// tab also lists the optional expansions (Kraken / White Whale / Loot) with
 /// their card counts so players understand what a room creator is enabling.
 class RulesScreen extends StatefulWidget {
-  const RulesScreen({super.key});
+  const RulesScreen({super.key, this.initialGame});
+
+  /// 'tichu' · 'skull_king' · 'love_letter' · 'mighty'
+  final String? initialGame;
 
   @override
   State<RulesScreen> createState() => _RulesScreenState();
 }
 
 class _RulesScreenState extends State<RulesScreen> {
-  String _selectedGame = 'tichu';
+  late String _selectedGame = _games.contains(widget.initialGame)
+      ? widget.initialGame!
+      : 'tichu';
 
   /// 이번 빌드에서 만들어진 섹션들 — 목차 칩이 여기서 만들어진다.
   /// 본문을 먼저 빌드한 뒤 목차를 그리므로, 섹션이 스스로를 등록한다.

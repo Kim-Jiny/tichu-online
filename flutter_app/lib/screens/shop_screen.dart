@@ -1708,6 +1708,42 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
+  /// Gold leaves the wallet on the next tap, so say what and how much first.
+  void _showBuyConfirmDialog(
+    BuildContext context,
+    GameService game,
+    Map<String, dynamic> item,
+  ) {
+    final name = _getLocalizedItemName(item);
+    final itemKey = item['item_key']?.toString() ?? '';
+    final price = (item['price'] ?? 0) as int;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(L10n.of(context).shopBuyConfirmTitle),
+        content: Text(
+          L10n.of(
+            context,
+          ).shopBuyConfirm(name, price, game.gold, game.gold - price),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(L10n.of(context).commonCancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              game.buyItem(itemKey);
+            },
+            child: Text(L10n.of(context).shopBuyAction),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showExtendConfirmDialog(
     BuildContext context,
     GameService game,
@@ -3283,7 +3319,11 @@ class _ShopScreenState extends State<ShopScreen> {
                                           item,
                                         );
                                       } else {
-                                        game.buyItem(itemKey);
+                                        _showBuyConfirmDialog(
+                                          context,
+                                          game,
+                                          item,
+                                        );
                                       }
                                     },
                               // 가격은 누르는 버튼 안에 — 값을 보고 바로 누르게.
@@ -3538,7 +3578,6 @@ class _ShopScreenState extends State<ShopScreen> {
   }) {
     final l10n = L10n.of(sheetCtx);
     final price = (tier['price'] ?? 0) as int;
-    final tierKey = tier['item_key']?.toString() ?? '';
     final canBuy = game.gold >= price;
     final name = _getLocalizedItemName(tier);
     final match = RegExp(r'\(([^)]*)\)\s*$').firstMatch(name);
@@ -3554,7 +3593,7 @@ class _ShopScreenState extends State<ShopScreen> {
               if (extend) {
                 _showExtendConfirmDialog(context, game, tier);
               } else {
-                game.buyItem(tierKey);
+                _showBuyConfirmDialog(context, game, tier);
               }
             }
           : null,

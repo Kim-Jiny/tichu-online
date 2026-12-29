@@ -1,3 +1,4 @@
+import 'rules_screen.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -116,6 +117,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
     final remaining = ((state.turnDeadline! - now) / 1000).ceil().clamp(0, 999);
     if (remaining != _remainingSeconds) {
       setState(() => _remainingSeconds = remaining);
+      if (state.isMyTurn && remaining > 0 && remaining <= 3) {
+        _gameService?.vibrate(strong: true);
+      }
     }
   }
 
@@ -678,7 +682,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
       child: Container(
         // Players see 4 actions (incl. card-view); spectators have no cards so
         // the card-view button is hidden and the menu is narrower.
-        width: game.isSpectator ? 158 : 210,
+        width: game.isSpectator ? 206 : 258,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
         child: Row(
@@ -723,6 +727,23 @@ class _SKGameScreenState extends State<SKGameScreen> {
                     _viewersOpen = false;
                   }
                 });
+              },
+            ),
+            _buildTopActionButton(
+              icon: Icons.menu_book_rounded,
+              active: false,
+              onTap: () {
+                setState(() {
+                  _moreOpen = false;
+                  _soundPanelOpen = false;
+                });
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const RulesScreen(initialGame: 'skull_king'),
+                  ),
+                );
               },
             ),
             _buildTopActionButton(

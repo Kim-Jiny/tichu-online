@@ -2325,5 +2325,15 @@
       }
     }
   },
-  "llCountessMustPlay": "백작부인을 내야 해요"
+  "llCountessMustPlay": "백작부인을 내야 해요",
+  "settingsSoundSection": "소리·진동",
+  "settingsSoundVolume": "효과음",
+  "settingsVibration": "진동",
+  "settingsVibrationDesc": "내 차례와 마감 직전에 진동",
+  "gameLargeTichuConfirmTitle": "라지 티츄 선언",
+  "gameLargeTichuConfirmContent": "라지 티츄를 선언하시겠습니까?\n성공 시 +200점, 실패 시 -200점",
+  "shopBuyConfirmTitle": "구매 확인",
+  "shopBuyConfirm": "{name}\n\n비용: {price} 골드\n보유: {gold} → {after} 골드",
+  "shopBuyAction": "구매",
+  "tokenShopBuyConfirm": "{name}\n\n비용: 토큰 {price}개\n보유: {balance} → {after}개"
 }

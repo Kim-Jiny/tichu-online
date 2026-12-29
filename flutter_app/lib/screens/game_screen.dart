@@ -1,9 +1,9 @@
+import 'rules_screen.dart';
 import '../utils/tichu_combo.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:ui' show ImageFilter;
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/game_service.dart';
@@ -92,7 +92,6 @@ class _GameScreenState extends State<GameScreen> {
   Timer? _countdownTimer;
   int _remainingSeconds = 0;
   int _lastTickSoundSecond = 999;
-  bool _wasMyTurn = false;
   bool _birdCallDialogOpen = false;
   bool _roundEndReady = false; // delay before showing round end dialog
 
@@ -182,12 +181,6 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted) return;
     final state =
         _gameService?.gameState ?? context.read<GameService>().gameState;
-    // 내 차례가 막 시작되면 짧게 진동해서 다른 곳을 보고 있어도 알아채게 한다.
-    final myTurnNow = state != null && state.isMyTurn;
-    if (myTurnNow && !_wasMyTurn && state.phase == 'playing') {
-      HapticFeedback.mediumImpact();
-    }
-    _wasMyTurn = myTurnNow;
     if (state == null || state.turnDeadline == null) {
       if (_remainingSeconds != 0) {
         setState(() => _remainingSeconds = 0);
@@ -203,8 +196,9 @@ class _GameScreenState extends State<GameScreen> {
           remaining > 0 &&
           remaining != _lastTickSoundSecond) {
         _lastTickSoundSecond = remaining;
-        HapticFeedback.heavyImpact();
-        context.read<GameService>().playCountdownTick();
+        context.read<GameService>()
+          ..vibrate(strong: true)
+          ..playCountdownTick();
       }
     }
   }
@@ -824,6 +818,22 @@ class _GameScreenState extends State<GameScreen> {
                 _buildSpectatorButton(game),
                 _buildViewersButton(game),
                 _buildSoundButton(game),
+                SpectatorActionButton(
+                  icon: Icons.menu_book_rounded,
+                  active: false,
+                  onTap: () {
+                    setState(() {
+                      _moreOpen = false;
+                      _soundPanelOpen = false;
+                    });
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RulesScreen(initialGame: 'tichu'),
+                      ),
+                    );
+                  },
+                ),
                 _buildMenuButton(game),
               ],
             ),
@@ -2437,7 +2447,7 @@ class _GameScreenState extends State<GameScreen> {
           SizedBox(width: 12 * _s),
           gameButton(
             L10n.of(context).gameDeclare,
-            () => game.declareLargeTichu(),
+            () => _confirmLargeTichu(game),
             color: Cartoon.orange,
             height: 42,
             size: 17,
@@ -2656,6 +2666,44 @@ class _GameScreenState extends State<GameScreen> {
           size: 17,
           hPad: 16,
         ),
+      ),
+    );
+  }
+
+  /// The bigger bet gets the same second look as the small one.
+  void _confirmLargeTichu(GameService game) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Cartoon.paper,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+          side: BorderSide(color: Cartoon.ink, width: 2.5),
+        ),
+        title: Text(
+          L10n.of(context).gameLargeTichuConfirmTitle,
+          style: Cartoon.text(size: 22),
+        ),
+        content: Text(
+          L10n.of(context).gameLargeTichuConfirmContent,
+          style: Cartoon.text(size: 16.5, height: 1.4),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            style: TextButton.styleFrom(foregroundColor: Cartoon.ink),
+            child: Text(
+              L10n.of(context).gameCancel,
+              style: Cartoon.text(size: 17),
+            ),
+          ),
+          gameButton(L10n.of(context).gameDeclareButton, () {
+            Navigator.of(ctx).pop();
+            game.declareLargeTichu();
+          }),
+        ],
       ),
     );
   }

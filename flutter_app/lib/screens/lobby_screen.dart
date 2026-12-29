@@ -3857,6 +3857,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _roomMoreItem(
+                  icon: Icons.menu_book_rounded,
+                  label: l10n.rulesTitle,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          RulesScreen(initialGame: game.currentGameType),
+                    ),
+                  ),
+                ),
+                _roomMoreItem(
                   icon: Icons.share_rounded,
                   label: l10n.lobbyShareSheetTitle,
                   onTap: () => _showShareRoomSheet(game, isKoreanUser),

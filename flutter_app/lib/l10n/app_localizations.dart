@@ -10604,6 +10604,66 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'You must play the Countess'**
   String get llCountessMustPlay;
+
+  /// No description provided for @settingsSoundSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound & vibration'**
+  String get settingsSoundSection;
+
+  /// No description provided for @settingsSoundVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get settingsSoundVolume;
+
+  /// No description provided for @settingsVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get settingsVibration;
+
+  /// No description provided for @settingsVibrationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Buzz on your turn and when time is running out'**
+  String get settingsVibrationDesc;
+
+  /// No description provided for @gameLargeTichuConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Grand Tichu'**
+  String get gameLargeTichuConfirmTitle;
+
+  /// No description provided for @gameLargeTichuConfirmContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Grand Tichu?\n+200 points if you make it, -200 if you fail'**
+  String get gameLargeTichuConfirmContent;
+
+  /// No description provided for @shopBuyConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm purchase'**
+  String get shopBuyConfirmTitle;
+
+  /// No description provided for @shopBuyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\n\nPrice: {price} gold\nBalance: {gold} → {after} gold'**
+  String shopBuyConfirm(String name, int price, int gold, int after);
+
+  /// No description provided for @shopBuyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get shopBuyAction;
+
+  /// No description provided for @tokenShopBuyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\n\nPrice: {price} tokens\nBalance: {balance} → {after}'**
+  String tokenShopBuyConfirm(String name, int price, int balance, int after);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

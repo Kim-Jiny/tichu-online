@@ -2325,5 +2325,15 @@
       }
     }
   },
-  "llCountessMustPlay": "Du musst die Gräfin spielen"
+  "llCountessMustPlay": "Du musst die Gräfin spielen",
+  "settingsSoundSection": "Ton & Vibration",
+  "settingsSoundVolume": "Soundeffekte",
+  "settingsVibration": "Vibration",
+  "settingsVibrationDesc": "Vibrieren, wenn du dran bist und die Zeit knapp wird",
+  "gameLargeTichuConfirmTitle": "Großes Tichu ansagen",
+  "gameLargeTichuConfirmContent": "Großes Tichu ansagen?\n+200 Punkte bei Erfolg, -200 bei Misserfolg",
+  "shopBuyConfirmTitle": "Kauf bestätigen",
+  "shopBuyConfirm": "{name}\n\nPreis: {price} Gold\nGuthaben: {gold} → {after} Gold",
+  "shopBuyAction": "Kaufen",
+  "tokenShopBuyConfirm": "{name}\n\nPreis: {price} Token\nGuthaben: {balance} → {after}"
 }

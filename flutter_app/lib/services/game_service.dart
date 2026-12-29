@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math' show Random;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'ad_service.dart';
@@ -599,6 +600,7 @@ class GameService extends ChangeNotifier {
   DateTime? marketingConsentAt;
 
   double sfxVolume = 0.7;
+  bool vibrationEnabled = true;
 
   // Admin
   Map<String, dynamic>? adminDashboard;
@@ -3439,13 +3441,13 @@ class GameService extends ChangeNotifier {
   void _handleSfxTransitions(GameStateData? prev, GameStateData next) {
     if (prev == null) {
       if (next.isMyTurn) {
-        _sfx.play('my_turn');
+        _alertMyTurn();
       }
       return;
     }
 
     if (!prev.isMyTurn && next.isMyTurn) {
-      _sfx.play('my_turn');
+      _alertMyTurn();
     }
 
     if (prev.phase != next.phase) {
@@ -3463,7 +3465,7 @@ class GameService extends ChangeNotifier {
   void _handleSKSfxTransitions(SKGameStateData? prev, SKGameStateData next) {
     if (prev == null) {
       if (next.isMyTurn) {
-        _sfx.play('my_turn');
+        _alertMyTurn();
       }
       return;
     }
@@ -3476,7 +3478,7 @@ class GameService extends ChangeNotifier {
     // My turn
     if ((!prev.isMyTurn && next.isMyTurn) ||
         (!prev.isMyAbilityTurn && next.isMyAbilityTurn)) {
-      _sfx.play('my_turn');
+      _alertMyTurn();
     }
 
     // Phase transitions
@@ -3500,7 +3502,7 @@ class GameService extends ChangeNotifier {
   void _handleLLSfxTransitions(LLGameStateData? prev, LLGameStateData next) {
     if (prev == null) {
       if (next.isMyTurn) {
-        _sfx.play('my_turn');
+        _alertMyTurn();
       }
       return;
     }
@@ -3520,7 +3522,7 @@ class GameService extends ChangeNotifier {
 
     // My turn
     if (!prev.isMyTurn && next.isMyTurn) {
-      _sfx.play('my_turn');
+      _alertMyTurn();
     }
 
     // Phase transitions
@@ -3547,7 +3549,7 @@ class GameService extends ChangeNotifier {
   ) {
     if (prev == null) {
       if (next.isMyTurn) {
-        _sfx.play('my_turn');
+        _alertMyTurn();
       }
       return;
     }
@@ -3559,7 +3561,7 @@ class GameService extends ChangeNotifier {
 
     // My turn
     if (!prev.isMyTurn && next.isMyTurn) {
-      _sfx.play('my_turn');
+      _alertMyTurn();
     }
 
     // Phase transitions
@@ -3589,6 +3591,7 @@ class GameService extends ChangeNotifier {
   Future<void> _loadSfxPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      vibrationEnabled = prefs.getBool('vibration_enabled') ?? true;
       final saved = prefs.getDouble('sfx_volume');
       if (saved != null) {
         sfxVolume = saved.clamp(0.0, 1.0);
@@ -3607,6 +3610,30 @@ class GameService extends ChangeNotifier {
       } catch (_) {}
     }
     notifyListeners();
+  }
+
+  /// Sound plus a short buzz. The sound alone is silent under the iOS mute
+  /// switch, so the buzz is what reaches someone looking elsewhere.
+  void _alertMyTurn() {
+    _sfx.play('my_turn');
+    vibrate();
+  }
+
+  void vibrate({bool strong = false}) {
+    if (!vibrationEnabled || kIsWeb) return;
+    final buzz = strong
+        ? HapticFeedback.heavyImpact()
+        : HapticFeedback.mediumImpact();
+    buzz.catchError((_) {});
+  }
+
+  Future<void> setVibrationEnabled(bool value) async {
+    vibrationEnabled = value;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('vibration_enabled', value);
+    } catch (_) {}
   }
 
   void playCountdownTick() {

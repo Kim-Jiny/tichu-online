@@ -6052,4 +6052,40 @@ class L10nEn extends L10n {
 
   @override
   String get llCountessMustPlay => 'You must play the Countess';
+
+  @override
+  String get settingsSoundSection => 'Sound & vibration';
+
+  @override
+  String get settingsSoundVolume => 'Sound effects';
+
+  @override
+  String get settingsVibration => 'Vibration';
+
+  @override
+  String get settingsVibrationDesc =>
+      'Buzz on your turn and when time is running out';
+
+  @override
+  String get gameLargeTichuConfirmTitle => 'Call Grand Tichu';
+
+  @override
+  String get gameLargeTichuConfirmContent =>
+      'Call Grand Tichu?\n+200 points if you make it, -200 if you fail';
+
+  @override
+  String get shopBuyConfirmTitle => 'Confirm purchase';
+
+  @override
+  String shopBuyConfirm(String name, int price, int gold, int after) {
+    return '$name\n\nPrice: $price gold\nBalance: $gold → $after gold';
+  }
+
+  @override
+  String get shopBuyAction => 'Buy';
+
+  @override
+  String tokenShopBuyConfirm(String name, int price, int balance, int after) {
+    return '$name\n\nPrice: $price tokens\nBalance: $balance → $after';
+  }
 }

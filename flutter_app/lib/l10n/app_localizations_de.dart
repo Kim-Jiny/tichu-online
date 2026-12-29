@@ -6102,4 +6102,40 @@ class L10nDe extends L10n {
 
   @override
   String get llCountessMustPlay => 'Du musst die Gräfin spielen';
+
+  @override
+  String get settingsSoundSection => 'Ton & Vibration';
+
+  @override
+  String get settingsSoundVolume => 'Soundeffekte';
+
+  @override
+  String get settingsVibration => 'Vibration';
+
+  @override
+  String get settingsVibrationDesc =>
+      'Vibrieren, wenn du dran bist und die Zeit knapp wird';
+
+  @override
+  String get gameLargeTichuConfirmTitle => 'Großes Tichu ansagen';
+
+  @override
+  String get gameLargeTichuConfirmContent =>
+      'Großes Tichu ansagen?\n+200 Punkte bei Erfolg, -200 bei Misserfolg';
+
+  @override
+  String get shopBuyConfirmTitle => 'Kauf bestätigen';
+
+  @override
+  String shopBuyConfirm(String name, int price, int gold, int after) {
+    return '$name\n\nPreis: $price Gold\nGuthaben: $gold → $after Gold';
+  }
+
+  @override
+  String get shopBuyAction => 'Kaufen';
+
+  @override
+  String tokenShopBuyConfirm(String name, int price, int balance, int after) {
+    return '$name\n\nPreis: $price Token\nGuthaben: $balance → $after';
+  }
 }

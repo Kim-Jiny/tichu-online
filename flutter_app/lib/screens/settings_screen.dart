@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import '../config/social_config.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -1826,6 +1827,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             // 예전에 정해 둔 대로 동작한다.
                             if (!kIsWeb) ...[
                               const SizedBox(height: 12),
+                              _buildSection(l10n.settingsSoundSection, [
+                                _buildRow(
+                                  icon: game.sfxVolume <= 0.01
+                                      ? Icons.volume_off
+                                      : Icons.volume_up,
+                                  iconColor: const Color(0xFF64B5F6),
+                                  title: l10n.settingsSoundVolume,
+                                  trailing: SizedBox(
+                                    width: 150,
+                                    child: Slider(
+                                      value: game.sfxVolume,
+                                      onChanged: game.setSfxVolume,
+                                      onChangeEnd: (v) =>
+                                          game.setSfxVolume(v, persist: true),
+                                    ),
+                                  ),
+                                ),
+                                // Browsers and desktops have nothing to buzz.
+                                if (!kIsWeb &&
+                                    (defaultTargetPlatform ==
+                                            TargetPlatform.android ||
+                                        defaultTargetPlatform ==
+                                            TargetPlatform.iOS)) ...[
+                                  Divider(
+                                    height: 1,
+                                    color: Cartoon.surface(
+                                      const Color(0xFFEAE2DE),
+                                    ),
+                                  ),
+                                  _buildRow(
+                                    icon: Icons.vibration,
+                                    iconColor: const Color(0xFF64B5F6),
+                                    title: l10n.settingsVibration,
+                                    subtitle: l10n.settingsVibrationDesc,
+                                    trailing: Switch(
+                                      value: game.vibrationEnabled,
+                                      onChanged: game.setVibrationEnabled,
+                                    ),
+                                  ),
+                                ],
+                              ]),
                               _buildSection(l10n.settingsNotificationsSection, [
                                 _buildRow(
                                   icon: Icons.notifications,

@@ -3638,5 +3638,17 @@
       }
     }
   },
-  "llCountessMustPlay": "You must play the Countess"
+  "llCountessMustPlay": "You must play the Countess",
+  "settingsSoundSection": "Sound & vibration",
+  "settingsSoundVolume": "Sound effects",
+  "settingsVibration": "Vibration",
+  "settingsVibrationDesc": "Buzz on your turn and when time is running out",
+  "gameLargeTichuConfirmTitle": "Call Grand Tichu",
+  "gameLargeTichuConfirmContent": "Call Grand Tichu?\n+200 points if you make it, -200 if you fail",
+  "shopBuyConfirmTitle": "Confirm purchase",
+  "shopBuyConfirm": "{name}\n\nPrice: {price} gold\nBalance: {gold} → {after} gold",
+  "shopBuyAction": "Buy",
+  "tokenShopBuyConfirm": "{name}\n\nPrice: {price} tokens\nBalance: {balance} → {after}",
+  "@shopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "gold": {"type": "int"}, "after": {"type": "int"}}},
+  "@tokenShopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "balance": {"type": "int"}, "after": {"type": "int"}}}
 }

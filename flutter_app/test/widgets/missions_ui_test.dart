@@ -535,7 +535,11 @@ void main() {
     await _snap(t, key, 'token_shop');
 
     await t.tap(find.text('구매').first);
-    await t.pump();
+    await t.pumpAndSettle();
+    // 토큰은 확인을 거친 뒤에야 나간다.
+    expect(game.calls, isNot(contains('buy:bubble_basic_1')));
+    await t.tap(find.widgetWithText(ElevatedButton, '구매'));
+    await t.pumpAndSettle();
     expect(game.calls, contains('buy:bubble_basic_1'));
     await t.tap(find.text('장착 중'));
     await t.pump();
@@ -549,7 +553,9 @@ void main() {
     }
     expect(find.text('빨간 하트'), findsNothing);
     await t.tap(find.text('구매').first);
-    await t.pump();
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(ElevatedButton, '구매'));
+    await t.pumpAndSettle();
     expect(game.calls, contains('buy:room_highlight_1'));
   });
 

@@ -1901,6 +1901,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   trailing: SizedBox(
                                     width: 150,
                                     child: Slider(
+                                      activeColor: Cartoon.orange,
                                       value: game.sfxVolume,
                                       onChanged: game.setSfxVolume,
                                       onChangeEnd: (v) =>

@@ -75,12 +75,12 @@ class PlayingCard extends StatelessWidget {
     // 그게 이긴다(마이티의 으뜸 표시 등).
     final specialBorder = isFaceUp ? specialBorders[cardId] : null;
     final effectiveBorderColor = isSelected
-        ? const Color(0xFF2F7DE0)
+        ? const Color(0xFFFFB81F)
         : borderColor ??
               specialBorder ??
               edge.withValues(alpha: isFaceUp ? 0.7 : 0.85);
     final effectiveBorderWidth = isSelected
-        ? 2.4
+        ? 3.0
         : (borderColor != null || specialBorder != null
               ? 2.4
               : (width < 40 ? 1.2 : 1.5));
@@ -123,10 +123,16 @@ class PlayingCard extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: isSelected
-                        ? const Color(0xFF1F4F94)
+                        ? const Color(0xFFB97A00)
                         : const Color(0xFF8C7B6C),
                     offset: Offset(0, shadowY),
                   ),
+                  if (isSelected)
+                    const BoxShadow(
+                      color: Color(0xB3FFC233),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
                 ],
               ),
               child: isFaceUp ? _buildFrontFace() : _buildBackFace(cardColors),

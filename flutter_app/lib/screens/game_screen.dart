@@ -18,7 +18,10 @@ import '../models/game_state.dart';
 import '../models/player.dart';
 import '../models/tichu_fx_detector.dart';
 import '../widgets/tichu_effects.dart';
+import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/tichu_fx_events.dart';
 import '../widgets/playing_card.dart';
 import '../widgets/connection_overlay.dart';
@@ -415,20 +418,20 @@ class _GameScreenState extends State<GameScreen> {
         },
         child: Scaffold(
           resizeToAvoidBottomInset: false,
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: themeColors,
-              ),
-            ),
+          body: SizedBox.expand(
             // 손패 창은 SafeArea 안에 그려지므로, 홈 바가 있는 기기에서는
             // 창 아래 안전 영역에 배경 그라데이션이 그대로 비친다 — 창이
             // 거기서 잘린 것처럼 보인다. 그 띠를 창과 같은 색으로 채운다.
             // (스컬킹 화면에서 같은 것을 고쳤고, 같은 위젯을 쓴다.)
             child: Stack(
               children: [
+                Positioned.fill(
+                  child: ScenicGameBackground(
+                    image: context.watch<AppAssetsService>().backgroundImage,
+                    themeColors: themeColors,
+                    themed: context.read<GameService>().equippedTheme != null,
+                  ),
+                ),
                 SpectatorBottomFill(
                   // 창이 보이는 동안만. 복구 로딩이나 다른 화면으로 넘어가는
                   // 중에는 창이 없으므로 띠만 남으면 그게 더 어색하다.
@@ -754,6 +757,7 @@ class _GameScreenState extends State<GameScreen> {
 
     return SpectatorActionButton(
       icon: Icons.chat_bubble_outline_rounded,
+      glass: true,
       active: _chatOpen,
       badgeCount: unreadCount.clamp(0, 99),
       onTap: () => setState(() {
@@ -777,6 +781,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget _buildMoreButton(GameService game) {
     return SpectatorActionButton(
       icon: Icons.more_horiz,
+      glass: true,
       active: _moreOpen,
       onTap: () => setState(() {
         _moreOpen = !_moreOpen;
@@ -1346,9 +1351,25 @@ class _GameScreenState extends State<GameScreen> {
           math.min(height >= 700 ? 220.0 : 196.0, maxSeatRadiusY),
         );
 
+        // 좌석 사진의 중심을 지나는 타원. 파트너 사진이 위 끝, 좌·우 사진이
+        // 가장 넓은 곳에 온다.
+        final avatarCenter = math.min(seatHeight * 0.55, 108.0) / 2;
+        final partnerY = centerY - seatRadiusY - seatHeight / 2 + avatarCenter;
+        final sideY =
+            centerY + seatRadiusY * 0.5 - seatHeight / 2 + avatarCenter;
+        final tableBottom = math.min(height - 2, sideY + (sideY - partnerY));
+
         return Stack(
           clipBehavior: Clip.none,
           children: [
+            if (seatRadiusX > 0 && tableBottom > partnerY)
+              Positioned(
+                left: centerX - seatRadiusX,
+                width: seatRadiusX * 2,
+                top: partnerY,
+                height: tableBottom - partnerY,
+                child: const FeltTable(),
+              ),
             // 좌석 먼저 — 트릭이 프로필 위로 얹히도록 뒤에 그린다 (관전과 동일).
             for (int i = 0; i < positions.length; i++) ...[
               () {
@@ -1524,6 +1545,7 @@ class _GameScreenState extends State<GameScreen> {
                                 ? null
                                 : game.resolvePhotoUrl(p?.photoUrl),
                             size: avatarDiameter,
+                            borderRadius: avatarDiameter / 2,
                             blocked: game.blockedUsers.contains(p?.name ?? ''),
                             // 라지 티츄(빨강) / 스몰 티츄(파랑) > 현재 턴(노랑).
                             // 티츄 선언은 그 판의 결정적 신호라 턴보다 우선 노출.
@@ -1532,8 +1554,13 @@ class _GameScreenState extends State<GameScreen> {
                                 : (p?.hasSmallTichu ?? false)
                                 ? Border.all(color: Cartoon.blue, width: 3.0)
                                 : isTurn
-                                ? Border.all(color: Cartoon.orange, width: 3.0)
-                                : Border.all(color: Cartoon.ink, width: 2.0),
+                                ? Border.all(color: scenicGold, width: 4.0)
+                                : Border.all(
+                                    color: isMyTeam
+                                        ? scenicTeamUs
+                                        : scenicTeamThem,
+                                    width: 3.0,
+                                  ),
                             fallback: (p?.isBot ?? false)
                                 ? BotAvatar(size: avatarDiameter, name: p!.name)
                                 : DefaultAvatar(size: avatarDiameter),
@@ -1569,11 +1596,8 @@ class _GameScreenState extends State<GameScreen> {
                         vertical: 3 * _s,
                       ),
                       decoration: BoxDecoration(
-                        color: isTurn ? Cartoon.yellow : Colors.transparent,
+                        color: isTurn ? scenicGold : scenicGlass,
                         borderRadius: BorderRadius.circular(14),
-                        border: isTurn
-                            ? Border.all(color: Cartoon.ink, width: 1.6)
-                            : null,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -1613,9 +1637,15 @@ class _GameScreenState extends State<GameScreen> {
                               softWrap: false,
                               style: Cartoon.userText(
                                 size: nameFontSize + 1,
-                                color: (p?.connected ?? true)
-                                    ? Cartoon.ink
-                                    : Cartoon.ink.withValues(alpha: 0.4),
+                                color:
+                                    (isTurn
+                                            ? const Color(0xFF3A2410)
+                                            : scenicHudInk)
+                                        .withValues(
+                                          alpha: (p?.connected ?? true)
+                                              ? 1
+                                              : 0.4,
+                                        ),
                               ),
                             ),
                           ),
@@ -1670,54 +1700,38 @@ class _GameScreenState extends State<GameScreen> {
             if (state.phase != 'playing')
               Text(
                 _getPhaseName(state.phase),
-                style: Cartoon.text(size: 20 * _ts),
+                style: Cartoon.text(size: 20 * _ts, color: scenicHudInk),
                 textAlign: TextAlign.center,
               ),
             if (state.phase == 'playing') ...[
-              SizedBox(height: 3 * _s),
               Row(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (_remainingSeconds > 0) ...[
+                    TurnRing(
+                      seconds: _remainingSeconds,
+                      limit: game.roomTurnTimeLimit,
+                      size: 40 * _s,
+                    ),
+                    SizedBox(width: 8 * _s),
+                  ],
                   Flexible(
-                    // 내 차례면 주황 알약, 남의 차례면 크림 알약에 이름.
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12 * _s,
-                        vertical: 3 * _s,
-                      ),
-                      decoration: gamePillDecoration(
-                        color: state.isMyTurn ? Cartoon.orange : Cartoon.cream,
-                      ),
-                      child: Text(
-                        state.isMyTurn
-                            ? L10n.of(context).gameMyTurn
-                            : L10n.of(
-                                context,
-                              ).gamePlayerTurn(_getCurrentPlayerName(state)),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: state.isMyTurn
-                            ? Cartoon.text(size: 18 * _ts, color: Colors.white)
-                            : Cartoon.userText(size: 16 * _ts),
-                      ),
+                    child: Text(
+                      state.isMyTurn
+                          ? L10n.of(context).gameMyTurn
+                          : L10n.of(
+                              context,
+                            ).gamePlayerTurn(_getCurrentPlayerName(state)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: state.isMyTurn
+                          ? Cartoon.text(size: 19 * _ts, color: scenicGold)
+                          : Cartoon.userText(
+                              size: 16 * _ts,
+                              color: scenicHudInk,
+                            ),
                     ),
                   ),
-                  // 트릭박스 안 턴 표시 옆에 남은 시간을 함께 붙여 눈이 두 군데를
-                  // 왔다갔다 하지 않게. 좌상단 타이머 뱃지는 그대로 유지 —
-                  // 이건 트릭을 볼 때 자연스러운 위치에서 한 번 더 알려주는 용도.
-                  if (_remainingSeconds > 0) ...[
-                    SizedBox(width: 6 * _s),
-                    Text(
-                      '${_remainingSeconds}s',
-                      style: Cartoon.text(
-                        size: 18 * _ts,
-                        color: _remainingSeconds <= 10
-                            ? Cartoon.red
-                            : Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ],
@@ -1783,11 +1797,10 @@ class _GameScreenState extends State<GameScreen> {
     final urgent = _remainingSeconds <= 10;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10 * _s, vertical: 4 * _s),
-      decoration: gamePillDecoration(
-        radius: 14,
-        color: urgent
-            ? Cartoon.surface(const Color(0xFFFFD9D6))
-            : Cartoon.cream,
+      decoration: BoxDecoration(
+        color: urgent ? scenicPlumUrgent : scenicGlass,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scenicGlassEdge),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1795,7 +1808,7 @@ class _GameScreenState extends State<GameScreen> {
           Icon(
             Icons.schedule_rounded,
             size: 16 * _s,
-            color: urgent ? Cartoon.red : Cartoon.ink,
+            color: urgent ? scenicTeamThem : scenicHudInk,
           ),
           SizedBox(width: 5 * _s),
           Flexible(
@@ -1806,7 +1819,7 @@ class _GameScreenState extends State<GameScreen> {
               softWrap: false,
               style: Cartoon.userText(
                 size: 14 * _s,
-                color: urgent ? Cartoon.red : Cartoon.ink,
+                color: urgent ? scenicTeamThem : scenicHudInk,
               ),
             ),
           ),
@@ -1934,56 +1947,42 @@ class _GameScreenState extends State<GameScreen> {
     final myTeam = state.myTeam;
     final myScore = myTeam == 'A' ? teamA : teamB;
     final enemyScore = myTeam == 'A' ? teamB : teamA;
-    final myLeading = myScore > enemyScore;
-    final enemyLeading = enemyScore > myScore;
-    final dim = Cartoon.ink.withValues(alpha: 0.5);
+    final dim = scenicHudInk.withValues(alpha: 0.6);
+    Widget side(String label, Color color) => Text(
+      label,
+      style: Cartoon.text(size: 12 * _ts, color: color),
+    );
+    Widget score(int value, Color color) => Text(
+      '$value',
+      style: Cartoon.text(size: 20 * _ts, color: color),
+    );
 
     return CartoonPressable(
       scale: 0.94,
       onTap: () => _showScoreHistoryDialog(state),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14 * _s, vertical: 4 * _s),
-        decoration: gamePillDecoration(),
+        padding: EdgeInsets.symmetric(horizontal: 14 * _s, vertical: 5 * _s),
+        decoration: BoxDecoration(
+          color: scenicGlass,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: scenicGlassEdge),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              myTeam,
-              style: Cartoon.text(
-                size: 12 * _ts,
-                color: myLeading ? Cartoon.blue : dim,
-              ),
-            ),
-            SizedBox(width: 4 * _s),
-            Text(
-              '$myScore',
-              style: Cartoon.text(
-                size: 19 * _ts,
-                color: myLeading ? Cartoon.blue : Cartoon.ink,
-              ),
-            ),
+            side(L10n.of(context).gameScoreUs, scenicTeamUs),
+            SizedBox(width: 5 * _s),
+            score(myScore, scenicTeamUs),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6 * _s),
+              padding: EdgeInsets.symmetric(horizontal: 8 * _s),
               child: Text(
                 ':',
                 style: Cartoon.text(size: 17 * _ts, color: dim),
               ),
             ),
-            Text(
-              '$enemyScore',
-              style: Cartoon.text(
-                size: 19 * _ts,
-                color: enemyLeading ? Cartoon.red : Cartoon.ink,
-              ),
-            ),
-            SizedBox(width: 4 * _s),
-            Text(
-              myTeam == 'A' ? 'B' : 'A',
-              style: Cartoon.text(
-                size: 12 * _ts,
-                color: enemyLeading ? Cartoon.red : dim,
-              ),
-            ),
+            score(enemyScore, scenicTeamThem),
+            SizedBox(width: 5 * _s),
+            side(L10n.of(context).gameScoreThem, scenicTeamThem),
             // The finish line moved into the score-history dialog: next to the
             // running score it read as a fraction ("25 / 1000") rather than a
             // goal, and this bar is the one thing always on screen.
@@ -2031,7 +2030,7 @@ class _GameScreenState extends State<GameScreen> {
                 : L10n.of(context).gameDogPlayed,
             style: Cartoon.userText(
               size: 12.5 * _ts,
-              color: Cartoon.ink.withValues(alpha: 0.78),
+              color: scenicHudInk.withValues(alpha: 0.85),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -2076,16 +2075,14 @@ class _GameScreenState extends State<GameScreen> {
                       : lastPlay.playerName,
                   style: Cartoon.userText(
                     size: 16 * _ts,
-                    color: isMyTeam
-                        ? Cartoon.onSurface(const Color(0xFF2F6FC4))
-                        : Cartoon.onSurface(const Color(0xFFC73A4B)),
+                    color: isMyTeam ? scenicTeamUs : scenicTeamThem,
                   ),
                 ),
                 TextSpan(
                   text: L10n.of(context).gamePlayedCards,
                   style: Cartoon.text(
                     size: 14 * _ts,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    color: scenicHudInk.withValues(alpha: 0.85),
                   ),
                 ),
               ],
@@ -2255,10 +2252,20 @@ class _GameScreenState extends State<GameScreen> {
     final isMyTurn = state?.isMyTurn == true;
     // 내 차례에 5초 이하로 남으면 바탕이 붉어져 시간이 없다는 걸 한눈에 보여 준다.
     final urgent = isMyTurn && _remainingSeconds > 0 && _remainingSeconds <= 5;
+    if (context.read<GameService>().equippedTheme == null) {
+      if (urgent) return scenicPlumUrgent;
+      return isMyTurn ? scenicPlumTurn : scenicPlum;
+    }
+    // 테마를 쓰면 그 테마의 색 그대로.
     if (urgent) return Cartoon.myTurnUrgent;
     if (isMyTurn) return Cartoon.myTurn;
-    return Cartoon.paper;
+    return context.read<GameService>().themeGradient.last;
   }
+
+  /// 손패 창 위의 글자색.
+  Color _handInk() => context.read<GameService>().equippedTheme == null
+      ? scenicHudInk
+      : Cartoon.ink;
 
   Widget _buildBottomArea(GameStateData state, GameService game) {
     final myTrickWins =
@@ -2272,11 +2279,15 @@ class _GameScreenState extends State<GameScreen> {
       padding: EdgeInsets.all(10 * _s),
       // 내 차례엔 노란 바탕과 두꺼운 윗줄, 아니면 크림 바탕. 번지는 그림자 대신
       // 윗줄 하나로만 구분한다.
+      // 둥근 모서리에는 한 가지 색 테두리만 그릴 수 있어 윗줄만 둔다.
       decoration: BoxDecoration(
         color: _bottomAreaColor(state),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
         border: Border(
-          top: BorderSide(color: Cartoon.ink, width: isMyTurn ? 3.2 : 2.2),
+          top: BorderSide(
+            color: isMyTurn ? scenicGold : scenicGlassEdge,
+            width: isMyTurn ? 3 : 1.5,
+          ),
         ),
       ),
       child: Column(
@@ -2304,7 +2315,7 @@ class _GameScreenState extends State<GameScreen> {
                 onTap: () => _showPlayerProfileDialog(game.playerName, game),
                 child: Text(
                   game.playerName,
-                  style: Cartoon.userText(size: 14 * _ts),
+                  style: Cartoon.userText(size: 14 * _ts, color: _handInk()),
                 ),
               ),
               // 내가 먹은 트릭 수. 상대 좌석에는 손패 아래에 붙는데,
@@ -2313,29 +2324,6 @@ class _GameScreenState extends State<GameScreen> {
               if (myTrickWins > 0) ...[
                 SizedBox(width: 6 * _s),
                 _trickWinChip(myTrickWins, scale: _s),
-              ],
-              if (isMyTurn) ...[
-                SizedBox(width: 6 * _s),
-                CartoonPulse(
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10 * _s,
-                      vertical: 2 * _s,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Cartoon.orange,
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(
-                        color: Cartoon.inkOn(Cartoon.orange),
-                        width: 1.6,
-                      ),
-                    ),
-                    child: Text(
-                      L10n.of(context).gameMyTurn,
-                      style: Cartoon.text(size: 13 * _ts, color: Colors.white),
-                    ),
-                  ),
-                ),
               ],
               if (_tichuBadgeForSelf(state) != null) ...[
                 SizedBox(width: 8 * _s),
@@ -2394,33 +2382,33 @@ class _GameScreenState extends State<GameScreen> {
 
           // Action buttons (stable layout)
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              gameButton(
-                L10n.of(context).gamePlay,
-                (state.phase == 'playing' &&
-                        _selectedCards.isNotEmpty &&
-                        !state.dragonPending &&
-                        _canPlaySelected(state))
-                    ? _playCards
-                    : null,
-                color: Cartoon.green,
-                height: 50,
-                size: 20,
-                hPad: 30,
+              Expanded(
+                flex: 2,
+                child: ScenicGhostButton(
+                  label: L10n.of(context).gamePass,
+                  ink: _handInk(),
+                  onTap:
+                      (state.phase == 'playing' &&
+                          state.isMyTurn &&
+                          state.currentTrick.isNotEmpty)
+                      ? _passTurn
+                      : null,
+                ),
               ),
-              SizedBox(width: 14 * _s),
-              gameButton(
-                L10n.of(context).gamePass,
-                (state.phase == 'playing' &&
-                        state.isMyTurn &&
-                        state.currentTrick.isNotEmpty)
-                    ? _passTurn
-                    : null,
-                color: Cartoon.blue,
-                height: 50,
-                size: 20,
-                hPad: 30,
+              SizedBox(width: 10 * _s),
+              Expanded(
+                flex: 3,
+                child: ScenicPrimaryButton(
+                  label: L10n.of(context).gamePlay,
+                  onTap:
+                      (state.phase == 'playing' &&
+                          _selectedCards.isNotEmpty &&
+                          !state.dragonPending &&
+                          _canPlaySelected(state))
+                      ? _playCards
+                      : null,
+                ),
               ),
             ],
           ),
@@ -2498,26 +2486,34 @@ class _GameScreenState extends State<GameScreen> {
     if (_trickPlayLog.isEmpty) return const SizedBox.shrink();
     final reversed = _trickPlayLog.reversed.toList();
     final reversedMine = _trickPlayLogIsMine.reversed.toList();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < reversed.length; i++) ...[
-          if (i > 0) const SizedBox(height: 2),
-          Text(
-            reversed[i],
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Cartoon.userText(
-              size: i == 0 ? 14 : 12,
-              color: reversedMine[i]
-                  ? Cartoon.onSurface(const Color(0xFF2F6FC4))
-                  : Cartoon.onSurface(const Color(0xFFB23A3A)),
-              weight: i == 0 ? FontWeight.w800 : FontWeight.w700,
-            ),
-          ),
-        ],
-      ],
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: scenicGlass,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < reversed.length; i++) ...[
+              if (i > 0) const SizedBox(height: 2),
+              Text(
+                reversed[i],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Cartoon.userText(
+                  size: i == 0 ? 14 : 12,
+                  color: reversedMine[i] ? scenicTeamUs : scenicTeamThem,
+                  weight: i == 0 ? FontWeight.w800 : FontWeight.w700,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 

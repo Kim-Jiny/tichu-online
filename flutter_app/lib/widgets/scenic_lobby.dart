@@ -266,12 +266,13 @@ class ScenicPrimaryButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final button = Semantics(
       button: true,
+      enabled: onTap != null,
       child: CartoonPressable(
         scale: 0.96,
         onTap: onTap,
@@ -300,5 +301,6 @@ class ScenicPrimaryButton extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null ? Opacity(opacity: 0.4, child: button) : button;
   }
 }

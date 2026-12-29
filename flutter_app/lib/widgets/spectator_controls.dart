@@ -25,6 +25,9 @@ class SpectatorActionButton extends StatelessWidget {
   final int badgeCount;
   final Color? iconColor;
 
+  /// A dark translucent circle, for screens with art or felt behind it.
+  final bool glass;
+
   const SpectatorActionButton({
     super.key,
     required this.icon,
@@ -32,6 +35,7 @@ class SpectatorActionButton extends StatelessWidget {
     required this.onTap,
     this.badgeCount = 0,
     this.iconColor,
+    this.glass = false,
   });
 
   @override
@@ -44,6 +48,7 @@ class SpectatorActionButton extends StatelessWidget {
         active: active,
         badgeCount: badgeCount,
         iconColor: iconColor,
+        glass: glass,
       ),
     );
   }
@@ -59,6 +64,7 @@ class SpectatorActionSurface extends StatelessWidget {
   final bool active;
   final int badgeCount;
   final Color? iconColor;
+  final bool glass;
 
   const SpectatorActionSurface({
     super.key,
@@ -66,6 +72,7 @@ class SpectatorActionSurface extends StatelessWidget {
     required this.active,
     this.badgeCount = 0,
     this.iconColor,
+    this.glass = false,
   });
 
   @override
@@ -78,9 +85,13 @@ class SpectatorActionSurface extends StatelessWidget {
           padding: const EdgeInsets.all(9),
           // 불투명 크림 바탕 + 갈색 테두리(그림자 없음). 켜져 있으면 주황.
           decoration: BoxDecoration(
-            color: active ? Cartoon.orange : Cartoon.paper,
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Cartoon.ink, width: 1.8),
+            color: active
+                ? Cartoon.orange
+                : (glass ? const Color(0xC7201630) : Cartoon.paper),
+            borderRadius: BorderRadius.circular(glass ? 22 : 13),
+            border: glass
+                ? Border.all(color: const Color(0x59FFE6BE))
+                : Border.all(color: Cartoon.ink, width: 1.8),
           ),
           child: Icon(
             icon,
@@ -89,7 +100,9 @@ class SpectatorActionSurface extends StatelessWidget {
             // 어두운 한 벌에서 주황 위에 밝은 아이콘이 된다.
             color:
                 iconColor ??
-                Cartoon.inkOn(active ? Cartoon.orange : Cartoon.paper),
+                (glass && !active
+                    ? const Color(0xFFFFF4DF)
+                    : Cartoon.inkOn(active ? Cartoon.orange : Cartoon.paper)),
           ),
         ),
         if (badgeCount > 0)

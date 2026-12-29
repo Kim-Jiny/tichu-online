@@ -1,4 +1,4 @@
-# 스컬킹 카드 원본
+# 카드 원본 (스컬킹·티츄 특수)
 
 여기 있는 PNG(1024×1536)가 **원본**이고, 번들에 들어가는 것은
 `assets/cards/`의 500×750 webp 입니다. 이 디렉터리는 pubspec 의 assets 목록에
@@ -89,3 +89,26 @@ const MAP={escape:'sk_escape',kraken:'sk_kraken',mermaid:'sk_mermaid',pirate:'sk
 - **quality 90** — 평면 카툰이라 무손실(장당 280KB)은 과하고, q85 와 q90 은
   1:1 로 봐도 거의 같지만 굵은 검은 외곽선의 여유를 위해 90 을 씁니다.
   13장 합계 473KB 입니다.
+
+## 티츄 특수 카드
+
+`bird.png` · `dog.png` · `phoenix.png` · `dragon.png` (1024×1536) →
+`assets/cards/` 의 같은 이름 webp (520×780).
+
+```sh
+cd server && node -e "
+const sharp=require('sharp');
+for (const n of ['bird','dog','phoenix','dragon'])
+  sharp('../flutter_app/art/cards/'+n+'.png').resize(520,780,{fit:'fill',kernel:'lanczos3'})
+    .webp({quality:88,effort:6}).toFile('../flutter_app/assets/cards/'+n+'.webp');
+"
+```
+
+개를 냈을 때 날아가는 `dog_art.webp` 는 배경을 지운 그림입니다. 배경에 풀밭이
+있어 macOS 의 피사체 분리(Vision)로 뽑습니다:
+
+```sh
+cd server && swift tools/cut_subject.swift ../flutter_app/art/cards/dog.png /tmp/dog_cut.png
+node -e "require('sharp')('/tmp/dog_cut.png').resize({height:420,fit:'inside'})
+  .webp({quality:92,alphaQuality:100}).toFile('../flutter_app/assets/cards/dog_art.webp')"
+```

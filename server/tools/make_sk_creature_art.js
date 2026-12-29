@@ -1,6 +1,6 @@
 'use strict';
 /**
- * 배경 없는 캐릭터 그림을 뽑는다(스컬킹 크라켄·흰고래, 티츄 개).
+ * 배경 없는 캐릭터 그림을 뽑는다(스컬킹 크라켄·흰고래).
  *
  * 트릭 보드의 효과 연출은 카드가 아니라 캐릭터만 띄운다(둥근 빛 번짐 위에
  * 얹히므로, 카드 틀과 그 안의 배경이 들어 있으면 배경이 두 겹으로 보인다).
@@ -135,12 +135,6 @@ async function cutout(src, out, { tol = 14, feather = 0.6, crop = 0, largestOnly
   await cutout(S + 'kraken.png', A + 'sk_kraken_art.webp');
   await cutout(S + 'white_whale.png', A + 'sk_white_whale_art.webp');
 
-  // 티츄 개 카드. 개를 냈을 때 뜨는 안내에서 카드가 아니라 강아지만 띄운다.
-  //
-  // 원본 PNG 가 없어서 번들 webp 에서 바로 뽑는다(sharp 가 읽는다).
-  // crop 0.10 — 흰 카드 틀과 모서리 발바닥 장식을 먼저 떼어 낸다.
-  // tol 5    — 6 이면 하늘이 밝은 털로 타고 들어가 귀·꼬리가 패이고,
-  //            4 면 하늘이 덜 지워져 개 둘레에 푸른 띠가 남는다.
-  await cutout(A + 'dog.webp', A + 'dog_art.webp',
-    { tol: 5, crop: 0.10, largestOnly: true });
+  // 티츄 개(dog_art.webp)는 배경에 풀밭이 있어 번짐으로는 안 지워진다.
+  // tools/cut_subject.swift 로 뽑는다(art/cards/README.md).
 })();

@@ -24,6 +24,7 @@ import 'firebase_options.dart';
 import 'config/social_config.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/korean_josa.dart';
+import 'services/app_assets_service.dart';
 import 'services/network_service.dart';
 import 'services/game_service.dart';
 import 'services/invite_link_service.dart';
@@ -76,6 +77,8 @@ void main() async {
     // panel opens means one frame at the default size and a visible snap to
     // the saved one.
     DraggableChatPanel.preloadGeometry(),
+    // Images an earlier launch downloaded, so the splash can use them.
+    AppAssetsService.instance.load(),
   ]);
 
   if (kIsWeb) _warmEmojiFont();
@@ -457,6 +460,9 @@ class TichuApp extends StatelessWidget {
             return localeService;
           },
         ),
+        ChangeNotifierProvider<AppAssetsService>.value(
+          value: AppAssetsService.instance,
+        ),
         ChangeNotifierProvider(create: (_) => NetworkService()),
         ChangeNotifierProxyProvider<NetworkService, GameService>(
           create: (context) => GameService(context.read<NetworkService>()),
@@ -796,9 +802,15 @@ class _EntryScreenState extends State<_EntryScreen> {
   bool _forceUpdate = false;
   bool _forceUpdateListenerAttached = false;
 
+  /// Taken once: a splash downloaded during this launch is for the next one.
+  final ImageProvider _splashImage = AppAssetsService.instance.splashImage;
+
   @override
   void initState() {
     super.initState();
+    unawaited(
+      AppAssetsService.instance.sync(context.read<NetworkService>().httpBase),
+    );
     if (!kIsWeb) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       Future.delayed(const Duration(milliseconds: 1800), () {
@@ -1056,7 +1068,12 @@ class _EntryScreenState extends State<_EntryScreen> {
       return Scaffold(
         backgroundColor: Colors.black,
         body: SizedBox.expand(
-          child: Image.asset('assets/splash.webp', fit: BoxFit.cover),
+          child: Image(
+            image: _splashImage,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) =>
+                Image.asset('assets/splash.webp', fit: BoxFit.cover),
+          ),
         ),
       );
     }

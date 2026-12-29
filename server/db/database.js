@@ -190,6 +190,17 @@ async function runMigrations() {
     // "I forgot my password" requests, sent before login. The device columns are
     // what the request came from, to be held against the account's own.
     await client.query(`
+      CREATE TABLE IF NOT EXISTS tc_app_assets (
+        kind VARCHAR(20) PRIMARY KEY,
+        data BYTEA NOT NULL,
+        hash VARCHAR(64) NOT NULL,
+        width INTEGER,
+        height INTEGER,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    await client.query(`
       CREATE TABLE IF NOT EXISTS tc_recovery_requests (
         id SERIAL PRIMARY KEY,
         username VARCHAR(50) NOT NULL,
@@ -2055,6 +2066,36 @@ async function changePassword(userId, currentPassword, newPassword) {
     userId,
   ]);
   return { success: true };
+}
+
+// ===== Operator-replaceable app images (see app_assets.js) =====
+
+async function getAppAssetManifestRows() {
+  const { rows } = await pool.query(
+    `SELECT kind, hash, width, height, OCTET_LENGTH(data) AS bytes, updated_at FROM tc_app_assets`
+  );
+  return rows;
+}
+
+async function getAppAssetByHash(kind, hash) {
+  const { rows } = await pool.query(
+    `SELECT data FROM tc_app_assets WHERE kind = $1 AND hash = $2`, [kind, hash]
+  );
+  return rows[0] || null;
+}
+
+async function setAppAsset({ kind, data, hash, width, height }) {
+  await pool.query(
+    `INSERT INTO tc_app_assets (kind, data, hash, width, height, updated_at)
+     VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+     ON CONFLICT (kind) DO UPDATE SET data = $2, hash = $3, width = $4, height = $5,
+       updated_at = CURRENT_TIMESTAMP`,
+    [kind, data, hash, width, height]
+  );
+}
+
+async function deleteAppAsset(kind) {
+  await pool.query(`DELETE FROM tc_app_assets WHERE kind = $1`, [kind]);
 }
 
 // Stores only; nothing here may touch the account row — updateDeviceInfo in
@@ -13767,6 +13808,7 @@ module.exports = {
   resetPasswordByAdmin,
   changePassword,
   createRecoveryRequest,
+  getAppAssetManifestRows, getAppAssetByHash, setAppAsset, deleteAppAsset,
   getRecoveryRequests,
   resolveRecoveryRequest,
   checkNickname,

@@ -85,6 +85,7 @@ const NAV_GROUPS = [
       { key: 'filler-rooms', href: '/tc-backstage/filler-rooms', label: '봇방', icon: 'bot' },
       { key: 'seasons', href: '/tc-backstage/seasons', label: '시즌', icon: 'trophy' },
       { key: 'attendance', href: '/tc-backstage/attendance', label: '출석', icon: 'calendar' },
+      { key: 'appimages', href: '/tc-backstage/app-images', label: '앱 이미지', icon: 'photo' },
     ],
   },
   {

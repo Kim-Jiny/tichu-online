@@ -16,7 +16,8 @@ const {
   reserveCampaignRecipients, openCampaignForClaims, recordCampaignSend, getCampaignRecipients,
   scheduleCampaign, cancelCampaignSchedule, claimCampaignForSend, failCampaignSend,
   listPushTemplates, getPushTemplate, createPushTemplate, updatePushTemplate, deletePushTemplate,
-  deleteUser, getDashboardStats, getDashboardActivityTopPlayers, getAdminRecentMatches, setChatBan, setAdminMemo, resetPasswordByAdmin, getRecoveryRequests, resolveRecoveryRequest, adminClearProfilePhoto, getRecentMatches, MATCH_HISTORY_MAX_DEPTH, adminAdjustGold, adminAdjustExp, setUserAdmin,
+  deleteUser, getDashboardStats, getDashboardActivityTopPlayers, getAdminRecentMatches, setChatBan, setAdminMemo, resetPasswordByAdmin, getRecoveryRequests,
+  getAppAssetManifestRows, deleteAppAsset, resolveRecoveryRequest, adminClearProfilePhoto, getRecentMatches, MATCH_HISTORY_MAX_DEPTH, adminAdjustGold, adminAdjustExp, setUserAdmin,
   getBankDeposits, countPendingBankDepositsAll, approveBankDeposit, rejectBankDeposit,
   getAttendanceDashboardStats, listAttendanceLog, getAttendanceBreakdown, getAttendanceForNickname,
   getDetailedAdminStats, getAdminNavBadges,
@@ -154,6 +155,8 @@ function redirect(res, location) {
 }
 
 // ===== Layout & Styles =====
+
+const { saveAppImage, readImageUpload } = require('./app_assets');
 
 // 모양(CSS·사이드바·아이콘)은 admin_theme.js 에 있다. 여기서는 사이드바 배지와 접속 현황 같은
 // "페이지가 열릴 때의 값"만 모아서 넘긴다.
@@ -5184,6 +5187,59 @@ async function handleAdminRoute(req, res, url, pathname, method, lobby, wss, mai
     await resolveRecoveryRequest(parseInt(recoveryDoneMatch[1], 10));
     return redirect(res, '/tc-backstage/recovery');
   }
+  if (pathname === '/tc-backstage/app-images' && method === 'GET') {
+    const rows = await getAppAssetManifestRows();
+    const notice = {
+      saved: '저장했습니다. 배경은 앱을 켜면, 스플래시는 그다음 실행부터 바뀝니다.',
+      reset: '기본 이미지로 되돌렸습니다.',
+      file_too_large: '파일이 5MB를 넘습니다.',
+      no_file: '파일을 선택해 주세요.',
+      bad_image: '이미지를 읽지 못했습니다. JPG, PNG, WebP 파일을 올려 주세요.',
+    }[url.searchParams.get('m')];
+    const card = (kind, title, help) => {
+      const row = rows.find((r) => r.kind === kind);
+      return `<div class="card">
+        <h3 style="margin-top:0">${title}</h3>
+        <p style="font-size:13px;color:#888">${help}</p>
+        ${row
+          ? `<img src="/app-assets/${kind}/${escapeHtml(row.hash)}" alt="" style="max-width:220px;max-height:420px;border-radius:12px;display:block">
+             <p style="font-size:13px;color:#888">${row.width}×${row.height} · ${Math.round(row.bytes / 1024)}KB · ${formatDate(row.updated_at)}</p>`
+          : '<p><strong>앱에 들어 있는 기본 이미지</strong>를 쓰는 중입니다.</p>'}
+        <form method="POST" action="/tc-backstage/app-images/${kind}" enctype="multipart/form-data" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="file" name="image" accept="image/png,image/jpeg,image/webp" required>
+          <button type="submit" class="btn btn-primary">올리기</button>
+        </form>
+        ${row ? `<form method="POST" action="/tc-backstage/app-images/${kind}/reset" style="margin-top:8px"
+            onsubmit="return confirm('앱에 들어 있는 기본 이미지로 되돌립니다.')">
+            <button type="submit" class="btn btn-secondary">기본 이미지로 되돌리기</button></form>` : ''}
+      </div>`;
+    };
+    const content = `
+      ${notice ? `<div class="card"><p style="margin:0">${notice}</p></div>` : ''}
+      <p style="font-size:13px;color:#888">모든 사용자에게 적용됩니다. 테마를 장착한 사용자는 아래쪽 패널에 테마 색이 그대로 나옵니다. 권장 세로 1290×2796, 주인공은 위에서 15~35% 높이.</p>
+      ${card('background', '배경 이미지', '로비 위쪽에 보입니다.')}
+      ${card('splash', '스플래시 이미지', '앱을 켤 때 처음 보이는 그림입니다.')}`;
+    return html(res, layout('앱 이미지', content, 'appimages'));
+  }
+
+  const appImageMatch = pathname.match(/^\/tc-backstage\/app-images\/(background|splash)(\/reset)?$/);
+  if (appImageMatch && method === 'POST') {
+    const [, kind, reset] = appImageMatch;
+    let result = 'reset';
+    if (reset) {
+      await deleteAppAsset(kind);
+    } else {
+      try {
+        await saveAppImage(kind, await readImageUpload(req));
+        result = 'saved';
+      } catch (e) {
+        console.warn('[app-assets] upload failed:', e.message);
+        result = ['file_too_large', 'no_file'].includes(e.message) ? e.message : 'bad_image';
+      }
+    }
+    return redirect(res, `/tc-backstage/app-images?m=${result}`);
+  }
+
   if (pathname === '/tc-backstage/recovery' && method === 'GET') {
     const rows = await getRecoveryRequests();
     const badge = (bg, color, label) => `<span class="badge" style="background:${bg};color:${color}">${label}</span>`;

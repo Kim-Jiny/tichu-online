@@ -1453,6 +1453,8 @@ async function handleRequestUploadToken(ws) {
   }
 }
 
+const { handleAppAssetRequest } = require('./app_assets');
+
 // Create HTTP server for health checks (required by Render) and admin dashboard
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
@@ -1520,6 +1522,11 @@ const server = http.createServer(async (req, res) => {
   // Support-inquiry photo (multipart). Auth = WS-issued Bearer token with a few
   // uses. Not screened by SafeSearch: the only viewers are admins reading the
   // user's own inquiry — nothing here reaches other players.
+  if (pathname.startsWith('/app-assets/') && req.method === 'GET') {
+    await handleAppAssetRequest(req, res, pathname);
+    return;
+  }
+
   if (pathname === '/upload/inquiry-photo' && req.method === 'POST') {
     try {
       const auth = req.headers['authorization'] || '';

@@ -16,7 +16,7 @@ const {
   reserveCampaignRecipients, openCampaignForClaims, recordCampaignSend, getCampaignRecipients,
   scheduleCampaign, cancelCampaignSchedule, claimCampaignForSend, failCampaignSend,
   listPushTemplates, getPushTemplate, createPushTemplate, updatePushTemplate, deletePushTemplate,
-  deleteUser, getDashboardStats, getDashboardActivityTopPlayers, getAdminRecentMatches, setChatBan, setAdminMemo, resetPasswordByAdmin, adminClearProfilePhoto, getRecentMatches, MATCH_HISTORY_MAX_DEPTH, adminAdjustGold, adminAdjustExp, setUserAdmin,
+  deleteUser, getDashboardStats, getDashboardActivityTopPlayers, getAdminRecentMatches, setChatBan, setAdminMemo, resetPasswordByAdmin, getRecoveryRequests, resolveRecoveryRequest, adminClearProfilePhoto, getRecentMatches, MATCH_HISTORY_MAX_DEPTH, adminAdjustGold, adminAdjustExp, setUserAdmin,
   getBankDeposits, countPendingBankDepositsAll, approveBankDeposit, rejectBankDeposit,
   getAttendanceDashboardStats, listAttendanceLog, getAttendanceBreakdown, getAttendanceForNickname,
   getDetailedAdminStats, getAdminNavBadges,
@@ -5176,6 +5176,54 @@ async function handleAdminRoute(req, res, url, pathname, method, lobby, wss, mai
     const duration = parseInt(body.duration) || 0;
     await setChatBan(nickname, duration);
     return redirect(res, `/tc-backstage/users/${encodeURIComponent(nickname)}`);
+  }
+
+  // Password recovery requests, each held against the account it names.
+  const recoveryDoneMatch = pathname.match(/^\/tc-backstage\/recovery\/(\d+)\/done$/);
+  if (recoveryDoneMatch && method === 'POST') {
+    await resolveRecoveryRequest(parseInt(recoveryDoneMatch[1], 10));
+    return redirect(res, '/tc-backstage/recovery');
+  }
+  if (pathname === '/tc-backstage/recovery' && method === 'GET') {
+    const rows = await getRecoveryRequests();
+    const badge = (bg, color, label) => `<span class="badge" style="background:${bg};color:${color}">${label}</span>`;
+    // Token and IP are compared here and never printed for the token.
+    const compare = (mine, theirs) => (!mine || !theirs
+      ? badge('#f5f5f5', '#888', '비교 불가')
+      : mine === theirs ? badge('#e8f5e9', '#2e7d32', '일치') : badge('#fff3e0', '#e65100', '불일치'));
+    const device = (platform, model, os) => escapeHtml([platform, model, os].filter(Boolean).join(' · ') || '-');
+    const card = (r) => {
+      const pending = r.status === 'pending';
+      const found = !!r.account_nickname;
+      const userUrl = found ? `/tc-backstage/users/${encodeURIComponent(r.account_nickname)}` : '';
+      const compareRows = found ? `
+          <tr><td>닉네임</td><td>${escapeHtml(r.nickname)}</td><td>${escapeHtml(r.account_nickname)}</td><td>${compare(r.nickname, r.account_nickname)}</td></tr>
+          <tr><td>푸시 토큰</td><td>${r.fcm_token ? '있음' : '없음'}</td><td>${r.account_fcm_token ? '있음' : '없음'}</td><td>${compare(r.fcm_token, r.account_fcm_token)}</td></tr>
+          <tr><td>기기</td><td>${device(r.device_platform, r.device_model, r.os_version)}</td><td>${device(r.account_platform, r.account_model, r.account_os)}</td><td>${compare(r.device_model, r.account_model)}</td></tr>
+          <tr><td>IP</td><td>${escapeHtml(r.ip || '-')}</td><td>${escapeHtml(r.account_ip || '-')}</td><td>${compare(r.ip, r.account_ip)}</td></tr>` : '';
+      return `<div class="card">
+        <h3 style="margin-top:0">${escapeHtml(r.username)} ${pending ? badge('#e3f2fd', '#1565c0', '대기') : badge('#f5f5f5', '#888', '처리됨')}</h3>
+        <p style="font-size:13px;color:#888">요청 ${formatDate(r.created_at)}${found ? ` · 가입 ${formatDate(r.account_created_at)} · 최근 로그인 ${formatDate(r.account_last_login)}` : ''}</p>
+        ${r.message ? `<p style="white-space:pre-wrap">${escapeHtml(r.message)}</p>` : ''}
+        ${r.reply_email ? `<p>답장: <a href="mailto:${encodeURIComponent(r.reply_email)}">${escapeHtml(r.reply_email)}</a></p>` : ''}
+        ${found
+          ? `<table><tr><th></th><th>요청한 기기</th><th>계정 기록</th><th>비교</th></tr>${compareRows}</table>`
+          : '<p style="color:#c62828">이 아이디의 계정이 없습니다.</p>'}
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          ${found ? `<a href="${userUrl}" class="btn btn-secondary">유저 상세</a>` : ''}
+          ${pending && found && r.account_has_password ? `<form method="POST" action="${userUrl}/reset-password" target="_blank"
+              onsubmit="return confirm('${jsEscape(r.account_nickname)} 유저의 비밀번호를 임시 비밀번호로 바꿉니다.')">
+              <button type="submit" class="btn btn-primary">임시 비밀번호 발급</button></form>` : ''}
+          ${pending ? `<form method="POST" action="/tc-backstage/recovery/${r.id}/done"
+              onsubmit="return confirm('처리 완료로 바꾸면 답장 주소·IP·토큰이 지워집니다.')">
+              <button type="submit" class="btn btn-secondary">처리 완료</button></form>` : ''}
+        </div>
+      </div>`;
+    };
+    const content = `
+      <p style="font-size:13px;color:#888">토큰 일치는 원래 쓰던 기기라는 강한 증거입니다. 불일치는 앱 재설치·기기 변경일 수도 있습니다. IP 는 참고만 하세요. 30일 지난 요청은 지워집니다.</p>
+      ${rows.length ? rows.map(card).join('') : '<div class="card"><div class="empty">요청이 없습니다</div></div>'}`;
+    return html(res, layout('계정 복구', content, 'recovery'));
   }
 
   // Temporary password for someone who wrote to support. Rendered in the POST

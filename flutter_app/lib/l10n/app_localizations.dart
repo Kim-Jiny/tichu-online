@@ -10695,12 +10695,6 @@ abstract class L10n {
   /// **'Forgot your password?'**
   String get loginForgotPassword;
 
-  /// No description provided for @loginForgotPasswordBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Email us your username and nickname at the address below and we will help you.'**
-  String get loginForgotPasswordBody;
-
   /// No description provided for @loginForgotPasswordMail.
   ///
   /// In en, this message translates to:
@@ -10754,6 +10748,60 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Could not change it. Please try again'**
   String get changePasswordFailed;
+
+  /// No description provided for @recoveryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'After checking, we will email you a temporary password.'**
+  String get recoveryIntro;
+
+  /// No description provided for @recoveryNickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get recoveryNickname;
+
+  /// No description provided for @recoveryEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email for our reply'**
+  String get recoveryEmail;
+
+  /// No description provided for @recoveryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add (optional)'**
+  String get recoveryMessage;
+
+  /// No description provided for @recoveryPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'To verify it is you, device details, push token and IP address are sent with this, and deleted once handled.'**
+  String get recoveryPrivacy;
+
+  /// No description provided for @recoverySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get recoverySend;
+
+  /// No description provided for @recoverySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Received. We will reply by email.'**
+  String get recoverySent;
+
+  /// No description provided for @recoveryFillAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your username, nickname and a valid email'**
+  String get recoveryFillAll;
+
+  /// No description provided for @recoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send it. Please email the address below.'**
+  String get recoveryFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -70,6 +70,7 @@ const NAV_GROUPS = [
     id: 'ops', label: '운영 처리', color: '#FF5A5F',
     items: [
       { key: 'inquiries', href: '/tc-backstage/inquiries', label: '문의', icon: 'inquiry', badge: 'inquiries' },
+      { key: 'recovery', href: '/tc-backstage/recovery', label: '계정 복구', icon: 'shield', badge: 'recovery' },
       { key: 'reports', href: '/tc-backstage/reports', label: '신고', icon: 'report', badge: 'reports' },
       { key: 'profile-photos', href: '/tc-backstage/profile-photos', label: '프로필사진', icon: 'photo' },
       { key: 'photo-rejections', href: '/tc-backstage/photo-rejections', label: '리젝 사진', icon: 'photo-reject' },

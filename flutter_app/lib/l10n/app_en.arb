@@ -3657,7 +3657,6 @@
   "settingsBlockedUsers": "Blocked players",
   "settingsBlockedEmpty": "You have not blocked anyone.",
   "loginForgotPassword": "Forgot your password?",
-  "loginForgotPasswordBody": "Email us your username and nickname at the address below and we will help you.",
   "loginForgotPasswordMail": "Send email",
   "settingsChangePassword": "Change password",
   "changePasswordCurrent": "Current password",
@@ -3666,5 +3665,14 @@
   "changePasswordTooShort": "The new password needs at least 4 characters",
   "changePasswordMismatch": "The new passwords do not match",
   "changePasswordDone": "Password changed",
-  "changePasswordFailed": "Could not change it. Please try again"
+  "changePasswordFailed": "Could not change it. Please try again",
+  "recoveryIntro": "After checking, we will email you a temporary password.",
+  "recoveryNickname": "Nickname",
+  "recoveryEmail": "Email for our reply",
+  "recoveryMessage": "Anything to add (optional)",
+  "recoveryPrivacy": "To verify it is you, device details, push token and IP address are sent with this, and deleted once handled.",
+  "recoverySend": "Send",
+  "recoverySent": "Received. We will reply by email.",
+  "recoveryFillAll": "Please enter your username, nickname and a valid email",
+  "recoveryFailed": "Could not send it. Please email the address below."
 }

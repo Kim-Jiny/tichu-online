@@ -5948,10 +5948,6 @@ class L10nKo extends L10n {
   String get loginForgotPassword => '비밀번호를 잊으셨나요?';
 
   @override
-  String get loginForgotPasswordBody =>
-      '아이디와 닉네임을 적어 아래 주소로 메일을 보내 주세요. 확인 후 도와드릴게요.';
-
-  @override
   String get loginForgotPasswordMail => '메일 보내기';
 
   @override
@@ -5977,4 +5973,32 @@ class L10nKo extends L10n {
 
   @override
   String get changePasswordFailed => '바꾸지 못했어요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get recoveryIntro => '확인 후 답장 받을 이메일로 임시 비밀번호를 보내 드려요.';
+
+  @override
+  String get recoveryNickname => '닉네임';
+
+  @override
+  String get recoveryEmail => '답장 받을 이메일';
+
+  @override
+  String get recoveryMessage => '하고 싶은 말 (선택)';
+
+  @override
+  String get recoveryPrivacy =>
+      '본인 확인을 위해 기기 정보, 푸시 알림 토큰, IP 주소가 함께 전송되며, 처리 후 삭제합니다.';
+
+  @override
+  String get recoverySend => '보내기';
+
+  @override
+  String get recoverySent => '접수했어요. 확인 후 이메일로 답장드릴게요.';
+
+  @override
+  String get recoveryFillAll => '아이디, 닉네임, 이메일을 정확히 적어 주세요';
+
+  @override
+  String get recoveryFailed => '보내지 못했어요. 아래 주소로 메일을 보내 주세요.';
 }

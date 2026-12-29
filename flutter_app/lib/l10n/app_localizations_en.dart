@@ -6107,10 +6107,6 @@ class L10nEn extends L10n {
   String get loginForgotPassword => 'Forgot your password?';
 
   @override
-  String get loginForgotPasswordBody =>
-      'Email us your username and nickname at the address below and we will help you.';
-
-  @override
   String get loginForgotPasswordMail => 'Send email';
 
   @override
@@ -6137,4 +6133,35 @@ class L10nEn extends L10n {
 
   @override
   String get changePasswordFailed => 'Could not change it. Please try again';
+
+  @override
+  String get recoveryIntro =>
+      'After checking, we will email you a temporary password.';
+
+  @override
+  String get recoveryNickname => 'Nickname';
+
+  @override
+  String get recoveryEmail => 'Email for our reply';
+
+  @override
+  String get recoveryMessage => 'Anything to add (optional)';
+
+  @override
+  String get recoveryPrivacy =>
+      'To verify it is you, device details, push token and IP address are sent with this, and deleted once handled.';
+
+  @override
+  String get recoverySend => 'Send';
+
+  @override
+  String get recoverySent => 'Received. We will reply by email.';
+
+  @override
+  String get recoveryFillAll =>
+      'Please enter your username, nickname and a valid email';
+
+  @override
+  String get recoveryFailed =>
+      'Could not send it. Please email the address below.';
 }

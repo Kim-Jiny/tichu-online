@@ -2341,7 +2341,6 @@
   "settingsBlockedUsers": "차단 목록",
   "settingsBlockedEmpty": "차단한 사용자가 없어요.",
   "loginForgotPassword": "비밀번호를 잊으셨나요?",
-  "loginForgotPasswordBody": "아이디와 닉네임을 적어 아래 주소로 메일을 보내 주세요. 확인 후 도와드릴게요.",
   "loginForgotPasswordMail": "메일 보내기",
   "settingsChangePassword": "비밀번호 변경",
   "changePasswordCurrent": "현재 비밀번호",
@@ -2350,5 +2349,14 @@
   "changePasswordTooShort": "새 비밀번호는 4글자 이상이어야 합니다",
   "changePasswordMismatch": "새 비밀번호가 서로 다릅니다",
   "changePasswordDone": "비밀번호를 바꿨어요",
-  "changePasswordFailed": "바꾸지 못했어요. 잠시 후 다시 시도해 주세요"
+  "changePasswordFailed": "바꾸지 못했어요. 잠시 후 다시 시도해 주세요",
+  "recoveryIntro": "확인 후 답장 받을 이메일로 임시 비밀번호를 보내 드려요.",
+  "recoveryNickname": "닉네임",
+  "recoveryEmail": "답장 받을 이메일",
+  "recoveryMessage": "하고 싶은 말 (선택)",
+  "recoveryPrivacy": "본인 확인을 위해 기기 정보, 푸시 알림 토큰, IP 주소가 함께 전송되며, 처리 후 삭제합니다.",
+  "recoverySend": "보내기",
+  "recoverySent": "접수했어요. 확인 후 이메일로 답장드릴게요.",
+  "recoveryFillAll": "아이디, 닉네임, 이메일을 정확히 적어 주세요",
+  "recoveryFailed": "보내지 못했어요. 아래 주소로 메일을 보내 주세요."
 }

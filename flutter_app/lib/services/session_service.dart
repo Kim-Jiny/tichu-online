@@ -82,6 +82,32 @@ class SessionService extends ChangeNotifier {
     await _network.ensureConnected(url);
   }
 
+  /// Forgot-password request. Unlike login this asks for the push token: it is
+  /// what lets support tell the account's own phone from a stranger's.
+  Future<({bool ok, String? message})> sendRecoveryRequest({
+    required String username,
+    required String nickname,
+    required String replyEmail,
+    required String message,
+  }) async {
+    try {
+      await ensureConnected(null);
+    } catch (_) {
+      return (ok: false, message: null);
+    }
+    Map<String, String?>? deviceInfo;
+    try {
+      deviceInfo = await DeviceInfoService.collectDeviceInfo();
+    } catch (_) {}
+    return _game.submitRecoveryRequest({
+      'username': username,
+      'nickname': nickname,
+      'replyEmail': replyEmail,
+      'message': message,
+      'deviceInfo': deviceInfo,
+    });
+  }
+
   Future<SessionAuthResult> loginWithCredentials(
     String username,
     String password, {

@@ -113,6 +113,27 @@ async function main() {
 
     const anon = await client().ask({ type: 'change_password', currentPassword: 'a', newPassword: 'abcdef' }, 'change_password_result', 'error');
     check('로그인 없이는 변경 불가', anon.success !== true);
+
+    // ── 로그인 전 분실 요청 ──
+    const ask = (msg) => client().ask({ type: 'recovery_request', ...msg }, 'recovery_request_result');
+    await pool.query(`UPDATE tc_users SET fcm_token = 'tok-original', device_model = 'SM-TEST' WHERE username = 'lost_user'`);
+    const base = { username: 'lost_user', nickname: '까먹음', replyEmail: 'me@example.com', message: '<b>도와줘</b>' };
+    check('메일 형식이 아니면 거절', (await ask({ ...base, replyEmail: 'nope' })).success === false);
+    check('분실 요청 접수', (await ask({ ...base, deviceInfo: { fcmToken: 'tok-original', deviceModel: 'SM-TEST', devicePlatform: 'android' } })).success === true);
+    check('없는 아이디도 같은 답', (await ask({ ...base, username: 'ghost' })).success === true);
+    const acct = (await pool.query(`SELECT fcm_token, device_model FROM tc_users WHERE username = 'lost_user'`)).rows[0];
+    check('계정 정보는 건드리지 않는다', acct.fcm_token === 'tok-original' && acct.device_model === 'SM-TEST');
+    const list = await req('GET', '/tc-backstage/recovery', null, cookie);
+    check('어드민에 일치 표시', list.status === 200 && list.body.includes('일치') && list.body.includes('me@example.com'));
+    check('토큰 값은 화면에 없다', !list.body.includes('tok-original'));
+    check('본문은 태그가 아니라 글자로', list.body.includes('&lt;b&gt;도와줘') && !list.body.includes('<b>도와줘'));
+    check('계정 없는 요청 표시', list.body.includes('이 아이디의 계정이 없습니다'));
+    const id = (await pool.query(`SELECT id FROM tc_recovery_requests WHERE username = 'lost_user'`)).rows[0].id;
+    await req('POST', `/tc-backstage/recovery/${id}/done`, {}, cookie);
+    const done = (await pool.query('SELECT status, reply_email, ip, fcm_token FROM tc_recovery_requests WHERE id = $1', [id])).rows[0];
+    check('처리하면 개인정보를 지운다', done.status === 'done' && !done.reply_email && !done.ip && !done.fcm_token);
+    await ask(base);
+    check('같은 곳에서 계속 보내면 막는다', (await ask(base)).success === false);
   } catch (e) {
     check('예외 없이 끝난다', false, e.message);
   } finally {

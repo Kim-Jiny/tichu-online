@@ -6157,10 +6157,6 @@ class L10nDe extends L10n {
   String get loginForgotPassword => 'Passwort vergessen?';
 
   @override
-  String get loginForgotPasswordBody =>
-      'Schicke uns deinen Benutzernamen und Spitznamen per E-Mail an die Adresse unten, dann helfen wir dir.';
-
-  @override
   String get loginForgotPasswordMail => 'E-Mail senden';
 
   @override
@@ -6189,4 +6185,35 @@ class L10nDe extends L10n {
   @override
   String get changePasswordFailed =>
       'Ändern fehlgeschlagen. Bitte versuche es erneut';
+
+  @override
+  String get recoveryIntro =>
+      'Nach der Prüfung schicken wir dir ein vorläufiges Passwort per E-Mail.';
+
+  @override
+  String get recoveryNickname => 'Spitzname';
+
+  @override
+  String get recoveryEmail => 'E-Mail für die Antwort';
+
+  @override
+  String get recoveryMessage => 'Anmerkung (optional)';
+
+  @override
+  String get recoveryPrivacy =>
+      'Zur Überprüfung werden Geräteinformationen, Push-Token und IP-Adresse mitgesendet und nach der Bearbeitung gelöscht.';
+
+  @override
+  String get recoverySend => 'Senden';
+
+  @override
+  String get recoverySent => 'Angekommen. Wir antworten per E-Mail.';
+
+  @override
+  String get recoveryFillAll =>
+      'Bitte Benutzername, Spitzname und gültige E-Mail eingeben';
+
+  @override
+  String get recoveryFailed =>
+      'Senden fehlgeschlagen. Bitte schreibe an die Adresse unten.';
 }

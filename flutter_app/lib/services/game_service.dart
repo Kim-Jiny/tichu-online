@@ -78,6 +78,8 @@ class GameService extends ChangeNotifier {
 
   Completer<({bool ok, String? message})>? _changePasswordCompleter;
 
+  Completer<({bool ok, String? message})>? _recoveryCompleter;
+
   /// 탈퇴 요청의 서버 응답(account_deleted)을 기다리는 곳.
   Completer<({bool ok, String? message})>? _deleteAccountCompleter;
   GameStateData? _prevGameState;
@@ -2433,6 +2435,14 @@ class GameService extends ChangeNotifier {
         _shareInviteLinkCompleter?.complete(data['url'] as String?);
         _shareInviteLinkCompleter = null;
         break;
+      case 'recovery_request_result':
+        _recoveryCompleter?.complete((
+          ok: data['success'] == true,
+          message: data['message'] as String?,
+        ));
+        _recoveryCompleter = null;
+        break;
+
       case 'change_password_result':
         _changePasswordCompleter?.complete((
           ok: data['success'] == true,
@@ -4013,6 +4023,25 @@ class GameService extends ChangeNotifier {
 
   void requestMaintenanceStatus() {
     _network.send({'type': 'get_maintenance_status'});
+  }
+
+  /// Password recovery request; works without being logged in.
+  Future<({bool ok, String? message})> submitRecoveryRequest(
+    Map<String, dynamic> form,
+  ) {
+    final existing = _recoveryCompleter;
+    if (existing != null && !existing.isCompleted) return existing.future;
+
+    final completer = Completer<({bool ok, String? message})>();
+    _recoveryCompleter = completer;
+    _network.send({'type': 'recovery_request', ...form});
+    return completer.future.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        if (identical(_recoveryCompleter, completer)) _recoveryCompleter = null;
+        return (ok: false, message: null);
+      },
+    );
   }
 
   /// 로그인한 계정의 비밀번호를 바꾼다. 서버가 바꿨다고 답할 때만 ok.
@@ -5891,6 +5920,10 @@ class GameService extends ChangeNotifier {
     _finishAdRewardStatus(null);
     _dropAdClaim();
     _matchIncomingTimer?.cancel();
+    if (_recoveryCompleter != null && !_recoveryCompleter!.isCompleted) {
+      _recoveryCompleter!.complete((ok: false, message: null));
+    }
+    _recoveryCompleter = null;
     if (_changePasswordCompleter != null &&
         !_changePasswordCompleter!.isCompleted) {
       _changePasswordCompleter!.complete((ok: false, message: null));

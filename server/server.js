@@ -22,7 +22,7 @@ const seoPages = require('./seo_pages');
 const missions = require('./missions/missions');
 const missionDefs = require('./missions/defs');
 const {
-  initDatabase, registerUser, loginUser, changePassword, checkNickname, deleteUser,
+  initDatabase, registerUser, loginUser, changePassword, createRecoveryRequest, checkNickname, deleteUser,
   blockUser, unblockUser, getBlockedUsers, reportUser, getReportedNicknames,
   addFriend, getFriends, getFriendsWithLastSeen, touchLastSeen, getPendingFriendRequests, getPendingFriendRequestsDetailed, getSentFriendRequests, setProfilePrivateHidePhoto,
   unequipCategory, setCustomTitle, clearCustomTitle, setFeatureEnabled,
@@ -3664,6 +3664,9 @@ async function handleMessage(ws, data) {
     case 'delete_account':
       await handleDeleteAccount(ws);
       break;
+    case 'recovery_request':
+      await handleRecoveryRequest(ws, data);
+      break;
     case 'change_password':
       await handleChangePassword(ws, data);
       break;
@@ -4150,6 +4153,52 @@ async function handleCheckNickname(ws, data) {
     available: result.available,
     message: resultMessage(result, ws.locale),
   });
+}
+
+// No login: this is for people who cannot. The answer is the same whether or
+// not the account exists, so it cannot be used to look usernames up.
+const RECOVERY_MAX_PER_IP = 3;
+const RECOVERY_MAX_TOTAL = 30; // the IP comes from a header, so cap the lot too
+async function handleRecoveryRequest(ws, data) {
+  const reply = (success, message) =>
+    sendTo(ws, { type: 'recovery_request_result', success, message });
+  const text = (value, max) => String(value || '').trim().slice(0, max);
+  const username = text(data.username, 50);
+  const nickname = text(data.nickname, 50);
+  const replyEmail = text(data.replyEmail, 120);
+  if (!username || !nickname || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(replyEmail)) {
+    reply(false, t(ws.locale, 'inquiry_fill_all'));
+    return;
+  }
+  const keys = [loginThrottleKey('recovery', ws.clientIp), loginThrottleKey('recovery', 'all')];
+  if (loginBlockedFor(keys) > 0) {
+    reply(false, t(ws.locale, 'login_throttled'));
+    return;
+  }
+  noteLoginFailure(keys, [RECOVERY_MAX_PER_IP, RECOVERY_MAX_TOTAL]);
+
+  const device = data.deviceInfo || {};
+  const optional = (value, max) => text(value, max) || null;
+  try {
+    await createRecoveryRequest({
+      username,
+      nickname,
+      replyEmail,
+      message: optional(data.message, 1000),
+      ip: optional(ws.clientIp, 64),
+      devicePlatform: optional(device.devicePlatform, 20),
+      deviceModel: optional(device.deviceModel, 100),
+      osVersion: optional(device.osVersion, 50),
+      appVersion: optional(device.appVersion, 30),
+      fcmToken: optional(device.fcmToken, 4096),
+    });
+  } catch (err) {
+    console.error('[recovery] save failed:', err.message);
+    reply(false, null);
+    return;
+  }
+  reply(true);
+  await notifyAdminUsers('inquiry', 'Account recovery', `Request from ${username}`, { nickname });
 }
 
 async function handleChangePassword(ws, data) {

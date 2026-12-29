@@ -187,6 +187,27 @@ async function runMigrations() {
       )
     `);
 
+    // "I forgot my password" requests, sent before login. The device columns are
+    // what the request came from, to be held against the account's own.
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS tc_recovery_requests (
+        id SERIAL PRIMARY KEY,
+        username VARCHAR(50) NOT NULL,
+        nickname VARCHAR(50) NOT NULL,
+        reply_email VARCHAR(120),
+        message TEXT,
+        ip VARCHAR(64),
+        device_platform VARCHAR(20),
+        device_model VARCHAR(100),
+        os_version VARCHAR(50),
+        app_version VARCHAR(30),
+        fcm_token TEXT,
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        resolved_at TIMESTAMP
+      )
+    `);
+
     // Add user_read column to tc_inquiries if not exists
     await client.query(`
       ALTER TABLE tc_inquiries ADD COLUMN IF NOT EXISTS user_read BOOLEAN DEFAULT FALSE
@@ -2034,6 +2055,45 @@ async function changePassword(userId, currentPassword, newPassword) {
     userId,
   ]);
   return { success: true };
+}
+
+// Stores only; nothing here may touch the account row — updateDeviceInfo in
+// particular would MOVE a push token onto whoever the requester claims to be.
+async function createRecoveryRequest(r) {
+  await pool.query(`DELETE FROM tc_recovery_requests WHERE created_at < NOW() - INTERVAL '30 days'`);
+  await pool.query(
+    `INSERT INTO tc_recovery_requests
+       (username, nickname, reply_email, message, ip, device_platform, device_model, os_version, app_version, fcm_token)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [r.username, r.nickname, r.replyEmail, r.message, r.ip, r.devicePlatform,
+      r.deviceModel, r.osVersion, r.appVersion, r.fcmToken]
+  );
+}
+
+// Each request next to the account it names (matched by username).
+async function getRecoveryRequests() {
+  const res = await pool.query(`
+    SELECT r.*, u.nickname AS account_nickname, u.fcm_token AS account_fcm_token,
+           u.last_ip AS account_ip, u.device_platform AS account_platform,
+           u.device_model AS account_model, u.os_version AS account_os,
+           u.last_login AS account_last_login, u.created_at AS account_created_at,
+           (u.password_hash IS NOT NULL AND u.password_hash <> '') AS account_has_password
+      FROM tc_recovery_requests r
+      LEFT JOIN tc_users u ON u.username = LOWER(r.username) AND u.is_deleted IS NOT TRUE
+     ORDER BY (r.status = 'pending') DESC, r.created_at DESC
+     LIMIT 100
+  `);
+  return res.rows;
+}
+
+// Once handled there is no reason to keep the personal parts around.
+async function resolveRecoveryRequest(id) {
+  await pool.query(
+    `UPDATE tc_recovery_requests
+        SET status = 'done', resolved_at = NOW(), reply_email = NULL, ip = NULL, fcm_token = NULL
+      WHERE id = $1`,
+    [id]
+  );
 }
 
 async function loginUser(username, password) {
@@ -13619,12 +13679,13 @@ async function getAdminNavBadges() {
       return 0;
     }
   };
-  const [inquiries, reports, deposits] = await Promise.all([
+  const [inquiries, reports, deposits, recovery] = await Promise.all([
     count(`SELECT COUNT(*) AS n FROM tc_inquiries WHERE status = 'pending'`),
     count(`SELECT COUNT(*) AS n FROM tc_reports WHERE status = 'pending'`),
     count(`SELECT COUNT(*) AS n FROM tc_bank_deposits WHERE status = 'pending'`),
+    count(`SELECT COUNT(*) AS n FROM tc_recovery_requests WHERE status = 'pending'`),
   ]);
-  return { inquiries, reports, deposits };
+  return { inquiries, reports, deposits, recovery };
 }
 
 /**
@@ -13705,6 +13766,9 @@ module.exports = {
   loginUser,
   resetPasswordByAdmin,
   changePassword,
+  createRecoveryRequest,
+  getRecoveryRequests,
+  resolveRecoveryRequest,
   checkNickname,
   deleteUser,
   blockUser,

@@ -2341,7 +2341,6 @@
   "settingsBlockedUsers": "Blockierte Spieler",
   "settingsBlockedEmpty": "Du hast niemanden blockiert.",
   "loginForgotPassword": "Passwort vergessen?",
-  "loginForgotPasswordBody": "Schicke uns deinen Benutzernamen und Spitznamen per E-Mail an die Adresse unten, dann helfen wir dir.",
   "loginForgotPasswordMail": "E-Mail senden",
   "settingsChangePassword": "Passwort ändern",
   "changePasswordCurrent": "Aktuelles Passwort",
@@ -2350,5 +2349,14 @@
   "changePasswordTooShort": "Das neue Passwort braucht mindestens 4 Zeichen",
   "changePasswordMismatch": "Die neuen Passwörter stimmen nicht überein",
   "changePasswordDone": "Passwort geändert",
-  "changePasswordFailed": "Ändern fehlgeschlagen. Bitte versuche es erneut"
+  "changePasswordFailed": "Ändern fehlgeschlagen. Bitte versuche es erneut",
+  "recoveryIntro": "Nach der Prüfung schicken wir dir ein vorläufiges Passwort per E-Mail.",
+  "recoveryNickname": "Spitzname",
+  "recoveryEmail": "E-Mail für die Antwort",
+  "recoveryMessage": "Anmerkung (optional)",
+  "recoveryPrivacy": "Zur Überprüfung werden Geräteinformationen, Push-Token und IP-Adresse mitgesendet und nach der Bearbeitung gelöscht.",
+  "recoverySend": "Senden",
+  "recoverySent": "Angekommen. Wir antworten per E-Mail.",
+  "recoveryFillAll": "Bitte Benutzername, Spitzname und gültige E-Mail eingeben",
+  "recoveryFailed": "Senden fehlgeschlagen. Bitte schreibe an die Adresse unten."
 }

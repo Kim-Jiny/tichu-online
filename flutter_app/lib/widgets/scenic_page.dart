@@ -246,8 +246,11 @@ class ScenicSegment extends StatelessWidget {
     required this.labels,
     required this.selected,
     required this.onSelect,
+    this.badges = const [],
   });
 
+  /// Unread counts beside the labels; missing or zero shows nothing.
+  final List<int> badges;
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelect;
@@ -277,16 +280,27 @@ class ScenicSegment extends StatelessWidget {
                     decoration: i == selected
                         ? scenicCard(radius: 14)
                         : const BoxDecoration(),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(
-                        size: TypeScale.body,
-                        color: i == selected
-                            ? Cartoon.onSurface(scenicAccentInk)
-                            : Cartoon.ink.withValues(alpha: 0.78),
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Cartoon.text(
+                              size: TypeScale.body,
+                              color: i == selected
+                                  ? Cartoon.onSurface(scenicAccentInk)
+                                  : Cartoon.ink.withValues(alpha: 0.78),
+                            ),
+                          ),
+                        ),
+                        if (i < badges.length && badges[i] > 0) ...[
+                          const SizedBox(width: 5),
+                          ScenicBadge(count: badges[i]),
+                        ],
+                      ],
                     ),
                   ),
                 ),
@@ -358,4 +372,54 @@ class ScenicPill extends StatelessWidget {
           : CartoonPressable(scale: 0.94, onTap: onTap, child: button),
     );
   }
+}
+
+/// A red unread count.
+class ScenicBadge extends StatelessWidget {
+  const ScenicBadge({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 18),
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+    decoration: BoxDecoration(
+      color: const Color(0xFFD8431F),
+      borderRadius: BorderRadius.circular(9),
+    ),
+    child: Text(
+      count > 99 ? '99+' : '$count',
+      textAlign: TextAlign.center,
+      style: Cartoon.text(size: TypeScale.micro, color: Colors.white),
+    ),
+  );
+}
+
+/// A borderless rounded text field, for search boxes and message inputs.
+InputDecoration scenicField({required String hint, IconData? icon}) {
+  final border = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(22),
+    borderSide: BorderSide(color: Cartoon.ink.withValues(alpha: 0.14)),
+  );
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: Cartoon.userText(
+      size: TypeScale.body,
+      color: Cartoon.ink.withValues(alpha: 0.4),
+    ),
+    prefixIcon: icon == null
+        ? null
+        : Icon(icon, color: Cartoon.ink.withValues(alpha: 0.5)),
+    filled: true,
+    fillColor: Cartoon.paper,
+    isDense: true,
+    counterText: '',
+    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    border: border,
+    enabledBorder: border,
+    focusedBorder: border.copyWith(
+      borderSide: const BorderSide(color: scenicAccent, width: 1.5),
+    ),
+  );
 }

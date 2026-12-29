@@ -9,6 +9,10 @@ import '../utils/chat_day.dart';
 import '../utils/friend_order.dart';
 import '../utils/last_seen.dart';
 import '../services/game_service.dart';
+import '../services/app_assets_service.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/token_cosmetics.dart';
 import '../widgets/player_profile_dialog.dart';
 import '../theme/cartoon.dart';
@@ -152,7 +156,7 @@ class _FriendsScreenState extends State<FriendsScreen>
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.34),
-        border: Border.all(color: Cartoon.ink, width: 1.5),
+        border: Border.all(color: scenicGold, width: 1.5),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.3),
@@ -195,90 +199,29 @@ class _FriendsScreenState extends State<FriendsScreen>
       );
     }
 
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        // On the web the engine has already shrunk its canvas to the visual
-        // viewport by the time the keyboard is up, so letting the Scaffold
-        // subtract viewInsets on top of that takes the keyboard height off
-        // twice and leaves an empty band above the keyboard. Native keeps the
-        // default, where the inset is the only thing doing the resizing.
-        resizeToAvoidBottomInset: kIsWeb ? false : null,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
+    final l10n = L10n.of(context);
+    return ScenicPage(
+      title: l10n.friendsTitle,
+      // On the web the engine has already shrunk its canvas to the visual
+      // viewport by the time the keyboard is up, so letting the Scaffold
+      // subtract viewInsets on top of that takes the keyboard height off
+      // twice and leaves an empty band above the keyboard. Native keeps the
+      // default, where the inset is the only thing doing the resizing.
+      resizeToAvoidBottomInset: kIsWeb ? false : null,
+      child: Column(
+        children: [
+          _buildTabBar(),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
               children: [
-                _buildAppBar(),
-                _buildTabBar(),
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _buildFriendsTab(),
-                      _buildSearchTab(),
-                      _buildRequestsTab(),
-                    ],
-                  ),
-                ),
+                _buildFriendsTab(),
+                _buildSearchTab(),
+                _buildRequestsTab(),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _headerChip({
-    required IconData icon,
-    required VoidCallback onTap,
-    Color? color,
-  }) {
-    return CartoonPressable(
-      scale: 0.88,
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
-        ),
-        child: Icon(icon, color: color ?? Cartoon.ink, size: 24),
-      ),
-    );
-  }
-
-  Widget _buildAppBar() {
-    return CartoonEntrance(
-      from: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Row(
-          children: [
-            _headerChip(
-              icon: Icons.arrow_back_rounded,
-              onTap: () => Navigator.pop(context),
-            ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Cartoon.outlinedText(
-                L10n.of(context).friendsTitle,
-                size: TypeScale.display,
-                maxLines: 1,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -290,112 +233,23 @@ class _FriendsScreenState extends State<FriendsScreen>
         final l10n = L10n.of(context);
         return AnimatedBuilder(
           animation: _tabController.animation ?? _tabController,
-          builder: (context, _) {
-            Widget seg(int i, String label, IconData icon, int badge) {
-              final on = _tabController.index == i;
-              return Expanded(
-                child: CartoonPressable(
-                  scale: 0.95,
-                  onTap: () => _tabController.animateTo(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: on ? Cartoon.orange : Colors.transparent,
-                      borderRadius: BorderRadius.circular(13),
-                      border: Border.all(
-                        color: on ? Cartoon.ink : Colors.transparent,
-                        width: 2.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          icon,
-                          size: 19,
-                          color: on ? Colors.white : Cartoon.ink,
-                        ),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: on
-                              ? Cartoon.outlinedText(
-                                  label,
-                                  size: TypeScale.bodyLarge,
-                                  maxLines: 1,
-                                )
-                              : Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Cartoon.text(
-                                    size: TypeScale.bodyLarge,
-                                  ),
-                                ),
-                        ),
-                        if (badge > 0) ...[
-                          const SizedBox(width: 5),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Cartoon.red,
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(
-                                color: Cartoon.inkOn(Cartoon.red),
-                                width: 1.4,
-                              ),
-                            ),
-                            child: Text(
-                              badge > 99 ? '99+' : '$badge',
-                              style: const TextStyle(
-                                fontSize: TypeScale.micro,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }
-
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Cartoon.cream,
-                  borderRadius: BorderRadius.circular(17),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                ),
-                child: Row(
-                  children: [
-                    seg(
-                      0,
-                      l10n.friendsTabFriends,
-                      Icons.people_rounded,
-                      game.totalUnreadDmCount,
-                    ),
-                    const SizedBox(width: 3),
-                    seg(1, l10n.friendsTabSearch, Icons.search_rounded, 0),
-                    const SizedBox(width: 3),
-                    seg(
-                      2,
-                      l10n.friendsTabRequests,
-                      Icons.mail_rounded,
-                      game.pendingFriendRequestCount,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+            child: ScenicSegment(
+              labels: [
+                l10n.friendsTabFriends,
+                l10n.friendsTabSearch,
+                l10n.friendsTabRequests,
+              ],
+              badges: [
+                game.totalUnreadDmCount,
+                0,
+                game.pendingFriendRequestCount,
+              ],
+              selected: _tabController.index,
+              onSelect: _tabController.animateTo,
+            ),
+          ),
         );
       },
     );
@@ -495,48 +349,25 @@ class _FriendsScreenState extends State<FriendsScreen>
               final row = rows[index];
               if (row is String) {
                 return Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 8, 0, 8),
+                  padding: const EdgeInsets.fromLTRB(4, 4, 0, 6),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Cartoon.cream,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Cartoon.ink, width: 1.5),
-                        ),
-                        child: Text(
-                          row,
-                          style: Cartoon.text(size: TypeScale.body),
+                      Text(
+                        row,
+                        style: Cartoon.text(
+                          size: TypeScale.caption,
+                          color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
                       ),
                       const Spacer(),
-                      // 새로고침은 머리글 줄 오른쪽 끝에: 헤더에 홀로 떠 있던 칩을
-                      // 목록 가까이로 옮겼다. 아래로 당겨도 된다.
+                      // 새로고침은 머리글 줄 오른쪽 끝에. 아래로 당겨도 된다.
                       if (index == 0)
-                        CartoonPressable(
-                          scale: 0.88,
+                        _iconTapTarget(
                           onTap: _refreshFriends,
-                          child: Container(
-                            width: 34,
-                            height: 30,
-                            margin: const EdgeInsets.only(bottom: 3),
-                            decoration: BoxDecoration(
-                              color: Cartoon.paper,
-                              borderRadius: BorderRadius.circular(11),
-                              border: Border.all(
-                                color: Cartoon.ink,
-                                width: 1.6,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.refresh_rounded,
-                              size: 19,
-                              color: Cartoon.ink,
-                            ),
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            size: 20,
+                            color: Cartoon.ink.withValues(alpha: 0.78),
                           ),
                         ),
                     ],
@@ -602,10 +433,6 @@ class _FriendsScreenState extends State<FriendsScreen>
                               decoration: BoxDecoration(
                                 color: Cartoon.surface(const Color(0xFFFFE9B8)),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Cartoon.ink,
-                                  width: 1.4,
-                                ),
                               ),
                               child: Text(
                                 l10n.friendsRestrictedDuringGame,
@@ -622,30 +449,30 @@ class _FriendsScreenState extends State<FriendsScreen>
                         if (isOnline &&
                             friend['roomId'] == null &&
                             game.isInWaitingRoom)
-                          game.isRoomInvitePending(nickname)
-                              ? _buildActionChip(
-                                  l10n.friendsInvited,
-                                  Icons.schedule_rounded,
-                                  Cartoon.onSurface(const Color(0xFF8A8A8A)),
-                                  Cartoon.surface(const Color(0xFFF1F1F1)),
-                                  () {},
-                                )
-                              : _buildActionChip(
-                                  l10n.friendsInvite,
-                                  Icons.send_rounded,
-                                  Colors.white,
-                                  Cartoon.blue,
-                                  () {
-                                    game.inviteToRoom(nickname);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          l10n.friendsInviteSent(nickname),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: game.isRoomInvitePending(nickname)
+                                ? ScenicPill(
+                                    label: l10n.friendsInvited,
+                                    onTap: null,
+                                    outlined: true,
+                                  )
+                                : ScenicPill(
+                                    label: l10n.friendsInvite,
+                                    onTap: () {
+                                      game.inviteToRoom(nickname);
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            l10n.friendsInviteSent(nickname),
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                ),
+                                      );
+                                    },
+                                  ),
+                          ),
                         if (friend['roomId'] != null &&
                             game.currentRoomId.isEmpty)
                           _buildRoomActionChip(friend, game),
@@ -659,17 +486,13 @@ class _FriendsScreenState extends State<FriendsScreen>
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: Cartoon.yellow,
-                                  borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(
-                                    color: Cartoon.inkOn(Cartoon.yellow),
-                                    width: 1.6,
-                                  ),
+                                  color: Cartoon.cream,
+                                  shape: BoxShape.circle,
                                 ),
                                 child: Icon(
-                                  Icons.chat_bubble_rounded,
-                                  size: 17,
-                                  color: Cartoon.inkOn(Cartoon.yellow),
+                                  Icons.chat_bubble_outline_rounded,
+                                  size: 18,
+                                  color: Cartoon.ink.withValues(alpha: 0.78),
                                 ),
                               ),
                               // On the button it belongs to, not adrift in the
@@ -679,77 +502,58 @@ class _FriendsScreenState extends State<FriendsScreen>
                                 Positioned(
                                   right: -6,
                                   top: -7,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                      vertical: 1,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Cartoon.red,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: Cartoon.inkOn(Cartoon.red),
-                                        width: 1.4,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      unread > 99 ? '99+' : '$unread',
-                                      style: const TextStyle(
-                                        fontSize: TypeScale.caption,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
+                                  child: ScenicBadge(count: unread),
                                 ),
                             ],
                           ),
                         ),
                         // 친구 삭제는 줄에 늘 떠 있던 빨간 아이콘이 아니라 ⋯ 메뉴
                         // 뒤로 — 채팅 옆에 있어서 잘못 누르기 쉬웠다.
-                        PopupMenuButton<String>(
-                          tooltip: '',
-                          padding: EdgeInsets.zero,
-                          icon: Icon(
-                            Icons.more_vert_rounded,
-                            color: Cartoon.ink,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(color: Cartoon.ink, width: 2),
-                          ),
-                          color: Cartoon.paper,
-                          onSelected: (v) {
-                            if (v == 'remove') {
-                              _showRemoveFriendConfirmation(nickname, game);
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: 'remove',
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.person_remove_rounded,
-                                    color: Cartoon.onSurface(
-                                      const Color(0xFFE5484D),
-                                    ),
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    l10n.friendsRemoveTitle,
-                                    style: Cartoon.text(
-                                      size: TypeScale.bodyLarge,
+                        SizedBox(
+                          width: 28,
+                          child: PopupMenuButton<String>(
+                            tooltip: '',
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              Icons.more_vert_rounded,
+                              color: Cartoon.ink,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            color: Cartoon.paper,
+                            onSelected: (v) {
+                              if (v == 'remove') {
+                                _showRemoveFriendConfirmation(nickname, game);
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'remove',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.person_remove_rounded,
                                       color: Cartoon.onSurface(
                                         const Color(0xFFE5484D),
                                       ),
+                                      size: 20,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      l10n.friendsRemoveTitle,
+                                      style: Cartoon.text(
+                                        size: TypeScale.bodyLarge,
+                                        color: Cartoon.onSurface(
+                                          const Color(0xFFE5484D),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -814,42 +618,6 @@ class _FriendsScreenState extends State<FriendsScreen>
     };
   }
 
-  Widget _buildActionChip(
-    String label,
-    IconData icon,
-    Color color,
-    Color bg,
-    VoidCallback onTap,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: CartoonPressable(
-        scale: 0.92,
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: Cartoon.ink, width: 1.6),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 15, color: color),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: Cartoon.text(size: TypeScale.body, color: color),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildRoomActionChip(Map<String, dynamic> friend, GameService game) {
     final roomId = friend['roomId'] as String;
     final roomInGame = friend['roomInGame'] == true;
@@ -858,19 +626,20 @@ class _FriendsScreenState extends State<FriendsScreen>
     final canJoin = !roomInGame && roomPlayerCount < 4;
 
     final l10n = L10n.of(context);
-    return _buildActionChip(
-      canJoin ? l10n.friendsJoinRoom : l10n.friendsSpectateRoom,
-      canJoin ? Icons.login_rounded : Icons.visibility_rounded,
-      Colors.white,
-      canJoin ? Cartoon.green : Cartoon.orange,
-      () {
-        Navigator.pop(context);
-        if (canJoin) {
-          game.joinRoom(roomId, password: roomPassword);
-        } else {
-          game.spectateRoom(roomId, password: roomPassword);
-        }
-      },
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: ScenicPill(
+        label: canJoin ? l10n.friendsJoinRoom : l10n.friendsSpectateRoom,
+        outlined: !canJoin,
+        onTap: () {
+          Navigator.pop(context);
+          if (canJoin) {
+            game.joinRoom(roomId, password: roomPassword);
+          } else {
+            game.spectateRoom(roomId, password: roomPassword);
+          }
+        },
+      ),
     );
   }
 
@@ -887,7 +656,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                 onChanged: _onSearchChanged,
                 style: Cartoon.userText(size: TypeScale.bodyLarge),
                 decoration:
-                    Cartoon.inputDecoration(
+                    scenicField(
                       hint: L10n.of(context).friendsSearchHint,
                       icon: Icons.search_rounded,
                     ).copyWith(
@@ -987,11 +756,7 @@ class _FriendsScreenState extends State<FriendsScreen>
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: Cartoon.ink, width: 1.6),
-          boxShadow: onTap == null
-              ? null
-              : [BoxShadow(color: Cartoon.ink, offset: Offset(0, 1.5))],
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1114,42 +879,14 @@ class _FriendsScreenState extends State<FriendsScreen>
 
   Widget _buildRequestsSectionLabel(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 2),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-          decoration: BoxDecoration(
-            color: Cartoon.cream,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Cartoon.ink, width: 1.5),
-          ),
-          child: Text(text, style: Cartoon.text(size: TypeScale.body)),
-        ),
-      ),
-    );
-  }
-
-  Widget _requestActionButton(String label, Color color, VoidCallback onTap) {
-    // Its own tap target, deliberately not the row's — the row opens the
-    // profile (same as everywhere else a person is listed); this is the one
-    // thing on the row that does something else.
-    return CartoonPressable(
-      scale: 0.92,
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Cartoon.ink, width: 1.6),
-        ),
         child: Text(
-          label,
+          text,
           style: Cartoon.text(
-            size: TypeScale.body,
-            color: Cartoon.surface(Colors.white),
+            size: TypeScale.caption,
+            color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
       ),
@@ -1190,19 +927,26 @@ class _FriendsScreenState extends State<FriendsScreen>
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _requestActionButton(l10n.friendsAccept, Cartoon.green, () {
-            game.acceptFriendRequest(nickname);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.friendsAccepted(nickname))),
-            );
-          }),
+          ScenicPill(
+            label: l10n.friendsAccept,
+            onTap: () {
+              game.acceptFriendRequest(nickname);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.friendsAccepted(nickname))),
+              );
+            },
+          ),
           const SizedBox(width: 6),
-          _requestActionButton(l10n.friendsReject, Cartoon.red, () {
-            game.rejectFriendRequest(nickname);
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(l10n.friendsRejected)));
-          }),
+          ScenicPill(
+            label: l10n.friendsReject,
+            outlined: true,
+            onTap: () {
+              game.rejectFriendRequest(nickname);
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.friendsRejected)));
+            },
+          ),
         ],
       ),
     );
@@ -1243,10 +987,10 @@ class _FriendsScreenState extends State<FriendsScreen>
       level: request['level'] as int?,
       subtitle: agoText.isEmpty ? null : agoText,
       onTap: () => showPlayerProfileDialog(context, nickname, game),
-      trailing: _requestActionButton(
-        l10n.friendsCancelRequest,
-        const Color(0xFF90A4AE),
-        () {
+      trailing: ScenicPill(
+        label: l10n.friendsCancelRequest,
+        outlined: true,
+        onTap: () {
           game.cancelFriendRequestAction(nickname);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.gameFriendRequestCancelled)),
@@ -1265,231 +1009,244 @@ class _FriendsScreenState extends State<FriendsScreen>
       // twice and leaves an empty band above the keyboard. Native keeps the
       // default, where the inset is the only thing doing the resizing.
       resizeToAvoidBottomInset: kIsWeb ? false : null,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: themeColors,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: ScenicGameBackground(
+              image:
+                  context.watch<AppAssetsService?>()?.backgroundImage ??
+                  const AssetImage('assets/splash.webp'),
+              themeColors: themeColors,
+              themed: context.read<GameService>().equippedTheme != null,
+            ),
           ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              // DM header: 뒤로 칩 + 상대 이름
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                child: Row(
-                  children: [
-                    _headerChip(
-                      icon: Icons.arrow_back_rounded,
-                      onTap: _closeDmChat,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
-                        ),
-                        decoration: Cartoon.panelDecoration(
-                          radius: 16,
-                          shadowOffset: 2,
-                        ),
-                        child: Row(
-                          children: [
-                            Consumer<GameService>(
-                              builder: (_, g, _) =>
-                                  _smallAvatar(_partnerPhoto(g), 36),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _dmChatPartner ?? '',
-                                style: Cartoon.userText(
-                                  size: TypeScale.title,
-                                  weight: FontWeight.w900,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                // DM header: 뒤로 + 상대
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Row(
+                    children: [
+                      ScenicRoundButton(
+                        icon: Icons.arrow_back_rounded,
+                        label: MaterialLocalizations.of(
+                          context,
+                        ).backButtonTooltip,
+                        onTap: _closeDmChat,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              // Messages: 빈 곳이나 말풍선 바깥을 누르면 키보드가 내려간다.
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                  child: Consumer<GameService>(
-                    builder: (context, game, _) {
-                      final messages = game.dmMessages[_dmChatPartner] ?? [];
-                      if (messages.isEmpty) {
-                        return Center(
-                          child: _emptyState(L10n.of(context).friendsDmEmpty),
-                        );
-                      }
-                      return ListView.builder(
-                        controller: _dmScrollController,
-                        // 목록을 끌어내려도 키보드가 내려간다.
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        itemCount: messages.length + (_dmLoadingMore ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (_dmLoadingMore && index == 0) {
-                            return const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(8),
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 3,
-                                    color: Cartoon.orange,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            height: 44,
+                            padding: const EdgeInsets.fromLTRB(5, 0, 16, 0),
+                            decoration: BoxDecoration(
+                              color: scenicGlass,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: scenicGlassEdge),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Consumer<GameService>(
+                                  builder: (_, g, _) =>
+                                      _smallAvatar(_partnerPhoto(g), 34),
+                                ),
+                                const SizedBox(width: 9),
+                                Flexible(
+                                  child: Text(
+                                    _dmChatPartner ?? '',
+                                    style: Cartoon.userText(
+                                      size: TypeScale.bodyLarge,
+                                      weight: FontWeight.w900,
+                                      color: scenicHudInk,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                              ),
-                            );
-                          }
-                          final msgIndex = _dmLoadingMore ? index - 1 : index;
-                          final msg = messages[msgIndex];
-                          final isMine = msg['sender'] == game.playerName;
-                          // 상대 말풍선은 연속된 말의 첫 줄(또는 날짜가 바뀐 첫 줄)에만
-                          // 프로필 사진을 붙인다.
-                          final prev = msgIndex > 0
-                              ? messages[msgIndex - 1]
-                              : null;
-                          final firstOfRun =
-                              prev == null ||
-                              prev['sender'] != msg['sender'] ||
-                              needsDayDivider(messages, msgIndex, _dmSentAt);
-                          final bubble = _buildMessageBubble(
-                            msg,
-                            isMine,
-                            avatarUrl: _partnerPhoto(game),
-                            showAvatar: !isMine && firstOfRun,
-                          );
-                          // Bubbles carry a clock time and nothing else, so a
-                          // conversation spread over weeks read as one long
-                          // afternoon. The divider is what says which day you
-                          // are looking at.
-                          if (!needsDayDivider(messages, msgIndex, _dmSentAt)) {
-                            return bubble;
-                          }
-                          return Column(
-                            children: [
-                              _buildDayDivider(_dmSentAt(msg)!),
-                              bubble,
-                            ],
-                          );
-                        },
-                      );
-                    },
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              // Input
-              Container(
-                padding: EdgeInsets.fromLTRB(
-                  12,
-                  10,
-                  12,
-                  10 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                decoration: BoxDecoration(
-                  color: Cartoon.paper,
-                  border: Border(top: BorderSide(color: Cartoon.ink, width: 2)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      // 엔터로 보내기. 줄바꿈은 Shift+엔터. 한글 조합 중의 엔터는
-                      // 글자를 확정하는 키라 보내지 않는다 (마지막 글자가 빠진다).
-                      child: Focus(
-                        onKeyEvent: (node, event) {
-                          if (event is! KeyDownEvent) {
-                            return KeyEventResult.ignored;
-                          }
-                          final isEnter =
-                              event.logicalKey == LogicalKeyboardKey.enter ||
-                              event.logicalKey ==
-                                  LogicalKeyboardKey.numpadEnter;
-                          if (!isEnter ||
-                              HardwareKeyboard.instance.isShiftPressed) {
-                            return KeyEventResult.ignored;
-                          }
-                          final composing = _dmInputController.value.composing;
-                          if (composing.isValid && !composing.isCollapsed) {
-                            return KeyEventResult.ignored;
-                          }
-                          _sendDm();
-                          return KeyEventResult.handled;
-                        },
-                        child: TextField(
-                          controller: _dmInputController,
-                          focusNode: _dmFocus,
-                          keyboardType: TextInputType.text,
-                          textInputAction: TextInputAction.send,
-                          maxLength: 500,
-                          maxLines: 3,
-                          minLines: 1,
-                          style: Cartoon.userText(
-                            size: TypeScale.bodyLarge,
-                            weight: FontWeight.w500,
-                          ),
-                          decoration: Cartoon.inputDecoration(
-                            hint: L10n.of(context).friendsDmInputHint,
-                            radius: 20,
-                          ).copyWith(counterText: ''),
-                          onSubmitted: (_) => _sendDm(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    CartoonPressable(
-                      scale: 0.88,
-                      onTap: _sendDm,
-                      child: Container(
-                        width: 50,
-                        height: 50,
-                        margin: const EdgeInsets.only(bottom: 3),
-                        decoration: BoxDecoration(
-                          color: Cartoon.orange,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Cartoon.inkOn(Cartoon.orange),
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Cartoon.inkOn(Cartoon.orange),
-                              offset: Offset(0, 2),
+                // Messages: 빈 곳이나 말풍선 바깥을 누르면 키보드가 내려간다.
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                    child: Consumer<GameService>(
+                      builder: (context, game, _) {
+                        final messages = game.dmMessages[_dmChatPartner] ?? [];
+                        if (messages.isEmpty) {
+                          // On a card, so it reads over any picture or theme.
+                          return Center(
+                            child: Container(
+                              margin: const EdgeInsets.all(24),
+                              padding: const EdgeInsets.symmetric(vertical: 18),
+                              decoration: scenicCard(),
+                              child: _emptyState(
+                                L10n.of(context).friendsDmEmpty,
+                              ),
                             ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.send_rounded,
-                          size: 22,
-                          color: Colors.white,
+                          );
+                        }
+                        return ListView.builder(
+                          controller: _dmScrollController,
+                          // 목록을 끌어내려도 키보드가 내려간다.
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          itemCount: messages.length + (_dmLoadingMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (_dmLoadingMore && index == 0) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(8),
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 3,
+                                      color: Cartoon.orange,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                            final msgIndex = _dmLoadingMore ? index - 1 : index;
+                            final msg = messages[msgIndex];
+                            final isMine = msg['sender'] == game.playerName;
+                            // 상대 말풍선은 연속된 말의 첫 줄(또는 날짜가 바뀐 첫 줄)에만
+                            // 프로필 사진을 붙인다.
+                            final prev = msgIndex > 0
+                                ? messages[msgIndex - 1]
+                                : null;
+                            final firstOfRun =
+                                prev == null ||
+                                prev['sender'] != msg['sender'] ||
+                                needsDayDivider(messages, msgIndex, _dmSentAt);
+                            final bubble = _buildMessageBubble(
+                              msg,
+                              isMine,
+                              avatarUrl: _partnerPhoto(game),
+                              showAvatar: !isMine && firstOfRun,
+                            );
+                            // Bubbles carry a clock time and nothing else, so a
+                            // conversation spread over weeks read as one long
+                            // afternoon. The divider is what says which day you
+                            // are looking at.
+                            if (!needsDayDivider(
+                              messages,
+                              msgIndex,
+                              _dmSentAt,
+                            )) {
+                              return bubble;
+                            }
+                            return Column(
+                              children: [
+                                _buildDayDivider(_dmSentAt(msg)!),
+                                bubble,
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                // Input
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    12,
+                    8,
+                    12,
+                    12 + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        // 엔터로 보내기. 줄바꿈은 Shift+엔터. 한글 조합 중의 엔터는
+                        // 글자를 확정하는 키라 보내지 않는다 (마지막 글자가 빠진다).
+                        child: Focus(
+                          onKeyEvent: (node, event) {
+                            if (event is! KeyDownEvent) {
+                              return KeyEventResult.ignored;
+                            }
+                            final isEnter =
+                                event.logicalKey == LogicalKeyboardKey.enter ||
+                                event.logicalKey ==
+                                    LogicalKeyboardKey.numpadEnter;
+                            if (!isEnter ||
+                                HardwareKeyboard.instance.isShiftPressed) {
+                              return KeyEventResult.ignored;
+                            }
+                            final composing =
+                                _dmInputController.value.composing;
+                            if (composing.isValid && !composing.isCollapsed) {
+                              return KeyEventResult.ignored;
+                            }
+                            _sendDm();
+                            return KeyEventResult.handled;
+                          },
+                          child: TextField(
+                            controller: _dmInputController,
+                            focusNode: _dmFocus,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.send,
+                            maxLength: 500,
+                            maxLines: 3,
+                            minLines: 1,
+                            style: Cartoon.userText(
+                              size: TypeScale.bodyLarge,
+                              weight: FontWeight.w500,
+                            ),
+                            decoration: scenicField(
+                              hint: L10n.of(context).friendsDmInputHint,
+                            ),
+                            onSubmitted: (_) => _sendDm(),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      CartoonPressable(
+                        scale: 0.88,
+                        onTap: _sendDm,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFF8B4A), Color(0xFFE24A1F)],
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.send_rounded,
+                            size: 22,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1515,33 +1272,18 @@ class _FriendsScreenState extends State<FriendsScreen>
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Divider(
-              color: Cartoon.ink.withValues(alpha: 0.18),
-              thickness: 1.5,
-              height: 1,
-            ),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: scenicGlass,
+            borderRadius: BorderRadius.circular(12),
           ),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-            decoration: BoxDecoration(
-              color: Cartoon.cream,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Cartoon.ink, width: 1.5),
-            ),
-            child: Text(label, style: Cartoon.text(size: TypeScale.caption)),
+          child: Text(
+            label,
+            style: Cartoon.text(size: TypeScale.caption, color: scenicHudInk),
           ),
-          Expanded(
-            child: Divider(
-              color: Cartoon.ink.withValues(alpha: 0.18),
-              thickness: 1.5,
-              height: 1,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1553,6 +1295,10 @@ class _FriendsScreenState extends State<FriendsScreen>
     bool showAvatar = false,
   }) {
     final message = msg['message'] as String? ?? '';
+    // Over the dimmed art they are light; a theme's gradient keeps the ink.
+    final timeColor = context.read<GameService>().equippedTheme == null
+        ? scenicHudInk
+        : Cartoon.ink;
     // 보낸 사람이 장착한 말풍선 모양(토큰 상점) — 없으면 기본 모양.
     final bubbleStyle = bubbleStyleFor(
       context.read<GameService>().chatBubbleFor(msg['sender'] as String? ?? ''),
@@ -1594,10 +1340,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               padding: const EdgeInsets.only(right: 4, bottom: 2),
               child: Text(
                 timeStr,
-                style: TextStyle(
-                  fontSize: TypeScale.micro,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
-                ),
+                style: TextStyle(fontSize: TypeScale.micro, color: timeColor),
               ),
             ),
           Flexible(
@@ -1610,11 +1353,15 @@ class _FriendsScreenState extends State<FriendsScreen>
                       borderRadius: bubbleRadius,
                     )
                   : BoxDecoration(
-                      color: isMine
-                          ? Cartoon.orange
-                          : Cartoon.surface(Colors.white),
+                      color: isMine ? null : Cartoon.paper,
+                      gradient: isMine
+                          ? const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFF8B4A), Color(0xFFE8562A)],
+                            )
+                          : null,
                       borderRadius: bubbleRadius,
-                      border: Border.all(color: Cartoon.ink, width: 1.6),
                     ),
               child: Text(
                 message,
@@ -1634,10 +1381,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               padding: const EdgeInsets.only(left: 4, bottom: 2),
               child: Text(
                 timeStr,
-                style: TextStyle(
-                  fontSize: TypeScale.micro,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
-                ),
+                style: TextStyle(fontSize: TypeScale.micro, color: timeColor),
               ),
             ),
         ],

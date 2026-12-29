@@ -7,6 +7,7 @@ import '../services/game_service.dart';
 import '../utils/banner_ink.dart';
 import 'level_badge.dart';
 import 'profile_avatar.dart';
+import 'scenic_page.dart';
 import 'title_chip.dart';
 
 /// One player, drawn the way the rest of the app draws a player: their banner
@@ -90,22 +91,20 @@ class ProfileIdentityCell extends StatelessWidget {
     final photo = game.resolvePhotoUrl(photoUrl);
     const avatarSize = 40.0;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              // 상자 없이 한 줄. 줄 사이 구분은 목록(친구 화면)이 선으로 한다.
-              // 장착한 배너 그라데이션만 줄 배경으로 남는다.
+    // 한 사람이 한 장의 카드. 장착한 배너 그라데이션은 카드 바탕이 된다.
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: scenicCard(),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(gradient: gradient),
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-              decoration: BoxDecoration(
-                gradient: gradient,
-                borderRadius: BorderRadius.circular(14),
-              ),
               child: Row(
                 children: [
                   // Its own column rather than a corner of the avatar: overlaid,
@@ -120,7 +119,7 @@ class ProfileIdentityCell extends StatelessWidget {
                             ? Cartoon.green
                             : const Color(0xFFC4BAB4),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Cartoon.ink, width: 1.5),
+                        border: Border.all(color: Cartoon.paper, width: 2),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -136,7 +135,10 @@ class ProfileIdentityCell extends StatelessWidget {
                             borderRadius: BorderRadius.circular(
                               avatarCornerRadius(avatarSize) + 2,
                             ),
-                            border: Border.all(color: Cartoon.ink, width: 1.6),
+                            border: Border.all(
+                              color: Cartoon.paper,
+                              width: 1.6,
+                            ),
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(
@@ -159,7 +161,7 @@ class ProfileIdentityCell extends StatelessWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Cartoon.ink,
+                                  color: Cartoon.paper,
                                   width: 1.4,
                                 ),
                               ),
@@ -239,14 +241,7 @@ class ProfileIdentityCell extends StatelessWidget {
             ),
           ),
         ),
-        Divider(
-          height: 1,
-          thickness: 1.5,
-          indent: 8,
-          endIndent: 8,
-          color: Cartoon.ink.withValues(alpha: 0.12),
-        ),
-      ],
+      ),
     );
   }
 

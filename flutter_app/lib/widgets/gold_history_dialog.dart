@@ -166,10 +166,6 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
             decoration: BoxDecoration(
               color: on ? Cartoon.orange : Colors.transparent,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(
-                color: on ? Cartoon.ink : Colors.transparent,
-                width: 2.5,
-              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -177,7 +173,13 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                 Icon(icon, size: 20, color: on ? Colors.white : Cartoon.ink),
                 const SizedBox(width: 6),
                 on
-                    ? Cartoon.outlinedText(label, size: TypeScale.title)
+                    ? Text(
+                        label,
+                        style: Cartoon.text(
+                          size: TypeScale.title,
+                          color: Colors.white,
+                        ),
+                      )
                     : Text(label, style: Cartoon.text(size: TypeScale.title)),
               ],
             ),

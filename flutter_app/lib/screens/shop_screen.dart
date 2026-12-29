@@ -1341,12 +1341,15 @@ class _ShopScreenState extends State<ShopScreen> {
                       child: _buildShopRowVisual(item, 104),
                     ),
                     const SizedBox(height: 14),
-                    Cartoon.outlinedText(
+                    Text(
                       extended
                           ? l10n.shopExtendComplete
                           : l10n.shopPurchaseComplete,
-                      size: TypeScale.display,
-                      fill: Cartoon.yellow,
+                      textAlign: TextAlign.center,
+                      style: Cartoon.text(
+                        size: TypeScale.headline,
+                        color: Cartoon.onSurface(const Color(0xFFC23F17)),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -3152,9 +3155,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: Cartoon.cream,
-                    border: Border(
-                      top: BorderSide(color: Cartoon.hairline),
-                    ),
+                    border: Border(top: BorderSide(color: Cartoon.hairline)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -3549,14 +3550,17 @@ class _ShopScreenState extends State<ShopScreen> {
               children: [
                 GoldIcon(size: 15, amount: price),
                 const SizedBox(width: 3),
-                Cartoon.outlinedText(
+                Text(
                   formatGold(price),
-                  size: TypeScale.bodyLarge,
+                  style: Cartoon.text(color: Colors.white),
                 ),
                 const SizedBox(width: 4),
-                Cartoon.outlinedText(
+                Text(
                   extend ? l10n.shopButtonExtend : l10n.shopButtonPurchase,
-                  size: TypeScale.body,
+                  style: Cartoon.text(
+                    size: TypeScale.body,
+                    color: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -5164,10 +5168,21 @@ class _AttendanceFxState extends State<_AttendanceFx>
                         children: [
                           GoldIcon(size: 44, amount: widget.reward),
                           const SizedBox(width: 8),
-                          Cartoon.outlinedText(
+                          Text(
                             '+${widget.reward}',
-                            size: TypeScale.hero,
-                            fill: Cartoon.yellow,
+                            style:
+                                Cartoon.text(
+                                  size: TypeScale.hero,
+                                  color: Cartoon.yellow,
+                                ).copyWith(
+                                  shadows: const [
+                                    Shadow(
+                                      color: Color(0x99000000),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
                           ),
                         ],
                       ),

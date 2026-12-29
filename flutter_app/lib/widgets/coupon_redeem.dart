@@ -291,7 +291,9 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                             color: Cartoon.surface(const Color(0xFFFFF8E6)),
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
-                              color: _error != null ? Cartoon.red : Cartoon.hairline,
+                              color: _error != null
+                                  ? Cartoon.red
+                                  : Cartoon.hairline,
                               width: 2,
                             ),
                           ),
@@ -635,9 +637,9 @@ class NoticeCouponBlock extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                                 const SizedBox(width: 5),
-                                Cartoon.outlinedText(
+                                Text(
                                   l10n.couponSectionTitle,
-                                  size: TypeScale.bodyLarge,
+                                  style: Cartoon.text(color: Colors.white),
                                 ),
                               ],
                             ),

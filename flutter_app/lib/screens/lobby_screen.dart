@@ -1168,7 +1168,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                 duration: const Duration(
                                                   milliseconds: 380,
                                                 ),
-                                                curve: Curves.elasticOut,
+                                                curve: Curves.easeOutCubic,
                                                 child: gameTypeSymbol(
                                                   t,
                                                   size: 34,
@@ -2868,10 +2868,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Cartoon.outlinedText(
+            Text(
               'Zzz…',
-              size: TypeScale.headline,
-              fill: Cartoon.skyTop,
+              style: Cartoon.text(
+                size: TypeScale.headline,
+                color: Cartoon.ink.withValues(alpha: 0.78),
+              ),
             ),
             const SizedBox(height: 10),
             Text(
@@ -4240,7 +4242,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Cartoon.hairline),
       ),
-      child: Cartoon.outlinedText(label, size: TypeScale.bodyLarge),
+      child: Text(label, style: Cartoon.text(color: Cartoon.inkOn(color))),
     );
   }
 
@@ -5692,7 +5694,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         child: TweenAnimationBuilder<double>(
                           tween: Tween(begin: 0.3, end: 1),
                           duration: const Duration(milliseconds: 450),
-                          curve: Curves.elasticOut,
+                          curve: Curves.easeOutCubic,
                           builder: (_, v, child) =>
                               Transform.scale(scale: v, child: child),
                           child: Icon(
@@ -5990,7 +5992,7 @@ class _SeatPop extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
       builder: (_, v, child) => Opacity(
         opacity: v.clamp(0.0, 1.0),
         child: Transform.scale(scale: 0.92 + 0.08 * v, child: child),

@@ -1012,72 +1012,26 @@ class _ConfettiPainter extends CustomPainter {
   bool shouldRepaint(_ConfettiPainter old) => old.t != t;
 }
 
-/// 단순한 카툰 링 로더: 진한 테두리 고리 위로 주황 호가 돈다. 그림은 없다 —
-/// 로딩 중이라는 것만 조용히 알린다.
-class CartoonLoader extends StatefulWidget {
-  const CartoonLoader({super.key, this.size = 52});
+/// 마스코트를 둘러 불빛이 도는 로딩 그림(assets/spinner.webp).
+/// '동작 줄이기'를 켠 기기에는 멈춘 마스코트를 보여 준다.
+class CartoonLoader extends StatelessWidget {
+  const CartoonLoader({super.key, this.size = 72});
 
   final double size;
 
   @override
-  State<CartoonLoader> createState() => _CartoonLoaderState();
+  Widget build(BuildContext context) => Image.asset(
+    MediaQuery.disableAnimationsOf(context)
+        ? 'assets/spinner_still.webp'
+        : 'assets/spinner.webp',
+    width: size,
+    height: size,
+    gaplessPlayback: true,
+    excludeFromSemantics: true,
+  );
 }
 
-class _CartoonLoaderState extends State<CartoonLoader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1000),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) =>
-            CustomPaint(painter: _RingLoaderPainter(_c.value)),
-      ),
-    );
-  }
-}
-
-class _RingLoaderPainter extends CustomPainter {
-  _RingLoaderPainter(this.t);
-
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width * 0.17; // 고리 두께
-    final rect = Rect.fromLTWH(w, w, size.width - 2 * w, size.height - 2 * w);
-    // 바탕 고리(연한 크림)에 테두리를 두르고, 그 위로 주황 호가 돈다.
-    Paint ring(double width, Color color) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = width
-      ..color = color;
-    canvas.drawArc(rect, 0, math.pi * 2, false, ring(w + 5, Cartoon.ink));
-    canvas.drawArc(rect, 0, math.pi * 2, false, ring(w, Cartoon.cream));
-    final start = t * math.pi * 2;
-    const sweep = math.pi * 0.85;
-    canvas.drawArc(rect, start, sweep, false, ring(w + 5, Cartoon.ink));
-    canvas.drawArc(rect, start, sweep, false, ring(w, Cartoon.orange));
-  }
-
-  @override
-  bool shouldRepaint(_RingLoaderPainter old) => old.t != t;
-}
-
-/// "연결 중" 뒤에 점 세 개가 차례로 튄다.
+/// "연결 중" 뒤에 점 세 개가 차례로 밝아진다.
 class CartoonDotsText extends StatefulWidget {
   const CartoonDotsText(this.text, {super.key, this.style});
 
@@ -1121,18 +1075,20 @@ class _CartoonDotsTextState extends State<CartoonDotsText>
               for (var i = 0; i < 3; i++)
                 Padding(
                   padding: const EdgeInsets.only(left: 3, bottom: 4),
-                  child: Transform.translate(
-                    offset: Offset(
-                      0,
-                      -7 *
-                          math.max(
-                            0.0,
-                            math.sin((_c.value * 2 * math.pi) - i * 0.9),
-                          ),
-                    ),
+                  child: Opacity(
+                    opacity: MediaQuery.disableAnimationsOf(context)
+                        ? 1
+                        : 0.25 +
+                              0.75 *
+                                  math.max(
+                                    0.0,
+                                    math.sin(
+                                      (_c.value * 2 * math.pi) - i * 0.9,
+                                    ),
+                                  ),
                     child: Container(
-                      width: 6,
-                      height: 6,
+                      width: 5,
+                      height: 5,
                       decoration: BoxDecoration(
                         color: style.color ?? Cartoon.ink,
                         shape: BoxShape.circle,
@@ -1148,7 +1104,7 @@ class _CartoonDotsTextState extends State<CartoonDotsText>
   }
 }
 
-/// 연결·로그인 중 화면에 올리는 안내 카드: 링 로더 + 제목(점이 튐) + 부제.
+/// 연결·로그인 중 화면에 올리는 안내 카드: 마스코트 로더 + 제목 + 부제.
 class CartoonLoadingCard extends StatelessWidget {
   const CartoonLoadingCard({
     super.key,
@@ -1173,7 +1129,7 @@ class CartoonLoadingCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CartoonLoader(),
+            const CartoonLoader(size: 104),
             const SizedBox(height: 10),
             CartoonDotsText(title),
             if (subtitle != null && subtitle!.isNotEmpty) ...[

@@ -41,6 +41,8 @@ class _FakeGame extends ChangeNotifier implements GameService {
   @override
   String? tokenShopReason;
   @override
+  String? get equippedTheme => null;
+  @override
   List<Color> get themeGradient => const [Color(0xFF9ADCFF), Color(0xFFFFF1D6)];
   @override
   int get tokenBalance =>
@@ -273,7 +275,7 @@ void main() {
     expect(find.textContaining('티츄 5판 하기'), findsOneWidget);
     // 이미 받은 미션은 '진행 중' 버튼, 나머지는 받기.
     // 외곽선 글자라 한 라벨이 Text 두 개(테두리+채움)로 그려진다.
-    expect(find.text('받기'), findsNWidgets(4));
+    expect(find.text('받기'), findsNWidgets(2));
     expect(find.text('새로고침 (1회 남음)'), findsWidgets);
     await _snap(t, key, 'missions');
 

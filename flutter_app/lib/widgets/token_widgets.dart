@@ -1,5 +1,6 @@
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
+import 'scenic_table.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -23,22 +24,27 @@ class TokenBalanceChip extends StatelessWidget {
         height: 44,
         padding: const EdgeInsets.only(left: 12, right: 8),
         decoration: BoxDecoration(
-          color: Cartoon.surface(const Color(0xFFFFE9A8)),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.ink, width: 2),
-          boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+          color: scenicGlass,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: scenicGold.withValues(alpha: 0.6)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const TokenCoin(size: 24),
             const SizedBox(width: 5),
-            Text('$balance', style: Cartoon.text(size: TypeScale.title)),
+            Text(
+              '$balance',
+              style: Cartoon.text(
+                size: TypeScale.title,
+                color: const Color(0xFFFFE29A),
+              ),
+            ),
             // 눌러 볼 수 있다는 표시 — 내역이 열린다.
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 20,
-              color: Cartoon.ink.withValues(alpha: 0.6),
+              color: const Color(0xFFFFE29A),
             ),
           ],
         ),

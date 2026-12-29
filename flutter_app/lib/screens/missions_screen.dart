@@ -8,6 +8,9 @@ import '../models/missions.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import '../utils/mission_text.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../widgets/game_type_icon.dart';
 import '../widgets/token_widgets.dart';
 import 'token_shop_screen.dart';
@@ -96,141 +99,54 @@ class _MissionsScreenState extends State<MissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = context.watch<GameService>().themeGradient;
-    return Theme(
-      data: cartoonTheme(Theme.of(context)),
-      child: Scaffold(
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: themeColors,
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Consumer<GameService>(
-              builder: (context, game, _) {
-                if (game.missionActionSeq != _seenActionSeq) {
-                  _seenActionSeq = game.missionActionSeq;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) _showActionError(game);
-                  });
-                }
-                return Column(
-                  children: [
-                    _topBar(context, game),
-                    Expanded(child: _body(context, game)),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _topBar(BuildContext context, GameService game) {
     final l10n = L10n.of(context);
-    return CartoonEntrance(
-      from: const Offset(0, -30),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Row(
-          children: [
-            CartoonPressable(
-              scale: 0.88,
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Cartoon.paper,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
-                ),
-                child: Icon(Icons.arrow_back_rounded, color: Cartoon.ink),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Cartoon.outlinedText(
-                  l10n.missionsTitle,
-                  size: TypeScale.display,
-                  maxLines: 1,
-                ),
-              ),
-            ),
-            CartoonPressable(
-              scale: 0.9,
-              onTap: _showHelp,
-              child: Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Cartoon.paper,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Cartoon.ink, offset: Offset(0, 2)),
-                  ],
-                ),
-                child: Text('?', style: Cartoon.text(size: TypeScale.headline)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            TokenBalanceChip(balance: game.tokenBalance),
-            const SizedBox(width: 8),
-            Semantics(
-              button: true,
-              label: l10n.missionsOpenShop,
-              child: CartoonPressable(
-                scale: 0.9,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const TokenShopScreen()),
-                ),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Cartoon.orange,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Cartoon.inkOn(Cartoon.orange),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Cartoon.inkOn(Cartoon.orange),
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.storefront_rounded,
-                    size: 24,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ],
+    final game = context.watch<GameService>();
+    if (game.missionActionSeq != _seenActionSeq) {
+      _seenActionSeq = game.missionActionSeq;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showActionError(game);
+      });
+    }
+    final st = game.missionsState;
+    // A short screen has no room for the streak above the panel, so it
+    // scrolls with the list there.
+    final pinStreak = MediaQuery.sizeOf(context).height >= 720;
+    return ScenicPage(
+      title: l10n.missionsTitle,
+      trailing: [
+        ScenicHudChip(
+          onTap: _showHelp,
+          width: 44,
+          child: Text(
+            '?',
+            style: Cartoon.text(size: TypeScale.title, color: scenicHudInk),
+          ),
         ),
-      ),
+        TokenBalanceChip(balance: game.tokenBalance),
+        ScenicRoundButton(
+          icon: Icons.storefront_rounded,
+          label: l10n.missionsOpenShop,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const TokenShopScreen()),
+          ),
+        ),
+      ],
+      hero: st == null || !pinStreak
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              child: _streakCard(l10n, st),
+            ),
+      child: _body(context, game, streakInList: !pinStreak),
     );
   }
 
-  Widget _body(BuildContext context, GameService game) {
+  Widget _body(
+    BuildContext context,
+    GameService game, {
+    required bool streakInList,
+  }) {
     final l10n = L10n.of(context);
     final st = game.missionsState;
     if (st == null) {
@@ -264,16 +180,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        // 아래 시스템 내비게이션 바(홈 바) 높이만큼 더 띄운다 — 마지막 줄이 가려지지 않게.
-        padding: EdgeInsets.fromLTRB(
-          14,
-          0,
-          14,
-          28 + MediaQuery.viewPaddingOf(context).bottom,
-        ),
+        // 홈 바 높이는 ScenicPage 가 이미 비워 둔다.
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
         children: [
-          _streakCard(l10n, st),
-          const SizedBox(height: 14),
+          if (streakInList) ...[
+            _streakCard(l10n, st),
+            const SizedBox(height: 14),
+          ],
           _sectionTitle(l10n.missionsActiveHeader(st.activeCount.toString())),
           if (st.active.isEmpty)
             Padding(
@@ -317,40 +230,47 @@ class _MissionsScreenState extends State<MissionsScreen> {
 
   Widget _sectionTitle(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Text(text, style: Cartoon.text(size: TypeScale.title)),
+    child: Text(
+      text,
+      style: Cartoon.text(
+        size: TypeScale.caption,
+        color: Cartoon.ink.withValues(alpha: 0.78),
+      ),
+    ),
   );
 
+  /// The streak as lanterns, one a day, on a dark card over the art.
   Widget _streakCard(L10n l10n, MissionsState st) {
+    final small = Cartoon.userText(
+      size: TypeScale.caption,
+      color: scenicDockInk.withValues(alpha: 0.85),
+    );
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: Cartoon.panelDecoration(radius: 20, shadowOffset: 2.5),
+      decoration: BoxDecoration(
+        color: const Color(0xD11E142E),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: scenicGlassEdge),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              const Icon(
-                Icons.local_fire_department_rounded,
-                color: Cartoon.orangeDeep,
-                size: 22,
-              ),
-              const SizedBox(width: 4),
               Text(
                 l10n.missionsStreakTitle,
-                style: Cartoon.text(size: TypeScale.title),
+                style: Cartoon.text(size: TypeScale.title, color: scenicHudInk),
               ),
-              const SizedBox(width: 8),
               Text(
                 l10n.missionsStreakProgress(
                   st.streak.toString(),
                   st.streakTarget.toString(),
                 ),
-                style: Cartoon.text(
-                  size: TypeScale.bodyLarge,
-                  color: Cartoon.orangeDeep,
-                ),
+                style: Cartoon.text(size: TypeScale.title, color: scenicGold),
               ),
-              const Spacer(),
               if (st.streakDoneToday)
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -358,15 +278,14 @@ class _MissionsScreenState extends State<MissionsScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3DBE6A),
+                    color: const Color(0xFF2C8A5E),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Cartoon.ink, width: 1.4),
                   ),
                   child: Text(
                     l10n.missionsStreakToday,
                     style: Cartoon.text(
                       size: TypeScale.caption,
-                      color: Cartoon.inkOn(Cartoon.ink),
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -374,45 +293,34 @@ class _MissionsScreenState extends State<MissionsScreen> {
           ),
           const SizedBox(height: 10),
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var i = 0; i < st.streakTarget; i++) ...[
-                if (i > 0) const SizedBox(width: 5),
-                Expanded(
-                  child: Container(
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: i < st.streak
-                          ? Cartoon.orange
-                          : Cartoon.ink.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Cartoon.ink, width: 1.4),
-                    ),
+              for (var i = 0; i < st.streakTarget; i++)
+                Flexible(
+                  child: _Lantern(
+                    lit: i < st.streak,
+                    goal: i == st.streakTarget - 1,
                   ),
                 ),
-              ],
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             l10n.missionsStreakHint(
               st.streakTarget.toString(),
               st.streakBonus.toString(),
             ),
-            style: Cartoon.userText(
-              size: TypeScale.caption,
-              color: Cartoon.ink.withValues(alpha: 0.78),
-            ),
+            textAlign: TextAlign.center,
+            style: small,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             l10n.missionsTodayEarned(
               st.picksToday.toString(),
               st.dailyPicks.toString(),
             ),
-            style: Cartoon.userText(
-              size: TypeScale.caption,
-              color: Cartoon.ink.withValues(alpha: 0.78),
-            ),
+            textAlign: TextAlign.center,
+            style: small,
           ),
         ],
       ),
@@ -424,7 +332,6 @@ class _MissionsScreenState extends State<MissionsScreen> {
     decoration: BoxDecoration(
       color: Cartoon.surface(const Color(0xFFFFE9A8)),
       borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: Cartoon.ink, width: 1.4),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -465,13 +372,8 @@ class _MissionsScreenState extends State<MissionsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: Cartoon.panelDecoration(
-        radius: 18,
-        shadowOffset: 2.5,
-        color: m.done
-            ? Cartoon.surface(const Color(0xFFE6F8EA))
-            : Cartoon.paper,
-      ),
+      // 다 한 미션은 금색 테두리.
+      decoration: scenicCard(edge: m.done ? scenicGold : null),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -494,14 +396,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
             children: [
               Expanded(
                 child: Container(
-                  height: 14,
+                  height: 8,
                   decoration: BoxDecoration(
-                    color: Cartoon.ink.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(color: Cartoon.ink, width: 1.4),
+                    color: Cartoon.ink.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(5.5),
+                    borderRadius: BorderRadius.circular(4),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: FractionallySizedBox(
@@ -554,49 +455,11 @@ class _MissionsScreenState extends State<MissionsScreen> {
   }
 
   Widget _gameTabs(L10n l10n) {
-    return Row(
-      children: [
-        for (final (i, g) in _games.indexed) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: CartoonPressable(
-              onTap: () => setState(() => _game = g),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                margin: const EdgeInsets.only(bottom: 4),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: _game == g ? gameTypeColor(g) : Cartoon.paper,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Cartoon.ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Cartoon.ink,
-                      offset: Offset(0, _game == g ? 4 : 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    gameTypeSymbol(g, size: 26),
-                    const SizedBox(height: 3),
-                    Text(
-                      missionGameName(l10n, g),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(
-                        size: TypeScale.caption,
-                        color: _game == g ? Colors.white : Cartoon.ink,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
+    final games = _games.toList();
+    return ScenicSegment(
+      labels: [for (final g in games) missionGameName(l10n, g)],
+      selected: games.indexOf(_game),
+      onSelect: (i) => setState(() => _game = games[i]),
     );
   }
 
@@ -611,7 +474,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-      decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 2.5),
+      decoration: scenicCard(),
       child: Row(
         children: [
           Expanded(
@@ -634,19 +497,9 @@ class _MissionsScreenState extends State<MissionsScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          CartoonButton(
-            expand: false,
-            height: 38,
-            radius: 13,
-            color: o.picked ? const Color(0xFF9AA5B1) : Cartoon.orange,
-            onPressed: canPick ? () => game.pickMission(o.key) : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: CartoonButton.label(
-                o.picked ? l10n.missionsPicked : l10n.missionsPick,
-                size: TypeScale.bodyLarge,
-              ),
-            ),
+          ScenicPill(
+            label: o.picked ? l10n.missionsPicked : l10n.missionsPick,
+            onTap: canPick ? () => game.pickMission(o.key) : null,
           ),
         ],
       ),
@@ -661,21 +514,61 @@ class _MissionsScreenState extends State<MissionsScreen> {
     final l10n = L10n.of(context);
     final left = offers.rerollsLeft;
     return Align(
-      child: CartoonButton(
-        expand: false,
-        height: 38,
-        radius: 13,
-        color: left > 0
-            ? Cartoon.onSurface(const Color(0xFF4DA3FF))
-            : const Color(0xFF9AA5B1),
-        onPressed: left > 0 ? () => game.rerollMissions(_game) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: CartoonButton.label(
-            left > 0
-                ? l10n.missionsReroll(left.toString())
-                : l10n.missionsRerollUsed,
-            size: TypeScale.body,
+      child: ScenicPill(
+        label: left > 0
+            ? l10n.missionsReroll(left.toString())
+            : l10n.missionsRerollUsed,
+        icon: Icons.refresh_rounded,
+        outlined: true,
+        onTap: left > 0 ? () => game.rerollMissions(_game) : null,
+      ),
+    );
+  }
+}
+
+class _Lantern extends StatelessWidget {
+  const _Lantern({required this.lit, required this.goal});
+
+  final bool lit;
+
+  /// The day that pays the bonus.
+  final bool goal;
+
+  @override
+  Widget build(BuildContext context) {
+    const cap = BorderSide(color: Color(0xFF7A4326), width: 5);
+    return Container(
+      width: 30,
+      height: 40,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      foregroundDecoration: goal
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: scenicGold, width: 2),
+            )
+          : null,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        boxShadow: lit
+            ? const [BoxShadow(color: Color(0xAAFF9D3C), blurRadius: 14)]
+            : null,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(13),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: lit ? null : const Color(0xFF4D3D63),
+            gradient: lit
+                ? const RadialGradient(
+                    colors: [
+                      Color(0xFFFFF3B8),
+                      Color(0xFFFF9D3C),
+                      Color(0xFFD9481C),
+                    ],
+                    stops: [0, 0.6, 1],
+                  )
+                : null,
+            border: const Border(top: cap, bottom: cap),
           ),
         ),
       ),

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'mailbox_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
+import '../services/app_assets_service.dart';
 import '../services/game_service.dart';
 import '../utils/spectator_line.dart';
 import '../services/locale_service.dart';
@@ -39,6 +40,7 @@ import '../widgets/seat_chat_bubble.dart';
 import '../widgets/player_profile_dialog.dart';
 import '../widgets/title_chip.dart';
 import '../theme/cartoon.dart';
+import '../widgets/scenic_lobby.dart';
 import '../utils/banner_ink.dart';
 import '../widgets/gold_history_dialog.dart';
 import '../widgets/gold_icon.dart';
@@ -849,7 +851,19 @@ class _LobbyScreenState extends State<LobbyScreen> {
     required Color color,
     required VoidCallback onTap,
     required double box,
+    bool flat = false,
   }) {
+    if (flat) {
+      return CartoonPressable(
+        onTap: onTap,
+        scale: 0.86,
+        child: SizedBox(
+          width: 48,
+          height: box,
+          child: Icon(icon, color: scenicDockInk, size: 26),
+        ),
+      );
+    }
     // 44 square (26 glyph + 9 either side). The header keeps its width by
     // giving back what the box padding and the gaps between buttons were
     // using — a tap target that reads as a button beats air around it.
@@ -1881,89 +1895,95 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
               // 아래 안전영역은 화면이 직접 채운다 — 로비 하단 탭이 그 영역까지
               // 이어져야 해서, 여기서 비워 두면 탭 밑에 배경색 띠가 보였다.
-              child: SafeArea(
-                bottom: false,
-                child: Consumer<GameService>(
-                  builder: (context, game, _) {
-                    // Handle duplicate login kick
-                    if (game.duplicateLoginKicked) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) async {
-                        if (!mounted) return;
-                        if (!game.consumeDuplicateLoginKick()) return;
-                        final session = context.read<SessionService>();
-                        final messenger = ScaffoldMessenger.of(context);
-                        final duplicateLoginMessage = L10n.of(
-                          context,
-                        ).lobbyDuplicateLoginKicked;
-                        await session.logout();
-                        if (!mounted) return;
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(duplicateLoginMessage),
-                            backgroundColor: Cartoon.red,
-                          ),
-                        );
-                      });
-                    }
-                    // Show room invite dialog if any
-                    if (game.hasRoomInvites) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (!mounted) return;
-                        final invite = game.firstRoomInvite;
-                        if (invite == null) return;
-                        game.dismissInvite(0);
-                        _showRoomInviteDialog(invite, game);
-                      });
-                    }
-
-                    // Sync local room flag with server state
-                    if (!game.hasRoom && _inRoom) {
-                      _inRoom = false;
-                      // Back on the lobby: re-check for a reply popup deferred
-                      // while in a room (no further notify is guaranteed).
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        (_) => _onInquiryUpdate(),
-                      );
-                    }
-                    // Spectators land here too now — the waiting room is one
-                    // screen for both.
-                    if (game.isInRoomWithoutGame && !_inRoom) {
-                      _inRoom = true;
-                    }
-
-                    final destination = game.currentDestination;
-
-                    if (destination != AppDestination.lobby || _inRoom) {
-                      _inRoom = true;
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          bottom: MediaQuery.paddingOf(context).bottom,
+              child: Consumer<GameService>(
+                builder: (context, game, _) {
+                  // Handle duplicate login kick
+                  if (game.duplicateLoginKicked) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+                      if (!mounted) return;
+                      if (!game.consumeDuplicateLoginKick()) return;
+                      final session = context.read<SessionService>();
+                      final messenger = ScaffoldMessenger.of(context);
+                      final duplicateLoginMessage = L10n.of(
+                        context,
+                      ).lobbyDuplicateLoginKicked;
+                      await session.logout();
+                      if (!mounted) return;
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(duplicateLoginMessage),
+                          backgroundColor: Cartoon.red,
                         ),
-                        child: _buildRoomView(game, isLandscape: isLandscape),
                       );
-                    }
-                    final lobby = _buildLobbyView(
-                      game,
-                      isLandscape: isLandscape,
+                    });
+                  }
+                  // Show room invite dialog if any
+                  if (game.hasRoomInvites) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      final invite = game.firstRoomInvite;
+                      if (invite == null) return;
+                      game.dismissInvite(0);
+                      _showRoomInviteDialog(invite, game);
+                    });
+                  }
+
+                  // Sync local room flag with server state
+                  if (!game.hasRoom && _inRoom) {
+                    _inRoom = false;
+                    // Back on the lobby: re-check for a reply popup deferred
+                    // while in a room (no further notify is guaranteed).
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _onInquiryUpdate(),
                     );
-                    // 세로는 하단 탭이 안전영역까지 덮고, 가로는 탭이 없으니 여기서 띄운다.
-                    final content = isLandscape
-                        ? Padding(
-                            padding: EdgeInsets.only(
-                              bottom: MediaQuery.paddingOf(context).bottom,
-                            ),
-                            child: lobby,
-                          )
-                        : lobby;
-                    if (!kIsWeb) return content;
-                    return Center(
+                  }
+                  // Spectators land here too now — the waiting room is one
+                  // screen for both.
+                  if (game.isInRoomWithoutGame && !_inRoom) {
+                    _inRoom = true;
+                  }
+
+                  final destination = game.currentDestination;
+
+                  if (destination != AppDestination.lobby || _inRoom) {
+                    _inRoom = true;
+                    return SafeArea(
+                      child: _buildRoomView(game, isLandscape: isLandscape),
+                    );
+                  }
+                  final lobby = _buildLobbyView(game, isLandscape: isLandscape);
+                  // 세로는 하단 탭이 안전영역까지 덮고, 가로는 탭이 없으니 여기서 띄운다.
+                  Widget content = isLandscape ? SafeArea(child: lobby) : lobby;
+                  if (kIsWeb) {
+                    content = Center(
                       child: SizedBox(
                         width: math.min(MediaQuery.sizeOf(context).width, 720),
                         child: content,
                       ),
                     );
-                  },
-                ),
+                  }
+                  if (isLandscape) return content;
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        child: ScenicBackdrop(
+                          image: context
+                              .watch<AppAssetsService>()
+                              .backgroundImage,
+                          height:
+                              MediaQuery.paddingOf(context).top +
+                              _scenicSheetTop(context) +
+                              24,
+                          fadeTo: _scenicPanel(game).first,
+                        ),
+                      ),
+                      Positioned.fill(child: content),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -1997,30 +2017,274 @@ class _LobbyScreenState extends State<LobbyScreen> {
         ],
       );
     } else {
-      body = Column(
-        children: [
-          _buildLobbyHeader(game, isLandscape: false),
-
-          if (game.matchIncoming) _buildMatchIncomingBanner(),
-
-          // Maintenance notice banner
-          if (game.hasMaintenanceNotice) _buildMaintenanceBanner(game),
-          if (game.inquiryBannerMessage != null) _buildInquiryBanner(game),
-          if (game.errorMessage != null) _buildErrorBanner(game.errorMessage!),
-
-          // Room list or Friends panel
-          Expanded(child: _buildRoomListPanel(game)),
-        ],
-      );
+      return _buildScenicLobby(game);
     }
 
+    return body;
+  }
+
+  /// Where the panel starts, measured from under the status bar.
+  double _scenicSheetTop(BuildContext context) =>
+      (MediaQuery.sizeOf(context).height * 0.34).clamp(200.0, 340.0);
+
+  /// An equipped theme colours the panel; without one it is plain paper.
+  List<Color> _scenicPanel(GameService game) =>
+      game.equippedTheme == null ? scenicPaper : game.themeGradient;
+
+  Widget _buildScenicLobby(GameService game) {
+    final l10n = L10n.of(context);
+    final panel = _scenicPanel(game);
+    final banners = <Widget>[
+      if (game.matchIncoming) _buildMatchIncomingBanner(),
+      if (game.hasMaintenanceNotice) _buildMaintenanceBanner(game),
+      if (game.inquiryBannerMessage != null) _buildInquiryBanner(game),
+      if (game.errorMessage != null) _buildErrorBanner(game.errorMessage!),
+    ];
     return Column(
       children: [
-        Expanded(child: body),
-        if (!isLandscape) _buildLobbyBottomNav(game),
+        Expanded(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _buildScenicHud(game),
+                // The image shows through this gap. 72 is the HUD, 30 the
+                // half of the medals that sits above the panel.
+                SizedBox(height: _scenicSheetTop(context) - 72 - 30),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        top: 30,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: panel,
+                            ),
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(28),
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x473C1420),
+                                blurRadius: 24,
+                                offset: Offset(0, -6),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          _buildGameMedals(),
+                          const SizedBox(height: 6),
+                          ...banners,
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: RefreshIndicator(
+                                onRefresh: () async {
+                                  game.requestRoomList();
+                                  await Future.delayed(
+                                    const Duration(milliseconds: 500),
+                                  );
+                                },
+                                child: !game.roomListReceived
+                                    ? _buildRoomListLoading()
+                                    : (game.roomList.isEmpty
+                                          ? _buildEmptyRoomList()
+                                          : _buildRoomList(
+                                              game.roomList,
+                                              scenic: true,
+                                            )),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                            child: Row(
+                              children: [
+                                _RefreshChip(onTap: game.requestRoomList),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ScenicPrimaryButton(
+                                    label: l10n.lobbyCreateRoom,
+                                    onTap: _showCreateRoomDialog,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _buildLobbyBottomNav(game),
       ],
     );
   }
+
+  Widget _buildScenicHud(GameService game) {
+    void open(Widget screen) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    final l10n = L10n.of(context);
+    return SizedBox(
+      height: 72,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ScenicHudChip(
+                  semanticLabel: l10n.lobbyMyProfile,
+                  onTap: () => _showUserProfileDialog(game.playerName, game),
+                  padding: const EdgeInsets.fromLTRB(3, 0, 14, 0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipOval(
+                        child: ColoredBox(
+                          color: const Color(0xFFFFE2A8),
+                          child: ProfileAvatar(
+                            photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
+                            size: 36,
+                            borderRadius: 0,
+                            fallback: Image.asset(
+                              'assets/dragon_head.webp',
+                              width: 36,
+                              height: 36,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          game.playerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Cartoon.userText(
+                            size: 15,
+                            color: scenicHudInk,
+                            weight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (game.unreadMailCount > 0) ...[
+              const SizedBox(width: 8),
+              ScenicHudChip(
+                width: 44,
+                onTap: () => open(const MailboxScreen()),
+                child: Badge(
+                  label: Text(
+                    game.unreadMailCount > 9 ? '9+' : '${game.unreadMailCount}',
+                  ),
+                  child: const Icon(Icons.mail_rounded, color: scenicHudInk),
+                ),
+              ),
+            ],
+            const SizedBox(width: 8),
+            ScenicHudChip(
+              width: 44,
+              onTap: () => open(const RulesScreen()),
+              child: const RulebookIcon(size: 28),
+            ),
+            const SizedBox(width: 8),
+            ScenicHudChip(
+              onTap: () => showGoldHistoryDialog(context, game),
+              padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GoldIcon(size: 26, amount: game.gold),
+                  const SizedBox(width: 6),
+                  Text(
+                    game.walletLoaded ? _withCommas(game.gold) : '…',
+                    style: Cartoon.text(size: 17, color: scenicHudInk),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGameMedals() {
+    final l10n = L10n.of(context);
+    Widget medal(
+      String? type,
+      String label,
+      String asset, {
+      double zoom = 1,
+      Alignment focus = Alignment.center,
+    }) => Expanded(
+      child: GameMedal(
+        asset: asset,
+        label: label,
+        zoom: zoom,
+        focus: focus,
+        selected: _roomGameFilter == type,
+        // Tapping the selected game again goes back to 전체.
+        onTap: () => setState(
+          () => _roomGameFilter = _roomGameFilter == type ? null : type,
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          medal(null, l10n.lobbyFilterAll, 'assets/dragon_head.webp'),
+          medal(
+            'tichu',
+            l10n.lobbyTichu,
+            _gameArt('tichu'),
+            zoom: 1.35,
+            focus: const Alignment(0, -0.2),
+          ),
+          medal('mighty', l10n.rankingMighty, _gameArt('mighty'), zoom: 1.75),
+          medal(
+            'skull_king',
+            l10n.lobbySkullKing,
+            _gameArt('skull_king'),
+            zoom: 1.25,
+          ),
+          medal(
+            'love_letter',
+            l10n.lobbyLoveLetter,
+            _gameArt('love_letter'),
+            zoom: 1.35,
+            focus: const Alignment(0, -0.7),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _gameArt(String gameType) => switch (gameType) {
+    'mighty' => 'assets/cards/joker.webp',
+    'skull_king' => 'assets/cards/sk_pirate1.webp',
+    'love_letter' => 'assets/cards/ll_Princess.webp',
+    _ => 'assets/cards/dragon.webp',
+  };
 
   Widget _buildLandscapeLobbyUtilityBar(GameService game) {
     final hasTopNotices =
@@ -2269,18 +2533,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
     );
   }
 
-  /// 하단 탭: 상점 · 친구 · 랭킹 · 내 프로필 · 설정. 아이콘만 있던 헤더 버튼에
+  /// 하단 탭: 상점 · 친구 · 랭킹 · 미션 · 설정. 내 프로필은 위쪽 아바타. 아이콘만 있던 헤더 버튼에
   /// 글자를 붙여, 처음 온 사람도 무엇인지 알 수 있게 했다. 누르는 동작과 배지는
   /// 예전 헤더 버튼을 그대로 가져온다.
   Widget _buildLobbyBottomNav(GameService game) {
     final l10n = L10n.of(context);
-    final buttons = _buildLobbyActionButtons(game, 46);
+    final buttons = _buildLobbyActionButtons(game, 40, dock: true);
     final labels = [
       l10n.shopTitle,
       l10n.friendsTitle,
       l10n.rankingTitle,
       l10n.missionsTitle,
-      l10n.lobbyMyProfile,
       l10n.settingsTitle,
     ];
     return CartoonEntrance(
@@ -2289,15 +2552,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
       child: Container(
         padding: EdgeInsets.fromLTRB(
           6,
-          10,
+          8,
           6,
           6 + MediaQuery.paddingOf(context).bottom,
         ),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          border: Border(top: BorderSide(color: Cartoon.ink, width: 2.2)),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-        ),
+        color: scenicDock,
         child: Row(
           children: [
             for (var i = 0; i < buttons.length; i++)
@@ -2306,12 +2565,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     buttons[i],
-                    const SizedBox(height: 5),
                     Text(
                       labels[i],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(size: 12.5),
+                      style: Cartoon.text(size: 12, color: scenicDockInk),
                     ),
                   ],
                 ),
@@ -2394,7 +2652,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
     _missionHintTimer = Timer(const Duration(seconds: 7), _hideMissionHint);
   }
 
-  List<Widget> _buildLobbyActionButtons(GameService game, double box) {
+  List<Widget> _buildLobbyActionButtons(
+    GameService game,
+    double box, {
+    bool dock = false,
+  }) {
     final attendance = game.attendanceState;
     // Never on the web: the attendance banner inside the shop is hidden there
     // (the daily reward needs a rewarded ad, and AdMob has no web build), so a
@@ -2415,6 +2677,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               );
             },
             box: box,
+            flat: dock,
           ),
           if (attendanceUnclaimed)
             Positioned(
@@ -2447,6 +2710,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               );
             },
             box: box,
+            flat: dock,
           ),
           if ((game.pendingFriendRequestCount + game.totalUnreadDmCount) > 0)
             Positioned(
@@ -2482,6 +2746,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           );
         },
         box: box,
+        flat: dock,
       ),
       // 미션 — 토큰을 모아 토큰 상점에서 꾸미기를 산다.
       // 뱃지: 새로 깬 미션이 있으면 숫자, 오늘 미션을 아직 안 골랐으면 빨간 점.
@@ -2501,6 +2766,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 );
               },
               box: box,
+              flat: dock,
             ),
             if (game.missionBadgeCount > 0)
               Positioned(
@@ -2561,7 +2827,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       // own profile is the thing you actually reach for from the lobby.
       // Shows the player's photo when they have one so the row reads as
       // "you" rather than as another generic icon.
-      _buildMyProfileButton(game, box),
+      if (!dock) _buildMyProfileButton(game, box),
       Stack(
         clipBehavior: Clip.none,
         children: [
@@ -2586,6 +2852,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               );
             },
             box: box,
+            flat: dock,
           ),
           // Badge covers BOTH unread notices and unread inquiry replies, so an
           // answered inquiry is discoverable on the room-list page (settings →
@@ -2987,7 +3254,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     ];
   }
 
-  Widget _buildRoomList(List<Room> allRooms) {
+  Widget _buildRoomList(List<Room> allRooms, {bool scenic = false}) {
     final rooms = filterRoomsByGame(
       allRooms,
       _roomGameFilter,
@@ -3006,7 +3273,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       // 떠 있는 방 만들기 버튼 밑으로 마지막 카드가 가려지지 않게.
-      padding: const EdgeInsets.only(bottom: 92),
+      padding: EdgeInsets.only(top: 4, bottom: scenic ? 4 : 92),
       itemCount: sorted.length,
       // 줄 아래 구분선은 각 줄이 직접 그린다 — 방이 하나뿐이어도 아래 선이 남도록.
       separatorBuilder: (_, _) => const SizedBox.shrink(),
@@ -3018,19 +3285,24 @@ class _LobbyScreenState extends State<LobbyScreen> {
           key: ValueKey('room-${room.id}'),
           delay: Duration(milliseconds: 45 * index.clamp(0, 6)),
           from: const Offset(0, 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildRoomItem(room),
-              Divider(
-                height: 1,
-                thickness: 1.5,
-                indent: 8,
-                endIndent: 8,
-                color: Cartoon.ink.withValues(alpha: 0.12),
-              ),
-            ],
-          ),
+          child: scenic
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _buildRoomItem(room, scenic: true),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildRoomItem(room),
+                    Divider(
+                      height: 1,
+                      thickness: 1.5,
+                      indent: 8,
+                      endIndent: 8,
+                      color: Cartoon.ink.withValues(alpha: 0.12),
+                    ),
+                  ],
+                ),
         );
       },
     );
@@ -3082,7 +3354,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     }
   }
 
-  Widget _buildRoomItem(Room room) {
+  Widget _buildRoomItem(Room room, {bool scenic = false}) {
     final isInProgress = room.gameInProgress;
     final isSK = room.isSkullKing;
     final isLL = room.gameType == 'love_letter';
@@ -3115,7 +3387,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     // 토큰 상점 '방 목록 강조' — 방장이 장착했으면 줄에 틀과 표식이 붙는다.
     final highlight = roomHighlightFor(room.highlight);
 
-    return Material(
+    final item = Material(
       // A match already running greys the whole cell instead of wearing a
       // "게임 중" chip. The state belongs to the room, not to one corner of
       // it, and saying it with the surface costs no width — which is what the
@@ -3166,7 +3438,34 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   children: [
                     // Left color strip — stretches to cell height. Square-cornered
                     // on purpose; the ClipRRect above gives it the card's curve.
-                    Container(width: 7, color: stripColor),
+                    if (scenic)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+                        child: Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: ColoredBox(
+                              color: const Color(0xFFFDF1DC),
+                              child: SizedBox(
+                                width: 44,
+                                height: 52,
+                                child: Transform.scale(
+                                  // The joker is a whole playing card; crop
+                                  // in on the dragon.
+                                  scale: room.gameType == 'mighty' ? 1.7 : 1,
+                                  child: Image.asset(
+                                    _gameArt(room.gameType),
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 180,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Container(width: 7, color: stripColor),
                     Expanded(
                       child: Padding(
                         // Tightened again (was 11/9). What the padding gives
@@ -3457,6 +3756,29 @@ class _LobbyScreenState extends State<LobbyScreen> {
           ),
         ),
       ),
+    );
+    if (!scenic) return item;
+    // A highlight bought in the token shop paints its own surface.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: highlight != null
+            ? null
+            : Cartoon.paper.withValues(alpha: isInProgress ? 0.6 : 1),
+        borderRadius: BorderRadius.circular(16),
+        border: room.isRanked && highlight == null
+            ? Border.all(color: const Color(0xFFF0B73B), width: 2)
+            : null,
+        boxShadow: isInProgress
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x21784620),
+                  blurRadius: 10,
+                  offset: Offset(0, 3),
+                ),
+              ],
+      ),
+      child: item,
     );
   }
 

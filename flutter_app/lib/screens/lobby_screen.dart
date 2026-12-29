@@ -898,10 +898,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Switch(
-                      value: value,
-                      onChanged: enabled ? onChanged : null,
-                    ),
+                    Switch(value: value, onChanged: enabled ? onChanged : null),
                   ],
                 ),
               ),
@@ -2169,39 +2166,36 @@ class _LobbyScreenState extends State<LobbyScreen> {
       l10n.missionsTitle,
       l10n.settingsTitle,
     ];
-    return CartoonEntrance(
-      from: const Offset(0, 50),
-      delay: const Duration(milliseconds: 200),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          6,
-          8,
-          6,
-          6 + MediaQuery.paddingOf(context).bottom,
-        ),
-        color: scenicDock,
-        child: Row(
-          children: [
-            for (var i = 0; i < buttons.length; i++)
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    buttons[i],
-                    Text(
-                      labels[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(
-                        size: TypeScale.caption,
-                        color: scenicDockInk,
-                      ),
+    // Always there: it is the floor of the lobby, not something that arrives.
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        6,
+        8,
+        6,
+        6 + MediaQuery.paddingOf(context).bottom,
+      ),
+      color: scenicDock,
+      child: Row(
+        children: [
+          for (var i = 0; i < buttons.length; i++)
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  buttons[i],
+                  Text(
+                    labels[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Cartoon.text(
+                      size: TypeScale.caption,
+                      color: scenicDockInk,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -3403,8 +3397,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   Widget _buildRoomContent(GameService game) {
     // While typing into the chat, what sits below it gives up its room.
-    final typing =
-        _roomChatOpen && MediaQuery.viewInsetsOf(context).bottom > 0;
+    final typing = _roomChatOpen && MediaQuery.viewInsetsOf(context).bottom > 0;
     return Column(
       children: [
         _buildRoomHeader(game),

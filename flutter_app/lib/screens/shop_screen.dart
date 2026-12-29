@@ -50,7 +50,6 @@ class _ShopScreenState extends State<ShopScreen> {
     widget.openTitles ? 1 : 0,
   );
   // 테마 탭 미리보기에 올려 둔 테마.
-  String? _previewTheme;
   // Item keys with an in-flight use/equip action, to disable the button and
   // block rapid double-taps (a consumable could otherwise be spent twice).
   final Set<String> _busyItemKeys = {};
@@ -603,18 +602,19 @@ class _ShopScreenState extends State<ShopScreen> {
       child: InkWell(
         borderRadius: BorderRadius.circular(avatarCornerRadius(44)),
         onTap: () => showPlayerProfileDialog(context, nickname, game),
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(avatarCornerRadius(40)),
-              border: Border.all(color: scenicHudInk, width: 2),
-            ),
-            child: ProfileAvatar(
-              photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
-              size: 40,
-              fallback: const DefaultAvatar(size: 40),
-            ),
+        // The ring is drawn on the picture itself, so the two share one size
+        // and one curve. The same 44 as the chips beside it.
+        child: Container(
+          width: 44,
+          height: 44,
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(avatarCornerRadius(44)),
+            border: Border.all(color: scenicHudInk, width: 2),
+          ),
+          child: ProfileAvatar(
+            photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
+            size: 44,
+            fallback: const DefaultAvatar(size: 44),
           ),
         ),
       ),
@@ -920,127 +920,14 @@ class _ShopScreenState extends State<ShopScreen> {
           if (pending.length == cols) flush();
         }
         flush();
-        final themes =
-            ordered.isNotEmpty &&
-            ordered.every((g) => g.first['category'] == 'theme');
         return ListView(
           padding: EdgeInsets.only(
             top: 6,
             bottom: 28 + MediaQuery.viewPaddingOf(context).bottom,
           ),
-          children: [
-            if (themes) _buildThemePreview(context, game, ordered),
-            ...rows,
-          ],
+          children: [...rows],
         );
       },
-    );
-  }
-
-  /// 테마 탭 맨 위의 미리보기: 고른 테마가 게임 화면에서 어떻게 보이는지.
-  Widget _buildThemePreview(
-    BuildContext context,
-    GameService game,
-    List<List<Map<String, dynamic>>> themes,
-  ) {
-    final picked = themes
-        .map((g) => g.first)
-        .where((i) => i['item_key'] == _previewTheme);
-    final item = picked.isEmpty ? themes.first.first : picked.first;
-    final key = item['item_key']?.toString() ?? '';
-    final colors = game.themeGradientFor(key);
-    final back = game.cardBackColorsFor(key);
-    final owned = game.inventoryItems.any((i) => i['item_key'] == key);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: scenicCard(),
-        child: Row(
-          children: [
-            // 작은 게임판: 배경, 낸 카드 세 장, 손패 창.
-            Container(
-              width: 104,
-              height: 92,
-              clipBehavior: Clip.antiAlias,
-              foregroundDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Cartoon.ink.withValues(alpha: 0.18),
-                  width: 1.5,
-                ),
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: colors,
-                ),
-              ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < 3; i++)
-                          Container(
-                            width: 18,
-                            height: 28,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(
-                              color: back.first,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: back.last, width: 1.5),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: colors.last,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(12),
-                      ),
-                      border: const Border(
-                        top: BorderSide(color: scenicGold, width: 2),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _getLocalizedItemName(item),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Cartoon.userText(size: TypeScale.bodyLarge),
-                  ),
-                  const SizedBox(height: 8),
-                  ScenicPill(
-                    label: owned
-                        ? L10n.of(context).shopItemOwned
-                        : L10n.of(context).shopGoldAmount(
-                            (item['price'] as num?)?.toInt() ?? 0,
-                          ),
-                    icon: owned ? Icons.check_rounded : null,
-                    onTap: () => _showItemDetailSheet(context, item),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1113,15 +1000,7 @@ class _ShopScreenState extends State<ShopScreen> {
       item: item,
       name: name,
       ribbon: ribbon,
-      // 테마 칸을 처음 누르면 위 미리보기가 바뀌고, 다시 누르면 상세.
-      onTap: () {
-        if (category == 'theme' && _previewTheme != itemKey) {
-          setState(() => _previewTheme = itemKey);
-        } else {
-          _showItemDetailSheet(context, item);
-        }
-      },
-      selected: category == 'theme' && _previewTheme == itemKey,
+      onTap: () => _showItemDetailSheet(context, item),
       details: [
         Text(
           _buildItemTag(context, isSeason, isPermanent, durationDays, category),
@@ -3798,64 +3677,52 @@ class _ShopScreenState extends State<ShopScreen> {
       return _buildFeaturePreview(effectType);
     }
     if (category == 'theme') {
+      // 작은 게임판: 배경, 낸 카드 세 장, 손패 창. 테마가 게임에서 어떻게
+      // 보이는지가 그라데이션 띠보다 잘 읽힌다.
       final colors = g.themeGradientFor(itemKey);
+      final back = g.cardBackColorsFor(itemKey);
       return Container(
-        // 100, not 96: 12 padding + 72 content + the 1px border on each side.
-        height: 100,
-        padding: const EdgeInsets.all(12),
+        height: 120,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: colors,
           ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFDDD0CC)),
         ),
-        // A bare gradient says little; the surfaces the app puts on top of it
-        // are what makes a theme readable or not.
-        child: Row(
+        child: Column(
           children: [
             Expanded(
-              child: Container(
-                height: 72,
-                decoration: BoxDecoration(
-                  color: Cartoon.surface(Colors.white).withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  itemName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: TypeScale.body,
-                    fontWeight: FontWeight.w700,
-                    color: Cartoon.onSurface(const Color(0xFF5A4038)),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final c in g.cardBackColorsFor(itemKey).take(1))
-                  Container(
-                    width: 46,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: c,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: g.cardBackColorsFor(itemKey).length > 1
-                            ? g.cardBackColorsFor(itemKey)[1]
-                            : const Color(0xFFDDD0CC),
-                        width: 2,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    Container(
+                      width: 30,
+                      height: 46,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      decoration: BoxDecoration(
+                        color: back.first,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: back.last, width: 1.5),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
+            ),
+            Container(
+              height: 34,
+              decoration: BoxDecoration(
+                color: colors.last,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(14),
+                ),
+                border: const Border(
+                  top: BorderSide(color: scenicGold, width: 2),
+                ),
+              ),
             ),
           ],
         ),

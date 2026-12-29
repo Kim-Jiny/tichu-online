@@ -84,6 +84,9 @@ class FeltTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
+        // On a short, wide board (landscape) the oval flattens into a stripe
+        // across the seats, so there is no table there.
+        if (box.maxHeight < box.maxWidth * 0.45) return const SizedBox.shrink();
         BorderRadius oval(double inset) => BorderRadius.all(
           Radius.elliptical(
             box.maxWidth / 2 - inset,

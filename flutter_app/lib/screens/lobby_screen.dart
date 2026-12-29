@@ -2253,18 +2253,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   Widget _buildGameMedals() {
     final l10n = L10n.of(context);
-    Widget medal(
-      String? type,
-      String label,
-      String asset, {
-      double zoom = 1,
-      Alignment focus = Alignment.center,
-    }) => Expanded(
+    Widget medal(String? type, String label) => Expanded(
       child: GameMedal(
-        asset: asset,
+        asset: 'assets/dragon_head.webp',
+        // 전체 has no symbol of its own, so it keeps the mascot.
+        symbol: type == null ? null : gameTypeSymbol(type, size: 38),
         label: label,
-        zoom: zoom,
-        focus: focus,
         selected: _roomGameFilter == type,
         // Tapping the selected game again goes back to 전체.
         onTap: () => setState(
@@ -2276,28 +2270,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
-          medal(null, l10n.lobbyFilterAll, 'assets/dragon_head.webp'),
-          medal(
-            'tichu',
-            l10n.lobbyTichu,
-            _gameArt('tichu'),
-            zoom: 1.35,
-            focus: const Alignment(0, -0.2),
-          ),
-          medal('mighty', l10n.rankingMighty, _gameArt('mighty'), zoom: 1.75),
-          medal(
-            'skull_king',
-            l10n.lobbySkullKing,
-            _gameArt('skull_king'),
-            zoom: 1.25,
-          ),
-          medal(
-            'love_letter',
-            l10n.lobbyLoveLetter,
-            _gameArt('love_letter'),
-            zoom: 1.35,
-            focus: const Alignment(0, -0.7),
-          ),
+          medal(null, l10n.lobbyFilterAll),
+          medal('tichu', l10n.lobbyTichu),
+          medal('mighty', l10n.rankingMighty),
+          medal('skull_king', l10n.lobbySkullKing),
+          medal('love_letter', l10n.lobbyLoveLetter),
         ],
       ),
     );

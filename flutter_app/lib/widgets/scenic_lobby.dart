@@ -188,8 +188,7 @@ class GameMedal extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.zoom = 1,
-    this.focus = Alignment.center,
+    this.symbol,
   });
 
   final String asset;
@@ -197,9 +196,8 @@ class GameMedal extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  /// Card art has wide margins; this crops in on the subject.
-  final double zoom;
-  final Alignment focus;
+  /// The game's drawn symbol, shown whole in place of a picture.
+  final Widget? symbol;
 
   @override
   Widget build(BuildContext context) {
@@ -233,15 +231,10 @@ class GameMedal extends StatelessWidget {
               child: ClipOval(
                 child: ColoredBox(
                   color: const Color(0xFFFFF4DC),
-                  child: Transform.scale(
-                    scale: zoom,
-                    alignment: focus,
-                    child: Image.asset(
-                      asset,
-                      fit: BoxFit.cover,
-                      alignment: focus,
-                      cacheWidth: 240,
-                    ),
+                  child: Center(
+                    child:
+                        symbol ??
+                        Image.asset(asset, fit: BoxFit.cover, cacheWidth: 240),
                   ),
                 ),
               ),

@@ -17,7 +17,8 @@ import 'seat_chat_bubble.dart';
 /// Everything here draws what it is told. Who may do what lives in the screen.
 
 /// Behind the waiting room: the operator's art, sharp, under a light veil.
-/// An equipped theme paints its own gradient instead.
+/// An equipped theme washes its colours over the same art; a flat gradient in
+/// its place left an empty screen with the seats floating on it.
 class WaitingRoomBackground extends StatelessWidget {
   const WaitingRoomBackground({
     super.key,
@@ -32,17 +33,6 @@ class WaitingRoomBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (themed) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: themeColors,
-          ),
-        ),
-      );
-    }
     Widget picture(ImageProvider provider) => Image(
       image: provider,
       fit: BoxFit.cover,
@@ -56,6 +46,16 @@ class WaitingRoomBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         picture(image),
+        if (themed)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [for (final c in themeColors) c.withValues(alpha: 0.3)],
+              ),
+            ),
+          ),
         const ColoredBox(color: Color(0x57160C26)),
       ],
     );

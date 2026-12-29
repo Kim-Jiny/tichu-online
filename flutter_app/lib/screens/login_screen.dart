@@ -11,6 +11,10 @@ import '../services/network_service.dart';
 import '../services/game_service.dart';
 import '../services/auth_service.dart';
 import '../services/session_service.dart';
+import '../services/app_assets_service.dart';
+import '../widgets/scenic_lobby.dart';
+import '../widgets/scenic_page.dart';
+import '../widgets/scenic_table.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../theme/cartoon.dart';
@@ -354,76 +358,96 @@ class _LoginScreenState extends State<LoginScreen> {
           resizeToAvoidBottomInset: kIsWeb ? false : null,
           body: Stack(
             children: [
-              CartoonBackground(
-                child: SafeArea(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Deliberately the window, not the box the builder was
-                      // handed. Opening the keyboard shrinks that box — on a
-                      // phone from ~800 to ~350 — so width overtakes height and
-                      // this flipped to the landscape branch mid-focus. The
-                      // rebuild swapped the field out, the focus went with it,
-                      // and the keyboard that had just started rising dropped
-                      // straight back down. MediaQuery.size ignores the
-                      // keyboard, so the layout stays put while typing.
-                      final windowSize = MediaQuery.of(context).size;
-                      final isLandscape = windowSize.width > windowSize.height;
-                      final horizontalPadding = isLandscape ? 32.0 : 24.0;
-                      return Center(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.all(horizontalPadding),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: isLandscape ? 960 : 460,
-                            ),
-                            child: isLandscape
-                                ? Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 28,
-                                          ),
-                                          child: _buildBrandSection(
-                                            compact: true,
-                                          ),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: _buildLoginCard(
-                                          session,
-                                          compact: true,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      _buildBrandSection(compact: false),
-                                      const SizedBox(height: 48),
-                                      _buildLoginCard(session, compact: false),
-                                    ],
+              // 그림이 화면 전체, 입력은 아래 패널.
+              Positioned.fill(child: _buildArt()),
+              Positioned.fill(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Deliberately the window, not the box the builder was
+                    // handed. Opening the keyboard shrinks that box — on a
+                    // phone from ~800 to ~350 — so width overtakes height and
+                    // this flipped to the landscape branch mid-focus. The
+                    // rebuild swapped the field out, the focus went with it,
+                    // and the keyboard that had just started rising dropped
+                    // straight back down. MediaQuery.size ignores the
+                    // keyboard, so the layout stays put while typing.
+                    final windowSize = MediaQuery.of(context).size;
+                    final isLandscape = windowSize.width > windowSize.height;
+                    if (isLandscape) {
+                      return SafeArea(
+                        child: Center(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(24),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 900),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildBrandSection(compact: true),
                                   ),
+                                  const SizedBox(width: 28),
+                                  Expanded(
+                                    child: _buildLoginCard(
+                                      session,
+                                      compact: true,
+                                      sheet: false,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       );
-                    },
-                  ),
+                    }
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SafeArea(
+                              bottom: false,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  32,
+                                  24,
+                                  16,
+                                ),
+                                child: _buildBrandSection(
+                                  compact: windowSize.height < 700,
+                                ),
+                              ),
+                            ),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 520),
+                              child: _buildLoginCard(
+                                session,
+                                compact: windowSize.height < 700,
+                                sheet: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-              // Version display at bottom right
+              // Version display at top right, over the sky.
               Positioned(
-                bottom: 16,
-                right: 16,
+                top: 6,
+                right: 10,
                 child: SafeArea(
                   child: Text(
                     _appVersion.isEmpty ? 'v-' : 'v$_appVersion',
-                    style: TextStyle(
-                      color: const Color(0xFFB0A8A4).withValues(alpha: 0.8),
+                    style: const TextStyle(
+                      color: scenicHudInk,
                       fontSize: TypeScale.caption,
+                      shadows: scenicTextShadows,
                     ),
                   ),
                 ),
@@ -438,279 +462,318 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// 운영자가 올린 배경 그림(없으면 앱에 든 것)과 글자를 위한 옅은 그늘.
+  Widget _buildArt() {
+    const bundled = AssetImage('assets/splash.webp');
+    final image =
+        context.watch<AppAssetsService?>()?.backgroundImage ?? bundled;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image(
+          image: image,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          errorBuilder: (_, _, _) =>
+              const Image(image: bundled, fit: BoxFit.cover),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.center,
+              colors: [Color(0x662A1530), Color(0x002A1530)],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildBrandSection({required bool compact}) {
     final l10n = L10n.of(context);
+    const shadows = [
+      Shadow(color: Color(0xCC3C141E), blurRadius: 10, offset: Offset(0, 2)),
+    ];
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: compact
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // 로고는 위에서 떨어져 들어와 둥둥 떠다니고, 제목은 이어서 내려앉고,
-        // 부제는 살며시 떠오른다.
+        // 로고는 위에서 떨어져 들어와 둥둥 떠다니고, 제목은 이어서 내려앉는다.
         CartoonEntrance(
           from: const Offset(0, -70),
           child: CartoonFloat(
             child: Image.asset(
               'assets/dragon_head.webp',
               // 머리 그림은 가로로 길어 정사각 칸에 넣으면 작아 보인다.
-              width: compact ? 124 : 156,
+              width: compact ? 124 : 168,
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         CartoonEntrance(
           delay: const Duration(milliseconds: 180),
           from: const Offset(0, -34),
-          child: Cartoon.outlinedText(
-            'TICHU',
-            size: compact ? TypeScale.hero : TypeScale.hero,
-            fill: Cartoon.yellow,
-            letterSpacing: compact ? 3 : 5,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              l10n.appTitle,
+              maxLines: 1,
+              style: Cartoon.text(
+                size: TypeScale.score,
+                color: scenicHudInk,
+              ).copyWith(shadows: shadows),
+            ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         CartoonEntrance(
           delay: const Duration(milliseconds: 380),
           from: const Offset(0, 10),
           pop: false,
           child: Text(
             l10n.loginSubtitle,
+            textAlign: TextAlign.center,
             style: Cartoon.text(
-              size: compact ? TypeScale.title : TypeScale.title,
-            ),
+              size: TypeScale.bodyLarge,
+              color: scenicHudInk,
+            ).copyWith(shadows: shadows),
           ),
         ),
-        if (compact) ...[
-          const SizedBox(height: 16),
-          CartoonEntrance(
-            delay: const Duration(milliseconds: 480),
-            from: const Offset(0, 10),
-            pop: false,
-            child: Text(
-              l10n.loginTagline,
-              style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.5),
-            ),
-          ),
-        ],
       ],
     );
   }
 
-  Widget _buildLoginCard(SessionService session, {required bool compact}) {
+  Widget _buildLoginCard(
+    SessionService session, {
+    required bool compact,
+    required bool sheet,
+  }) {
     final l10n = L10n.of(context);
-    final cardPadding = compact ? 20.0 : 24.0;
-    final socialSpacing = compact ? 12.0 : 16.0;
-    final loginButtonHeight = compact ? 52.0 : 56.0;
+    final colors = scenicPanelColors(context.watch<GameService>());
+    final gap = compact ? 8.0 : 10.0;
+    final linkStyle = Cartoon.userText(
+      size: TypeScale.body,
+      color: Cartoon.ink.withValues(alpha: 0.78),
+    );
+
+    final form = AutofillGroup(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildTextField(
+            controller: _usernameController,
+            hint: l10n.loginUsernameHint,
+            icon: Icons.person_outline,
+            fontSize: TypeScale.bodyLarge,
+            autofillHints: const [AutofillHints.username],
+            textInputAction: TextInputAction.next,
+          ),
+          SizedBox(height: gap),
+          _buildTextField(
+            controller: _passwordController,
+            hint: l10n.loginPasswordHint,
+            icon: Icons.lock_outline,
+            obscure: true,
+            fontSize: TypeScale.bodyLarge,
+            autofillHints: const [AutofillHints.password],
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) {
+              if (!_isConnecting) _login();
+            },
+          ),
+          if (!_isConnecting && session.hasRestoreError) ...[
+            const SizedBox(height: 14),
+            _buildAutoLoginNotice(session),
+          ],
+          if (_error != null) ...[const SizedBox(height: 12), _buildError()],
+          const SizedBox(height: 14),
+          ScenicPrimaryButton(
+            label: l10n.loginButton,
+            onTap: _isConnecting ? null : _login,
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            children: [
+              TextButton(
+                onPressed: _showRegisterDialog,
+                child: Text(l10n.loginRegisterButton, style: linkStyle),
+              ),
+              TextButton(
+                onPressed: _showPasswordHelp,
+                child: Text(l10n.loginForgotPassword, style: linkStyle),
+              ),
+            ],
+          ),
+          // "간편 로그인" heads a row that can now be empty — a build with no
+          // provider keys would otherwise show a divider labelling nothing.
+          if (SocialConfig.anyEnabled) ...[
+            SizedBox(height: gap),
+            Row(
+              children: [
+                Expanded(
+                  child: Divider(color: Cartoon.ink.withValues(alpha: 0.14)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    l10n.loginQuickLogin,
+                    style: Cartoon.userText(
+                      size: TypeScale.caption,
+                      color: Cartoon.ink.withValues(alpha: 0.78),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Divider(color: Cartoon.ink.withValues(alpha: 0.14)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 12,
+              // A provider only appears when this build can actually complete
+              // it. Google and Kakao used to be unconditional, so on the web
+              // they rendered, threw on tap and left the user staring at a
+              // button that did nothing. SocialConfig answers off the same
+              // keys main() initialises with, so the two can't drift.
+              children: [
+                if (SocialConfig.googleEnabled)
+                  _buildSocialButton(
+                    onTap: () => _handleSocialSignIn('google'),
+                    backgroundColor: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(13),
+                      child: Image.asset('assets/icons/google_logo.webp'),
+                    ),
+                  ),
+                // Native Apple sign-in needs the iOS system sheet; on the web it
+                // is an ordinary OAuth popup, so the browser gets it everywhere.
+                if (SocialConfig.appleEnabled)
+                  _buildSocialButton(
+                    onTap: () => _handleSocialSignIn('apple'),
+                    backgroundColor: Colors.black,
+                    child: const Icon(
+                      Icons.apple,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                if (SocialConfig.kakaoEnabled)
+                  _buildSocialButton(
+                    onTap: () => _handleSocialSignIn('kakao'),
+                    backgroundColor: const Color(0xFFFEE500),
+                    child: const KakaoLogo(size: 24),
+                  ),
+              ],
+            ),
+          ],
+          // Store links, web only. The site root used to be a marketing page
+          // whose whole job was pointing at the stores; the web client took
+          // that spot, so the install path lives here now. Safari also draws
+          // its own Smart App Banner (see web/index.html) — this covers
+          // Android and desktop, where no such banner exists.
+          if (kIsWeb) ...[
+            const SizedBox(height: 16),
+            Text(l10n.loginGetTheApp, style: linkStyle),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _buildStoreButton(
+                  label: 'Google Play',
+                  url:
+                      'https://play.google.com/store/apps/details?id=com.jiny.tichuOnline',
+                ),
+                _buildStoreButton(
+                  label: 'App Store',
+                  url: 'https://apps.apple.com/app/tichu-online/id6759035151',
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
 
     return CartoonEntrance(
       delay: const Duration(milliseconds: 320),
       from: const Offset(0, 70),
-      child: CartoonPanel(
-        padding: EdgeInsets.all(cardPadding),
-        child: AutofillGroup(
-          child: Column(
-            children: [
-              _buildTextField(
-                controller: _usernameController,
-                hint: l10n.loginUsernameHint,
-                icon: Icons.person_outline,
-                fontSize: compact ? TypeScale.bodyLarge : TypeScale.title,
-                autofillHints: const [AutofillHints.username],
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 12),
-              _buildTextField(
-                controller: _passwordController,
-                hint: l10n.loginPasswordHint,
-                icon: Icons.lock_outline,
-                obscure: true,
-                fontSize: compact ? TypeScale.bodyLarge : TypeScale.title,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) {
-                  if (!_isConnecting) _login();
-                },
-              ),
-              if (!_isConnecting && session.hasRestoreError) ...[
-                const SizedBox(height: 16),
-                _buildAutoLoginNotice(session),
-              ],
-              const SizedBox(height: 20),
-              CartoonButton(
-                height: loginButtonHeight,
-                onPressed: _isConnecting ? null : _login,
-                child: CartoonButton.label(
-                  l10n.loginButton,
-                  size: compact ? TypeScale.headline : TypeScale.headline,
-                ),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: _showPasswordHelp,
-                child: Text(
-                  l10n.loginForgotPassword,
-                  style: Cartoon.userText(
-                    size: TypeScale.body,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: _showRegisterDialog,
-                child: Text(
-                  l10n.loginRegisterButton,
-                  style: Cartoon.text(size: TypeScale.title),
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 16),
-                if (context.read<GameService>().loginErrorReason ==
-                    'maintenance')
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Cartoon.surface(const Color(0xFFFFF3E0)),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFFFB74D)),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.construction,
-                          color: Cartoon.onSurface(const Color(0xFFE65100)),
-                          size: 24,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _error!,
-                            style: TextStyle(
-                              color: Cartoon.onSurface(const Color(0xFFE65100)),
-                              fontSize: TypeScale.body,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  Text(
-                    _error!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: TypeScale.body,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-              ],
-              // "간편 로그인" heads a row that can now be empty — a build with no
-              // provider keys would otherwise show a divider labelling nothing.
-              if (SocialConfig.anyEnabled) ...[
-                SizedBox(height: compact ? 20 : 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Divider(
-                        color: const Color(0xFFD9CCC8).withValues(alpha: 0.5),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        l10n.loginQuickLogin,
-                        style: TextStyle(
-                          color: Cartoon.onSurface(const Color(0xFFAA9A92)),
-                          fontSize: TypeScale.body,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Divider(
-                        color: const Color(0xFFD9CCC8).withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: socialSpacing,
-                  runSpacing: socialSpacing,
-                  // A provider only appears when this build can actually complete
-                  // it. Google and Kakao used to be unconditional, so on the web
-                  // they rendered, threw on tap and left the user staring at a
-                  // button that did nothing. SocialConfig answers off the same
-                  // keys main() initialises with, so the two can't drift.
-                  children: [
-                    if (SocialConfig.googleEnabled)
-                      _buildSocialButton(
-                        onTap: () => _handleSocialSignIn('google'),
-                        backgroundColor: Cartoon.paper,
-                        borderColor: const Color(0xFFDADADA),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Image.asset('assets/icons/google_logo.webp'),
-                        ),
-                      ),
-                    // Native Apple sign-in needs the iOS system sheet; on the web it
-                    // is an ordinary OAuth popup, so the browser gets it everywhere.
-                    if (SocialConfig.appleEnabled)
-                      _buildSocialButton(
-                        onTap: () => _handleSocialSignIn('apple'),
-                        backgroundColor: Colors.black,
-                        child: const Icon(
-                          Icons.apple,
-                          color: Colors.white,
-                          size: 30,
-                        ),
-                      ),
-                    if (SocialConfig.kakaoEnabled)
-                      _buildSocialButton(
-                        onTap: () => _handleSocialSignIn('kakao'),
-                        backgroundColor: const Color(0xFFFEE500),
-                        child: const KakaoLogo(size: 24),
-                      ),
-                  ],
-                ),
-              ],
-              // Store links, web only. The site root used to be a marketing page
-              // whose whole job was pointing at the stores; the web client took
-              // that spot, so the install path lives here now. Safari also draws
-              // its own Smart App Banner (see web/index.html) — this covers
-              // Android and desktop, where no such banner exists.
-              if (kIsWeb) ...[
-                SizedBox(height: compact ? 18 : 24),
-                Text(
-                  l10n.loginGetTheApp,
-                  style: TextStyle(
-                    color: Cartoon.onSurface(const Color(0xFFAA9A92)),
-                    fontSize: TypeScale.caption,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _buildStoreButton(
-                      label: 'Google Play',
-                      url:
-                          'https://play.google.com/store/apps/details?id=com.jiny.tichuOnline',
-                    ),
-                    _buildStoreButton(
-                      label: 'App Store',
-                      url:
-                          'https://apps.apple.com/app/tichu-online/id6759035151',
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+      pop: false,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          (compact ? 12 : 20) +
+              (sheet ? MediaQuery.viewPaddingOf(context).bottom : 0),
         ),
+        decoration: BoxDecoration(
+          borderRadius: sheet
+              ? const BorderRadius.vertical(top: Radius.circular(28))
+              : BorderRadius.circular(28),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: colors,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x593C141E),
+              blurRadius: 22,
+              offset: Offset(0, -6),
+            ),
+          ],
+        ),
+        child: Material(type: MaterialType.transparency, child: form),
+      ),
+    );
+  }
+
+  Widget _buildError() {
+    if (context.read<GameService>().loginErrorReason != 'maintenance') {
+      return Text(
+        _error!,
+        style: Cartoon.userText(
+          size: TypeScale.body,
+          color: Cartoon.onSurface(const Color(0xFFC62828)),
+        ),
+        textAlign: TextAlign.center,
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Cartoon.surface(const Color(0xFFFFF3E0)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFFFB74D)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.construction,
+            color: Cartoon.onSurface(const Color(0xFFE65100)),
+            size: 24,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              _error!,
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                color: Cartoon.onSurface(const Color(0xFFE65100)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -758,14 +821,13 @@ class _LoginScreenState extends State<LoginScreen> {
       textInputAction: textInputAction,
       onSubmitted: onSubmitted,
       style: Cartoon.userText(size: fontSize),
-      decoration: Cartoon.inputDecoration(hint: hint, icon: icon),
+      decoration: scenicField(hint: hint, icon: icon),
     );
   }
 
   Widget _buildSocialButton({
     required VoidCallback onTap,
     required Color backgroundColor,
-    Color? borderColor,
     required Widget child,
   }) {
     return CartoonPressable(
@@ -775,13 +837,18 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Opacity(
         opacity: _isConnecting ? 0.5 : 1.0,
         child: Container(
-          width: 56,
-          height: 56,
+          width: 52,
+          height: 52,
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Cartoon.ink, width: 2),
-            boxShadow: [BoxShadow(color: Cartoon.ink, offset: Offset(0, 2))],
+            shape: BoxShape.circle,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x3378461E),
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
+            ],
           ),
           child: Center(child: child),
         ),

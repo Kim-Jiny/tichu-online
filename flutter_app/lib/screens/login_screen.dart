@@ -38,31 +38,6 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-/// Taps outside a text field dismiss the keyboard — but only outside.
-///
-/// This used to be a GestureDetector wrapping the whole screen with
-/// `onTap: unfocus`. On a mobile browser that raced the field's own tap: the
-/// field took focus, the keyboard started to rise, and the ancestor tap fired
-/// `unfocus()` right behind it, so the keyboard slid back down and no caret
-/// ever appeared. The register dialog was fine precisely because it is a
-/// separate overlay with no such ancestor.
-///
-/// TapRegion only reports taps that land outside its group, so a tap on the
-/// field never reaches it.
-class _DismissKeyboardOnTap extends StatelessWidget {
-  const _DismissKeyboardOnTap({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TapRegion(
-      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-      child: child,
-    );
-  }
-}
-
 class _LoginScreenState extends State<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -350,115 +325,113 @@ class _LoginScreenState extends State<LoginScreen> {
     final session = context.watch<SessionService>();
     return PopScope(
       canPop: false,
-      child: _DismissKeyboardOnTap(
-        child: Scaffold(
-          // On the web the engine has already shrunk its canvas to the visual
-          // viewport by the time the keyboard is up, so letting the Scaffold
-          // subtract viewInsets on top of that takes the keyboard height off
-          // twice and leaves an empty band above the keyboard. Native keeps the
-          // default, where the inset is the only thing doing the resizing.
-          resizeToAvoidBottomInset: kIsWeb ? false : null,
-          body: Stack(
-            children: [
-              // 그림이 화면 전체, 입력은 아래 패널.
-              Positioned.fill(child: _buildArt()),
-              Positioned.fill(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    // Deliberately the window, not the box the builder was
-                    // handed. Opening the keyboard shrinks that box — on a
-                    // phone from ~800 to ~350 — so width overtakes height and
-                    // this flipped to the landscape branch mid-focus. The
-                    // rebuild swapped the field out, the focus went with it,
-                    // and the keyboard that had just started rising dropped
-                    // straight back down. MediaQuery.size ignores the
-                    // keyboard, so the layout stays put while typing.
-                    final windowSize = MediaQuery.of(context).size;
-                    final isLandscape = windowSize.width > windowSize.height;
-                    if (isLandscape) {
-                      return SafeArea(
-                        child: Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(24),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 900),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildBrandSection(compact: true),
+      child: Scaffold(
+        // On the web the engine has already shrunk its canvas to the visual
+        // viewport by the time the keyboard is up, so letting the Scaffold
+        // subtract viewInsets on top of that takes the keyboard height off
+        // twice and leaves an empty band above the keyboard. Native keeps the
+        // default, where the inset is the only thing doing the resizing.
+        resizeToAvoidBottomInset: kIsWeb ? false : null,
+        body: Stack(
+          children: [
+            // 그림이 화면 전체, 입력은 아래 패널.
+            Positioned.fill(child: _buildArt()),
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Deliberately the window, not the box the builder was
+                  // handed. Opening the keyboard shrinks that box — on a
+                  // phone from ~800 to ~350 — so width overtakes height and
+                  // this flipped to the landscape branch mid-focus. The
+                  // rebuild swapped the field out, the focus went with it,
+                  // and the keyboard that had just started rising dropped
+                  // straight back down. MediaQuery.size ignores the
+                  // keyboard, so the layout stays put while typing.
+                  final windowSize = MediaQuery.of(context).size;
+                  final isLandscape = windowSize.width > windowSize.height;
+                  if (isLandscape) {
+                    return SafeArea(
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 900),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _buildBrandSection(compact: true),
+                                ),
+                                const SizedBox(width: 28),
+                                Expanded(
+                                  child: _buildLoginCard(
+                                    session,
+                                    compact: true,
+                                    sheet: false,
                                   ),
-                                  const SizedBox(width: 28),
-                                  Expanded(
-                                    child: _buildLoginCard(
-                                      session,
-                                      compact: true,
-                                      sheet: false,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      );
-                    }
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SafeArea(
-                              bottom: false,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  24,
-                                  32,
-                                  24,
-                                  16,
-                                ),
-                                child: _buildBrandSection(
-                                  compact: windowSize.height < 700,
-                                ),
-                              ),
-                            ),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 520),
-                              child: _buildLoginCard(
-                                session,
-                                compact: windowSize.height < 700,
-                                sheet: true,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
                     );
-                  },
-                ),
-              ),
-              // Version display at top right, over the sky.
-              Positioned(
-                top: 6,
-                right: 10,
-                child: SafeArea(
-                  child: Text(
-                    _appVersion.isEmpty ? 'v-' : 'v$_appVersion',
-                    style: const TextStyle(
-                      color: scenicHudInk,
-                      fontSize: TypeScale.caption,
-                      shadows: scenicTextShadows,
+                  }
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SafeArea(
+                            bottom: false,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                32,
+                                24,
+                                16,
+                              ),
+                              child: _buildBrandSection(
+                                compact: windowSize.height < 700,
+                              ),
+                            ),
+                          ),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: _buildLoginCard(
+                              session,
+                              compact: windowSize.height < 700,
+                              sheet: true,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  );
+                },
+              ),
+            ),
+            // Version display at top right, over the sky.
+            Positioned(
+              top: 6,
+              right: 10,
+              child: SafeArea(
+                child: Text(
+                  _appVersion.isEmpty ? 'v-' : 'v$_appVersion',
+                  style: const TextStyle(
+                    color: scenicHudInk,
+                    fontSize: TypeScale.caption,
+                    shadows: scenicTextShadows,
                   ),
                 ),
               ),
-              if (_isConnecting) _buildConnectingOverlay(session),
-              if (_showRegister) _buildRegisterDialog(),
-              if (_showSocialNickname) _buildSocialNicknameDialog(),
-            ],
-          ),
+            ),
+            if (_isConnecting) _buildConnectingOverlay(session),
+            if (_showRegister) _buildRegisterDialog(),
+            if (_showSocialNickname) _buildSocialNicknameDialog(),
+          ],
         ),
       ),
     );
@@ -821,6 +794,10 @@ class _LoginScreenState extends State<LoginScreen> {
       autofillHints: autofillHints,
       textInputAction: textInputAction,
       onSubmitted: onSubmitted,
+      // Per field, not around the screen: a region around everything has no
+      // "outside" left to tap. Both fields are one group, so moving from one
+      // to the other keeps the keyboard up.
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       style: Cartoon.userText(size: fontSize),
       decoration: scenicField(hint: hint, icon: icon),
     );

@@ -95,7 +95,9 @@ class ScenicResult extends StatelessWidget {
           child: ClipRect(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: const ColoredBox(color: Color(0xD11A0F2B)),
+              child: ColoredBox(
+                color: Cartoon.popupGlass(const Color(0xD11A0F2B)),
+              ),
             ),
           ),
         ),

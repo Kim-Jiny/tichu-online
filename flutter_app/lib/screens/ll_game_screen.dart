@@ -594,7 +594,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xF2251B38),
+          color: Cartoon.popupGlass(const Color(0xF2251B38)),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0x59FFE6BE)),
           boxShadow: Cartoon.softShadow,

@@ -28,7 +28,7 @@ class ScenicCard extends StatelessWidget {
       padding: padding,
       constraints: BoxConstraints(maxWidth: maxWidth),
       decoration: BoxDecoration(
-        color: const Color(0xE6241832),
+        color: Cartoon.popupGlass(const Color(0xE6241832)),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: scenicGlassEdge),
         boxShadow: const [

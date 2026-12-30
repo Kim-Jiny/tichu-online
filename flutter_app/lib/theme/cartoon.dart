@@ -162,6 +162,19 @@ class Cartoon {
         .toColor();
   }
 
+  /// The dark glass of the popups shown over a game, turned to the theme's
+  /// hue. It stays deep so the light lettering on it reads; [plain] is used
+  /// as it is without a theme and lends its opacity either way.
+  static Color popupGlass(Color plain) {
+    if (_tint == null) return plain;
+    final hsl = HSLColor.fromColor(_tint![1]);
+    return hsl
+        .withSaturation(hsl.saturation.clamp(0.3, 0.5))
+        .withLightness(0.17)
+        .toColor()
+        .withValues(alpha: plain.a);
+  }
+
   static Color get cream => _palette.cream;
   static Color get paper => _palette.paper;
   static Color get skyTop => _palette.skyTop;

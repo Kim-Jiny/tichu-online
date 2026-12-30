@@ -11,6 +11,7 @@ import 'cartoon_icons.dart';
 import 'mid_game_join.dart';
 import 'player_profile_dialog.dart';
 import 'profile_avatar.dart';
+import 'scenic_table.dart';
 
 /// Shared spectator control widgets used across all four game spectator
 /// screens (Tichu / Skull King / Love Letter / Mighty) so the top-bar
@@ -812,11 +813,14 @@ class SpectatorHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Its own card: the art or felt behind would swallow the text otherwise.
+    // Same colour as the hand panel below, so the theme frames the board.
+    final ink = scenicHandInk(game);
     return Container(
       margin: const EdgeInsets.fromLTRB(6, 4, 6, 0),
       decoration: BoxDecoration(
-        color: Cartoon.paper.withValues(alpha: 0.94),
+        color: scenicHandColor(game, myTurn: false),
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scenicGlassEdge),
       ),
       padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
       child: Column(
@@ -853,6 +857,7 @@ class SpectatorHeader extends StatelessWidget {
                   style: Cartoon.userText(
                     size: TypeScale.bodyLarge,
                     weight: FontWeight.w800,
+                    color: ink,
                   ),
                 ),
               ),
@@ -894,7 +899,7 @@ class SpectatorHeader extends StatelessWidget {
                   style: Cartoon.userText(
                     size: TypeScale.body,
                     weight: FontWeight.w600,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    color: ink.withValues(alpha: 0.78),
                   ),
                 ),
               ),

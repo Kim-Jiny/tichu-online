@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
+import 'scenic_table.dart';
 
 /// 화면은 SafeArea 안에서 아래 손패/안내 창을 그리기 때문에, 홈 바가 있는
 /// 기기에서는 창 아래 안전 영역이 배경 그라데이션으로 비어 창이 떠 보인다
@@ -97,3 +98,7 @@ class SpectatorHandWithChip extends StatelessWidget {
     );
   }
 }
+
+/// 관전 패 보기 창. 플레이어 손패 창과 같은 모양·색이라 테마를 따라간다.
+BoxDecoration spectatorPanelDecoration(GameService game) =>
+    scenicHandDecoration(scenicHandColor(game, myTurn: false), myTurn: false);

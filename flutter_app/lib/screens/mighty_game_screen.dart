@@ -642,17 +642,16 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   /// 손패에서 기루다 카드 바탕에 까는 연한 형광 노랑(문양과 무관).
   static const Color _trumpCardTint = Color(0xFFF2FF4D);
 
-  /// 관전자와 킬당한 사람은 크림색 패 보기 창, 나머지는 손패 창.
+  /// 화면 맨 아래 띠. 관전자와 킬당한 사람은 패 보기 창, 나머지는 손패 창.
   Color _bottomAreaColor(GameService g) {
     final state = g.mightyGameState;
-    if (g.isSpectator ||
+    final watching =
+        g.isSpectator ||
         (g.playerId.isNotEmpty &&
-            (state?.excludedPlayers.contains(g.playerId) ?? false))) {
-      return Cartoon.paper;
-    }
+            (state?.excludedPlayers.contains(g.playerId) ?? false));
     return scenicHandColor(
       g,
-      myTurn: state?.phase == 'playing' && state!.isMyTurn,
+      myTurn: !watching && state?.phase == 'playing' && state!.isMyTurn,
     );
   }
 
@@ -685,7 +684,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   l10n.spectatorTargetScore(game.roomTargetScore),
                   style: Cartoon.text(
                     size: TypeScale.caption,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    color: scenicHandInk(game).withValues(alpha: 0.78),
                   ),
                 ),
                 // Same slot Tichu uses for its tappable score chips.
@@ -4267,11 +4266,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   Widget _spectatorInfoBar({required Widget child}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Cartoon.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Cartoon.hairline)),
-      ),
+      decoration: spectatorPanelDecoration(context.read<GameService>()),
       child: child,
     );
   }
@@ -4281,7 +4276,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     textAlign: TextAlign.center,
     style: Cartoon.userText(
       size: TypeScale.body,
-      color: Cartoon.ink.withValues(alpha: 0.78),
+      color: scenicHandInk(context.read<GameService>()).withValues(alpha: 0.78),
     ),
   );
 
@@ -4359,11 +4354,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Cartoon.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Cartoon.hairline)),
-      ),
+      decoration: spectatorPanelDecoration(context.read<GameService>()),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -4374,7 +4365,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 L10n.of(context).skGameNoCards,
                 style: Cartoon.text(
                   size: TypeScale.body,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
+                  color: scenicHandInk(
+                    context.read<GameService>(),
+                  ).withValues(alpha: 0.78),
                 ),
               ),
             )

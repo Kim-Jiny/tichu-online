@@ -398,7 +398,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
           children: [
             Icon(
               Icons.style,
-              color: Cartoon.ink.withValues(alpha: 0.55),
+              color: scenicHandInk(gs).withValues(alpha: 0.78),
               size: 14,
             ),
             const SizedBox(width: 6),
@@ -406,7 +406,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               '${state.drawPileCount}',
               style: Cartoon.text(
                 size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(gs).withValues(alpha: 0.78),
               ),
             ),
             const SizedBox(width: 8),
@@ -2821,10 +2821,12 @@ class _LLGameScreenState extends State<LLGameScreen> {
   /// 하므로 여기 모아 둔다. 두 곳에서 따로 계산하면 내 차례가 될 때마다
   /// 창(노랑)과 띠(종이색) 사이에 이음새가 보인다.
   ///
-  /// 관전 창은 차례와 무관하게 종이색이다.
+  /// 관전 창은 차례와 무관하게 같은 색이다.
   static Color _bottomAreaColor(GameService gs, LLGameStateData? state) {
-    if (state == null || gs.isSpectator) return Cartoon.paper;
-    return scenicHandColor(gs, myTurn: state.isMyTurn);
+    return scenicHandColor(
+      gs,
+      myTurn: !gs.isSpectator && (state?.isMyTurn ?? false),
+    );
   }
 
   Widget _buildBottomArea(
@@ -3096,17 +3098,13 @@ class _LLGameScreenState extends State<LLGameScreen> {
     if (viewingPlayer == null) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.hairline)),
-        ),
+        decoration: spectatorPanelDecoration(game),
         child: Text(
           L10n.of(context).skGameTapToRequestCards,
           textAlign: TextAlign.center,
           style: Cartoon.userText(
             size: TypeScale.body,
-            color: Cartoon.ink.withValues(alpha: 0.78),
+            color: scenicHandInk(game).withValues(alpha: 0.78),
           ),
         ),
       );
@@ -3115,11 +3113,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
     if (isPending && !isApproved) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.hairline)),
-        ),
+        decoration: spectatorPanelDecoration(game),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -3136,7 +3130,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
               L10n.of(context).skGameRequestingCardView(viewingPlayer.name),
               style: Cartoon.userText(
                 size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(game).withValues(alpha: 0.78),
               ),
             ),
           ],
@@ -3150,11 +3144,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
         onClose: () => setState(() => _viewingPlayerId = null),
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-          decoration: BoxDecoration(
-            color: Cartoon.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            border: Border(top: BorderSide(color: Cartoon.hairline)),
-          ),
+          decoration: spectatorPanelDecoration(game),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

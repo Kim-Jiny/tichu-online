@@ -135,7 +135,11 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                     image: context.watch<AppAssetsService>().backgroundImage,
                   ),
                 ),
-                if (!isLandscape) SpectatorBottomFill(when: (_) => true),
+                if (!isLandscape)
+                  SpectatorBottomFill(
+                    when: (_) => true,
+                    color: (g) => scenicHandColor(g, myTurn: false),
+                  ),
                 Positioned.fill(
                   child: SafeArea(
                     bottom: !isLandscape,
@@ -317,11 +321,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   // 관전자용 하단 손패 영역. SK 의 _buildSpectatorHandArea 와 동일한 상태 머신:
   // 대상 없음(안내) / 요청 중 / 승인됨 / 거절.
   Widget _buildSpectatorHandArea(GameService game, List players) {
-    BoxDecoration panelBg() => BoxDecoration(
-      color: Cartoon.paper,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      border: Border(top: BorderSide(color: Cartoon.hairline)),
-    );
+    BoxDecoration panelBg() => spectatorPanelDecoration(game);
 
     final viewingId = _viewingPlayerId;
     // 대상 없음 — 좌석 탭으로 요청하라고 안내하는 상시 바.
@@ -334,7 +334,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
           textAlign: TextAlign.center,
           style: Cartoon.userText(
             size: TypeScale.body,
-            color: Cartoon.ink.withValues(alpha: 0.78),
+            color: scenicHandInk(game).withValues(alpha: 0.78),
           ),
         ),
       );
@@ -373,7 +373,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               L10n.of(context).skGameRequestingCardView(name),
               style: Cartoon.userText(
                 size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(game).withValues(alpha: 0.78),
               ),
             ),
           ],
@@ -399,7 +399,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                     L10n.of(context).skGameNoCards,
                     style: Cartoon.text(
                       size: TypeScale.body,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+                      color: scenicHandInk(game).withValues(alpha: 0.78),
                     ),
                   ),
                 )
@@ -426,7 +426,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               textAlign: TextAlign.center,
               style: Cartoon.userText(
                 size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(game).withValues(alpha: 0.78),
               ),
             ),
           ),
@@ -437,7 +437,11 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               padding: EdgeInsets.zero,
               splashRadius: 18,
-              icon: Icon(Icons.close_rounded, size: 20, color: Cartoon.ink),
+              icon: Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: scenicHandInk(game),
+              ),
               onPressed: () => setState(() => _viewingPlayerId = null),
             ),
           ),
@@ -724,7 +728,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               l10n.spectatorTargetScore(targetScore),
               style: Cartoon.text(
                 size: TypeScale.caption,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(game).withValues(alpha: 0.78),
               ),
             ),
             const SizedBox(width: 8),

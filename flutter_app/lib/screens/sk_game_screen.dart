@@ -230,12 +230,10 @@ class _SKGameScreenState extends State<SKGameScreen> {
                     'trick_end',
                     'pirate_ability',
                   ].contains(g.skGameState?.phase),
-                  color: (g) => g.isSpectator
-                      ? Cartoon.paper
-                      : scenicHandColor(
-                          g,
-                          myTurn: g.skGameState?.isMyTurn == true,
-                        ),
+                  color: (g) => scenicHandColor(
+                    g,
+                    myTurn: !g.isSpectator && g.skGameState?.isMyTurn == true,
+                  ),
                 ),
                 Positioned.fill(
                   child: SafeArea(
@@ -1006,17 +1004,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
     if (viewingPlayer == null) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.hairline)),
-        ),
+        decoration: spectatorPanelDecoration(game),
         child: Text(
           L10n.of(context).skGameTapToRequestCards,
           textAlign: TextAlign.center,
           style: Cartoon.userText(
             size: TypeScale.body,
-            color: Cartoon.ink.withValues(alpha: 0.78),
+            color: scenicHandInk(game).withValues(alpha: 0.78),
           ),
         ),
       );
@@ -1026,11 +1020,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
     if (isPending && !isApproved) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: Cartoon.hairline)),
-        ),
+        decoration: spectatorPanelDecoration(game),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1047,7 +1037,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               L10n.of(context).skGameRequestingCardView(viewingPlayer.name),
               style: Cartoon.userText(
                 size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(game).withValues(alpha: 0.78),
               ),
             ),
           ],
@@ -1062,11 +1052,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         onClose: () => setState(() => _viewingPlayerId = null),
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-          decoration: BoxDecoration(
-            color: Cartoon.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            border: Border(top: BorderSide(color: Cartoon.hairline)),
-          ),
+          decoration: spectatorPanelDecoration(game),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1077,7 +1063,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                     L10n.of(context).skGameNoCards,
                     style: Cartoon.text(
                       size: TypeScale.body,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+                      color: scenicHandInk(game).withValues(alpha: 0.78),
                     ),
                   ),
                 )
@@ -1098,17 +1084,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
     // Not pending, not approved — rejected or timed out, show hint
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Cartoon.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Cartoon.hairline)),
-      ),
+      decoration: spectatorPanelDecoration(game),
       child: Text(
         L10n.of(context).skGameCardViewRejected(viewingPlayer.name),
         textAlign: TextAlign.center,
         style: Cartoon.userText(
           size: TypeScale.body,
-          color: Cartoon.ink.withValues(alpha: 0.78),
+          color: scenicHandInk(game).withValues(alpha: 0.78),
         ),
       ),
     );

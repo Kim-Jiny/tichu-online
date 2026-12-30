@@ -162,15 +162,17 @@ class ScenicNameAndLevel extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 5),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: SizedBox(
-                width: 44,
-                height: 5,
-                child: LinearProgressIndicator(
-                  value: LevelCurve.progress(lv, expTotal).fraction,
-                  backgroundColor: const Color(0x40FFFFFF),
-                  color: const Color(0xFFFFC233),
+            Flexible(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: SizedBox(
+                  width: 44,
+                  height: 5,
+                  child: LinearProgressIndicator(
+                    value: LevelCurve.progress(lv, expTotal).fraction,
+                    backgroundColor: const Color(0x40FFFFFF),
+                    color: const Color(0xFFFFC233),
+                  ),
                 ),
               ),
             ),
@@ -243,9 +245,11 @@ class GameMedal extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               label,
-              maxLines: 1,
+              maxLines: 2,
+              textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.text(
+                height: 1.15,
                 size: TypeScale.caption,
                 color: selected
                     ? Cartoon.onSurface(const Color(0xFFC23F17))

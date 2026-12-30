@@ -267,7 +267,7 @@ class ScenicSegment extends StatelessWidget {
                   onTap: () => onSelect(i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                     alignment: Alignment.center,
                     decoration: i == selected
                         ? scenicCard(radius: 14)

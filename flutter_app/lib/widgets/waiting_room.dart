@@ -322,20 +322,38 @@ class _Seat extends StatelessWidget {
               child: Icon(Icons.block, size: 12, color: Color(0xFFE57373)),
             ),
           Flexible(
-            child: Text(
-              data.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Cartoon.userText(
-                size: TypeScale.body,
-                weight: data.empty ? FontWeight.w700 : FontWeight.w900,
-                color: data.empty
-                    ? const Color(0xFFD9CCE6)
-                    : data.disconnected
-                    ? const Color(0xFFBBAAAA)
-                    : ink,
-              ),
-            ),
+            child: data.empty
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      data.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Cartoon.userText(
+                        size: TypeScale.body,
+                        weight: data.empty ? FontWeight.w700 : FontWeight.w900,
+                        color: data.empty
+                            ? const Color(0xFFD9CCE6)
+                            : data.disconnected
+                            ? const Color(0xFFBBAAAA)
+                            : ink,
+                      ),
+                    ),
+                  )
+                : Text(
+                    data.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      weight: data.empty ? FontWeight.w700 : FontWeight.w900,
+                      color: data.empty
+                          ? const Color(0xFFD9CCE6)
+                          : data.disconnected
+                          ? const Color(0xFFBBAAAA)
+                          : ink,
+                    ),
+                  ),
           ),
         ],
       ),

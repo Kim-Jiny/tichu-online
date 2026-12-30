@@ -471,7 +471,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
           children: [
             Text(
               label,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Cartoon.userText(
                 size: TypeScale.micro,

@@ -248,6 +248,7 @@ void showSpectatorListDialog(BuildContext context, GameService game) {
                     spectators.isEmpty
                         ? l10n.spectatorListTitle
                         : '${l10n.spectatorListTitle} ${spectators.length}',
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Cartoon.text(size: TypeScale.headline),
                   ),

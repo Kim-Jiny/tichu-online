@@ -751,37 +751,51 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           // score-history popup, spelled out.
           child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: scenicGlass,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: scenicGlassEdge),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.style, size: 15, color: scenicHudInk),
-                    const SizedBox(width: 5),
-                    Text(
-                      state.phase == 'round_end'
-                          ? L10n.of(context).mtRoundOnly(state.round.toString())
-                          : L10n.of(context).mtRoundPhase(
-                              state.round.toString(),
-                              _phaseLabel(state.phase),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  // Shrinks a little rather than pushing the buttons off.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scenicGlass,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: scenicGlassEdge),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.style,
+                            size: 15,
+                            color: scenicHudInk,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            state.phase == 'round_end'
+                                ? L10n.of(
+                                    context,
+                                  ).mtRoundOnly(state.round.toString())
+                                : L10n.of(context).mtRoundPhase(
+                                    state.round.toString(),
+                                    _phaseLabel(state.phase),
+                                  ),
+                            style: Cartoon.text(
+                              size: TypeScale.body,
+                              color: scenicHudInk,
                             ),
-                      style: Cartoon.text(
-                        size: TypeScale.body,
-                        color: scenicHudInk,
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-              const Spacer(),
               // Shown from round 1 on: the popup itself says when there is
               // nothing to show, rather than the button appearing later and
               // moving everything beside it.

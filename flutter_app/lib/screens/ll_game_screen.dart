@@ -486,13 +486,15 @@ class _LLGameScreenState extends State<LLGameScreen> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: scenicGlassEdge),
                     ),
-                    child: Text(
-                      '${l10n.llRound} ${state.round}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.text(
-                        size: TypeScale.bodyLarge,
-                        color: scenicHudInk,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${l10n.llRound} ${state.round}',
+                        maxLines: 1,
+                        style: Cartoon.text(
+                          size: TypeScale.bodyLarge,
+                          color: scenicHudInk,
+                        ),
                       ),
                     ),
                   ),

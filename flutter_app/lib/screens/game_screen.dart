@@ -2420,7 +2420,7 @@ class _GameScreenState extends State<GameScreen> {
               if (i > 0) const SizedBox(height: 2),
               Text(
                 reversed[i],
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Cartoon.userText(
                   size: i == 0 ? TypeScale.body : TypeScale.caption,

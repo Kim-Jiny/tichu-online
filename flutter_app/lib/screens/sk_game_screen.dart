@@ -570,31 +570,46 @@ class _SKGameScreenState extends State<SKGameScreen> {
       child: Row(
         children: [
           // Round/Trick info
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: scenicGlass,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: scenicGlassEdge),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.anchor_rounded, size: 17, color: scenicHudInk),
-                const SizedBox(width: 6),
-                Text(
-                  L10n.of(
-                    context,
-                  ).skGameRoundTrick(state.round, state.trickNumber),
-                  style: Cartoon.text(
-                    size: TypeScale.bodyLarge,
-                    color: scenicHudInk,
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              // Shrinks a little rather than pushing the buttons off.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scenicGlass,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: scenicGlassEdge),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.anchor_rounded,
+                        size: 17,
+                        color: scenicHudInk,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        L10n.of(
+                          context,
+                        ).skGameRoundTrick(state.round, state.trickNumber),
+                        style: Cartoon.text(
+                          size: TypeScale.bodyLarge,
+                          color: scenicHudInk,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-          const Spacer(),
           if (state.expansions.isNotEmpty) ...[
             _buildTopActionButton(
               icon: Icons.help_outline,
@@ -3750,12 +3765,14 @@ class _SKGameScreenState extends State<SKGameScreen> {
 
     Widget heading(String text, double width) => SizedBox(
       width: width,
-      child: Text(
-        text,
-        textAlign: TextAlign.end,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Cartoon.userText(size: TypeScale.caption, color: faint),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: Cartoon.userText(size: TypeScale.caption, color: faint),
+        ),
       ),
     );
 

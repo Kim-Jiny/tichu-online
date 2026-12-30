@@ -1020,7 +1020,9 @@ Widget _signupSheet({
 }
 
 InputDecoration _signupDecoration(String hint, {Widget? suffix}) =>
-    formFieldDecoration(hint).copyWith(counterText: '', suffixIcon: suffix);
+    formFieldDecoration(
+  hint,
+).copyWith(counterText: '', suffixIcon: suffix, hintMaxLines: 2);
 
 Widget _signupField({
   required TextEditingController controller,

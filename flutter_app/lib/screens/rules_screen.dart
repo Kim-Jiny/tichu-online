@@ -466,9 +466,11 @@ class _RulesScreenState extends State<RulesScreen> {
                 children: [
                   const RuleGlyph(RuleGlyphKind.puzzle, size: 24),
                   const SizedBox(width: 6),
-                  Text(
-                    L10n.of(context).rulesSkExpansionTitle,
-                    style: Cartoon.text(size: TypeScale.bodyLarge),
+                  Expanded(
+                    child: Text(
+                      L10n.of(context).rulesSkExpansionTitle,
+                      style: Cartoon.text(size: TypeScale.bodyLarge),
+                    ),
                   ),
                 ],
               ),
@@ -1200,7 +1202,7 @@ class _TigressChoiceCard extends StatelessWidget {
           child: Text(
             label,
             style: Cartoon.text(size: TypeScale.body),
-            maxLines: 2,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
         ),

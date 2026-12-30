@@ -301,7 +301,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         Flexible(
           child: Text(
             text,
-            maxLines: 2,
+            maxLines: 3,
             style: Cartoon.text(size: TypeScale.headline),
             overflow: TextOverflow.ellipsis,
           ),
@@ -2012,6 +2012,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               const SizedBox(width: 8),
               ScenicHudChip(
                 width: 44,
+                semanticLabel: l10n.mailboxTitle,
                 onTap: () => open(const MailboxScreen()),
                 child: Badge(
                   label: Text(
@@ -2024,6 +2025,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             const SizedBox(width: 8),
             ScenicHudChip(
               width: 44,
+              semanticLabel: l10n.rulesTitle,
               onTap: () => open(const RulesScreen()),
               child: const RulebookIcon(size: 28),
             ),
@@ -2037,7 +2039,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   GoldIcon(size: 26, amount: game.gold),
                   const SizedBox(width: 6),
                   Text(
-                    game.walletLoaded ? _withCommas(game.gold) : '…',
+                    game.walletLoaded ? _headerGold(game.gold) : '…',
                     style: Cartoon.text(
                       size: TypeScale.title,
                       color: scenicHudInk,
@@ -2078,6 +2080,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
       ),
     );
   }
+
+  String _headerGold(int n) => n.abs() < 1000000
+      ? _withCommas(n)
+      : '${(n / 1000000).toStringAsFixed(n.abs() < 10000000 ? 2 : 1)}M';
 
   String _withCommas(int n) => n.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
@@ -3791,14 +3797,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             if (hasScore)
                               '${game.roomTargetScore}${l10n.lobbySuffixPoints}',
                           ].join(' · ');
-                          return Text(
-                            info,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Cartoon.userText(
-                              size: TypeScale.caption,
-                              weight: FontWeight.w700,
-                              color: titleInk.withValues(alpha: 0.8),
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              info,
+                              maxLines: 1,
+                              style: Cartoon.userText(
+                                size: TypeScale.caption,
+                                weight: FontWeight.w700,
+                                color: titleInk.withValues(alpha: 0.8),
+                              ),
                             ),
                           );
                         },

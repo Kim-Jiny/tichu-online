@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart'
@@ -445,9 +446,11 @@ class TichuApp extends StatelessWidget {
               final media = MediaQuery.of(context);
               final platform = Theme.of(context).platform;
               final currentScale = media.textScaler.scale(1.0);
+              // Game boards and fixed bars stop being readable past 1.3, so
+              // larger system settings are held there on every platform.
               final adjustedScale = platform == TargetPlatform.android
-                  ? (currentScale * 0.97).clamp(0.9, 1.5)
-                  : currentScale;
+                  ? (currentScale * 0.97).clamp(0.9, 1.3)
+                  : math.min(currentScale, 1.3);
               final scaled = MediaQuery(
                 data: media.copyWith(
                   textScaler: TextScaler.linear(adjustedScale),

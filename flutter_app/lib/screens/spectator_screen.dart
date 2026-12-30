@@ -215,12 +215,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      setState(() {
-        _fx.addAll(events);
-        while (_fx.length > 4) {
-          _fx.removeAt(0);
-        }
-      });
+      setState(() => appendTichuFx(_fx, events));
     });
   }
 

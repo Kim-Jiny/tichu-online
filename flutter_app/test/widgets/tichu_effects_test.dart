@@ -20,6 +20,62 @@ Widget _host(Widget fx, {VoidCallback? onBelowTap}) => MaterialApp(
 );
 
 void main() {
+  testWidgets('동작 줄이기에서도 긴 닉네임과 점수를 분리해 표시한다', (tester) async {
+    final done = <int>[];
+    await tester.pumpWidget(
+      _host(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: SizedBox.expand(
+            child: Center(
+              child: SizedBox(
+                width: 320,
+                height: 270,
+                child: TichuFxLayer(
+                  events: [
+                    for (var i = 0; i < 4; i++)
+                      TichuFxEvent(
+                        id: i,
+                        kind: TichuFxKind.tichuFail,
+                        title: 'Large Tichu failed',
+                        subtitle: 'A very long player nickname $i',
+                        score: '−200',
+                      ),
+                  ],
+                  onDone: done.add,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(done, isEmpty);
+    expect(find.text('−200'), findsNWidgets(4));
+    final scores = find.text('−200');
+    for (var i = 1; i < 4; i++) {
+      expect(
+        tester.getRect(scores.at(i - 1)).bottom,
+        lessThan(tester.getRect(scores.at(i)).top),
+      );
+    }
+    await tester.pump(const Duration(seconds: 2));
+    expect(done, unorderedEquals([0, 1, 2, 3]));
+  });
+
+  testWidgets('승패 연출이 끝나도 경기 결과는 남는다', (tester) async {
+    for (final won in [true, false]) {
+      final title = won ? '승리' : '패배';
+      await tester.pumpWidget(
+        _host(TichuMatchHeadline(won: won, title: title)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsWidgets);
+      expect(find.byType(Image), findsNothing);
+    }
+  });
+
   testWidgets('모든 연출이 그려지고, 끝나면 onDone 을 부른다', (tester) async {
     final done = <int>[];
     final events = [

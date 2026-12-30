@@ -14,7 +14,7 @@ List<TichuFxEvent> buildTichuFxEvents(
 ) {
   String score(TichuFxSignal s, {required bool plus}) {
     final n = s.large ? 200 : 100;
-    return '${s.name}  ${plus ? '+' : '−'}$n';
+    return '${plus ? '+' : '−'}$n';
   }
 
   final events = <TichuFxEvent>[];
@@ -47,7 +47,8 @@ List<TichuFxEvent> buildTichuFxEvents(
             title: s.large
                 ? l10n.gameFxLargeTichuSuccess
                 : l10n.gameFxSmallTichuSuccess,
-            subtitle: score(s, plus: true),
+            subtitle: s.name,
+            score: score(s, plus: true),
             large: s.large,
           ),
         );
@@ -59,7 +60,8 @@ List<TichuFxEvent> buildTichuFxEvents(
             title: s.large
                 ? l10n.gameFxLargeTichuFail
                 : l10n.gameFxSmallTichuFail,
-            subtitle: score(s, plus: false),
+            subtitle: s.name,
+            score: score(s, plus: false),
             large: s.large,
           ),
         );
@@ -69,7 +71,7 @@ List<TichuFxEvent> buildTichuFxEvents(
             id: id,
             kind: s.kind,
             title: l10n.gameFxOneTwo,
-            subtitle: '+200',
+            score: '+200',
           ),
         );
       case TichuFxKind.finished:
@@ -99,5 +101,20 @@ void playTichuFxSounds(List<TichuFxSignal> signals) {
     SfxService().play('tichu_success');
   } else if (kinds.contains(TichuFxKind.tichuFail)) {
     SfxService().play('tichu_fail');
+  }
+}
+
+/// Keep all four declarations' outcomes even when first place arrives in
+/// the same update. An outcome supersedes a pending declaration.
+void appendTichuFx(List<TichuFxEvent> active, List<TichuFxEvent> incoming) {
+  active.addAll(incoming);
+  while (active.length > 4) {
+    final unscored = active.indexWhere((event) => event.score == null);
+    if (unscored >= 0) {
+      active.removeAt(unscored);
+    } else {
+      final bonus = active.indexWhere((e) => e.kind == TichuFxKind.oneTwo);
+      active.removeAt(bonus < 0 ? 0 : bonus);
+    }
   }
 }

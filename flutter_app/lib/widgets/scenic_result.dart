@@ -51,6 +51,7 @@ class ScenicResult extends StatelessWidget {
     this.roundThem,
     this.won = false,
     this.gameOver = false,
+    this.headline,
     this.extra,
   });
 
@@ -70,6 +71,7 @@ class ScenicResult extends StatelessWidget {
   /// The viewer's team won the game: the dragon and the rays come out.
   final bool won;
   final bool gameOver;
+  final Widget? headline;
   final Widget? extra;
 
   @override
@@ -125,13 +127,13 @@ class ScenicResult extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (gameOver && won)
+                      if (headline == null && gameOver && won)
                         Image.asset(
                           'assets/dragon_full.webp',
                           height: dragon,
                           excludeFromSemantics: true,
                         ),
-                      _ribbon(),
+                      headline ?? _ribbon(),
                       const SizedBox(height: 14),
                       if (us != null && them != null) _scores(still),
                       if (roundLabel != null) ...[

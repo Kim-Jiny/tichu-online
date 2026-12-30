@@ -143,13 +143,7 @@ class _GameScreenState extends State<GameScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      setState(() {
-        _fx.addAll(events);
-        // 한꺼번에 쌓여도 화면을 가리지 않게 최근 4개만 남긴다.
-        while (_fx.length > 4) {
-          _fx.removeAt(0);
-        }
-      });
+      setState(() => appendTichuFx(_fx, events));
     });
   }
 
@@ -509,12 +503,6 @@ class _GameScreenState extends State<GameScreen> {
 
                         return Stack(
                           children: [
-                            if (_tichuOverlayColor(state) != null)
-                              Positioned.fill(
-                                child: Container(
-                                  color: _tichuOverlayColor(state),
-                                ),
-                              ),
                             _buildPortraitGameLayout(state, game),
 
                             // Dialogs/Panels
@@ -2870,6 +2858,9 @@ class _GameScreenState extends State<GameScreen> {
 
     return ScenicResult(
       title: title,
+      headline: isGameEnd && myTotal != theirTotal
+          ? TichuMatchHeadline(won: myTotal > theirTotal, title: title)
+          : null,
       gameOver: isGameEnd,
       won: isGameEnd && myTotal > theirTotal,
       usLabel: l10n.gameScoreUs,
@@ -3392,14 +3383,6 @@ class _GameScreenState extends State<GameScreen> {
         style: Cartoon.text(size: TypeScale.body * _ts, color: fg),
       ),
     );
-  }
-
-  Color? _tichuOverlayColor(GameStateData state) {
-    final anyLarge = state.players.any((p) => p.hasLargeTichu);
-    final anySmall = state.players.any((p) => p.hasSmallTichu);
-    if (anyLarge) return const Color(0x33FF6B6B);
-    if (anySmall) return const Color(0x334BA3FF);
-    return null;
   }
 
   Widget _buildHandRows(GameStateData state) {

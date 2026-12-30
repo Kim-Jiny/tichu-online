@@ -1,27 +1,12 @@
-import '../theme/type_scale.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
+import '../theme/type_scale.dart';
+import 'scenic_lobby.dart' show scenicDock;
+import 'scenic_table.dart' show scenicGold, scenicTeamUs, scenicTeamThem;
 
-/// 티츄 판 위에 잠깐 떴다 사라지는 연출들.
-///
-/// 티츄 선언은 작은 배지와 옅은 화면 색뿐이었고, 티츄 성공·실패나 원투처럼
-/// 한 판의 점수를 크게 흔드는 순간은 아무 표시 없이 지나갔다. 점수 팝업이
-/// 뜨기 전에 "방금 무슨 일이 일어났는지" 를 글자와 움직임으로 먼저 알려 준다.
-///
-/// ── 생김새 ──
-/// 종이에 찍은 도장처럼 그린다. 두꺼운 잉크 테두리, 번짐 없는 단색
-/// 그림자, 외곽선 글자, 그리고 뒤에 납작한 도형이 퍼진다.
-///
-/// 전에는 이 파일만 다른 세계였다. 앱의 글자 헬퍼를 쓰지
-/// 않았고, 빛 번짐이 여섯 군데 있었고, 색도 카툰 팔레트가
-/// 아닌 자체 색이었다(B71C1C·9E9E9E 같은 머티리얼 기본색). 그래서 멀쩡한
-/// 연출인데도 화면에 끼어들면 다른 앱에서 떨어져 나온 것처럼 보였다.
-///
-/// 움직임은 그대로 둔다 — 도장처럼 내리찍고 흔들리는 동작은 이미 이
-/// 톤에 맞는다. 바꾸는 것은 색·글꼴·테두리·뒤 도형이다.
 enum TichuFxKind {
   /// 스몰·라지 티츄 선언
   declareSmall,
@@ -46,6 +31,7 @@ class TichuFxEvent {
     required this.kind,
     required this.title,
     this.subtitle,
+    this.score,
     this.large = false,
   });
 
@@ -55,714 +41,567 @@ class TichuFxEvent {
   final TichuFxKind kind;
   final String title;
   final String? subtitle;
+  final String? score;
 }
 
-class _FxStyle {
-  const _FxStyle({
-    required this.fill,
-    required this.accent,
-    required this.duration,
-    required this.titleSize,
-    this.icon,
-  });
+extension _Cue on TichuFxKind {
+  int get milliseconds => switch (this) {
+    TichuFxKind.declareSmall => 1550,
+    TichuFxKind.declareLarge => 1850,
+    TichuFxKind.tichuSuccess || TichuFxKind.oneTwo => 2350,
+    TichuFxKind.tichuFail => 2100,
+    TichuFxKind.finished => 1350,
+  };
 
-  /// 도장 판의 색.
-  final Color fill;
-
-  /// 뒤로 퍼지는 도형(살·불꽃·고리·금)의 색.
-  final Color accent;
-
-  /// 글자 속 색. 밝은 판에는 잉크, 진한 판에는 종이색.
-  /// 글자 속 색. 넘기지 않으면 종이색 — 팔레트를 따라간다.
-  /// 글자 속 색. 판 색에서 끌어낸다.
-  ///
-  /// 판 색(fill)은 강조색이라 팔레트를 따라가지 않는다. 그 위의 글자만
-  /// 팔레트를 따라가면 노란 판에 밝은 글자가 된다 — 티츄 성공 연출이
-  /// 그랬다.
-  Color get ink => Cartoon.inkOn(fill);
-
-  final Duration duration;
-  final double titleSize;
-  final IconData? icon;
+  Color get accent => switch (this) {
+    TichuFxKind.declareSmall => Cartoon.blue,
+    TichuFxKind.declareLarge => Cartoon.orange,
+    TichuFxKind.tichuFail => scenicTeamThem,
+    TichuFxKind.oneTwo => Cartoon.green,
+    TichuFxKind.tichuSuccess => scenicGold,
+    TichuFxKind.finished => scenicTeamUs,
+  };
 }
 
-/// 색은 전부 카툰 팔레트에서 가져온다.
-///
-/// 실패를 회색(9E9E9E)으로 두지 않는다. 이 앱에 회색 면은 없어서 그
-/// 자체로 튀고, "꺼진 화면" 처럼 보인다. 대신 종이색 판을 기울여 찍고
-/// 뒤에 잉크 금을 그린다 — 같은 세계 안에서 잘못된 일이 일어난 모양.
-_FxStyle _styleOf(TichuFxKind kind) {
-  switch (kind) {
-    case TichuFxKind.declareSmall:
-      return const _FxStyle(
-        fill: Cartoon.blue,
-        accent: Cartoon.yellow,
-        duration: Duration(milliseconds: 1900),
-        titleSize: 36,
-        icon: Icons.bolt_rounded,
-      );
-    case TichuFxKind.declareLarge:
-      return const _FxStyle(
-        fill: Cartoon.red,
-        accent: Cartoon.orange,
-        duration: Duration(milliseconds: 2300),
-        titleSize: 42,
-        icon: Icons.local_fire_department_rounded,
-      );
-    case TichuFxKind.tichuSuccess:
-      return _FxStyle(
-        fill: Cartoon.yellow,
-        accent: Cartoon.orange,
-        duration: Duration(milliseconds: 2900),
-        titleSize: 36,
-        icon: Icons.emoji_events_rounded,
-        // 노란 판에는 종이색 글자가 묻힌다.
-      );
-    case TichuFxKind.tichuFail:
-      return _FxStyle(
-        fill: Cartoon.cream,
-        accent: Cartoon.ink,
-        duration: Duration(milliseconds: 2300),
-        titleSize: 30,
-        icon: Icons.heart_broken_rounded,
-      );
-    case TichuFxKind.oneTwo:
-      return const _FxStyle(
-        fill: Cartoon.green,
-        accent: Cartoon.yellow,
-        duration: Duration(milliseconds: 2800),
-        titleSize: 40,
-        icon: Icons.military_tech_rounded,
-      );
-    case TichuFxKind.finished:
-      return _FxStyle(
-        fill: Cartoon.paper,
-        accent: Cartoon.orange,
-        duration: Duration(milliseconds: 1500),
-        titleSize: 20,
-      );
-  }
-}
-
-/// 진행 중인 연출들을 세로로 쌓아서 그린다. 터치는 모두 통과시킨다.
+/// One keyed timeline per event. Scale the whole group to the available space
+/// so simultaneous calls can't paint their titles over one another.
 class TichuFxLayer extends StatelessWidget {
   const TichuFxLayer({super.key, required this.events, required this.onDone});
-
   final List<TichuFxEvent> events;
-  final void Function(int id) onDone;
-
-  VoidCallback _doneFor(int id) =>
-      () => onDone(id);
+  final ValueChanged<int> onDone;
 
   @override
   Widget build(BuildContext context) {
     if (events.isEmpty) return const SizedBox.shrink();
+    final compact = events.length > 2;
     return IgnorePointer(
       child: Material(
         type: MaterialType.transparency,
-        child: Stack(
-          children: [
-            for (var i = 0; i < events.length; i++)
-              // 같은 순간에 여러 개가 겹치면 위아래로 밀어 서로 안 가린다.
-              // onDone 은 애니메이션이 끝날 때 불리는데, 그 사이 events 가
-              // 줄어 있을 수 있으니 인덱스가 아니라 id 를 미리 잡아 둔다.
-              Align(
-                // 키가 Align 에 있어야 앞 배너가 빠져도 뒤 배너 상태(진행 중인
-                // 애니메이션)가 새로 시작되지 않는다.
-                key: ValueKey(events[i].id),
-                alignment: Alignment(0, -0.5 + i * 0.22),
-                child: _FxBanner(
-                  event: events[i],
-                  onDone: _doneFor(events[i].id),
-                ),
+        child: Align(
+          alignment: const Alignment(0, -0.34),
+          child: FractionallySizedBox(
+            heightFactor: .72,
+            widthFactor: 1,
+            child: FittedBox(
+              alignment: const Alignment(0, -.34),
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final event in events)
+                    _Timeline(
+                      key: ValueKey(event.id),
+                      event: event,
+                      compact: compact,
+                      onDone: onDone,
+                    ),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _FxBanner extends StatefulWidget {
-  const _FxBanner({required this.event, required this.onDone});
-
+class _Timeline extends StatefulWidget {
+  const _Timeline({
+    super.key,
+    required this.event,
+    required this.compact,
+    required this.onDone,
+  });
   final TichuFxEvent event;
-  final VoidCallback onDone;
-
+  final bool compact;
+  final ValueChanged<int> onDone;
   @override
-  State<_FxBanner> createState() => _FxBannerState();
+  State<_Timeline> createState() => _TimelineState();
 }
 
-class _FxBannerState extends State<_FxBanner>
+class _TimelineState extends State<_Timeline>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
-  late final _FxStyle _style;
-
+  late final AnimationController clock;
   @override
   void initState() {
     super.initState();
-    _style = _styleOf(widget.event.kind);
-    _c = AnimationController(vsync: this, duration: _style.duration)
-      ..addStatusListener((s) {
-        if (s == AnimationStatus.completed) widget.onDone();
-      })
-      ..forward();
+    // Reduced motion still needs the full reading time.
+    clock =
+        AnimationController(
+            vsync: this,
+            animationBehavior: AnimationBehavior.preserve,
+            duration: Duration(milliseconds: widget.event.kind.milliseconds),
+          )
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed) {
+              widget.onDone(widget.event.id);
+            }
+          })
+          ..forward();
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    clock.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final style = _style;
-    final kind = widget.event.kind;
-    final isFail = kind == TichuFxKind.tichuFail;
-    final isSuccess = kind == TichuFxKind.tichuSuccess;
-    final isDeclare =
-        kind == TichuFxKind.declareSmall || kind == TichuFxKind.declareLarge;
-    final isLargeDeclare = kind == TichuFxKind.declareLarge;
-    final large = widget.event.large;
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final t = _c.value;
-        final out = ((t - 0.8) / 0.2).clamp(0.0, 1.0);
-        double scale;
-        Offset offset;
-        double angle = 0;
-        if (isFail) {
-          // 위에서 쾅 내리꽂히고, 바닥에서 튕긴 뒤 한 번 부르르 떨고,
-          // 끝에는 힘없이 아래로 가라앉는다.
-          final slam = Curves.bounceOut.transform((t / 0.24).clamp(0.0, 1.0));
-          final shakeT = ((t - 0.24) / 0.26).clamp(0.0, 1.0);
-          final shake =
-              math.sin(shakeT * math.pi * 7) * (large ? 10 : 6) * (1 - shakeT);
-          offset = Offset(shake, -150 * (1 - slam) + 34 * out);
-          scale = 0.9 + 0.1 * slam;
-          angle = -0.035 * slam;
-        } else if (isDeclare) {
-          // 도장 찍듯 크게 내리쳐 쾅 하고 박힌 뒤, 여운으로 한 번 출렁인다.
-          // 라지는 박히는 순간 화면이 흔들린다.
-          final hit = Curves.easeInCubic.transform((t / 0.16).clamp(0.0, 1.0));
-          final after = ((t - 0.16) / 0.3).clamp(0.0, 1.0);
-          scale =
-              2.4 -
-              1.4 * hit +
-              0.09 * math.sin(after * math.pi * 3) * (1 - after);
-          final quake = isLargeDeclare && after < 1
-              ? math.sin(after * math.pi * 9) * 9 * (1 - after)
-              : 0.0;
-          offset = Offset(quake, -20 * out);
-        } else {
-          // 앞 25% 에서 튀어나오고, 뒤 20% 에서 떠오르며 사라진다.
-          final pop = Curves.elasticOut.transform((t / 0.25).clamp(0.0, 1.0));
-          scale = (0.4 + 0.6 * pop) * (1 + 0.06 * math.sin(t * math.pi));
-          offset = Offset(0, -26 * out);
-        }
-        final plate = Opacity(
-          opacity: ((1 - out) * (t < 0.06 ? t / 0.06 : 1)).clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: offset,
-            child: Transform.rotate(
-              angle: angle,
+    final e = widget.event;
+    final still = MediaQuery.disableAnimationsOf(context);
+    Widget frame(double t) => _Frame(event: e, t: t, compact: widget.compact);
+    return RepaintBoundary(
+      child: still
+          ? frame(.6)
+          : AnimatedBuilder(
+              animation: clock,
+              builder: (_, _) => frame(clock.value),
+            ),
+    );
+  }
+}
+
+/// Persistent match headline. The score panel stays still during the impact.
+class TichuMatchHeadline extends StatelessWidget {
+  const TichuMatchHeadline({super.key, required this.won, required this.title});
+  final bool won;
+  final String title;
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final event = TichuFxEvent(
+      id: 0,
+      kind: won ? TichuFxKind.tichuSuccess : TichuFxKind.tichuFail,
+      title: title,
+      large: true,
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(won),
+        tween: Tween(begin: still ? 1.0 : 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 1350),
+        builder: (_, t, _) =>
+            _Frame(event: event, t: still ? 1 : t, permanent: true),
+      ),
+    );
+  }
+}
+
+double _phase(double t, double start, double end) =>
+    ((t - start) / (end - start)).clamp(0.0, 1.0);
+
+class _Frame extends StatelessWidget {
+  const _Frame({
+    required this.event,
+    required this.t,
+    this.compact = false,
+    this.permanent = false,
+  });
+  final TichuFxEvent event;
+  final double t;
+  final bool compact, permanent;
+  @override
+  Widget build(BuildContext context) {
+    final kind = event.kind;
+    final fail = kind == TichuFxKind.tichuFail;
+    final small = kind == TichuFxKind.declareSmall;
+    final large = kind == TichuFxKind.declareLarge || event.large;
+    final finish = kind == TichuFxKind.finished;
+    final enter = Curves.easeOutCubic.transform(_phase(t, 0, .17));
+    final leave = permanent
+        ? 0.0
+        : Curves.easeInCubic.transform(_phase(t, .80, 1));
+    final kick = math.sin(math.pi * _phase(t, .065, .24));
+    final scale = small
+        ? 1.0
+        : 0.82 + .18 * enter + kick * (large ? .09 : .045);
+    final size = finish
+        ? TypeScale.headline
+        : large
+        ? 40.0
+        : TypeScale.score;
+    final h = finish
+        ? 54.0
+        : compact
+        ? 86.0
+        : 118.0;
+    final accent = kind.accent;
+    final shadow = BoxShadow(color: Cartoon.ink, offset: const Offset(0, 1));
+    final title = Cartoon.outlinedText(
+      event.title,
+      size: size,
+      strokeWidth: size * 0.06,
+      stroke: scenicDock,
+      fill: kind == TichuFxKind.tichuSuccess ? scenicGold : Colors.white,
+      maxLines: 1,
+    );
+    return SizedBox(
+      width: 390,
+      height: h,
+      child: Opacity(
+        opacity: _phase(t, 0, .055) * (1 - leave),
+        child: CustomPaint(
+          painter: _Impact(kind, t, large, compact || finish),
+          child: Center(
+            child: Transform.translate(
+              offset: Offset(
+                small ? -65 * (1 - enter) : 0,
+                fail ? -22 * (1 - enter) + 6 * kick + 14 * leave : -12 * leave,
+              ),
               child: Transform.scale(
                 scale: scale,
-                // 좁은 폰에서 340 이 화면보다 크면 잘리니 폭에 맞춰 줄인다.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  // 높이는 내용에 맡기고 폭만 제한한다. 고정 높이였을 때는
-                  // 번짐 배경 여백이 붙자 넘쳤다.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 340),
-                    child: _buildPlate(style, t),
+                child: SizedBox(
+                  width: 310,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        title,
+                        if (event.subtitle != null || event.score != null) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (event.subtitle != null)
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 214,
+                                  ),
+                                  child: Text(
+                                    event.subtitle!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Cartoon.userText(
+                                      size: TypeScale.title,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              if (event.score != null)
+                                Container(
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: accent,
+                                    borderRadius: BorderRadius.circular(7),
+                                    boxShadow: [shadow],
+                                  ),
+                                  child: Text(
+                                    event.score!,
+                                    style: Cartoon.text(
+                                      size: TypeScale.title,
+                                      color: scenicDock,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        );
-        if (!isSuccess && !isFail && !isDeclare) return plate;
-        return Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            // 캔버스는 잘리지 않으니 글자 상자 밖으로 터져 나가도 그려진다.
-            Positioned.fill(
-              child: CustomPaint(
-                painter: isDeclare
-                    ? (isLargeDeclare
-                          ? _FlamePainter(
-                              t: t,
-                              seed: widget.event.id,
-                              accent: style.accent,
-                            )
-                          : _LightningPainter(
-                              t: t,
-                              seed: widget.event.id,
-                              accent: style.accent,
-                            ))
-                    : isSuccess
-                    ? _BurstPainter(
-                        t: t,
-                        large: large,
-                        accent: style.accent,
-                        seed: widget.event.id,
-                      )
-                    : _GloomPainter(t: t, large: large, seed: widget.event.id),
-              ),
-            ),
-            plate,
-          ],
-        );
-      },
+        ),
+      ),
     );
   }
+}
 
-  /// 도장 한 장. 두꺼운 잉크 테두리 + 번짐 없는 단색 그림자.
-  ///
-  /// 전에는 상자 없이 글자만 띄우고 뒤를 검게 번지게 깔았다. 그 번짐이
-  /// 이 앱에서 유일한 '안개' 였다 — 다른 모든 면은 테두리가 또렷하다.
-  Widget _buildPlate(_FxStyle style, double t) {
-    final small = widget.event.kind == TichuFxKind.finished;
-    final size = style.titleSize * (small ? 1.2 : 1.0);
-    final title = Cartoon.outlinedText(
-      widget.event.title,
-      size: size,
-      fill: style.ink,
-      maxLines: 2,
-      // 외곽선은 획 뒤에 깔리므로 글자 '속' 을 먹지는 않는다. 대신 획
-      // 바깥으로 두께의 절반만큼 번지는데, 그게 한글의 속공간을 메운다 —
-      // '공' 의 동그라미, '패' 의 좁은 틈이 먼저 막힌다. 한글은 라틴보다
-      // 속이 좁아서 같은 두께에서 먼저 뭉개진다.
-      //
-      // 36px 글자의 속공간은 대략 3~4px 이다. 기본 비율(0.28)은 번짐이
-      // 5.0px, 0.13 도 2.3px 이라 양쪽에서 4.6px 를 먹어 그 틈이 그대로
-      // 닫혔다. 0.06 이면 1.1px 로 윤곽만 남는다.
-      //
-      // 얇아도 되는 이유: 여기서 가독성을 맡는 것은 외곽선이 아니라 판이다.
-      // 글자가 테두리 있는 단색 판 위에 있어서 배경과 이미 분리된다.
-      strokeWidth: size * 0.06,
-    );
-
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: small ? 18 : 24,
-        vertical: small ? 10 : 16,
-      ),
-      decoration: BoxDecoration(
-        color: style.fill,
-        borderRadius: BorderRadius.circular(small ? 16 : 22),
-        border: Border.all(color: Cartoon.ink, width: small ? 2.2 : 3.4),
-        boxShadow: [
-          BoxShadow(color: Cartoon.ink, offset: Offset(0, small ? 3 : 5)),
+/// Draw at a fixed logical width. Center stays dark for the localized type;
+/// motion lives on the edges, outside the name and score.
+class _Impact extends CustomPainter {
+  const _Impact(this.kind, this.t, this.large, this.compact);
+  final TichuFxKind kind;
+  final double t;
+  final bool large, compact;
+  @override
+  void paint(Canvas c, Size size) {
+    final w = size.width / 2;
+    final h = size.height / 2;
+    c.translate(w, h);
+    final p = Paint();
+    final accent = kind.accent;
+    final fail = kind == TichuFxKind.tichuFail;
+    final flame = kind == TichuFxKind.declareLarge;
+    final small = kind == TichuFxKind.declareSmall;
+    final finished = kind == TichuFxKind.finished;
+    final edge = flame ? Cartoon.red : accent;
+    final night = Color.lerp(scenicDock, Colors.black, .55)!;
+    final base = Color.lerp(night, edge, fail ? .18 : .44)!;
+    final half = h * (compact ? .88 : .75);
+    final spread = Curves.easeOutCubic.transform(_phase(t, 0, .16));
+    final bounds = Rect.fromLTRB(-w, -half, w, half);
+    c.save();
+    c.scale(spread.clamp(.01, 1.0), 1);
+    p.shader = LinearGradient(
+      colors: [
+        base.withValues(alpha: 0),
+        base.withValues(alpha: .97),
+        night,
+        base.withValues(alpha: .97),
+        base.withValues(alpha: 0),
+      ],
+      stops: const [0, .18, .5, .82, 1],
+    ).createShader(bounds);
+    c.drawRect(bounds, p);
+    p.shader = null;
+    for (final side in [-1.0, 1.0]) {
+      final y = side * half;
+      final line = Rect.fromLTRB(-w, y - 1, w, y + 1);
+      p.shader = LinearGradient(
+        colors: [
+          edge.withValues(alpha: 0),
+          edge,
+          Colors.white,
+          edge,
+          edge.withValues(alpha: 0),
         ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (style.icon != null) ...[
-                // 아이콘도 글자처럼 테두리를 두른다. 단색 면 위에 같은
-                // 계열 아이콘을 그냥 얹으면 윤곽이 사라진다.
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(style.icon, size: size * 1.05, color: Cartoon.ink),
-                    Icon(style.icon, size: size * 0.82, color: style.ink),
-                  ],
-                ),
-                const SizedBox(width: 8),
-              ],
-              Flexible(child: title),
+      ).createShader(line);
+      c.drawRect(line, p);
+      p.shader = null;
+      _diamond(c, p, Offset(side * 153, 0), 5, accent);
+      _diamond(c, p, Offset(side * 164, 0), 2, Colors.white);
+    }
+    c.restore();
+    if (finished) return;
+    if (compact) c.clipRect(Rect.fromLTRB(-w, -h, w, h));
+    final impact = _phase(t, .055, .91);
+    if (impact <= 0 || impact >= 1) return;
+    final fade = _phase(impact, 0, .08) * (1 - _phase(impact, .54, 1));
+    if (fail) {
+      _fracture(c, p, impact, half, fade);
+    } else if (small) {
+      // Two opposing blue streaks sweep along the top and bottom cuts.
+      for (final side in [-1.0, 1.0]) {
+        final x = side * (360 * impact - 180);
+        final arc = Paint()
+          ..shader = LinearGradient(
+            colors: [
+              accent.withValues(alpha: 0),
+              accent.withValues(alpha: fade),
+              scenicTeamUs.withValues(alpha: 0),
             ],
-          ),
-          if (widget.event.subtitle != null) ...[
-            const SizedBox(height: 2),
-            // 닉네임과 점수가 들어오므로 userText 를 쓴다
-            // (사용자가 입력한 글자용).
-            Text(
-              widget.event.subtitle!,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Cartoon.userText(
-                size: TypeScale.bodyLarge,
-                color: style.ink.withValues(alpha: 0.78),
-                weight: FontWeight.w800,
-              ),
-            ),
+          ).createShader(Rect.fromLTWH(x - 140, -half, 280, half * 2));
+        c.drawPath(
+          Path()
+            ..moveTo(-w, side * half)
+            ..quadraticBezierTo(x, side * (half + 38), w, side * half)
+            ..quadraticBezierTo(x, side * (half + 28), -w, side * half),
+          arc,
+        );
+        final y = side * half;
+        final trail = Path()
+          ..moveTo(x, y - 2)
+          ..lineTo(x - side * 110, y + side * 8)
+          ..lineTo(x, y + 2)
+          ..close();
+        p.shader = LinearGradient(
+          begin: Alignment(-side, 0),
+          end: Alignment(side, 0),
+          colors: [
+            accent.withValues(alpha: 0),
+            Colors.white.withValues(alpha: fade),
           ],
-        ],
-      ),
+        ).createShader(trail.getBounds());
+        c.drawPath(trail, p);
+        p.shader = null;
+        _diamond(c, p, Offset(x, y), 9 * fade, Colors.white);
+      }
+    } else {
+      final wave = Curves.easeOutCubic.transform(_phase(impact, 0, .55));
+      if (wave < 1) {
+        p
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (1 - wave) * 5
+          ..color = accent.withValues(alpha: (1 - wave) * .8);
+        c.drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: 140 + 260 * wave,
+            height: 2 * half + wave * 90,
+          ),
+          p,
+        );
+        p.style = PaintingStyle.fill;
+      }
+      if (!flame) {
+        // Alternating shafts of light open away from the text.
+        for (final side in [-1.0, 1.0]) {
+          c.save();
+          c.scale(1, side);
+          c.translate(0, half);
+          final light = Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                accent.withValues(alpha: .72 * fade),
+                accent.withValues(alpha: 0),
+              ],
+            ).createShader(const Rect.fromLTWH(-195, 0, 390, 68));
+          for (int i = -9; i <= 9; i++) {
+            final x = i * 15.0;
+            final reach = (36 + 30 * math.cos(i * 5 + t * 3)) * wave;
+            final dx = x * (1 + reach / 115);
+            c.drawPath(
+              Path()
+                ..moveTo(x - 1, 0)
+                ..lineTo(dx - 7, reach)
+                ..lineTo(dx + 7, reach)
+                ..lineTo(x + 1, 0)
+                ..close(),
+              light,
+            );
+          }
+          c.restore();
+        }
+      } else {
+        p.color = Colors.white;
+        for (int i = 0; i < 16; i++) {
+          final x = (i - 7.5) * 21;
+          final height = (31 + 17 * math.sin(i * 4 + t * 21)) * fade;
+          final y = -half;
+          final flamePath = Path()
+            ..moveTo(x - 14, y)
+            ..cubicTo(
+              x - 13,
+              y - height * .45,
+              x + 4,
+              y - height * .46,
+              x - 8,
+              y - height,
+            )
+            ..cubicTo(
+              x + 12,
+              y - height * .63,
+              x + 3,
+              y - height * .3,
+              x + 14,
+              y,
+            )
+            ..close();
+          p.shader = LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [
+              scenicGold.withValues(alpha: fade),
+              Cartoon.orange.withValues(alpha: .95 * fade),
+              Cartoon.red.withValues(alpha: .45 * fade),
+            ],
+          ).createShader(flamePath.getBounds());
+          c.drawPath(flamePath, p);
+        }
+        p.shader = null;
+      }
+    }
+
+    // Deterministic stagger keeps particles on the same path between frames.
+    final count = small
+        ? 14
+        : large
+        ? 42
+        : 28;
+    for (int i = 0; i < count; i++) {
+      final u = _phase(impact, (i * 13 % 17) * .018, 1);
+      if (u <= 0) continue;
+      final side = i.isEven ? -1.0 : 1.0;
+      final spread = 1 - math.pow(1 - u, 3).toDouble();
+      final x = side * (22 + (i * 73 % 153)) * (.65 + .35 * spread);
+      final distance = (12 + i * 37 % 56) * (large ? 1.1 : .76);
+      final y = fail
+          ? half + distance * u * u
+          : flame
+          ? -half - distance * u
+          : ((i ~/ 2).isEven ? -1 : 1) * (half + distance * spread);
+      final r = (flame ? 2.5 : 3 + i % 5) * math.sin(math.pi * u);
+      final color = (i % 3 == 0 ? Colors.white : accent).withValues(
+        alpha: fade,
+      );
+      if (fail) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(i + u * 4);
+        p.color = color;
+        c.drawPath(
+          Path()
+            ..moveTo(-r, 0)
+            ..lineTo(0, -1.8 * r)
+            ..lineTo(.7 * r, r)
+            ..close(),
+          p,
+        );
+        c.restore();
+      } else {
+        _diamond(c, p, Offset(x, y), r, color);
+      }
+    }
+  }
+
+  void _fracture(Canvas c, Paint p, double u, double half, double fade) {
+    final length = Curves.easeOut.transform(_phase(u, 0, .18));
+    for (final side in [-1.0, 1.0]) {
+      c.save();
+      c.scale(side * length, side * length);
+      c.translate(134, half);
+      p
+        ..color = scenicTeamThem.withValues(alpha: fade)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8;
+      c.drawPath(
+        Path()
+          ..moveTo(-18, 0)
+          ..lineTo(9, -9)
+          ..lineTo(0, -17)
+          ..lineTo(30, -31)
+          ..lineTo(19, -39)
+          ..lineTo(42, -65)
+          ..moveTo(30, -31)
+          ..lineTo(44, -27)
+          ..lineTo(51, -32)
+          ..moveTo(0, -17)
+          ..lineTo(-10, -22)
+          ..lineTo(-8, -27)
+          ..moveTo(9, -9)
+          ..lineTo(27, 10)
+          ..lineTo(26, 17)
+          ..lineTo(50, 30),
+        p,
+      );
+      p.style = PaintingStyle.fill;
+      c.restore();
+    }
+  }
+
+  void _diamond(Canvas c, Paint p, Offset point, double r, Color color) {
+    final x = point.dx, y = point.dy;
+    p.color = color;
+    c.drawPath(
+      Path()
+        ..moveTo(x, y - r * 1.45)
+        ..quadraticBezierTo(x, y, x + r, y)
+        ..quadraticBezierTo(x, y, x, y + r * 1.45)
+        ..quadraticBezierTo(x, y, x - r, y)
+        ..quadraticBezierTo(x, y, x, y - r * 1.45)
+        ..close(),
+      p,
     );
   }
-}
-
-/// ── 뒤에 퍼지는 도형들 ──
-///
-/// 모두 같은 규칙으로 그린다: 납작한 단색 면 + 잉크 외곽선, 번짐 없음.
-/// 전에는 빛줄기·불길·빗줄기를 반투명 그라데이션으로 그렸는데, 그 재질이
-/// 이 앱에 없는 유일한 것이었다.
-
-/// 잉크 외곽선을 두른 면을 칠한다. 카툰 도형은 전부 이 한 쌍으로 그린다.
-///
-/// [fade] 는 사라지는 도형용이다. 면만 투명해지고 외곽선이 그대로면, 면이
-/// 거의 다 사라진 뒤에도 잉크 선만 남았다가 한꺼번에 꺼진다 — 뒤에 깔린
-/// 배경이 '남아 보이는' 것처럼 보인다. 외곽선도 같이 흐리게 한다.
-void _inked(
-  Canvas c,
-  Path path,
-  Color fill, {
-  double width = 2.4,
-  double fade = 1.0,
-}) {
-  c.drawPath(path, Paint()..color = fill);
-  c.drawPath(
-    path,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeJoin = StrokeJoin.round
-      ..color = Cartoon.ink.withValues(alpha: fade.clamp(0.0, 1.0)),
-  );
-}
-
-/// 꼭짓점이 [points] 개인 납작한 별(터지는 모양).
-Path _starPath(Offset c, double outer, double inner, int points, double rot) {
-  final p = Path();
-  for (var i = 0; i < points * 2; i++) {
-    final r = i.isEven ? outer : inner;
-    final a = rot + i * math.pi / points;
-    final o = Offset(c.dx + r * math.cos(a), c.dy + r * math.sin(a));
-    if (i == 0) {
-      p.moveTo(o.dx, o.dy);
-    } else {
-      p.lineTo(o.dx, o.dy);
-    }
-  }
-  return p..close();
-}
-
-/// 티츄 성공: 잉크 고리가 퍼지고, 납작한 색종이가 흩날린다.
-class _BurstPainter extends CustomPainter {
-  _BurstPainter({
-    required this.t,
-    required this.large,
-    required this.accent,
-    required this.seed,
-  });
-
-  final double t;
-  final bool large;
-  final Color accent;
-  final int seed;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final base = math.min(size.width, size.height);
-    final rnd = math.Random(seed);
-
-    // 퍼지는 잉크 고리 두 겹. 선만 그린다 — 면을 깔면 글자를 덮는다.
-    for (var i = 0; i < 2; i++) {
-      final ring = ((t - i * 0.12) / 0.5).clamp(0.0, 1.0);
-      if (ring <= 0 || ring >= 1) continue;
-      final r = base * (0.18 + 0.52 * Curves.easeOutCubic.transform(ring));
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (large ? 6.0 : 4.5) * (1 - ring)
-          ..color = Cartoon.ink.withValues(alpha: (1 - ring) * 0.55),
-      );
-    }
-
-    // 뒤에서 터지는 별 하나. 판보다 작게 두어 글자를 가리지 않는다.
-    final pop = ((t - 0.02) / 0.3).clamp(0.0, 1.0);
-    if (pop > 0 && pop < 1) {
-      final r = base * 0.3 * Curves.easeOutBack.transform(pop);
-      canvas.saveLayer(
-        null,
-        Paint()..color = Colors.white.withValues(alpha: 1 - pop),
-      );
-      _inked(
-        canvas,
-        _starPath(c, r, r * 0.52, large ? 12 : 10, -math.pi / 2),
-        accent,
-        width: 2.6,
-      );
-      canvas.restore();
-    }
-
-    // 납작한 색종이. 회전하는 사각형이고, 그림자도 번짐도 없다.
-    final n = large ? 26 : 18;
-    for (var i = 0; i < n; i++) {
-      final delay = rnd.nextDouble() * 0.2;
-      final life = ((t - delay) / 0.8).clamp(0.0, 1.0);
-      if (life <= 0) continue;
-      final a = rnd.nextDouble() * math.pi * 2;
-      final dist = base * (0.1 + 0.45 * rnd.nextDouble());
-      final fly = Curves.easeOutCubic.transform(life);
-      final p = Offset(
-        c.dx + math.cos(a) * dist * fly,
-        c.dy + math.sin(a) * dist * fly + base * 0.5 * life * life,
-      );
-      final w = base * 0.028;
-      canvas.save();
-      canvas.translate(p.dx, p.dy);
-      canvas.rotate(a + life * 6);
-      _inked(
-        canvas,
-        Path()..addRect(
-          Rect.fromCenter(center: Offset.zero, width: w, height: w * 1.6),
-        ),
-        _confettiColors[i % _confettiColors.length].withValues(
-          alpha: (1 - life).clamp(0.0, 1.0),
-        ),
-        width: 1.4,
-        fade: 1 - life,
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BurstPainter old) => old.t != t;
-}
-
-/// 색종이 색. 카툰 팔레트 그대로 — 로비의 CartoonConfetti 와 같은 세계다.
-const _confettiColors = [
-  Cartoon.orange,
-  Cartoon.blue,
-  Cartoon.green,
-  Cartoon.red,
-  Cartoon.yellow,
-];
-
-/// 티츄 실패: 판 뒤로 잉크 금이 가고, 조각이 아래로 떨어진다.
-///
-/// 전에는 어두운 기운을 깔고 빗줄기를 내렸다. 이 앱에 반투명 안개가
-/// 들어가는 곳은 여기뿐이어서, 실패 연출만 화면을 끄는 것처럼 보였다.
-class _GloomPainter extends CustomPainter {
-  _GloomPainter({required this.t, required this.large, required this.seed});
-
-  final double t;
-  final bool large;
-  final int seed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final base = math.min(size.width, size.height);
-    final rnd = math.Random(seed);
-
-    // 금. 가운데에서 바깥으로 꺾이며 자란다.
-    final grow = Curves.easeOutCubic.transform((t / 0.3).clamp(0.0, 1.0));
-    final fade = 1 - ((t - 0.75) / 0.25).clamp(0.0, 1.0);
-    final cracks = large ? 7 : 5;
-    for (var i = 0; i < cracks; i++) {
-      final a = (i / cracks) * math.pi * 2 + rnd.nextDouble() * 0.5;
-      final len = base * (0.3 + 0.22 * rnd.nextDouble()) * grow;
-      final path = Path()..moveTo(c.dx, c.dy);
-      var cur = c;
-      final steps = 3;
-      for (var k = 1; k <= steps; k++) {
-        final jitter = (rnd.nextDouble() - 0.5) * 0.5;
-        final seg = len / steps;
-        cur = Offset(
-          cur.dx + math.cos(a + jitter) * seg,
-          cur.dy + math.sin(a + jitter) * seg,
-        );
-        path.lineTo(cur.dx, cur.dy);
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (large ? 4.0 : 3.0)
-          ..strokeCap = StrokeCap.round
-          ..color = Cartoon.ink.withValues(alpha: 0.5 * fade),
-      );
-    }
-
-    // 떨어지는 조각. 삼각형 몇 개가 아래로 흘러내린다.
-    final n = large ? 10 : 7;
-    for (var i = 0; i < n; i++) {
-      final delay = rnd.nextDouble() * 0.25;
-      final life = ((t - 0.2 - delay) / 0.7).clamp(0.0, 1.0);
-      if (life <= 0) continue;
-      final x = c.dx + (rnd.nextDouble() - 0.5) * base * 0.7;
-      final y = c.dy + base * 0.08 + base * 0.6 * life * life;
-      final r = base * 0.022;
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(life * 3 + i);
-      final tri = Path()
-        ..moveTo(0, -r)
-        ..lineTo(r, r * 0.8)
-        ..lineTo(-r, r * 0.8)
-        ..close();
-      _inked(
-        canvas,
-        tri,
-        Cartoon.cream.withValues(alpha: 1 - life),
-        width: 1.6,
-        fade: 1 - life,
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GloomPainter old) => old.t != t;
-}
-
-/// 스몰 티츄 선언: 도장이 박히는 순간 뒤로 집중선이 뻗고 별이 튄다.
-///
-/// 만화의 집중선이다. 전에는 실제 번개처럼 생긴 선을 그렸는데, 그 묘사만
-/// 사실적이어서 납작한 카드·좌석 위에 겹치면 겉돌았다.
-class _LightningPainter extends CustomPainter {
-  _LightningPainter({
-    required this.t,
-    required this.seed,
-    required this.accent,
-  });
-
-  final double t;
-  final int seed;
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final base = math.min(size.width, size.height);
-    final rnd = math.Random(seed);
-
-    // 집중선: 가운데를 비우고 바깥으로 뻗는 삼각 살.
-    final hit = Curves.easeOutCubic.transform((t / 0.22).clamp(0.0, 1.0));
-    final fade = 1 - ((t - 0.5) / 0.4).clamp(0.0, 1.0);
-    if (hit > 0 && fade > 0) {
-      const spokes = 14;
-      final inner = base * 0.26;
-      final outer = base * (0.34 + 0.4 * hit);
-      for (var i = 0; i < spokes; i++) {
-        final a = (i / spokes) * math.pi * 2 + rnd.nextDouble() * 0.06;
-        final w = 0.055 + rnd.nextDouble() * 0.035;
-        final path = Path()
-          ..moveTo(
-            c.dx + inner * math.cos(a - w),
-            c.dy + inner * math.sin(a - w),
-          )
-          ..lineTo(c.dx + outer * math.cos(a), c.dy + outer * math.sin(a))
-          ..lineTo(
-            c.dx + inner * math.cos(a + w),
-            c.dy + inner * math.sin(a + w),
-          )
-          ..close();
-        _inked(
-          canvas,
-          path,
-          Cartoon.blue.withValues(alpha: 0.85 * fade),
-          width: 1.8,
-          fade: fade,
-        );
-      }
-    }
-
-    // 튀는 별 몇 개.
-    for (var i = 0; i < 7; i++) {
-      final delay = rnd.nextDouble() * 0.18;
-      final life = ((t - delay) / 0.55).clamp(0.0, 1.0);
-      if (life <= 0 || life >= 1) continue;
-      final a = rnd.nextDouble() * math.pi * 2;
-      final dist =
-          base *
-          (0.26 + 0.26 * rnd.nextDouble()) *
-          Curves.easeOutCubic.transform(life);
-      final p = Offset(c.dx + math.cos(a) * dist, c.dy + math.sin(a) * dist);
-      final r = base * 0.035 * (1 - life);
-      _inked(
-        canvas,
-        _starPath(p, r, r * 0.4, 4, a),
-        accent.withValues(alpha: (1 - life).clamp(0.0, 1.0)),
-        width: 1.4,
-        fade: 1 - life,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LightningPainter old) => old.t != t;
-}
-
-/// 라지 티츄 선언: 판 둘레 여러 곳에서 폭죽처럼 색 점이 터진다.
-///
-/// 톱니 폭발은 면이 커서 판 뒤에서 어수선해 보였다. 점은 면적이 작아 판과
-/// 글자를 가리지 않고, 잉크 테두리를 둘러 이 앱 그림체와 맞춘다.
-class _FlamePainter extends CustomPainter {
-  _FlamePainter({required this.t, required this.seed, required this.accent});
-
-  final double t;
-  final int seed;
-  // 점 색 하나(주황)로 쓰고, 나머지는 팔레트의 노랑·빨강·크림.
-  final Color accent;
-
-  // 터지는 자리(판 중심 기준, 가로는 폭·세로는 높이의 배수)와 터지는 때.
-  static const _bursts = [
-    (x: -0.38, y: -1.05, at: 0.00),
-    (x: 0.42, y: -0.95, at: 0.07),
-    (x: -0.72, y: 0.05, at: 0.14),
-    (x: 0.74, y: 0.15, at: 0.20),
-    (x: 0.02, y: -1.3, at: 0.27),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final base = math.min(size.width, size.height);
-    final rnd = math.Random(seed);
-    final palette = [Cartoon.yellow, accent, Cartoon.red, Cartoon.cream];
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = Cartoon.ink;
-    final fill = Paint();
-
-    for (var bi = 0; bi < _bursts.length; bi++) {
-      final b = _bursts[bi];
-      final life = ((t - b.at) / 0.55).clamp(0.0, 1.0);
-      final origin = Offset(c.dx + b.x * size.width, c.dy + b.y * size.height);
-      // 같은 폭죽의 점들이 매 프레임 같은 방향으로 가도록 시드를 폭죽마다 고정한다.
-      const sparks = 16;
-      for (var i = 0; i < sparks; i++) {
-        final a = (i / sparks) * math.pi * 2 + (rnd.nextDouble() - 0.5) * 0.3;
-        final reach = base * (0.42 + 0.3 * rnd.nextDouble());
-        final size0 = base * (0.022 + 0.022 * rnd.nextDouble());
-        if (life <= 0 || life >= 1) continue;
-        // 빠르게 퍼졌다가 느려지고, 끝으로 갈수록 아래로 처진다.
-        final out = Curves.easeOutCubic.transform(life);
-        final p = Offset(
-          origin.dx + math.cos(a) * reach * out,
-          origin.dy + math.sin(a) * reach * out + base * 0.3 * life * life,
-        );
-        // 작아지며 꺼진다(투명해지지 않는다).
-        final r = size0 * (1 - Curves.easeIn.transform(life));
-        canvas.drawCircle(
-          p,
-          r,
-          fill..color = palette[(i + bi) % palette.length],
-        );
-        canvas.drawCircle(p, r, edge);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_FlamePainter old) => old.t != t;
+  bool shouldRepaint(_Impact old) =>
+      old.t != t ||
+      old.kind != kind ||
+      old.large != large ||
+      old.compact != compact;
 }

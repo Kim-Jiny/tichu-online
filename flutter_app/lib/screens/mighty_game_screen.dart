@@ -4600,43 +4600,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           if (state.phase == 'kitty_exchange' && !state.isMyTurn)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: gamePillDecoration(radius: 16),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.swap_horiz_rounded,
-                      size: 18,
-                      color: Cartoon.ink,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        L10n.of(context).mtExchangingKitty,
-                        textAlign: TextAlign.center,
-                        style: Cartoon.text(size: TypeScale.bodyLarge),
-                      ),
-                    ),
-                    if (_remainingSeconds > 0) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        '${_remainingSeconds}s',
-                        style: Cartoon.text(
-                          size: TypeScale.body,
-                          color: _remainingSeconds <= 5
-                              ? Cartoon.red
-                              : Cartoon.ink.withValues(alpha: 0.78),
-                        ),
-                      ),
-                    ],
-                  ],
+              child: Text(
+                L10n.of(context).mtExchangingKitty,
+                textAlign: TextAlign.center,
+                style: Cartoon.text(
+                  size: TypeScale.bodyLarge,
+                  color: scenicHandInk(game),
                 ),
               ),
             ),
@@ -5086,63 +5055,41 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               .map((p) => p.name)
               .firstOrNull ??
           '...';
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: Cartoon.popupPaper,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: Cartoon.softShadow,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: Text(
-                l10n.mtKillPhaseWait(declarerName),
-                textAlign: TextAlign.center,
-                style: Cartoon.text(size: TypeScale.bodyLarge),
-              ),
-            ),
-            if (_remainingSeconds > 0) ...[
-              const SizedBox(width: 8),
-              Text(
-                '${_remainingSeconds}s',
-                style: Cartoon.text(
-                  size: TypeScale.body,
-                  color: _remainingSeconds <= 5
-                      ? Cartoon.red
-                      : Cartoon.ink.withValues(alpha: 0.78),
-                ),
-              ),
-            ],
-          ],
+      final clock = _remainingSeconds > 0 ? ' · ${_remainingSeconds}s' : '';
+      return Text(
+        '${l10n.mtKillPhaseWait(declarerName)}$clock',
+        textAlign: TextAlign.center,
+        style: Cartoon.userText(
+          size: TypeScale.bodyLarge,
+          weight: FontWeight.w800,
+          color: scenicHandInk(game),
         ),
       );
     }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: Cartoon.popupPaper,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: Cartoon.softShadow,
+    // Thirteen ranks and a joker do not fit a short phone above the hand, so
+    // the choices take at most a share of the screen and scroll inside it.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.55,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              const Icon(Icons.gps_fixed_rounded, size: 18, color: Cartoon.red),
+              const Icon(
+                Icons.gps_fixed_rounded,
+                size: 18,
+                color: scenicTeamThem,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l10n.mtKillPhasePrompt,
                   style: Cartoon.text(
                     size: TypeScale.bodyLarge,
-                    color: Cartoon.red,
+                    color: scenicHandInk(game),
                   ),
                 ),
               ),
@@ -5152,60 +5099,75 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   style: Cartoon.text(
                     size: TypeScale.body,
                     color: _remainingSeconds <= 5
-                        ? Cartoon.red
-                        : Cartoon.ink.withValues(alpha: 0.78),
+                        ? scenicTeamThem
+                        : scenicHandInk(game),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          _buildKillCardChip(ownHand, 'mighty_joker'),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final suit in suits) ...[
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _killSuitTab = suit),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      padding: const EdgeInsets.symmetric(vertical: 11),
-                      decoration:
-                          gamePillDecoration(
-                            radius: 12,
-                            color: _killSuitTab == suit
-                                ? Color.lerp(
-                                    PlayingCard.suitColors[suit] ?? Cartoon.ink,
-                                    Cartoon.paper,
-                                    0.78,
-                                  )
-                                : Cartoon.cream,
-                          ).copyWith(
-                            border: Border.all(
-                              color: _killSuitTab == suit
-                                  ? (PlayingCard.suitColors[suit] ??
-                                        Cartoon.ink)
-                                  : Cartoon.ink.withValues(alpha: 0.4),
-                              width: _killSuitTab == suit ? 2.8 : 1.8,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 8),
+                  _buildKillCardChip(ownHand, 'mighty_joker'),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (final suit in suits) ...[
+                        Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => setState(() => _killSuitTab = suit),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              padding: const EdgeInsets.symmetric(vertical: 11),
+                              decoration:
+                                  gamePillDecoration(
+                                    radius: 12,
+                                    color: _killSuitTab == suit
+                                        ? Color.lerp(
+                                            PlayingCard.suitColors[suit] ??
+                                                Cartoon.ink,
+                                            Cartoon.paper,
+                                            0.78,
+                                          )
+                                        : Cartoon.cream,
+                                  ).copyWith(
+                                    border: Border.all(
+                                      color: _killSuitTab == suit
+                                          ? (PlayingCard.suitColors[suit] ??
+                                                Cartoon.ink)
+                                          : Cartoon.ink.withValues(alpha: 0.4),
+                                      width: _killSuitTab == suit ? 2.8 : 1.8,
+                                    ),
+                                  ),
+                              child: Center(
+                                child: SuitIcon(suit: suit, size: 20),
+                              ),
                             ),
                           ),
-                      child: Center(child: SuitIcon(suit: suit, size: 20)),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final rank in ranks)
-                _buildKillCardChip(ownHand, 'mighty_${_killSuitTab}_$rank'),
-            ],
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final rank in ranks)
+                        _buildKillCardChip(
+                          ownHand,
+                          'mighty_${_killSuitTab}_$rank',
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 10),
           gameButton(

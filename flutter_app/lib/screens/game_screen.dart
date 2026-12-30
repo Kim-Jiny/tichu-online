@@ -1580,7 +1580,9 @@ class _GameScreenState extends State<GameScreen> {
             // below already says whose turn it is, and "게임 진행 중" tells the
             // table something it can see. The other phases (dealing, exchange,
             // round end) are worth naming.
-            if (state.phase != 'playing')
+            if (state.phase != 'playing' &&
+                !(state.phase == 'large_tichu_phase' &&
+                    !state.largeTichuResponded))
               Text(
                 _getPhaseName(state.phase),
                 style: Cartoon.text(
@@ -2791,7 +2793,11 @@ class _GameScreenState extends State<GameScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ScenicTitle(l10n.gameDragonQuestion),
+          // One line: a narrow phone left the last syllable on its own.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ScenicTitle(l10n.gameDragonQuestion),
+          ),
           const SizedBox(height: 18),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

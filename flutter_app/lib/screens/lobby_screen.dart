@@ -1,3 +1,4 @@
+import '../widgets/desktop_web_shell.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
@@ -4139,7 +4140,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       }
       lines.insert(0, (sender: sender, message: message));
     }
-    return WaitingChatStrip(
+    return HiddenBySidePanel(child: WaitingChatStrip(
       lines: lines,
       placeholder: l10n.lobbyMessageHint,
       unread: math.max(0, game.chatMessages.length - _roomChatRead),
@@ -4151,7 +4152,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         });
         _scrollChatToBottom();
       },
-    );
+    ));
   }
 
   /// One button for what there is to do now; filling with bots sits beside it

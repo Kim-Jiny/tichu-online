@@ -32,6 +32,7 @@ import 'services/game_service.dart';
 import 'services/invite_link_service.dart';
 import 'theme/cartoon.dart';
 import 'screens/force_update_screen.dart';
+import 'widgets/desktop_web_shell.dart';
 import 'widgets/mission_toast.dart';
 import 'widgets/draggable_chat_panel.dart';
 import 'services/session_service.dart';
@@ -461,7 +462,14 @@ class TichuApp extends StatelessWidget {
                   ? _WebMinHeight(child: scaled)
                   : scaled;
               // 미션을 깨면 어느 화면에서든 알림이 내려온다.
-              final host = MissionToastHost(child: sized);
+              final toasts = MissionToastHost(child: sized);
+              // A monitor gets the phone-shaped app with a side panel.
+              final host = _isDesktopWeb
+                  ? DesktopWebShell(
+                      navigatorKey: appNavigatorKey,
+                      child: toasts,
+                    )
+                  : toasts;
               // 상태바 글자·아이콘. 지금까지 아무 설정도 하지 않아
               // 기본값(어두운 아이콘)을 썼는데, 어두운 테마에서는 그게
               // 안 보인다.

@@ -3383,68 +3383,85 @@ class _SKGameScreenState extends State<SKGameScreen> {
       );
     }
 
-    // Center the trick-bid + score chips horizontally; timeout reset
-    // (rare) anchors to the left without pushing the centered chips.
-    return Stack(
-      alignment: Alignment.center,
+    final chips = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (game.myTimeoutCount > 0)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: _buildTimeoutResetChip(game),
-          ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            chip(
-              icon: Icons.workspace_premium_outlined,
-              value: '$tricks/${hasBid ? bid : "-"}',
-              bg: trickBidBg,
-              fg: trickBidFg,
-            ),
-            const SizedBox(width: 8),
-            chip(
-              icon: Icons.stars_rounded,
-              value: '${selfPlayer.totalScore}',
-              bg: Cartoon.cream,
-              fg: Cartoon.ink,
-            ),
-          ],
+        chip(
+          icon: Icons.workspace_premium_outlined,
+          value: '$tricks/${hasBid ? bid : "-"}',
+          bg: trickBidBg,
+          fg: trickBidFg,
         ),
+        const SizedBox(width: 8),
+        chip(
+          icon: Icons.stars_rounded,
+          value: '${selfPlayer.totalScore}',
+          bg: Cartoon.cream,
+          fg: Cartoon.ink,
+        ),
+      ],
+    );
+    // The two chips stay dead centre. The timeout reset (rare) gets what is
+    // left of them and shrinks to fit rather than reaching under.
+    return Row(
+      children: [
+        Expanded(
+          child: game.myTimeoutCount > 0
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: _buildTimeoutResetChip(game),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        const SizedBox(width: 6),
+        chips,
+        const SizedBox(width: 6),
+        const Expanded(child: SizedBox.shrink()),
       ],
     );
   }
 
+  /// Two lines, so it fits beside the centred chips on a narrow phone.
   Widget _buildTimeoutResetChip(GameService game) {
+    final ink = Cartoon.inkOn(Cartoon.yellow);
     return GestureDetector(
       onTap: () => game.resetTimeout(),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: Cartoon.yellow,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.inkOn(Cartoon.yellow), width: 1.8),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: ink, width: 1.8),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.timer_off_rounded,
-              size: 16,
-              color: Cartoon.inkOn(Cartoon.yellow),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              '${game.myTimeoutCount}/3',
-              style: Cartoon.text(
-                size: TypeScale.body,
-                color: Cartoon.inkOn(Cartoon.yellow),
-              ),
-            ),
+            Icon(Icons.timer_off_rounded, size: 16, color: ink),
             const SizedBox(width: 4),
-            Text(
-              L10n.of(context).skGameReset,
-              style: Cartoon.text(size: TypeScale.body),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${game.myTimeoutCount}/3',
+                  style: Cartoon.text(
+                    size: TypeScale.body,
+                    color: ink,
+                    height: 1.15,
+                  ),
+                ),
+                Text(
+                  L10n.of(context).skGameReset,
+                  style: Cartoon.text(
+                    size: TypeScale.caption,
+                    color: ink,
+                    height: 1.15,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

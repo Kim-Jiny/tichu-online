@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
+import '../widgets/app_toast.dart';
+import '../widgets/gold_icon.dart';
 import '../l10n/l10n_helpers.dart';
 import '../theme/cartoon.dart';
 import '../utils/gold_format.dart';
@@ -32,6 +34,9 @@ class MailboxScreen extends StatefulWidget {
 
 class _MailboxScreenState extends State<MailboxScreen> {
   int? _claiming;
+
+  int _toastGold = 0;
+  int _toastTurn = 0;
 
   /// 지금 펼쳐 둔 편지.
   final Set<Object?> _open = {};
@@ -86,11 +91,12 @@ class _MailboxScreenState extends State<MailboxScreen> {
       final message = failed.message;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || message == null || message.isEmpty) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: Cartoon.red,
-            duration: const Duration(seconds: 2),
+        showAppToast(
+          context,
+          message,
+          leading: const Icon(
+            Icons.error_outline_rounded,
+            color: Color(0xFFFF9A8A),
           ),
         );
       });
@@ -105,13 +111,42 @@ class _MailboxScreenState extends State<MailboxScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() => _burst++);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(L10n.of(context).mailboxClaimedToast),
-          backgroundColor: Cartoon.green,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      _toastReward(game, reward);
+    });
+  }
+
+  /// Says what was received. Claiming several in a row keeps one toast and
+  /// adds up the gold.
+  void _toastReward(GameService game, Map<String, dynamic> reward) {
+    final l10n = L10n.of(context);
+    final gold = (reward['gold'] as num?)?.toInt() ?? 0;
+    _toastGold += gold;
+    final turn = ++_toastTurn;
+    String? what;
+    if (gold > 0) {
+      what = l10n.mailboxRewardGold(formatGold(_toastGold));
+    } else {
+      for (final mail in game.mailbox) {
+        if (mail['reward_item_key'] != null &&
+            mail['reward_item_key'] == reward['itemKey']) {
+          what = _rewardLabel(l10n, mail);
+          break;
+        }
+      }
+    }
+    showAppToast(
+      context,
+      l10n.mailboxClaimedToast,
+      highlight: what,
+      leading: gold > 0
+          ? const GoldIcon(size: 30)
+          : const Icon(
+              Icons.card_giftcard_rounded,
+              size: 30,
+              color: scenicGold,
+            ),
+    ).closed.then((_) {
+      if (turn == _toastTurn) _toastGold = 0;
     });
   }
 
@@ -142,12 +177,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
     );
     if (ok != true || !mounted) return;
     game.deleteMail(id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.mailboxDeleted),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    showAppToast(context, l10n.mailboxDeleted);
   }
 
   String _rewardLabel(L10n l10n, Map<String, dynamic> mail) {

@@ -378,7 +378,7 @@
   "skGameMyTurn": "내 턴",
   "skGameWaitingFor": "{name} 대기",
   "skGameSecondsShort": "{seconds}초",
-  "skGameTapToRequestCards": "상단 프로필을 탭하여 패 보기를 요청하세요",
+  "skGameTapToRequestCards": "프로필을 탭하여 패 보기를 요청하세요",
   "skGameRequestingCardView": "{name}에게 패 보기 요청 중...",
   "skGamePlayerHand": "{name}의 패",
   "skGameNoCards": "카드 없음",

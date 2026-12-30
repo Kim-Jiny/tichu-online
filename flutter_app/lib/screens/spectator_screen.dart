@@ -1093,9 +1093,9 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                           Text(
                             '#$finishPosition',
                             style: Cartoon.text(
-                              size: TypeScale.caption,
-                              color: Cartoon.green,
-                            ),
+                              size: TypeScale.body,
+                              color: scenicGold,
+                            ).copyWith(shadows: scenicTextShadows),
                           ),
                         ],
                       ],
@@ -1120,8 +1120,8 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                     L10n.of(context).spectatorFinished,
                     style: Cartoon.text(
                       size: compact ? TypeScale.micro : TypeScale.caption,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
-                    ),
+                      color: scenicHudInk,
+                    ).copyWith(shadows: scenicTextShadows),
                   ),
                 ),
             ],
@@ -1426,18 +1426,32 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (hasCall) ...[callBadge(), SizedBox(height: compact ? 4 : 6)],
-          Text(
-            L10n.of(context).spectatorPlayedCards(
-              playerName.length > 8
-                  ? '${playerName.substring(0, 8)}..'
-                  : playerName,
+          // Between the two side seats, not across them.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.min(MediaQuery.sizeOf(context).width * 0.46, 260),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Cartoon.userText(
-              size: compact ? TypeScale.body : TypeScale.bodyLarge,
-              weight: FontWeight.w800,
-              color: nameColor,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                // The particle follows the whole name, then the name is shortened:
+                // after ".." there is no sound to choose it by.
+                L10n.of(context)
+                    .spectatorPlayedCards(playerName)
+                    .replaceFirst(
+                      playerName,
+                      playerName.length > 8
+                          ? '${playerName.substring(0, 8)}..'
+                          : playerName,
+                    ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Cartoon.userText(
+                  size: compact ? TypeScale.body : TypeScale.bodyLarge,
+                  weight: FontWeight.w800,
+                  color: nameColor,
+                ),
+              ),
             ),
           ),
           SizedBox(height: compact ? 4 : 6),

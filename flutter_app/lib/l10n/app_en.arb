@@ -605,7 +605,7 @@
       }
     }
   },
-  "skGameTapToRequestCards": "Tap a profile above to request to view their hand",
+  "skGameTapToRequestCards": "Tap a profile to request to view their hand",
   "skGameRequestingCardView": "Requesting to view {name}'s hand...",
   "@skGameRequestingCardView": {
     "placeholders": {

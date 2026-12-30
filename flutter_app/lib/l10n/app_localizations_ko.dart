@@ -1169,7 +1169,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get skGameTapToRequestCards => '상단 프로필을 탭하여 패 보기를 요청하세요';
+  String get skGameTapToRequestCards => '프로필을 탭하여 패 보기를 요청하세요';
 
   @override
   String skGameRequestingCardView(String name) {

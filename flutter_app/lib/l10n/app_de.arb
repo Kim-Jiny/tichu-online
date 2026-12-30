@@ -388,7 +388,7 @@
   "skGameMyTurn": "Mein Zug",
   "skGameWaitingFor": "Warte auf {name}",
   "skGameSecondsShort": "{seconds}s",
-  "skGameTapToRequestCards": "Tippe oben auf ein Profil, um die Hand einzusehen",
+  "skGameTapToRequestCards": "Tippe auf ein Profil, um die Hand einzusehen",
   "skGameRequestingCardView": "Anfrage an {name} läuft...",
   "skGamePlayerHand": "{name}s Hand",
   "skGameNoCards": "Keine Karten",

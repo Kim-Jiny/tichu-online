@@ -892,18 +892,24 @@ class SpectatorHeader extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  statusLine,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Cartoon.userText(
-                    size: TypeScale.body,
-                    weight: FontWeight.w600,
-                    color: ink.withValues(alpha: 0.78),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    statusLine,
+                    maxLines: 1,
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      weight: FontWeight.w600,
+                      color: ink.withValues(alpha: 0.78),
+                    ),
                   ),
                 ),
               ),
-              ?statusTrailing,
+              if (statusTrailing != null) ...[
+                const SizedBox(width: 8),
+                statusTrailing!,
+              ],
             ],
           ),
           // On its own line, not squeezed into the status row. The badge, the

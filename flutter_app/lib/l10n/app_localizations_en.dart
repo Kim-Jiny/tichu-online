@@ -1203,7 +1203,7 @@ class L10nEn extends L10n {
 
   @override
   String get skGameTapToRequestCards =>
-      'Tap a profile above to request to view their hand';
+      'Tap a profile to request to view their hand';
 
   @override
   String skGameRequestingCardView(String name) {

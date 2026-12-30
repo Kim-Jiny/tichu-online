@@ -2286,7 +2286,7 @@ abstract class L10n {
   /// No description provided for @skGameTapToRequestCards.
   ///
   /// In en, this message translates to:
-  /// **'Tap a profile above to request to view their hand'**
+  /// **'Tap a profile to request to view their hand'**
   String get skGameTapToRequestCards;
 
   /// No description provided for @skGameRequestingCardView.

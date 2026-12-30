@@ -209,21 +209,12 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CartoonFloat(amplitude: 3, child: couponIcon(size: 36)),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(
-                            done
-                                ? l10n.couponRedeemedTitle
-                                : l10n.couponRedeemTitle,
-                            style: Cartoon.text(size: TypeScale.headline),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
+                    CartoonFloat(amplitude: 3, child: couponIcon(size: 44)),
+                    const SizedBox(height: 10),
+                    Text(
+                      done ? l10n.couponRedeemedTitle : l10n.couponRedeemTitle,
+                      style: Cartoon.text(size: TypeScale.headline),
+                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
                     if (done) ...[

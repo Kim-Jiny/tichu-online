@@ -14,7 +14,7 @@ class ChoicePill extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  /// Colour of the selected state. Defaults to the app's violet.
+  /// Colour of the selected state. Defaults to the theme's button colour.
   final Color? accent;
 
   const ChoicePill({
@@ -33,9 +33,7 @@ class ChoicePill extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 3),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: selected
-              ? (accent ?? Cartoon.onSurface(const Color(0xFF7E57C2)))
-              : Cartoon.paper,
+          color: selected ? (accent ?? Cartoon.popupAccent) : Cartoon.paper,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Cartoon.hairline),
           boxShadow: Cartoon.softShadow,

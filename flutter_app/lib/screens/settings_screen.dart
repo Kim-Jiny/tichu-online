@@ -1,3 +1,4 @@
+import '../widgets/option_list.dart';
 import '../widgets/ui_icon.dart';
 import '../widgets/app_dialog.dart';
 import '../services/app_icon_service.dart';
@@ -162,32 +163,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  /// 팝업 제목: 색 입힌 아이콘 칩 + 제목.
-  Widget _dialogTitle(IconData icon, Color tone, String text) {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Cartoon.tint(tone, 0.75),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Cartoon.hairline),
-          ),
-          child: Icon(icon, size: 22, color: tone),
-        ),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            text,
-            overflow: TextOverflow.ellipsis,
-            style: Cartoon.text(size: TypeScale.headline),
-          ),
-        ),
-      ],
-    );
-  }
-
   void _showLanguageDialog(
     BuildContext ctx,
     LocaleService localeService,
@@ -195,80 +170,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ) {
     showDialog(
       context: ctx,
-      builder: (dialogCtx) => SimpleDialog(
-        title: _dialogTitle(
-          Icons.language_rounded,
-          Cartoon.onSurface(const Color(0xFF42A5F5)),
-          l10n.settingsLanguage,
-        ),
-        children: [
-          _languageOption(dialogCtx, localeService, null, l10n.languageAuto),
-          _languageOption(
-            dialogCtx,
-            localeService,
-            const Locale('en'),
-            'English',
+      builder: (dialogCtx) {
+        OptionRow option(Locale? locale, String label) => OptionRow(
+          label: label,
+          selected: localeService.userSelectedLocale == locale,
+          onTap: () {
+            localeService.setLocale(locale);
+            final effectiveCode =
+                (locale ?? localeService.effectiveLocale).languageCode;
+            context.read<GameService>().sendLocale(effectiveCode);
+            Navigator.pop(dialogCtx);
+          },
+        );
+        return AppDialog(
+          scrollable: true,
+          icon: const UiIcon('globe', size: 44),
+          title: Text(l10n.settingsLanguage),
+          contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+          content: SizedBox(
+            width: 320,
+            child: OptionList(
+              options: [
+                option(null, l10n.languageAuto),
+                option(const Locale('en'), 'English'),
+                option(const Locale('ko'), '한국어'),
+                option(const Locale('de'), 'Deutsch'),
+              ],
+            ),
           ),
-          _languageOption(dialogCtx, localeService, const Locale('ko'), '한국어'),
-          _languageOption(
-            dialogCtx,
-            localeService,
-            const Locale('de'),
-            'Deutsch',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _languageOption(
-    BuildContext dialogCtx,
-    LocaleService localeService,
-    Locale? locale,
-    String label,
-  ) {
-    final isSelected = localeService.userSelectedLocale == locale;
-    return SimpleDialogOption(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      onPressed: () {
-        localeService.setLocale(locale);
-        final effectiveCode =
-            (locale ?? localeService.effectiveLocale).languageCode;
-        context.read<GameService>().sendLocale(effectiveCode);
-        Navigator.pop(dialogCtx);
+        );
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? Cartoon.blue : Cartoon.surface(Colors.white),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Cartoon.hairline),
-          boxShadow: [
-            BoxShadow(
-              color: Cartoon.ink,
-              offset: Offset(0, isSelected ? 3 : 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: Cartoon.userText(
-                  size: TypeScale.bodyLarge,
-                  weight: FontWeight.w800,
-                  // 칩이 파랄 때 흰 글자는 2.23:1 밖에 안 된다. 칩
-                  // 색에서 끌어내면 5.20 이다.
-                  color: isSelected ? Cartoon.inkOn(Cartoon.blue) : Cartoon.ink,
-                ),
-              ),
-            ),
-            if (isSelected)
-              const Icon(Icons.check_rounded, color: Colors.white, size: 22),
-          ],
-        ),
-      ),
     );
   }
 
@@ -299,17 +230,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           final matches =
               nickname.isNotEmpty && controller.text.trim() == nickname;
           return AppDialog(
-            title: _dialogTitle(
-              Icons.warning_amber_rounded,
-              Cartoon.onSurface(const Color(0xFFC62828)),
-              l10n.settingsDeleteAccount,
-            ),
+            icon: const UiIcon('goal', size: 44),
+            title: Text(l10n.settingsDeleteAccount),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.settingsDeleteAccountConfirm),
+                  Center(
+                    child: Text(
+                      l10n.settingsDeleteAccountConfirm,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   Container(
                     width: double.infinity,
@@ -443,11 +376,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setState) => AppDialog(
           contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-          title: _dialogTitle(
-            Icons.help_rounded,
-            Cartoon.onSurface(const Color(0xFFBA68C8)),
-            l10n.inquiryTitle,
-          ),
+          icon: const UiIcon('help', size: 44),
+          title: Text(l10n.inquiryTitle),
           content: SizedBox(
             width: 360,
             child: SingleChildScrollView(
@@ -559,7 +489,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onPressed: () => Navigator.pop(dialogCtx),
               child: Text(l10n.commonCancel),
             ),
-            ElevatedButton(
+            CartoonButton(
+              expand: false,
+              height: 46,
+              color: Cartoon.popupAccent,
               onPressed: () {
                 final title = _inquiryTitleController.text.trim();
                 final content = _inquiryContentController.text.trim();
@@ -582,11 +515,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   context,
                 ).showSnackBar(SnackBar(content: Text(l10n.inquirySubmitted)));
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFBA68C8),
-                foregroundColor: Colors.white,
+              child: CartoonButton.label(
+                l10n.inquirySubmit,
+                size: TypeScale.title,
               ),
-              child: Text(l10n.inquirySubmit),
             ),
           ],
         ),
@@ -696,11 +628,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AppDialog(
-        title: _dialogTitle(
-          Icons.mark_email_read_rounded,
-          Cartoon.onSurface(const Color(0xFF1E88E5)),
-          l10n.inquiryHistoryTitle,
-        ),
+        icon: const UiIcon('chat', size: 44),
+        title: Text(l10n.inquiryHistoryTitle),
         content: SizedBox(
           width: double.maxFinite,
           child: Consumer<GameService>(
@@ -1056,7 +985,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           CartoonButton(
             expand: false,
             height: 44,
-            color: Cartoon.orange,
+            color: Cartoon.popupAccent,
             onPressed: () => Navigator.pop(ctx),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -1115,111 +1044,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setDialogState) {
-            Widget option({
-              required String value,
-              required String label,
-              required IconData icon,
-              required Color color,
-            }) {
-              final selected = game.cardViewPref == value;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 9),
-                child: CartoonPressable(
-                  scale: 0.97,
-                  onTap: () {
-                    game.setCardViewPref(value);
-                    setDialogState(() {});
-                    Navigator.pop(ctx);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 11,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? Cartoon.tint(color, 0.8)
-                          : Cartoon.surface(Colors.white),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Cartoon.hairline),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Cartoon.ink,
-                          offset: Offset(0, selected ? 3 : 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(icon, size: 24, color: color),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            label,
-                            style: Cartoon.text(size: TypeScale.bodyLarge),
-                          ),
-                        ),
-                        if (selected)
-                          Icon(
-                            Icons.check_circle_rounded,
-                            color: color,
-                            size: 24,
-                          ),
-                      ],
-                    ),
+        OptionRow option(String value, String label, String art) => OptionRow(
+          label: label,
+          leading: UiIcon(art, size: 24),
+          selected: game.cardViewPref == value,
+          onTap: () {
+            game.setCardViewPref(value);
+            Navigator.pop(ctx);
+          },
+        );
+        return AppDialog(
+          scrollable: true,
+          icon: const UiIcon('eye', size: 44),
+          title: Text(l10n.settingsCardViewPolicy),
+          contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+          content: SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.settingsCardViewPolicyDescription,
+                  textAlign: TextAlign.center,
+                  style: Cartoon.userText(
+                    size: TypeScale.caption,
+                    weight: FontWeight.w500,
+                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    height: 1.4,
                   ),
                 ),
-              );
-            }
-
-            return Dialog(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _dialogTitle(
-                      Icons.visibility_rounded,
-                      Cartoon.onSurface(const Color(0xFF6A6090)),
-                      l10n.settingsCardViewPolicy,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.settingsCardViewPolicyDescription,
-                      style: Cartoon.userText(
-                        size: TypeScale.caption,
-                        weight: FontWeight.w500,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
+                const SizedBox(height: 14),
+                OptionList(
+                  options: [
+                    option('ask', l10n.gameCardViewPolicyAsk, 'help'),
                     option(
-                      value: 'ask',
-                      label: l10n.gameCardViewPolicyAsk,
-                      icon: Icons.help_outline,
-                      color: Cartoon.onSurface(const Color(0xFF6A6090)),
+                      'always_allow',
+                      l10n.gameCardViewPolicyAllow,
+                      'check',
                     ),
-                    option(
-                      value: 'always_allow',
-                      label: l10n.gameCardViewPolicyAllow,
-                      icon: Icons.check_circle,
-                      color: Cartoon.onSurface(const Color(0xFF4CAF50)),
-                    ),
-                    option(
-                      value: 'always_deny',
-                      label: l10n.gameCardViewPolicyDeny,
-                      icon: Icons.block,
-                      color: Cartoon.onSurface(const Color(0xFFE53935)),
-                    ),
+                    option('always_deny', l10n.gameCardViewPolicyDeny, 'ban'),
                   ],
                 ),
-              ),
-            );
-          },
+              ],
+            ),
+          ),
         );
       },
     );
@@ -1332,17 +1200,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AppDialog(
-        title: _dialogTitle(
-          Icons.link_rounded,
-          Cartoon.onSurface(const Color(0xFF7E57C2)),
-          l10n.linkDialogTitle,
-        ),
+        icon: const UiIcon('link', size: 44),
+        title: Text(l10n.linkDialogTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.linkDialogContent),
+              Center(
+                child: Text(
+                  l10n.linkDialogContent,
+                  textAlign: TextAlign.center,
+                ),
+              ),
               const SizedBox(height: 16),
               if (SocialConfig.googleEnabled)
                 provider(
@@ -1511,13 +1381,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AppDialog(
+        icon: const UiIcon('ban', size: 44),
         title: Text(l10n.settingsBlockedUsers),
         content: SizedBox(
           width: 320,
           child: Consumer<GameService>(
             builder: (context, game, _) {
               final names = game.blockedUsers.toList()..sort();
-              if (names.isEmpty) return Text(l10n.settingsBlockedEmpty);
+              if (names.isEmpty) {
+                return Text(
+                  l10n.settingsBlockedEmpty,
+                  textAlign: TextAlign.center,
+                );
+              }
               return ListView(
                 shrinkWrap: true,
                 children: [
@@ -2242,20 +2118,23 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     controller: controller,
     obscureText: true,
     style: Cartoon.userText(size: TypeScale.bodyLarge),
-    decoration: InputDecoration(labelText: label),
+    decoration: formFieldDecoration(label),
   );
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     return AppDialog(
+      icon: const UiIcon('lock', size: 44),
       title: Text(l10n.settingsChangePassword),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             _field(_current, l10n.changePasswordCurrent),
+            const SizedBox(height: 10),
             _field(_next, l10n.changePasswordNew),
+            const SizedBox(height: 10),
             _field(_again, l10n.changePasswordAgain),
             if (_error != null) ...[
               const SizedBox(height: 10),

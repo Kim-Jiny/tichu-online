@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import 'notice_body.dart';
+import 'ui_icon.dart';
 
 /// 이용약관 / 개인정보처리방침 팝업.
 ///
@@ -207,27 +208,7 @@ class _LegalBodyState extends State<_LegalBody> {
         children: [
           Row(
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: Color.lerp(
-                    Cartoon.onSurface(const Color(0xFF42A5F5)),
-                    Colors.white,
-                    0.75,
-                  ),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Cartoon.hairline),
-                  boxShadow: Cartoon.softShadow,
-                ),
-                child: Icon(
-                  widget.isTermsOfService
-                      ? Icons.description_rounded
-                      : Icons.privacy_tip_rounded,
-                  color: Cartoon.onSurface(const Color(0xFF1E88E5)),
-                  size: 26,
-                ),
-              ),
+              UiIcon(widget.isTermsOfService ? 'document' : 'shield', size: 36),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -267,7 +248,7 @@ class _LegalBodyState extends State<_LegalBody> {
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: _progress,
-              child: Container(color: Cartoon.green),
+              child: Container(color: Cartoon.popupAccent),
             ),
           ),
           if (headings.length >= 2) ...[
@@ -310,7 +291,7 @@ class _LegalBodyState extends State<_LegalBody> {
           const SizedBox(height: 10),
           CartoonButton(
             height: 50,
-            color: Cartoon.orange,
+            color: Cartoon.popupAccent,
             onPressed: () => Navigator.pop(widget.dialogContext),
             child: CartoonButton.label(l10n.commonClose, size: TypeScale.title),
           ),

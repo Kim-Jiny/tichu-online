@@ -88,6 +88,7 @@ class AppDialog extends StatelessWidget {
             insetPadding ??
             const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
         icon: icon,
+        iconPadding: const EdgeInsets.only(top: 22),
         title: title == null
             ? null
             // Headings are often a row of icon and words; either way it sits
@@ -100,7 +101,7 @@ class AppDialog extends StatelessWidget {
           size: TypeScale.headline,
           weight: FontWeight.w800,
         ),
-        titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+        titlePadding: EdgeInsets.fromLTRB(22, icon == null ? 22 : 10, 22, 0),
         // A plain sentence sits under its heading; forms and lists keep their
         // own alignment.
         content: content is Text

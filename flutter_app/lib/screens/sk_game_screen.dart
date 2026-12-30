@@ -2596,7 +2596,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AppDialog(
-        contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        // Six players need all the width there is.
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
+        contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
         title: Row(
           children: [
             Expanded(
@@ -2637,16 +2639,19 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 }) {
                   return Padding(
                     padding: padding,
-                    child: Text(
-                      text,
-                      textAlign: align,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Cartoon.userText(
-                        size: fontSize + 2,
-                        color: color ?? Cartoon.ink,
-                        weight: fontWeight,
-                        height: 1.2,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        maxLines: 1,
+                        softWrap: false,
+                        text,
+                        textAlign: align,
+                        style: Cartoon.userText(
+                          size: fontSize + 2,
+                          color: color ?? Cartoon.ink,
+                          weight: fontWeight,
+                          height: 1.2,
+                        ),
                       ),
                     ),
                   );

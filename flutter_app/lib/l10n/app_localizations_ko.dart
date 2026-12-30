@@ -1237,7 +1237,7 @@ class L10nKo extends L10n {
   String get skGameUnblock => '차단 해제';
 
   @override
-  String get skGameScoreHistory => '점수 히스토리';
+  String get skGameScoreHistory => '점수 기록';
 
   @override
   String get skGameBiddingPhase => '승리 예측 중...';

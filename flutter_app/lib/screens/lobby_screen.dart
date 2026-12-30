@@ -3602,7 +3602,19 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: _buildRoomContent(game, wide: true)),
+                      // The menu hangs from the ⋯ button, which sits at the
+                      // edge of this column, not of the window.
+                      Expanded(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: _buildRoomContent(game, wide: true),
+                            ),
+                            if (_roomMoreOpen)
+                              _buildRoomMoreMenu(game, isKoreanUser),
+                          ],
+                        ),
+                      ),
                       const SizedBox(width: 16),
                       SizedBox(
                         width: 360,
@@ -3628,7 +3640,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 child: _buildRoomContent(game),
               ),
             ),
-          if (_roomMoreOpen) _buildRoomMoreMenu(game, isKoreanUser),
+          if (_roomMoreOpen && !wide) _buildRoomMoreMenu(game, isKoreanUser),
         ],
       ),
     );

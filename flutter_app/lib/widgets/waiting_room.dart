@@ -124,7 +124,8 @@ class WaitingTable extends StatelessWidget {
     final count = seats.length;
     final crowded = count > 6;
     final avatar = crowded ? 52.0 : 64.0;
-    final seatWidth = crowded ? 84.0 : 104.0;
+    // A computer has room for a whole nickname.
+        final seatWidth = (crowded ? 84.0 : 104.0) + (enlarge ? 44 : 0);
     // Avatar, name plate and, at a roomy table, a title above the plate.
     final seatHeight = avatar + (crowded ? 28.0 : 46.0);
     // Below this the seats would run into each other, so the whole table is
@@ -133,7 +134,7 @@ class WaitingTable extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final width = math.min(box.maxWidth, 420.0);
+        final width = math.min(box.maxWidth, enlarge ? 480.0 : 420.0);
         // Capped so a tall phone keeps a round table, not a long one.
         final height = box.maxHeight.clamp(minHeight, crowded ? 540.0 : 450.0);
         final cx = width / 2;

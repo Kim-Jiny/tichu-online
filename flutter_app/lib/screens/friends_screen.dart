@@ -1,3 +1,4 @@
+import '../utils/desktop_web.dart';
 import '../widgets/web_nav_bar.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
@@ -1011,6 +1012,25 @@ class _FriendsScreenState extends State<FriendsScreen>
   }
 
   // === DM Chat View ===
+  /// On a wide browser a conversation keeps the top bar and the column the
+  /// other pages have; anywhere else it has the whole screen.
+  Widget _framed(Widget conversation) {
+    if (!isWideWeb(context) || PageWindow.holds(context)) return conversation;
+    return Column(
+      children: [
+        const WebNavBar(current: WebTab.friends),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1040),
+              child: conversation,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildDmChatView(List<Color> themeColors) {
     return Scaffold(
       // On the web the engine has already shrunk its canvas to the visual
@@ -1028,230 +1048,244 @@ class _FriendsScreenState extends State<FriendsScreen>
                   AppAssetsService.bundledBackground(),
             ),
           ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                // DM header: 뒤로 + 상대
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  child: Row(
-                    children: [
-                      ScenicRoundButton(
-                        icon: Icons.arrow_back_rounded,
-                        label: MaterialLocalizations.of(
-                          context,
-                        ).backButtonTooltip,
-                        onTap: _closeDmChat,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                            height: 44,
-                            padding: const EdgeInsets.fromLTRB(5, 0, 16, 0),
-                            decoration: BoxDecoration(
-                              color: scenicGlass,
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(color: scenicGlassEdge),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Consumer<GameService>(
-                                  builder: (_, g, _) =>
-                                      _smallAvatar(_partnerPhoto(g), 34),
-                                ),
-                                const SizedBox(width: 9),
-                                Flexible(
-                                  child: Text(
-                                    _dmChatPartner ?? '',
-                                    style: Cartoon.userText(
-                                      size: TypeScale.bodyLarge,
-                                      weight: FontWeight.w900,
-                                      color: scenicHudInk,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+          _framed(
+            SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  // DM header: 뒤로 + 상대
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Row(
+                      children: [
+                        ScenicRoundButton(
+                          icon: Icons.arrow_back_rounded,
+                          label: MaterialLocalizations.of(
+                            context,
+                          ).backButtonTooltip,
+                          onTap: _closeDmChat,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Messages: 빈 곳이나 말풍선 바깥을 누르면 키보드가 내려간다.
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                    child: Consumer<GameService>(
-                      builder: (context, game, _) {
-                        final messages = game.dmMessages[_dmChatPartner] ?? [];
-                        if (messages.isEmpty) {
-                          // On a card, so it reads over any picture or theme.
-                          return Center(
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
                             child: Container(
-                              margin: const EdgeInsets.all(24),
-                              padding: const EdgeInsets.symmetric(vertical: 18),
-                              decoration: scenicCard(),
-                              child: _emptyState(
-                                L10n.of(context).friendsDmEmpty,
+                              height: 44,
+                              padding: const EdgeInsets.fromLTRB(5, 0, 16, 0),
+                              decoration: BoxDecoration(
+                                color: scenicGlass,
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(color: scenicGlassEdge),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Consumer<GameService>(
+                                    builder: (_, g, _) =>
+                                        _smallAvatar(_partnerPhoto(g), 34),
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Flexible(
+                                    child: Text(
+                                      _dmChatPartner ?? '',
+                                      style: Cartoon.userText(
+                                        size: TypeScale.bodyLarge,
+                                        weight: FontWeight.w900,
+                                        color: scenicHudInk,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        }
-                        return ListView.builder(
-                          controller: _dmScrollController,
-                          // 목록을 끌어내려도 키보드가 내려간다.
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
                           ),
-                          itemCount: messages.length + (_dmLoadingMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (_dmLoadingMore && index == 0) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(8),
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 3,
-                                      color: Cartoon.orange,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }
-                            final msgIndex = _dmLoadingMore ? index - 1 : index;
-                            final msg = messages[msgIndex];
-                            final isMine = msg['sender'] == game.playerName;
-                            // 상대 말풍선은 연속된 말의 첫 줄(또는 날짜가 바뀐 첫 줄)에만
-                            // 프로필 사진을 붙인다.
-                            final prev = msgIndex > 0
-                                ? messages[msgIndex - 1]
-                                : null;
-                            final firstOfRun =
-                                prev == null ||
-                                prev['sender'] != msg['sender'] ||
-                                needsDayDivider(messages, msgIndex, _dmSentAt);
-                            final bubble = _buildMessageBubble(
-                              msg,
-                              isMine,
-                              avatarUrl: _partnerPhoto(game),
-                              showAvatar: !isMine && firstOfRun,
-                            );
-                            // Bubbles carry a clock time and nothing else, so a
-                            // conversation spread over weeks read as one long
-                            // afternoon. The divider is what says which day you
-                            // are looking at.
-                            if (!needsDayDivider(
-                              messages,
-                              msgIndex,
-                              _dmSentAt,
-                            )) {
-                              return bubble;
-                            }
-                            return Column(
-                              children: [
-                                _buildDayDivider(_dmSentAt(msg)!),
-                                bubble,
-                              ],
-                            );
-                          },
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                // Input
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    12,
-                    8,
-                    12,
-                    12 + MediaQuery.viewPaddingOf(context).bottom,
+                  // Messages: 빈 곳이나 말풍선 바깥을 누르면 키보드가 내려간다.
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () =>
+                          FocusManager.instance.primaryFocus?.unfocus(),
+                      child: Consumer<GameService>(
+                        builder: (context, game, _) {
+                          final messages =
+                              game.dmMessages[_dmChatPartner] ?? [];
+                          if (messages.isEmpty) {
+                            // On a card, so it reads over any picture or theme.
+                            return Center(
+                              child: Container(
+                                margin: const EdgeInsets.all(24),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 18,
+                                ),
+                                decoration: scenicCard(),
+                                child: _emptyState(
+                                  L10n.of(context).friendsDmEmpty,
+                                ),
+                              ),
+                            );
+                          }
+                          return ListView.builder(
+                            controller: _dmScrollController,
+                            // 목록을 끌어내려도 키보드가 내려간다.
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            itemCount:
+                                messages.length + (_dmLoadingMore ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (_dmLoadingMore && index == 0) {
+                                return const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(8),
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 3,
+                                        color: Cartoon.orange,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                              final msgIndex = _dmLoadingMore
+                                  ? index - 1
+                                  : index;
+                              final msg = messages[msgIndex];
+                              final isMine = msg['sender'] == game.playerName;
+                              // 상대 말풍선은 연속된 말의 첫 줄(또는 날짜가 바뀐 첫 줄)에만
+                              // 프로필 사진을 붙인다.
+                              final prev = msgIndex > 0
+                                  ? messages[msgIndex - 1]
+                                  : null;
+                              final firstOfRun =
+                                  prev == null ||
+                                  prev['sender'] != msg['sender'] ||
+                                  needsDayDivider(
+                                    messages,
+                                    msgIndex,
+                                    _dmSentAt,
+                                  );
+                              final bubble = _buildMessageBubble(
+                                msg,
+                                isMine,
+                                avatarUrl: _partnerPhoto(game),
+                                showAvatar: !isMine && firstOfRun,
+                              );
+                              // Bubbles carry a clock time and nothing else, so a
+                              // conversation spread over weeks read as one long
+                              // afternoon. The divider is what says which day you
+                              // are looking at.
+                              if (!needsDayDivider(
+                                messages,
+                                msgIndex,
+                                _dmSentAt,
+                              )) {
+                                return bubble;
+                              }
+                              return Column(
+                                children: [
+                                  _buildDayDivider(_dmSentAt(msg)!),
+                                  bubble,
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        // 엔터로 보내기. 줄바꿈은 Shift+엔터. 한글 조합 중의 엔터는
-                        // 글자를 확정하는 키라 보내지 않는다 (마지막 글자가 빠진다).
-                        child: Focus(
-                          onKeyEvent: (node, event) {
-                            if (event is! KeyDownEvent) {
-                              return KeyEventResult.ignored;
-                            }
-                            final isEnter =
-                                event.logicalKey == LogicalKeyboardKey.enter ||
-                                event.logicalKey ==
-                                    LogicalKeyboardKey.numpadEnter;
-                            if (!isEnter ||
-                                HardwareKeyboard.instance.isShiftPressed) {
-                              return KeyEventResult.ignored;
-                            }
-                            final composing =
-                                _dmInputController.value.composing;
-                            if (composing.isValid && !composing.isCollapsed) {
-                              return KeyEventResult.ignored;
-                            }
-                            _sendDm();
-                            return KeyEventResult.handled;
-                          },
-                          child: TextField(
-                            controller: _dmInputController,
-                            focusNode: _dmFocus,
-                            keyboardType: TextInputType.text,
-                            textInputAction: TextInputAction.send,
-                            maxLength: 500,
-                            maxLines: 3,
-                            minLines: 1,
-                            style: Cartoon.userText(
-                              size: TypeScale.bodyLarge,
-                              weight: FontWeight.w500,
+                  // Input
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      8,
+                      12,
+                      12 + MediaQuery.viewPaddingOf(context).bottom,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          // 엔터로 보내기. 줄바꿈은 Shift+엔터. 한글 조합 중의 엔터는
+                          // 글자를 확정하는 키라 보내지 않는다 (마지막 글자가 빠진다).
+                          child: Focus(
+                            onKeyEvent: (node, event) {
+                              if (event is! KeyDownEvent) {
+                                return KeyEventResult.ignored;
+                              }
+                              final isEnter =
+                                  event.logicalKey ==
+                                      LogicalKeyboardKey.enter ||
+                                  event.logicalKey ==
+                                      LogicalKeyboardKey.numpadEnter;
+                              if (!isEnter ||
+                                  HardwareKeyboard.instance.isShiftPressed) {
+                                return KeyEventResult.ignored;
+                              }
+                              final composing =
+                                  _dmInputController.value.composing;
+                              if (composing.isValid && !composing.isCollapsed) {
+                                return KeyEventResult.ignored;
+                              }
+                              _sendDm();
+                              return KeyEventResult.handled;
+                            },
+                            child: TextField(
+                              controller: _dmInputController,
+                              focusNode: _dmFocus,
+                              keyboardType: TextInputType.text,
+                              textInputAction: TextInputAction.send,
+                              maxLength: 500,
+                              maxLines: 3,
+                              minLines: 1,
+                              style: Cartoon.userText(
+                                size: TypeScale.bodyLarge,
+                                weight: FontWeight.w500,
+                              ),
+                              decoration: scenicField(
+                                hint: L10n.of(context).friendsDmInputHint,
+                              ),
+                              onSubmitted: (_) => _sendDm(),
                             ),
-                            decoration: scenicField(
-                              hint: L10n.of(context).friendsDmInputHint,
-                            ),
-                            onSubmitted: (_) => _sendDm(),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      CartoonPressable(
-                        scale: 0.88,
-                        onTap: _sendDm,
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0xFFFF8B4A), Color(0xFFE24A1F)],
+                        const SizedBox(width: 10),
+                        CartoonPressable(
+                          scale: 0.88,
+                          onTap: _sendDm,
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFFFF8B4A), Color(0xFFE24A1F)],
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.send_rounded,
+                              size: 22,
+                              color: Colors.white,
                             ),
                           ),
-                          child: const Icon(
-                            Icons.send_rounded,
-                            size: 22,
-                            color: Colors.white,
-                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

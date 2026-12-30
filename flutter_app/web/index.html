@@ -187,6 +187,11 @@
       opacity: .75;
     }
     #boot .sub { font-size: .8125rem; opacity: .65; margin: 0; }
+    #boot .retry {
+      font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer;
+      color: #3a2418; background: #ffd86b; border: 0; border-radius: 999px;
+      padding: .5rem 1.25rem; margin-top: .25rem;
+    }
 
     /*
       소개글. 로딩 화면의 나머지와 같은 자리에 있지만, 글씨를 한 단계 낮춰
@@ -292,12 +297,34 @@
     // 을 쏴 준다 — 엔진이 실제로 무언가를 그린 시점이라, 타이머로 짐작하는
     // 것과 달리 이르지도 늦지도 않다.
     //
-    // 안전장치로 20초를 건다. 부팅이 실패해도 로딩 화면이 영원히 덮고 있으면
-    // 그 아래 있을지 모를 오류 화면조차 못 본다.
+    // 20초가 지나도 첫 프레임이 없을 때: Flutter 가 화면을 만들었으면 로딩
+    // 화면을 걷고(그 아래 오류 화면이 있을 수 있다), 아무것도 없으면 흰 화면이
+    // 되지 않게 그대로 두고 다시 시도 버튼을 낸다. 느린 회선이라 계속 받는
+    // 중일 수도 있어서, 첫 프레임은 계속 기다린다.
+    //
+    // 안내 문구만 브라우저 언어를 따른다. 소개글은 검색엔진이 읽는 본문이라
+    // 한국어 그대로 둔다.
     (function () {
       var boot = document.getElementById('boot');
       if (!boot) return;
       var gone = false;
+      var lang = (navigator.language || 'ko').slice(0, 2);
+      var words = {
+        ko: ['불러오는 중…', '평소보다 오래 걸리고 있어요', '다시 시도'],
+        en: ['Loading…', 'This is taking longer than usual', 'Try again'],
+        de: ['Wird geladen…', 'Das dauert länger als sonst', 'Erneut versuchen']
+      }[lang === 'ko' || lang === 'de' ? lang : 'en'];
+      var status = boot.querySelector('.sub');
+      status.textContent = words[0];
+      function offerRetry() {
+        if (gone) return;
+        status.textContent = words[1];
+        var button = document.createElement('button');
+        button.className = 'retry';
+        button.textContent = words[2];
+        button.onclick = function () { location.reload(); };
+        status.parentNode.insertBefore(button, status.nextSibling);
+      }
       function dismiss() {
         if (gone) return;
         gone = true;
@@ -305,7 +332,10 @@
         setTimeout(function () { boot.remove(); }, 400);
       }
       window.addEventListener('flutter-first-frame', dismiss);
-      setTimeout(dismiss, 20000);
+      setTimeout(function () {
+        if (document.querySelector('flutter-view, flt-glass-pane')) dismiss();
+        else offerRetry();
+      }, 20000);
     })();
   </script>
 

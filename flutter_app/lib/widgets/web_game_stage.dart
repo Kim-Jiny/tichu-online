@@ -23,7 +23,7 @@ import 'scenic_table.dart';
 /// The boards are drawn for a phone. Given the whole of a monitor their cards
 /// stayed phone-sized while the buttons ran edge to edge; laid out smaller and
 /// then enlarged, everything keeps its proportions.
-class WebGameStage extends StatelessWidget {
+class WebGameStage extends StatefulWidget {
   const WebGameStage({super.key, required this.child});
 
   final Widget child;
@@ -34,11 +34,33 @@ class WebGameStage extends StatelessWidget {
   static const double _designHeight = 740;
 
   @override
+  State<WebGameStage> createState() => _WebGameStageState();
+}
+
+class _WebGameStageState extends State<WebGameStage> {
+  /// The board moves between the two layouts as the window is resized; the key
+  /// takes what the player had picked along with it.
+  final _board = GlobalKey();
+
+  /// Kept here so that a half-written line outlives the panel.
+  final _draft = TextEditingController();
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final child = KeyedSubtree(key: _board, child: widget.child);
     if (!isWideWeb(context)) return child;
     final media = MediaQuery.of(context);
-    final area = Size(media.size.width - sideWidth, media.size.height);
-    final scale = (area.height / _designHeight).clamp(1.0, 1.35);
+    final area = Size(
+      media.size.width - WebGameStage.sideWidth,
+      media.size.height,
+    );
+    final scale = (area.height / WebGameStage._designHeight).clamp(1.0, 1.35);
     // An ultrawide monitor gets margins rather than a board a metre across.
     final width = math.min(area.width / scale, 1200.0);
     final height = area.height / scale;
@@ -75,11 +97,14 @@ class WebGameStage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(
-            width: sideWidth,
+          SizedBox(
+            width: WebGameStage.sideWidth,
             child: Material(
-              color: Color(0xFF201630),
-              child: Padding(padding: EdgeInsets.all(12), child: _SidePanel()),
+              color: const Color(0xFF201630),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: _SidePanel(draft: _draft),
+              ),
             ),
           ),
         ],
@@ -109,7 +134,9 @@ class HiddenBySidePanel extends StatelessWidget {
 }
 
 class _SidePanel extends StatelessWidget {
-  const _SidePanel();
+  const _SidePanel({required this.draft});
+
+  final TextEditingController draft;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +160,10 @@ class _SidePanel extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         Expanded(
-          child: _Card(title: l10n.gameChat, child: const _Chat()),
+          child: _Card(
+            title: l10n.gameChat,
+            child: _Chat(draft: draft),
+          ),
         ),
       ],
     );
@@ -314,7 +344,25 @@ class _ScoreTable extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           row('', [
-            for (final n in score.names) cell(n, size: TypeScale.caption),
+            for (final n in score.names)
+              Expanded(
+                child: Tooltip(
+                  message: n,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      n,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: Cartoon.userText(
+                        size: TypeScale.caption,
+                        color: scenicHudInk,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ]),
           row('', [
             for (final t in score.totals)
@@ -338,19 +386,20 @@ class _ScoreTable extends StatelessWidget {
 }
 
 class _Chat extends StatefulWidget {
-  const _Chat();
+  const _Chat({required this.draft});
+
+  final TextEditingController draft;
 
   @override
   State<_Chat> createState() => _ChatState();
 }
 
 class _ChatState extends State<_Chat> {
-  final _text = TextEditingController();
+  TextEditingController get _text => widget.draft;
   final _scroll = ScrollController();
 
   @override
   void dispose() {
-    _text.dispose();
     _scroll.dispose();
     super.dispose();
   }

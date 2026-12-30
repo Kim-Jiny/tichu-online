@@ -53,6 +53,25 @@ class _Network extends NetworkService {
   }
 }
 
+class _Counter extends StatefulWidget {
+  const _Counter();
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: GestureDetector(
+      onTap: () => setState(() => _count++),
+      child: Text('$_count'),
+    ),
+  );
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -106,5 +125,33 @@ void main() {
     expect(board, const Size(400, 800));
     expect(find.byType(TextField), findsNothing);
     expect(find.text('chat button'), findsOneWidget);
+  });
+
+  testWidgets('resizing keeps what the player had picked and typed', (
+    tester,
+  ) async {
+    await pump(tester, const Size(1200, 800));
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => GameService(_Network()),
+        child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: L10n.supportedLocales,
+          home: const WebGameStage(child: _Counter()),
+        ),
+      ),
+    );
+    await tester.tap(find.text('0'));
+    await tester.enterText(find.byType(TextField), 'draft');
+
+    tester.view.physicalSize = const Size(999, 800);
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(1200, 800);
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('draft'), findsOneWidget);
   });
 }

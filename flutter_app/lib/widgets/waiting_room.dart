@@ -108,12 +108,16 @@ class WaitingTable extends StatelessWidget {
     required this.center,
     this.readyLabel = '',
     this.chatOpen = false,
+    this.enlarge = false,
   });
 
   final List<WaitingSeatData> seats;
   final Widget center;
   final String readyLabel;
   final bool chatOpen;
+
+  /// Grow into the room a computer screen has, not only shrink to fit.
+  final bool enlarge;
 
   @override
   Widget build(BuildContext context) {
@@ -151,56 +155,60 @@ class WaitingTable extends StatelessWidget {
         }
 
         return Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: seatWidth / 2 + 4,
-                    right: seatWidth / 2 + 4,
-                    top: top + 4,
-                    bottom: height - bottom + 4,
-                    child: const CustomPaint(painter: _LanternRing()),
-                  ),
-                  Positioned(
-                    left: seatWidth + 4,
-                    right: seatWidth + 4,
-                    top: top + avatar,
-                    bottom: height - bottom + avatar / 2,
-                    child: LayoutBuilder(
-                      builder: (_, c) => Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          // The width is kept so that what is inside can
-                          // wrap; only an overflow in height shrinks it.
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: c.maxWidth),
-                            child: center,
+          child: SizedBox(
+            width: enlarge ? math.min(box.maxWidth, width * 1.5) : null,
+            height: enlarge ? math.min(box.maxHeight, height * 1.5) : null,
+            child: FittedBox(
+              fit: enlarge ? BoxFit.contain : BoxFit.scaleDown,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: seatWidth / 2 + 4,
+                      right: seatWidth / 2 + 4,
+                      top: top + 4,
+                      bottom: height - bottom + 4,
+                      child: const CustomPaint(painter: _LanternRing()),
+                    ),
+                    Positioned(
+                      left: seatWidth + 4,
+                      right: seatWidth + 4,
+                      top: top + avatar,
+                      bottom: height - bottom + avatar / 2,
+                      child: LayoutBuilder(
+                        builder: (_, c) => Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            // The width is kept so that what is inside can
+                            // wrap; only an overflow in height shrinks it.
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: c.maxWidth),
+                              child: center,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  for (var i = 0; i < count; i++)
-                    Positioned(
-                      key: ValueKey('waiting-seat-$i'),
-                      left: at(i).dx - seatWidth / 2,
-                      top: at(i).dy - avatar / 2,
-                      width: seatWidth,
-                      child: _Seat(
-                        key: ValueKey('${i}_${seats[i].id}'),
-                        data: seats[i],
-                        avatarSize: avatar,
-                        readyLabel: readyLabel,
-                        showTitle: !crowded,
-                        chatOpen: chatOpen,
+                    for (var i = 0; i < count; i++)
+                      Positioned(
+                        key: ValueKey('waiting-seat-$i'),
+                        left: at(i).dx - seatWidth / 2,
+                        top: at(i).dy - avatar / 2,
+                        width: seatWidth,
+                        child: _Seat(
+                          key: ValueKey('${i}_${seats[i].id}'),
+                          data: seats[i],
+                          avatarSize: avatar,
+                          readyLabel: readyLabel,
+                          showTitle: !crowded,
+                          chatOpen: chatOpen,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -694,13 +702,15 @@ class WaitingChatPanel extends StatelessWidget {
   const WaitingChatPanel({
     super.key,
     required this.title,
-    required this.onClose,
+    this.onClose,
     required this.body,
     this.banner,
   });
 
   final String title;
-  final VoidCallback onClose;
+
+  /// Null when the panel stays open: no arrow to fold it.
+  final VoidCallback? onClose;
   final Widget body;
 
   /// Pinned under the header: who is watching.
@@ -738,10 +748,11 @@ class WaitingChatPanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: scenicHudInk,
-                    ),
+                    if (onClose != null)
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: scenicHudInk,
+                      ),
                   ],
                 ),
               ),

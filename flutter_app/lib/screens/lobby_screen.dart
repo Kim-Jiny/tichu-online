@@ -1958,14 +1958,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   Widget _buildWebRooms(GameService game, BoxDecoration panel) {
-    final rooms = filterRoomsByGame(
-      game.roomList,
-      _roomGameFilter,
-      (r) => r.gameType,
-    )..sort((a, b) {
-      if (a.gameInProgress == b.gameInProgress) return 0;
-      return a.gameInProgress ? 1 : -1;
-    });
+    final rooms =
+        filterRoomsByGame(game.roomList, _roomGameFilter, (r) => r.gameType)
+          ..sort((a, b) {
+            if (a.gameInProgress == b.gameInProgress) return 0;
+            return a.gameInProgress ? 1 : -1;
+          });
     final Widget list;
     if (!game.roomListReceived) {
       list = _buildRoomListLoading();
@@ -2229,42 +2227,43 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 builder: (_, c) {
                   final named = c.maxWidth >= 96;
                   return Align(
-                alignment: Alignment.centerLeft,
-                child: ScenicHudChip(
-                  semanticLabel: l10n.lobbyMyProfile,
-                  onTap: () => _showUserProfileDialog(game.playerName, game),
-                  padding: EdgeInsets.fromLTRB(3, 0, named ? 14 : 3, 0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ClipOval(
-                        child: ColoredBox(
-                          color: const Color(0xFFFFE2A8),
-                          child: ProfileAvatar(
-                            photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
-                            size: 36,
-                            borderRadius: 0,
-                            fallback: Image.asset(
-                              'assets/dragon_head.webp',
-                              width: 36,
-                              height: 36,
+                    alignment: Alignment.centerLeft,
+                    child: ScenicHudChip(
+                      semanticLabel: l10n.lobbyMyProfile,
+                      onTap: () =>
+                          _showUserProfileDialog(game.playerName, game),
+                      padding: EdgeInsets.fromLTRB(3, 0, named ? 14 : 3, 0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ClipOval(
+                            child: ColoredBox(
+                              color: const Color(0xFFFFE2A8),
+                              child: ProfileAvatar(
+                                photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
+                                size: 36,
+                                borderRadius: 0,
+                                fallback: Image.asset(
+                                  'assets/dragon_head.webp',
+                                  width: 36,
+                                  height: 36,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          if (named) ...[
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: ScenicNameAndLevel(
+                                name: game.playerName,
+                                level: game.level,
+                                expTotal: game.expTotal,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                      if (named) ...[
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: ScenicNameAndLevel(
-                            name: game.playerName,
-                            level: game.level,
-                            expTotal: game.expTotal,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                    ),
                   );
                 },
               ),
@@ -3573,7 +3572,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final isKoreanUser =
         context.read<LocaleService>().effectiveLocale.languageCode == 'ko';
     _seatChat.consume(game);
-    if (_roomChatOpen || _roomChatRead > game.chatMessages.length) {
+    // A wide window shows the chat beside the table all the time.
+    final wide = isWideWeb(context);
+    if (wide || _roomChatOpen || _roomChatRead > game.chatMessages.length) {
       _roomChatRead = game.chatMessages.length;
     }
     return GestureDetector(
@@ -3591,20 +3592,48 @@ class _LobbyScreenState extends State<LobbyScreen> {
       },
       child: Stack(
         children: [
-          Center(
-            // A wide window keeps the phone's proportions.
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: _buildRoomContent(game),
+          if (wide)
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1180),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: _buildRoomContent(game, wide: true)),
+                      const SizedBox(width: 16),
+                      SizedBox(
+                        width: 360,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xE6201630),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: scenicGlassEdge),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: _buildRoomChatPanel(game, docked: true),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: _buildRoomContent(game),
+              ),
             ),
-          ),
           if (_roomMoreOpen) _buildRoomMoreMenu(game, isKoreanUser),
         ],
       ),
     );
   }
 
-  Widget _buildRoomContent(GameService game) {
+  Widget _buildRoomContent(GameService game, {bool wide = false}) {
     // While typing into the chat, what sits below it gives up its room.
     final typing = _roomChatOpen && MediaQuery.viewInsetsOf(context).bottom > 0;
     return Column(
@@ -3627,24 +3656,28 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       Expanded(child: _buildRoomTable(game)),
                       _buildRoomLegend(game),
                       // The chat drawer lies over this gap.
-                      const SizedBox(height: WaitingChatDrawer.restHeight + 6),
+                      if (!wide)
+                        const SizedBox(
+                          height: WaitingChatDrawer.restHeight + 6,
+                        ),
                     ],
                   ),
                 ),
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 0,
-                  child: WaitingChatDrawer(
-                    open: _roomChatOpen,
-                    openHeight: math.max(
-                      180,
-                      math.min(440, area.maxHeight - 8),
+                if (!wide)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 0,
+                    child: WaitingChatDrawer(
+                      open: _roomChatOpen,
+                      openHeight: math.max(
+                        180,
+                        math.min(440, area.maxHeight - 8),
+                      ),
+                      strip: _buildRoomChatStrip(game),
+                      panel: _buildRoomChatPanel(game),
                     ),
-                    strip: _buildRoomChatStrip(game),
-                    panel: _buildRoomChatPanel(game),
                   ),
-                ),
               ],
             ),
           ),
@@ -3659,7 +3692,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
               12,
               12 + MediaQuery.paddingOf(context).bottom,
             ),
-            child: _buildRoomActions(game),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: _buildRoomActions(game),
+              ),
+            ),
           ),
         if (!typing && _roomBannerAd != null && _roomBannerLoaded)
           Padding(
@@ -4173,6 +4212,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     return WaitingTable(
       readyLabel: L10n.of(context).waitingReadyMark,
       chatOpen: _roomChatOpen,
+      enlarge: isWideWeb(context),
       center: _buildRoomCenter(game),
       seats: [
         for (var i = 0; i < count; i++)
@@ -4662,8 +4702,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   /// The chat grown out of the strip at the foot of the room.
-  Widget _buildRoomChatPanel(GameService game) {
-    if (_roomChatOpen) _followNewChatMessages(game);
+  Widget _buildRoomChatPanel(GameService game, {bool docked = false}) {
+    if (_roomChatOpen || docked) _followNewChatMessages(game);
     final l10n = L10n.of(context);
     return GestureDetector(
       // Taps inside stay inside; only the room around it folds the chat.
@@ -4671,10 +4711,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: WaitingChatPanel(
         title: l10n.lobbyChat,
-        onClose: () {
-          FocusScope.of(context).unfocus();
-          setState(() => _roomChatOpen = false);
-        },
+        onClose: docked
+            ? null
+            : () {
+                FocusScope.of(context).unfocus();
+                setState(() => _roomChatOpen = false);
+              },
         banner: _buildSpectatorStrip(game),
         body: ChatPanelBody(
           scrollController: _chatScrollController,

@@ -6134,16 +6134,16 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              // 5장이면 폭이 다이얼로그 안쪽(244px)에 빠듯해 1px 넘쳤다.
-              // 모자랄 때만 줄어들게 한다.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              // Four fit on a line; five or six take two lines of three, so
+              // the cards stay big enough to read.
+              SizedBox(
+                width: prev.cards.length == 4 ? 256 : 204,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 4,
+                  runSpacing: 12,
                   children: [
                     for (int i = 0; i < prev.cards.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 3),
                       Builder(
                         builder: (_) {
                           final play = prev.cards[i];
@@ -6185,8 +6185,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                     children: [
                                       PlayingCard(
                                         cardId: _displayCardId(play.cardId),
-                                        width: 38,
-                                        height: 54,
+                                        width: 52,
+                                        height: 74,
                                         isInteractive: false,
                                         // 이긴 카드는 주황, 아니면 기루다 카드만 문양색 테두리.
                                         borderColor: isWinner
@@ -6226,27 +6226,33 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                       // 리드(선) 표시: 왼쪽 아래 알약.
                                       if (i == 0)
                                         Positioned(
-                                          left: -4,
-                                          bottom: -3,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 4,
-                                              vertical: 1,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Cartoon.blue,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: const Color(0xFF3B2A20),
-                                                width: 1.2,
+                                          left: 0,
+                                          right: 0,
+                                          bottom: -6,
+                                          child: Center(
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 4,
+                                                    vertical: 1,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: Cartoon.blue,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                border: Border.all(
+                                                  color: const Color(
+                                                    0xFF3B2A20,
+                                                  ),
+                                                  width: 1.2,
+                                                ),
                                               ),
-                                            ),
-                                            child: Text(
-                                              l10n.mtLead,
-                                              style: Cartoon.text(
-                                                size: TypeScale.caption,
-                                                color: Colors.white,
+                                              child: Text(
+                                                l10n.mtLead,
+                                                style: Cartoon.text(
+                                                  size: TypeScale.caption,
+                                                  color: Colors.white,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -6254,9 +6260,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 8),
                                 Container(
-                                  width: 46,
+                                  width: 60,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 1,
                                   ),

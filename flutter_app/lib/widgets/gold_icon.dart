@@ -12,13 +12,7 @@ import 'package:flutter/material.dart';
 /// follows it; omit it (a balance-agnostic header, say) and the single coin is
 /// used.
 ///
-/// Sized by HEIGHT, not by a square box: the pile art is ~1.3x wider than tall,
-/// so forcing it into a square would draw it noticeably smaller than the coin
-/// beside it in the same row.
-///
-/// Each asset is trimmed to the art (the sources carry a wide low-alpha glow
-/// that would otherwise shrink the subject) and scaled to 144px tall, 3x the
-/// largest size drawn anywhere.
+/// Sized by height; the art is square.
 class GoldIcon extends StatelessWidget {
   /// Drawn height. Matches what the old `Icon(size:)` was set to.
   final double size;
@@ -28,9 +22,9 @@ class GoldIcon extends StatelessWidget {
 
   const GoldIcon({super.key, this.size = 20, this.amount});
 
-  static const _single = 'assets/icons/goldIcon.webp';
-  static const _pile = 'assets/icons/goldIcon2.webp';
-  static const _hoard = 'assets/icons/goldIcon3.webp';
+  static const _single = 'assets/ui/gold.webp';
+  static const _pile = 'assets/ui/gold_pile.webp';
+  static const _hoard = 'assets/ui/gold_hoard.webp';
 
   static String assetFor(int? amount) {
     if (amount == null) return _single;

@@ -26,6 +26,7 @@ import '../widgets/hint_bubble.dart';
 import '../widgets/sk_expansion_guide.dart';
 import '../widgets/token_cosmetics.dart';
 import '../widgets/cartoon_icons.dart';
+import '../widgets/ui_icon.dart';
 import '../widgets/connection_overlay.dart';
 import '../widgets/level_badge.dart';
 import '../widgets/notice_body.dart';
@@ -690,7 +691,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   static double _headerRadiusFor(double box) => box * (12 / 44);
 
   Widget _buildIconButton({
-    required IconData icon,
+    required String art,
     required Color color,
     required VoidCallback onTap,
     required double box,
@@ -703,7 +704,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         child: SizedBox(
           width: 48,
           height: box,
-          child: Icon(icon, color: scenicDockInk, size: 26),
+          child: Center(child: UiIcon(art, size: 30)),
         ),
       );
     }
@@ -723,7 +724,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           border: Border.all(color: Cartoon.hairline),
           boxShadow: Cartoon.softShadow,
         ),
-        child: Icon(icon, color: Cartoon.ink, size: _headerGlyphFor(box)),
+        child: UiIcon(art, size: _headerGlyphFor(box) * 1.15),
       ),
     );
   }
@@ -1999,7 +2000,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   label: Text(
                     game.unreadMailCount > 9 ? '9+' : '${game.unreadMailCount}',
                   ),
-                  child: const Icon(Icons.mail_rounded, color: scenicHudInk),
+                  child: const UiIcon('mail', size: 28),
                 ),
               ),
             ],
@@ -2201,7 +2202,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       Stack(
         children: [
           _buildIconButton(
-            icon: Icons.store,
+            art: 'shop',
             color: const Color(0xFFFFB74D),
             onTap: () {
               Navigator.push(
@@ -2234,7 +2235,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       Stack(
         children: [
           _buildIconButton(
-            icon: Icons.people,
+            art: 'people',
             color: Cartoon.onSurface(const Color(0xFF7E57C2)),
             onTap: () {
               Navigator.push(
@@ -2270,7 +2271,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         ],
       ),
       _buildIconButton(
-        icon: Icons.leaderboard,
+        art: 'trophy',
         color: const Color(0xFF81C784),
         onTap: () {
           Navigator.push(
@@ -2289,7 +2290,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           clipBehavior: Clip.none,
           children: [
             _buildIconButton(
-              icon: Icons.task_alt_rounded,
+              art: 'mission',
               color: const Color(0xFFFF8A65),
               onTap: () {
                 _hideMissionHint();
@@ -2365,7 +2366,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         clipBehavior: Clip.none,
         children: [
           _buildIconButton(
-            icon: Icons.settings,
+            art: 'settings',
             color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
             onTap: () {
               Navigator.push(

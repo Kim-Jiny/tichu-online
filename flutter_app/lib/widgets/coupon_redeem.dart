@@ -10,7 +10,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/cartoon.dart';
 import '../services/game_service.dart';
-import 'cartoon_icons.dart';
+import 'ui_icon.dart';
 
 /// Whether this build may offer to redeem a code.
 ///
@@ -28,12 +28,9 @@ import 'cartoon_icons.dart';
 bool get couponRedeemAllowed =>
     kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
-/// 쿠폰 아이콘 — 직접 그린 카툰 티켓(별 + 점선), [Icon] 과 같은 크기 규칙.
-///
-/// 예전에는 검은 바탕을 지운 webp 그림을 썼다. 벡터로 바꾼 건 다른 카툰 아이콘(룰북·자물쇠
-/// 등)과 선 굵기·색을 맞추고, 어느 크기에서도 선명하게 하려는 것이다.
+/// 쿠폰 아이콘 — [Icon] 과 같은 크기 규칙.
 Widget couponIcon({double size = 20, double opacity = 1}) {
-  final icon = CouponGlyph(size: size);
+  final icon = UiIcon('coupon', size: size);
   return opacity >= 1 ? icon : Opacity(opacity: opacity, child: icon);
 }
 

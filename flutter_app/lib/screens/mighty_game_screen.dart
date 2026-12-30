@@ -1980,9 +1980,13 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   double get _auctionButtonHeight => _shortScreen ? 36 : 44;
 
-  /// Room the board leaves for the auction controls. On a short phone it gives
-  /// up less: covering a lower seat's score beats stacking the seats.
-  double get _auctionHeight => _shortScreen ? 64 : 124;
+  /// How much of the board the auction controls may claim. Only what the board
+  /// can spare: under [floor] the seats stack on each other and the table has
+  /// nowhere to go, and covering a lower seat beats that.
+  double _auctionReserve(double boardHeight, int playerCount) {
+    final floor = playerCount >= 6 ? 440.0 : 380.0;
+    return (boardHeight - floor).clamp(0.0, 124.0);
+  }
 
   double _handReserveFor(
     double boxWidth,
@@ -2007,16 +2011,23 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bottomInset = !showBottomOverlay
+        final handReserve = !showBottomOverlay
             ? 0.0
             : game.isSpectator
             ? 110.0
             : _handReserveFor(
-                    constraints.maxWidth,
-                    state.myCards.length,
-                    playerCount: state.players.length,
-                  ) +
-                  (state.phase == 'bidding' ? _auctionHeight : 0);
+                constraints.maxWidth,
+                state.myCards.length,
+                playerCount: state.players.length,
+              );
+        final bottomInset =
+            handReserve +
+            (state.phase == 'bidding' && !game.isSpectator
+                ? _auctionReserve(
+                    constraints.maxHeight - handReserve,
+                    state.players.length,
+                  )
+                : 0.0);
         return Stack(
           children: [
             Positioned.fill(

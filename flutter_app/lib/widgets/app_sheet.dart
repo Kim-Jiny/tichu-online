@@ -29,7 +29,12 @@ class AppSheet extends StatelessWidget {
     required this.child,
     this.footer,
     this.onClose,
+    this.fill = false,
   });
+
+  /// For a long list that scrolls itself: the sheet takes most of the screen
+  /// and hands [child] the room, without a scroll view of its own.
+  final bool fill;
 
   /// For a sheet laid over a screen rather than pushed as a route.
   final VoidCallback? onClose;
@@ -56,6 +61,7 @@ class AppSheet extends StatelessWidget {
           child: Container(
             width: double.infinity,
             constraints: const BoxConstraints(maxWidth: 520),
+            height: fill ? MediaQuery.sizeOf(context).height * 0.86 : null,
             decoration: BoxDecoration(
               color: AppDialog.paper,
               borderRadius: const BorderRadius.vertical(
@@ -92,12 +98,20 @@ class AppSheet extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                        child: SizedBox(width: double.infinity, child: child),
+                    if (fill)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                          child: child,
+                        ),
+                      )
+                    else
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                          child: SizedBox(width: double.infinity, child: child),
+                        ),
                       ),
-                    ),
                     if (footer != null)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),

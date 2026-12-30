@@ -7,66 +7,11 @@ import '../l10n/l10n_helpers.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import '../utils/gold_format.dart';
+import 'app_sheet.dart';
+import 'choice_pill.dart';
 import 'gold_icon.dart';
 
 // 골드 내역 + "골드 얻는 법" 팝업. 상점과 로비 둘 다 골드를 누르면 같은 팝업이 뜬다.
-
-/// 팝업 머리: 금화 칩 · 제목(+부제) · 닫기. 골드 내역과 골드 안내가 같이 쓴다.
-Widget _goldDialogHeader(
-  BuildContext dialogContext, {
-  required String title,
-  String? subtitle,
-}) {
-  return Row(
-    children: [
-      Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: Cartoon.cream,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Cartoon.hairline),
-          boxShadow: Cartoon.softShadow,
-        ),
-        child: const Center(child: GoldIcon(size: 28)),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Cartoon.text(size: TypeScale.headline)),
-            if (subtitle != null) ...[
-              const SizedBox(height: 1),
-              Text(
-                subtitle,
-                style: Cartoon.text(
-                  size: TypeScale.bodyLarge,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      CartoonPressable(
-        scale: 0.88,
-        onTap: () => Navigator.pop(dialogContext),
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Cartoon.paper,
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Cartoon.hairline),
-            boxShadow: Cartoon.softShadow,
-          ),
-          child: Icon(Icons.close_rounded, color: Cartoon.ink),
-        ),
-      ),
-    ],
-  );
-}
 
 /// 골드 내역 + 얻는 법을 한 팝업의 두 탭으로. (예전엔 내역 팝업 위에 안내 팝업이
 /// 한 겹 더 쌓였다.) [earnTab] 이 true 면 "얻는 법" 탭으로 바로 연다.
@@ -77,31 +22,19 @@ void showGoldHistoryDialog(
 }) {
   game.requestGoldHistory();
   game.requestWallet(); // 보유 골드도 최신으로
-  showDialog(
-    context: context,
-    builder: (dialogContext) => Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440, maxHeight: 640),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-          child: _GoldDialogBody(
-            dialogContext: dialogContext,
-            initialTab: earnTab ? 1 : 0,
-          ),
-        ),
-      ),
+  showAppSheet<void>(
+    context,
+    builder: (ctx) => AppSheet(
+      title: L10n.of(ctx).shopGoldHistory,
+      fill: true,
+      child: _GoldDialogBody(initialTab: earnTab ? 1 : 0),
     ),
   );
 }
 
 class _GoldDialogBody extends StatefulWidget {
-  const _GoldDialogBody({
-    required this.dialogContext,
-    required this.initialTab,
-  });
+  const _GoldDialogBody({required this.initialTab});
 
-  final BuildContext dialogContext;
   final int initialTab;
 
   @override
@@ -138,18 +71,102 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
     final game = context.watch<GameService>();
     final l10n = L10n.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _goldDialogHeader(
-          widget.dialogContext,
-          title: l10n.shopGoldHistory,
-          subtitle: game.walletLoaded ? l10n.shopGoldCurrent(game.gold) : '…',
-        ),
-        const SizedBox(height: 14),
+        _balance(game, l10n),
+        const SizedBox(height: 12),
         _tabToggle(l10n),
         const SizedBox(height: 12),
         Expanded(child: _tab == 0 ? _historyTab(game, l10n) : _earnTab(l10n)),
       ],
+    );
+  }
+
+  static Color get _gainInk => Cartoon.onSurface(const Color(0xFF23863F));
+  static Color get _spendInk => Cartoon.onSurface(const Color(0xFFC85F0E));
+
+  static BoxDecoration get _card => BoxDecoration(
+    color: Cartoon.popupCard,
+    borderRadius: BorderRadius.circular(18),
+    border: Border.all(color: Cartoon.hairline),
+  );
+
+  /// What is in the wallet, and what the listed entries took in and paid out.
+  Widget _balance(GameService game, L10n l10n) {
+    var gain = 0;
+    var spend = 0;
+    for (final e in game.goldHistory) {
+      final d = _delta(e);
+      if (d >= 0) {
+        gain += d;
+      } else {
+        spend -= d;
+      }
+    }
+    Widget sum(String label, String value, Color color) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: Cartoon.text(
+            size: TypeScale.caption,
+            color: Cartoon.ink.withValues(alpha: 0.78),
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          value,
+          style: Cartoon.text(size: TypeScale.body, color: color),
+        ),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: _card,
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const GoldIcon(size: 30),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    game.walletLoaded ? formatGold(game.gold) : '…',
+                    style: Cartoon.text(
+                      size: TypeScale.display,
+                      weight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (game.goldHistory.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 14,
+              runSpacing: 4,
+              children: [
+                sum(l10n.goldFilterGain, '+${formatGold(gain)}', _gainInk),
+                sum(l10n.goldFilterSpend, '-${formatGold(spend)}', _spendInk),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.goldSummaryRecent(game.goldHistory.length),
+              style: Cartoon.userText(
+                size: TypeScale.micro,
+                color: Cartoon.ink.withValues(alpha: 0.72),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -164,7 +181,7 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
             duration: const Duration(milliseconds: 180),
             height: 42,
             decoration: BoxDecoration(
-              color: on ? Cartoon.orange : Colors.transparent,
+              color: on ? Cartoon.popupAccent : Colors.transparent,
               borderRadius: BorderRadius.circular(13),
             ),
             child: Row(
@@ -247,65 +264,21 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
     final all = game.goldHistory;
     if (all.isEmpty) return status(l10n.shopGoldHistoryEmpty, sleepy: true);
 
-    var gain = 0;
-    var spend = 0;
-    for (final e in all) {
-      final d = _delta(e);
-      if (d >= 0) {
-        gain += d;
-      } else {
-        spend += -d;
-      }
-    }
     final shown = all.where((e) {
       final d = _delta(e);
       return _filter == 0 || (_filter == 1 ? d >= 0 : d < 0);
     }).toList();
 
-    // 날짜 머리글을 끼워 넣은 한 줄 목록.
-    final rows = <Object>[];
-    String? lastDay;
+    // One card a day.
+    final days = <String, List<Map<String, dynamic>>>{};
     for (final e in shown) {
-      final day = _dayLabel(l10n, e['createdAt']);
-      if (day != lastDay) {
-        rows.add(day);
-        lastDay = day;
-      }
-      rows.add(e);
+      (days[_dayLabel(l10n, e['createdAt'])] ??= []).add(e);
     }
+    final entries = days.entries.toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _statChip(
-                label: l10n.goldFilterGain,
-                value: '+${formatGold(gain)}',
-                color: Cartoon.onSurface(const Color(0xFF2E9E4F)),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _statChip(
-                label: l10n.goldFilterSpend,
-                value: '-${formatGold(spend)}',
-                color: Cartoon.onSurface(const Color(0xFFE5791A)),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.goldSummaryRecent(all.length),
-          style: Cartoon.userText(
-            size: TypeScale.caption,
-            weight: FontWeight.w500,
-            color: Cartoon.ink.withValues(alpha: 0.78),
-          ),
-        ),
-        const SizedBox(height: 10),
         Row(
           children: [
             for (final (i, label) in [
@@ -314,130 +287,71 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
               l10n.goldFilterSpend,
             ].indexed) ...[
               if (i > 0) const SizedBox(width: 8),
-              _filterChip(label, i),
+              ChoicePill(
+                label: label,
+                selected: _filter == i,
+                onTap: () => setState(() => _filter = i),
+              ),
             ],
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Expanded(
           child: shown.isEmpty
               ? status(l10n.shopGoldHistoryEmpty, sleepy: true)
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  itemCount: rows.length,
-                  itemBuilder: (context, i) {
-                    final row = rows[i];
-                    if (row is String) {
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 6, 0, 8),
+                  padding: const EdgeInsets.only(bottom: 16),
+                  itemCount: entries.length,
+                  itemBuilder: (context, i) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 8, 0, 6),
                         child: Text(
-                          row,
-                          style: Cartoon.text(size: TypeScale.bodyLarge),
+                          entries[i].key,
+                          style: Cartoon.text(
+                            size: TypeScale.caption,
+                            color: Cartoon.ink.withValues(alpha: 0.78),
+                          ),
                         ),
-                      );
-                    }
-                    return CartoonEntrance(
-                      key: ValueKey('gh-${row.hashCode}'),
-                      delay: Duration(milliseconds: 30 * i.clamp(0, 8)),
-                      from: const Offset(0, 12),
-                      pop: false,
-                      child: _historyCard(
-                        context,
-                        l10n,
-                        row as Map<String, dynamic>,
                       ),
-                    );
-                  },
+                      Container(
+                        decoration: _card,
+                        child: Column(
+                          children: [
+                            for (final (j, e) in entries[i].value.indexed) ...[
+                              if (j > 0)
+                                Divider(
+                                  height: 1,
+                                  indent: 14,
+                                  endIndent: 14,
+                                  color: Cartoon.hairline,
+                                ),
+                              _historyRow(context, l10n, e),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
         ),
       ],
     );
   }
 
-  Widget _statChip({
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Cartoon.hairline),
-      ),
-      child: Row(
-        children: [
-          Text(label, style: Cartoon.text(size: TypeScale.body)),
-          const Spacer(),
-          Text(
-            value,
-            style: Cartoon.text(size: TypeScale.title, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _filterChip(String label, int i) {
-    final on = _filter == i;
-    return CartoonPressable(
-      onTap: () => setState(() => _filter = i),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: on ? Cartoon.blue : Cartoon.paper,
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: Cartoon.hairline),
-          boxShadow: Cartoon.softShadow,
-        ),
-        child: Text(
-          label,
-          style: Cartoon.text(
-            size: TypeScale.body,
-            color: on ? Colors.white : Cartoon.ink,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _historyCard(
+  Widget _historyRow(
     BuildContext context,
     L10n l10n,
     Map<String, dynamic> item,
   ) {
     final delta = _delta(item);
     final positive = delta >= 0;
-    final tone = positive
-        ? Cartoon.onSurface(const Color(0xFF2E9E4F))
-        : Cartoon.onSurface(const Color(0xFFE5791A));
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-      decoration: BoxDecoration(
-        color: Cartoon.paper,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Cartoon.hairline),
-      ),
+    final soft = Cartoon.ink.withValues(alpha: 0.72);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: tone.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-              border: Border.all(color: Cartoon.hairline),
-            ),
-            child: Icon(
-              positive ? Icons.south_west_rounded : Icons.north_east_rounded,
-              size: 18,
-              color: tone,
-            ),
-          ),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,7 +364,7 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                     l10n,
                     Localizations.localeOf(context).languageCode,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Cartoon.userText(
                     size: TypeScale.body,
@@ -459,33 +373,32 @@ class _GoldDialogBodyState extends State<_GoldDialogBody> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${localizeGoldDescription(item['description']?.toString(), item['source']?.toString(), l10n)}'
-                  ' · ${_formatHistoryDate(item['createdAt'])}',
+                  [
+                    _formatHistoryTime(item['createdAt']),
+                    localizeGoldDescription(
+                      item['description']?.toString(),
+                      item['source']?.toString(),
+                      l10n,
+                    ),
+                  ].where((part) => part.isNotEmpty).join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Cartoon.userText(
                     size: TypeScale.caption,
                     weight: FontWeight.w500,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                    color: soft,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: tone,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Cartoon.hairline),
-            ),
-            child: Text(
-              '${positive ? '+' : ''}${formatGold(delta)}',
-              style: Cartoon.text(
-                size: TypeScale.bodyLarge,
-                color: Cartoon.inkOn(Cartoon.ink),
-              ),
+          const SizedBox(width: 10),
+          Text(
+            '${positive ? '+' : ''}${formatGold(delta)}',
+            style: Cartoon.text(
+              size: TypeScale.title,
+              weight: FontWeight.w900,
+              color: positive ? _gainInk : _spendInk,
             ),
           ),
         ],
@@ -645,16 +558,10 @@ Widget _buildGoldGuideItem({
   );
 }
 
-String _formatHistoryDate(dynamic value) {
-  if (value == null) return '';
-  try {
-    final dt = DateTime.parse(value.toString()).toLocal();
-    final mm = dt.month.toString().padLeft(2, '0');
-    final dd = dt.day.toString().padLeft(2, '0');
-    final hh = dt.hour.toString().padLeft(2, '0');
-    final min = dt.minute.toString().padLeft(2, '0');
-    return '${dt.year}.$mm.$dd $hh:$min';
-  } catch (_) {
-    return value.toString();
-  }
+/// The date heads the card, so a row only needs the time.
+String _formatHistoryTime(dynamic value) {
+  final dt = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
+  if (dt == null) return '';
+  return '${dt.hour.toString().padLeft(2, '0')}:'
+      '${dt.minute.toString().padLeft(2, '0')}';
 }

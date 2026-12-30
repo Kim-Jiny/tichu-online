@@ -1147,10 +1147,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 4, 8, 2),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: Cartoon.paper.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(14),
-      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
@@ -1164,7 +1160,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (leaderName.isNotEmpty)
-                Text(leaderName, style: Cartoon.text(size: TypeScale.body)),
+                Text(
+                  leaderName,
+                  style: Cartoon.userText(
+                    size: TypeScale.body,
+                    weight: FontWeight.w700,
+                    color: scenicHudInk,
+                  ),
+                ),
               if (leaderName.isNotEmpty && hasBid) const SizedBox(width: 7),
               if (hasBid)
                 Container(
@@ -1208,7 +1211,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   '/',
                   style: Cartoon.text(
                     size: TypeScale.body,
-                    color: Cartoon.ink.withValues(alpha: 0.4),
+                    color: scenicHudInk.withValues(alpha: 0.7),
                   ),
                 ),
                 const SizedBox(width: 7),
@@ -1216,14 +1219,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   SuitIcon(
                     suit: friendCardSuit,
                     size: 13,
-                    color: _bidAccentColor(friendCardSuit),
+                    color: _onDarkSuitColor(friendCardSuit),
                   ),
                   const SizedBox(width: 3),
                   Text(
                     '$friendCardRank$friendSuffixText',
                     style: Cartoon.text(
                       size: TypeScale.body,
-                      color: _bidAccentColor(friendCardSuit),
+                      color: _onDarkSuitColor(friendCardSuit),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1232,7 +1235,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     '${friendSpecialText ?? ''}$friendSuffixText',
                     style: Cartoon.text(
                       size: TypeScale.body,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+                      color: scenicHudInk,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1269,7 +1272,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             children: [
               // Center content sits at the true row center regardless of the
               // side chips' widths.
-              centerContent,
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 3, 10, 3),
+                decoration: BoxDecoration(
+                  color: scenicGlass,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: centerContent,
+              ),
               if (showTrumpCounter)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -3041,35 +3051,36 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   // place instead of scattered around the table.
   // Centre indicator during bidding — mainly for spectators, who have no
   // bidding panel of their own and otherwise wouldn't see the turn timer.
-  BoxDecoration _centerCard() => BoxDecoration(
-    color: Cartoon.paper.withValues(alpha: 0.93),
-    borderRadius: BorderRadius.circular(16),
-  );
+  /// Text lying straight on the table, with no card behind it.
+  TextStyle _feltText({required double size, Color color = scenicHudInk}) =>
+      Cartoon.text(
+        size: size,
+        color: color,
+      ).copyWith(shadows: scenicTextShadows);
 
   Widget _buildBiddingCenterInfo(MightyGameStateData state) {
     // Center 감싸면 부모 Align 이 무효화 (trick 위젯들과 같은 이유).
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: _centerCard(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.gavel_rounded, size: 22, color: Cartoon.blue),
+          const Icon(Icons.gavel_rounded, size: 22, color: scenicGold),
           const SizedBox(height: 4),
           Text(
             L10n.of(context).mtBidInProgress,
-            style: Cartoon.text(size: TypeScale.bodyLarge),
+            style: _feltText(size: TypeScale.bodyLarge, color: scenicHudInk),
           ),
           if (_remainingSeconds > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 '${_remainingSeconds}s',
-                style: Cartoon.text(
+                style: _feltText(
                   size: TypeScale.body,
                   color: _remainingSeconds <= 5
-                      ? Cartoon.red
-                      : Cartoon.ink.withValues(alpha: 0.78),
+                      ? scenicTeamThem
+                      : scenicHudInk.withValues(alpha: 0.85),
                 ),
               ),
             ),
@@ -3094,7 +3105,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.dangerous_rounded, size: 22, color: Cartoon.red),
+          const Icon(Icons.dangerous_rounded, size: 22, color: scenicTeamThem),
           const SizedBox(height: 4),
           SizedBox(
             width: 180,
@@ -3103,7 +3114,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Cartoon.text(size: TypeScale.bodyLarge),
+              style: _feltText(size: TypeScale.bodyLarge, color: scenicHudInk),
             ),
           ),
           if (_remainingSeconds > 0)
@@ -3111,11 +3122,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 '${_remainingSeconds}s',
-                style: Cartoon.text(
+                style: _feltText(
                   size: TypeScale.body,
                   color: _remainingSeconds <= 5
-                      ? Cartoon.red
-                      : Cartoon.ink.withValues(alpha: 0.78),
+                      ? scenicTeamThem
+                      : scenicHudInk.withValues(alpha: 0.85),
                 ),
               ),
             ),
@@ -3136,14 +3147,13 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         // 길어져서, 좌석이 바깥으로 벌어진 뒤로는 서로 겹쳤다.
         constraints: const BoxConstraints(minWidth: 116, maxWidth: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: _centerCard(),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               isKittyWait ? Icons.swap_horiz : Icons.style,
               size: 22,
-              color: Cartoon.ink.withValues(alpha: 0.5),
+              color: scenicHudInk.withValues(alpha: 0.7),
             ),
             const SizedBox(height: 4),
             Text(
@@ -3153,9 +3163,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   ? L10n.of(context).mtYourTurn
                   : L10n.of(context).mtWaiting,
               textAlign: TextAlign.center,
-              style: Cartoon.text(
+              style: _feltText(
                 size: TypeScale.bodyLarge,
-                color: state.isMyTurn ? Cartoon.orangeDeep : Cartoon.ink,
+                color: state.isMyTurn ? scenicGold : scenicHudInk,
               ),
             ),
             if (_remainingSeconds > 0 && (state.isMyTurn || isKittyWait))
@@ -3163,11 +3173,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '${_remainingSeconds}s',
-                  style: Cartoon.text(
+                  style: _feltText(
                     size: TypeScale.body,
                     color: _remainingSeconds <= 5
-                        ? Cartoon.red
-                        : Cartoon.ink.withValues(alpha: 0.78),
+                        ? scenicTeamThem
+                        : scenicHudInk.withValues(alpha: 0.85),
                   ),
                 ),
               ),
@@ -3182,8 +3192,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     // trick box only surfaces the LEAD suit — rendered big and faded as a
     // background watermark so it reads at a glance.
     final accent = leadSuit != null
-        ? _bidAccentColor(leadSuit)
-        : Cartoon.ink.withValues(alpha: 0.5);
+        ? _onDarkSuitColor(leadSuit)
+        : scenicHudInk.withValues(alpha: 0.7);
 
     // Center 감싸면 부모 (Align) 가 자식을 무한 크기로 받아 alignment 가
     // 무효화된다 — 내용만큼만 차지하도록 Container 를 직접 return.
@@ -3195,9 +3205,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         maxWidth: 150,
         minHeight: 74,
       ),
-      clipBehavior: Clip.antiAlias,
-      // 워터마크가 라운드 코너 밖으로 새지 않는다.
-      decoration: _centerCard(),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -3212,7 +3219,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   child: SuitIcon(
                     suit: leadSuit,
                     size: 100,
-                    color: accent.withValues(alpha: 0.15),
+                    color: accent.withValues(alpha: 0.22),
                   ),
                 ),
               ),
@@ -3229,10 +3236,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     children: [
                       Text(
                         '${L10n.of(context).mtLead} ',
-                        style: Cartoon.text(
-                          size: TypeScale.bodyLarge,
-                          color: accent,
-                        ),
+                        style: _feltText(size: TypeScale.bodyLarge),
                       ),
                       SuitIcon(suit: leadSuit, size: 20, color: accent),
                     ],
@@ -3241,7 +3245,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   Icon(
                     Icons.style,
                     size: 22,
-                    color: Cartoon.ink.withValues(alpha: 0.5),
+                    color: scenicHudInk.withValues(alpha: 0.7),
                   ),
                 // Turn timer
                 if (_remainingSeconds > 0)
@@ -3249,11 +3253,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       '${_remainingSeconds}s',
-                      style: Cartoon.text(
+                      style: _feltText(
                         size: TypeScale.body,
                         color: _remainingSeconds <= 5
-                            ? Cartoon.red
-                            : Cartoon.ink.withValues(alpha: 0.78),
+                            ? scenicTeamThem
+                            : scenicHudInk.withValues(alpha: 0.85),
                       ),
                     ),
                   ),
@@ -3471,6 +3475,15 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       PlayingCard.suitColors[suit] ?? const Color(0xFF5A4038),
     );
   }
+
+  /// 어두운 바탕(테이블·유리 알약)에 올릴 때. 스페이드의 먹색과 노기루다의
+  /// 보라는 그대로 두면 묻힌다.
+  Color _onDarkSuitColor(String? suit) => switch (suit) {
+    'spade' => scenicHudInk,
+    'no_trump' => const Color(0xFFD9A6FF),
+    'heart' => scenicTeamThem,
+    _ => PlayingCard.suitColors[suit] ?? scenicHudInk,
+  };
 
   /// 알약을 그 문양 색으로 채울 때. 바탕이므로 팔레트를 거치지 않는다 —
   /// 카드 얼굴과 같은 색이어야 어느 문양인지 읽힌다.

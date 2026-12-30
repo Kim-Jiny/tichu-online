@@ -1,7 +1,8 @@
 import '../theme/type_scale.dart';
+import '../utils/desktop_web.dart';
+import '../widgets/web_game_stage.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -103,11 +104,11 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     // Web takes the portrait layout, like every other screen: the app is
     // orientation-locked, so the landscape variants only ever run in a
     // browser and are the paths nobody exercises.
-    final isLandscape = !kIsWeb && media.orientation == Orientation.landscape;
+    final isLandscape = !isBrowser && media.orientation == Orientation.landscape;
     // Same 1.3 ceiling as the boards it mirrors. Spectating a Tichu game
     // drawn at 1.6 next to playing one at 1.3 would just look like two
     // different apps.
-    _s = (media.size.shortestSide / 400).clamp(0.72, kIsWeb ? 1.3 : 1.0);
+    _s = (media.size.shortestSide / 400).clamp(0.72, boostsForPhoneWeb ? 1.3 : 1.0);
     // C9: Wrap in ConnectionOverlay for reconnection support
     return ConnectionOverlay(
       child: PopScope(
@@ -864,7 +865,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     // Web has room to spare and no touch-target minimums to respect, so it
     // gets a bump — the native sizes below were tuned for a phone screen and
     // read as noticeably small on a desktop-width browser tab.
-    final webBoost = kIsWeb ? 1.35 : 1.0;
+    final webBoost = boostsForPhoneWeb ? 1.35 : 1.0;
     final avatarSize =
         ((ringMode ? (compact ? 56 : 72) : (compact ? 44 : 56)) * webBoost)
             .toDouble();
@@ -1136,7 +1137,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   /// 장수는 오른쪽 끝 배지로 읽는다.
   Widget _compactHandBacks(int count, {required bool compact}) {
     // Web 부스트는 프로필 사진과 같은 비율 — 이 스트립도 그만큼 작아 보였다.
-    final webBoost = kIsWeb ? 1.35 : 1.0;
+    final webBoost = boostsForPhoneWeb ? 1.35 : 1.0;
     final scale = (compact ? 0.85 : 1.0) * webBoost;
     final cardW = 14.0 * scale;
     final cardH = 20.0 * scale;
@@ -1261,7 +1262,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   }
 
   Widget _buildChatButton(GameService game) {
-    return SpectatorActionButton(
+    return HiddenBySidePanel(child: SpectatorActionButton(
       glass: true,
       icon: Icons.chat_bubble_outline_rounded,
       active: _chatOpen,
@@ -1275,7 +1276,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
           _scrollChatToBottom();
         }
       }),
-    );
+    ));
   }
 
   Widget _buildChatPanel(GameService game) {

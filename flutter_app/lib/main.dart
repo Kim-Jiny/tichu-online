@@ -33,6 +33,7 @@ import 'services/invite_link_service.dart';
 import 'theme/cartoon.dart';
 import 'screens/force_update_screen.dart';
 import 'utils/desktop_web.dart';
+import 'widgets/web_game_stage.dart';
 import 'widgets/mission_toast.dart';
 import 'widgets/draggable_chat_panel.dart';
 import 'services/session_service.dart';
@@ -661,19 +662,19 @@ class _AppFlowScreen extends StatelessWidget {
     } else {
       switch (game.currentDestination) {
         case AppDestination.game:
-          child = const GameScreen();
+          child = const WebGameStage(child: GameScreen());
           break;
         case AppDestination.skGame:
-          child = const SKGameScreen();
+          child = const WebGameStage(child: SKGameScreen());
           break;
         case AppDestination.llGame:
-          child = const LLGameScreen();
+          child = const WebGameStage(child: LLGameScreen());
           break;
         case AppDestination.mightyGame:
-          child = const MightyGameScreen();
+          child = const WebGameStage(child: MightyGameScreen());
           break;
         case AppDestination.spectator:
-          child = const SpectatorScreen();
+          child = const WebGameStage(child: SpectatorScreen());
           break;
         case AppDestination.lobby:
         case AppDestination.waitingRoom:

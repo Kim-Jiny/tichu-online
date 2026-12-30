@@ -1,3 +1,5 @@
+import '../utils/desktop_web.dart';
+import '../widgets/web_game_stage.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
@@ -5,7 +7,6 @@ import 'rules_screen.dart';
 import '../utils/tichu_combo.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -353,7 +354,7 @@ class _GameScreenState extends State<GameScreen> {
     // is, and at 1.0 the cards sit tiny in the middle of a large window. Phones
     // and tablets keep the old ceiling — this is not the place to change how
     // the shipped app looks.
-    _s = (shortestSide / 400).clamp(0.72, kIsWeb ? 1.3 : 1.0);
+    _s = (shortestSide / 400).clamp(0.72, boostsForPhoneWeb ? 1.3 : 1.0);
     // Text and chrome grow at half the rate of the board. Scaling everything
     // by _s turned a desktop window into a magnified phone — readable, but the
     // labels, icons and buttons all looked oversized next to the cards, which
@@ -365,7 +366,7 @@ class _GameScreenState extends State<GameScreen> {
     // app draws it — 0.80 becomes 0.90 on a 320pt screen, a 12.5% jump in
     // every label on a layout that was tuned at the smaller size. The app must
     // render exactly as it does today.
-    _ts = kIsWeb ? 1 + (_s - 1) * 0.5 : _s;
+    _ts = boostsForPhoneWeb ? 1 + (_s - 1) * 0.5 : _s;
     final session = context.watch<SessionService>();
     return ConnectionOverlay(
       child: PopScope(
@@ -722,7 +723,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     final unreadCount = totalMessages - _lastSeenMessageCount;
 
-    return SpectatorActionButton(
+    return HiddenBySidePanel(child: SpectatorActionButton(
       icon: Icons.chat_bubble_outline_rounded,
       glass: true,
       active: _chatOpen,
@@ -734,7 +735,7 @@ class _GameScreenState extends State<GameScreen> {
           _scrollChatToBottom();
         }
       }),
-    );
+    ));
   }
 
   Widget _buildSoundButton(GameService game) {
@@ -1373,7 +1374,7 @@ class _GameScreenState extends State<GameScreen> {
           final compact = seatH <= 108 || seatW <= 96;
           final seatScale = (seatW / 116.0).clamp(0.9, 1.5);
           // 좌석 높이의 절반 정도가 사진. SK 의 0.58 규칙과 동일 톤.
-          final avatarDiameter = kIsWeb
+          final avatarDiameter = boostsForPhoneWeb
               ? math
                     .min(seatH * 0.55, seatW * 0.7)
                     .clamp(52.0, 160.0)

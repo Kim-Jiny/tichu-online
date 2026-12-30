@@ -1,3 +1,5 @@
+import '../utils/desktop_web.dart';
+import '../widgets/web_game_stage.dart';
 import '../widgets/scenic_dialog.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
@@ -6,7 +8,6 @@ import 'rules_screen.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
@@ -624,7 +625,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             onTap: () => _showScoreHistoryDialog(state),
           ),
           const SizedBox(width: 6),
-          _buildTopActionButton(
+          HiddenBySidePanel(child: _buildTopActionButton(
             icon: Icons.chat_bubble_outline_rounded,
             active: _chatOpen,
             badgeCount: _chatOpen
@@ -641,7 +642,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 }
               });
             },
-          ),
+          )),
           const SizedBox(width: 6),
           _buildTopActionButton(
             icon: Icons.more_horiz,
@@ -696,7 +697,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
           ),
           const SizedBox(width: 6),
         ],
-        _buildTopActionButton(
+        HiddenBySidePanel(child: _buildTopActionButton(
           icon: Icons.chat_bubble_outline_rounded,
           active: _chatOpen,
           badgeCount: _chatOpen
@@ -712,7 +713,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               }
             });
           },
-        ),
+        )),
         const SizedBox(width: 6),
         _buildTopActionButton(
           icon: Icons.more_horiz,
@@ -846,7 +847,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
   Widget _buildSpectatorScoreboard(SKGameStateData state, GameService game) {
     _seatChat.consume(game);
     final isLandscape =
-        !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
     // 118 wide could not clear the 180-wide trick panel: at 4 opponents the two
     // side seats sit at 172°/368°, i.e. at full X radius and at the panel's own
     // height, and half-seat + half-panel exceeds half the board on a 360dp
@@ -1333,7 +1334,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
   Widget _buildScoreboard(SKGameStateData state, GameService game) {
     _seatChat.consume(game);
     final isLandscape =
-        !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
     // 118 wide could not clear the 180-wide trick panel: at 4 opponents the two
     // side seats sit at 172°/368°, i.e. at full X radius and at the panel's own
     // height, and half-seat + half-panel exceeds half the board on a 360dp
@@ -1730,7 +1731,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         ? (compact ? TypeScale.bodyLarge : TypeScale.title) * seatScale
         : (compact ? TypeScale.bodyLarge : TypeScale.title) * seatScale;
     final bidHeight = (compact ? 20.0 : 24.0) * seatScale;
-    final avatar = kIsWeb
+    final avatar = boostsForPhoneWeb
         ? math
               .min(seatHeight * 0.72, seatWidth * 0.74)
               .clamp(52.0, 180.0)
@@ -3153,7 +3154,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
   // ── Bidding UI ──
   Widget _buildBiddingUI(SKGameStateData state, GameService game) {
     final isLandscape =
-        !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
     final selfPlayer = state.players.firstWhere(
       (p) => p.position == 'self',
       orElse: () => state.players.first,
@@ -3292,7 +3293,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
   // ── Hand Area ──
   Widget _buildHandArea(SKGameStateData state, GameService game) {
     final isLandscape =
-        !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
     final selfPlayer = state.players.firstWhere(
       (p) => p.position == 'self',
       orElse: () => state.players.first,
@@ -3589,7 +3590,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
         final media = MediaQuery.of(context);
         // 1.3, not 1.6: at 1.6 the whole board read as a magnified phone.
         // Matches the Tichu board's ceiling so the games look like one app.
-        final scale = kIsWeb
+        final scale = boostsForPhoneWeb
             ? (media.size.shortestSide / 400).clamp(1.0, 1.3)
             : 1.0;
 
@@ -3744,7 +3745,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
     final l10n = L10n.of(context);
     final game = context.read<GameService>();
     final isLandscape =
-        !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
     final lastHistory = state.scoreHistory.isNotEmpty
         ? state.scoreHistory.last
         : null;

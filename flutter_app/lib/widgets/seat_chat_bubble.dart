@@ -1,3 +1,4 @@
+import '../utils/desktop_web.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -350,7 +351,13 @@ class _SeatBubbleAnchorState extends State<SeatBubbleAnchor> {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final centre = box.localToGlobal(Offset(box.size.width / 2, 0)).dx;
+    // The desktop game board is drawn enlarged: bring the position back to
+    // the board's own units before comparing it with the board's width.
+    final scale = isDesktopWeb
+        ? box.getTransformTo(null).getMaxScaleOnAxis()
+        : 1.0;
+    final centre =
+        box.localToGlobal(Offset(box.size.width / 2, 0)).dx / scale;
     final room = 2 * (math.min(centre, screenWidth - centre) - _edgeInset);
     final fit = math.min(_grownMaxWidth, math.max(room, _minWidth));
     if (_fitWidth != null && (_fitWidth! - fit).abs() < 0.5) return;

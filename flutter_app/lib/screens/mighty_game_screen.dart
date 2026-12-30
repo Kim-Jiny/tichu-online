@@ -1,9 +1,10 @@
+import '../utils/desktop_web.dart';
+import '../widgets/web_game_stage.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'rules_screen.dart';
@@ -699,7 +700,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ],
             ),
             actions: [
-              _buildTopActionButton(
+              HiddenBySidePanel(child: _buildTopActionButton(
                 icon: Icons.chat_bubble_outline_rounded,
                 active: _chatOpen,
                 badgeCount: _chatOpen
@@ -717,7 +718,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     }
                   });
                 },
-              ),
+              )),
               const SizedBox(width: 6),
               _buildTopActionButton(
                 icon: Icons.more_horiz,
@@ -809,7 +810,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: _buildTopActionButton(
+                child: HiddenBySidePanel(child: _buildTopActionButton(
                   icon: Icons.chat_bubble_outline_rounded,
                   active: _chatOpen,
                   badgeCount: _chatOpen
@@ -830,7 +831,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       }
                     });
                   },
-                ),
+                )),
               ),
               _buildTopActionButton(
                 icon: Icons.more_horiz,
@@ -1608,7 +1609,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   Widget _buildTableBoard(MightyGameStateData state, GameService game) {
     _seatChat.consume(game);
     final isLandscape =
-        !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
     final myId = game.playerId;
     final isSelfExcluded =
         myId.isNotEmpty && state.excludedPlayers.contains(myId);
@@ -1653,7 +1654,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           // 있으니 좁아지는 방향은 자동으로 다시 줄어든다.
           final boardScale = math
               .min(width / 328.0, height / 372.0)
-              .clamp(0.78, kIsWeb ? 1.95 : 1.6);
+              .clamp(0.78, boostsForPhoneWeb ? 1.95 : 1.6);
           // Two seat columns plus a gap have to fit across, and two rows have
           // to fit inside the ring — on a narrow or short board the seat gives
           // way rather than the seats sliding into each other.
@@ -1667,7 +1668,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           );
           final seatScale = math
               .min(boardScale, seatFit)
-              .clamp(0.62, kIsWeb ? 1.95 : 1.6);
+              .clamp(0.62, boostsForPhoneWeb ? 1.95 : 1.6);
           // 6명이 링을 두르는 관전 화면은 좌석 여섯 개가 좌우로 나란히
           // 밀리는데, seatWidth 를 116 그대로 두면 코너 좌석이 화면 안쪽에
           // 뭉친다. seatWidth 는 이름/점수 컬럼 폭만 결정하고 사진 크기는
@@ -2677,7 +2678,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     final scoreFontSize =
         (compact ? TypeScale.title : TypeScale.headline) * seatScale;
     // Web 는 폭도 함께 고려해 사진이 좌석 폭을 넘지 않게 한다.
-    final avatar = kIsWeb
+    final avatar = boostsForPhoneWeb
         ? math
               .min(seatHeight * 0.72, seatWidth * 0.74)
               .clamp(52.0, 180.0)
@@ -5235,7 +5236,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     final media = MediaQuery.of(context);
     // 1.3, not 1.6 — see the Tichu board: 1.6 made every screen look
     // like a zoomed-in phone rather than a desktop layout.
-    final scale = kIsWeb
+    final scale = boostsForPhoneWeb
         ? (media.size.shortestSide / 400).clamp(1.0, 1.3)
         : 1.0;
     final maxCardWidth = 50.0 * scale;
@@ -5868,7 +5869,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   ///
   /// Capped at 1.0 off the web so the app is untouched; on a browser the
   /// panels were drawn at phone sizes in the middle of a large window.
-  double get _webScale => kIsWeb
+  double get _webScale => boostsForPhoneWeb
       ? (MediaQuery.of(context).size.shortestSide / 400).clamp(1.0, 1.3)
       : 1.0;
 

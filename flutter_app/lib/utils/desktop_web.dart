@@ -17,3 +17,10 @@ const double wideWebWidth = 1000;
 
 bool isWideWeb(BuildContext context) =>
     isDesktopWeb && MediaQuery.sizeOf(context).width >= wideWebWidth;
+
+/// The game boards turn sideways only in the app: a browser keeps portrait.
+bool get isBrowser => kIsWeb || isDesktopWeb;
+
+/// Phone browsers get slightly bigger pieces. A computer does not need it: the
+/// whole board is scaled up there (see WebGameStage).
+bool get boostsForPhoneWeb => kIsWeb && !isDesktopWeb;

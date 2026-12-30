@@ -1,3 +1,4 @@
+import '../utils/desktop_web.dart';
 import '../services/app_assets_service.dart';
 import '../theme/type_scale.dart';
 import 'dart:math' as math;
@@ -72,7 +73,12 @@ class SobanTable extends StatelessWidget {
       builder: (context, box) {
         // On a short, wide board (landscape) the oval flattens into a stripe
         // across the seats, so there is no table there.
-        if (box.maxHeight < box.maxWidth * 0.45) return const SizedBox.shrink();
+        // A computer's board is wider than a phone's by design, and reads
+        // fine as a long table.
+        final flattest = isDesktopWeb ? 0.22 : 0.45;
+        if (box.maxHeight < box.maxWidth * flattest) {
+          return const SizedBox.shrink();
+        }
         return const RepaintBoundary(
           child: CustomPaint(painter: _SobanPainter(), size: Size.infinite),
         );

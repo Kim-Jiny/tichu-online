@@ -98,7 +98,19 @@ class _LoginScreenState extends State<LoginScreen> {
     _autoLoginAttempted = true;
 
     final session = context.read<SessionService>();
+    final elsewhere = context.read<GameService>().signedInElsewhere;
     if (session.consumeAutoRestoreSuppression()) {
+      // Say why the game was left, and leave the saved account typed in so
+      // that taking it back is one deliberate tap.
+      if (elsewhere) {
+        final prefs = await SharedPreferences.getInstance();
+        if (!mounted) return;
+        setState(() {
+          _error = L10n.of(context).lobbyDuplicateLoginKicked;
+          _usernameController.text = prefs.getString('saved_username') ?? '';
+          _passwordController.text = prefs.getString('saved_password') ?? '';
+        });
+      }
       return;
     }
 

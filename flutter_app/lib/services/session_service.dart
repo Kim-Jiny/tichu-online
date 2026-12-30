@@ -56,12 +56,15 @@ class SessionService extends ChangeNotifier {
   String? get restoreErrorRaw => _restoreError;
 
   bool consumeAutoRestoreSuppression() {
+    // Not used up by asking: the login screen can be built more than once.
+    if (_game.signedInElsewhere) return true;
     if (!_skipNextAutoRestore) return false;
     _skipNextAutoRestore = false;
     return true;
   }
 
   void clearAutoRestoreSuppression() {
+    _game.signedInElsewhere = false;
     _skipNextAutoRestore = false;
   }
 
@@ -188,7 +191,7 @@ class SessionService extends ChangeNotifier {
   }
 
   Future<bool> restoreSavedSession() async {
-    if (_restoreInProgress) return false;
+    if (_game.signedInElsewhere || _restoreInProgress) return false;
     _setRestoring(true);
     _restoreError = null;
     try {
@@ -263,6 +266,7 @@ class SessionService extends ChangeNotifier {
   }
 
   Future<bool> reconnectAndRestore() async {
+    if (_game.signedInElsewhere) return false;
     final t0 = DateTime.now();
     final success = await _network.reconnect();
     final socketMs = DateTime.now().difference(t0).inMilliseconds;

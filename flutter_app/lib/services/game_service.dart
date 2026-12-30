@@ -183,6 +183,12 @@ class GameService extends ChangeNotifier {
   // Spectator mode
   bool isSpectator = false;
   bool duplicateLoginKicked = false;
+
+  /// This account was taken over by a login somewhere else. Nothing may log
+  /// back in by itself while this holds, or the two clients take it from each
+  /// other for ever. It survives [reset]; only a login the person asks for
+  /// clears it.
+  bool signedInElsewhere = false;
   Map<String, dynamic>? spectatorGameState;
   Set<String> pendingCardViewRequests = {}; // player IDs we've requested
   // Sent but not yet answered by the server; an error drops these again.
@@ -1576,6 +1582,7 @@ class GameService extends ChangeNotifier {
           playerId = '';
           playerName = '';
           duplicateLoginKicked = true;
+          signedInElsewhere = true;
           // The server closes the socket right after this message. Without
           // this, ConnectionOverlay sees the disconnect, shouldAutoReconnect
           // is still true (only session.logout()'s intentional disconnect

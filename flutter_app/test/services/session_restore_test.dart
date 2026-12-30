@@ -24,6 +24,9 @@ class FakeGameService extends ChangeNotifier implements GameService {
   bool resetCalled = false;
 
   @override
+  bool signedInElsewhere = false;
+
+  @override
   void reset() {
     resetCalled = true;
   }

@@ -1661,7 +1661,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       final duplicateLoginMessage = L10n.of(
                         context,
                       ).lobbyDuplicateLoginKicked;
-                      await session.logout();
+                      // Browser tabs share what is saved, so signing out here
+                      // would also sign out the tab that just took over.
+                      if (kIsWeb) {
+                        session.resetToLoginState(suppressAutoRestore: true);
+                      } else {
+                        await session.logout();
+                      }
                       if (!mounted) return;
                       messenger.showSnackBar(
                         appToastBar(

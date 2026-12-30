@@ -64,6 +64,8 @@ class _AdRewardDialogState extends State<AdRewardDialog> {
     final used = _used;
     final canWatch = used != null && used < widget.maxRewards;
     return AppDialog(
+      // "Watch an ad for 50 gold (2/5)" in half a card is too small to read.
+      stackActions: canWatch,
       title: Row(
         children: [
           Icon(

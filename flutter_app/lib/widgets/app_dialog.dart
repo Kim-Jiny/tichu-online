@@ -20,6 +20,7 @@ class AppDialog extends StatelessWidget {
     this.contentPadding,
     this.insetPadding,
     this.scrollable = false,
+    this.stackActions = false,
   });
 
   final Widget? title;
@@ -29,6 +30,10 @@ class AppDialog extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
   final EdgeInsets? insetPadding;
   final bool scrollable;
+
+  /// Puts two buttons one above the other, for a label too long to share the
+  /// width that this cannot measure for itself.
+  final bool stackActions;
 
   /// Paper the card is made of.
   static Color get paper => Cartoon.popupPaper;
@@ -100,7 +105,12 @@ class AppDialog extends StatelessWidget {
                 maxScaleFactor: 1.1,
                 child: DefaultTextStyle.merge(
                   textAlign: TextAlign.center,
-                  child: Center(heightFactor: 1, child: title),
+                  child: Center(
+                    heightFactor: 1,
+                    child: title is Text
+                        ? _keepWords(context, title! as Text)
+                        : title,
+                  ),
                 ),
               ),
         titleTextStyle: Cartoon.text(
@@ -128,7 +138,9 @@ class AppDialog extends StatelessWidget {
                   child: Builder(
                     builder: (context) => _actionBar(
                       buttons,
-                      stacked: _tooWideToShare(context, buttons, label),
+                      stacked:
+                          stackActions ||
+                          _tooWideToShare(context, buttons, label),
                     ),
                   ),
                 ),

@@ -402,6 +402,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                     bottomOverlay: SingleChildScrollView(
                                       child: _buildBiddingUI(state, game),
                                     ),
+                                    fitAbove: true,
                                   ),
                                 ],
                                 if (state.phase == 'playing' ||
@@ -469,6 +470,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
     required Widget board,
     Widget? bottomOverlay,
     bool coversBoard = false,
+    bool fitAbove = false,
   }) {
     // 보드가 비우는 높이는 130 으로 둔다(좌석 크기와 위치가 여기서 나온다).
     //
@@ -476,13 +478,28 @@ class _SKGameScreenState extends State<SKGameScreen> {
     // 라운드마다 좌석이 작아지고 위로 몰린다. 손패에 가리는 문제는 보드를
     // 줄여서가 아니라 내가 낸 카드의 위치를 제한해서 푼다
     // (_bottomOverlayHeight 를 쓰는 곳은 거기 한 곳이다).
+    //
+    // 입찰만 예외([fitAbove]): 창이 화면의 절반이라 아래 좌석이 통째로
+    // 가려진다. 입찰 중에는 창 높이가 변하지 않으므로 그 위에 판을 앉힌다.
     return Expanded(
       child: Stack(
         children: [
           Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 130),
-              child: board,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Padding(
+                padding: EdgeInsets.only(
+                  bottom: fitAbove
+                      ? math.max(
+                          130,
+                          math.min(
+                            _bottomOverlayHeight,
+                            constraints.maxHeight - _minBoardHeight,
+                          ),
+                        )
+                      : 130,
+                ),
+                child: board,
+              ),
             ),
           ),
           if (bottomOverlay != null)
@@ -508,6 +525,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
       ),
     );
   }
+
+  /// The board is never squeezed below this, however tall the window is.
+  static const _minBoardHeight = 250.0;
 
   /// 아래 창(손패·입찰·라운드 결과)이 실제로 차지하는 높이.
   double _bottomOverlayHeight = 130;
@@ -1489,14 +1509,16 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       seatHeight / 2 -
                       seatLift;
                   final cardLeft = seatLeft + (seatWidth - playedCardW) / 2;
+                  // It may cover the photo but not the name under it: the
+                  // card's foot sits on the photo's, and the rest goes up.
+                  final metrics = _skSeatMetrics(
+                    seatWidth,
+                    seatHeight,
+                    hasTimeoutRow: p.timeoutCount > 0,
+                  );
+                  // (4: the card's own name tag hangs a little below it.)
                   final cardTop =
-                      seatTop +
-                      _skSeatMetrics(
-                        seatWidth,
-                        seatHeight,
-                        hasTimeoutRow: p.timeoutCount > 0,
-                      ).photoCentre -
-                      playedCardHeight / 2;
+                      seatTop + metrics.photoBottom - playedCardHeight - 4;
                   final trickPlay = state.currentTrick
                       .cast<SKTrickPlay?>()
                       .firstWhere(
@@ -1669,7 +1691,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
   /// 를 넘으면 축소된다. 낸 카드는 좌석 밖 별도 Positioned 로 그려지므로
   /// 위치가 실제 사진 중심과 일치하려면 FittedBox 의 축소 비율을 반영해서
   /// 계산해야 한다 (마이티와 동일 규칙).
-  static ({double avatar, double photoCentre}) _skSeatMetrics(
+  static ({double avatar, double photoCentre, double photoBottom})
+  _skSeatMetrics(
     double seatWidth,
     double seatHeight, {
     bool hasTimeoutRow = false,
@@ -1700,19 +1723,27 @@ class _SKGameScreenState extends State<SKGameScreen> {
         : (seatHeight * 0.72).clamp(52.0, 124.0).toDouble();
     // Column 자연 높이. (timeout row 는 hasTimeoutRow 로 반영, 나머지는 항상
     // 노출된다.)
-    final scoreRowHeight = math.max(scoreFontSize * 1.35, bidHeight);
-    final intrinsicHeight =
-        timeoutHeight +
-        avatar +
-        spacing +
-        nameFontSize * 1.35 +
-        spacing +
-        scoreRowHeight;
+    // A spectator's score and bid sit side by side; a player's are two lines
+    // (and both texts are drawn a little larger than the base size).
+    final belowPhoto = spectator
+        ? nameFontSize * 1.35 +
+              spacing +
+              math.max(scoreFontSize * 1.35, bidHeight)
+        : (nameFontSize + 1) * 1.45 +
+              2 +
+              spacing +
+              (scoreFontSize + 3) * 1.45 +
+              bidHeight;
+    final intrinsicHeight = timeoutHeight + avatar + spacing + belowPhoto;
     final fittedScale = intrinsicHeight <= seatHeight
         ? 1.0
         : seatHeight / intrinsicHeight;
     final unscaledPhotoCentre = timeoutHeight + avatar / 2;
-    return (avatar: avatar, photoCentre: unscaledPhotoCentre * fittedScale);
+    return (
+      avatar: avatar,
+      photoCentre: unscaledPhotoCentre * fittedScale,
+      photoBottom: (timeoutHeight + avatar) * fittedScale,
+    );
   }
 
   Widget _buildSpectatorSeat(
@@ -3117,6 +3148,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
       orElse: () => state.players.first,
     );
     final isMyBidTurn = !selfPlayer.hasBid;
+    // A shorter window leaves more of the table and its seats above it.
+    final tight = isLandscape || MediaQuery.sizeOf(context).height < 800;
 
     if (selfPlayer.hasBid) {
       // The same panel as while choosing: the bid is in, the hand stays put.
@@ -3185,15 +3218,16 @@ class _SKGameScreenState extends State<SKGameScreen> {
           ),
           SizedBox(height: isLandscape ? 6 : 8),
           // Card preview (overlapping like Tichu)
+          // One small row only where two would leave no table.
           _buildHandRows(
             state.myCards,
             interactive: false,
-            compact: isLandscape,
+            compact: isLandscape || MediaQuery.sizeOf(context).height < 700,
           ),
-          SizedBox(height: isLandscape ? 8 : 12),
+          SizedBox(height: tight ? 8 : 12),
           Wrap(
             spacing: 8,
-            runSpacing: isLandscape ? 6 : 8,
+            runSpacing: tight ? 6 : 8,
             alignment: WrapAlignment.center,
             children: List.generate(state.round + 1, (i) {
               final selected = _selectedBid == i;
@@ -3202,8 +3236,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 onTap: () => setState(() => _selectedBid = i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
-                  width: isLandscape ? 42 : 46,
-                  height: isLandscape ? 42 : 46,
+                  width: tight ? 40 : 46,
+                  height: tight ? 40 : 46,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: selected ? scenicGold : const Color(0xFFFFF4DF),
@@ -3215,7 +3249,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   child: Text(
                     '$i',
                     style: Cartoon.text(
-                      size: isLandscape ? TypeScale.title : TypeScale.headline,
+                      size: tight ? TypeScale.title : TypeScale.headline,
                       color: const Color(0xFF3A2A40),
                     ),
                   ),
@@ -3223,14 +3257,14 @@ class _SKGameScreenState extends State<SKGameScreen> {
               );
             }),
           ),
-          SizedBox(height: isLandscape ? 8 : 12),
+          SizedBox(height: tight ? 8 : 12),
           SizedBox(
             width: double.infinity,
             child: ScenicButton(
               label: _selectedBid != null
                   ? L10n.of(context).skGameBidSubmit(_selectedBid!)
                   : L10n.of(context).skGameSelectNumber,
-              height: isLandscape ? 44 : 50,
+              height: tight ? 44 : 50,
               onTap: _selectedBid != null
                   ? () {
                       game.submitBid(_selectedBid!);

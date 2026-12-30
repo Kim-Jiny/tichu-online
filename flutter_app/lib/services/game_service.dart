@@ -185,6 +185,8 @@ class GameService extends ChangeNotifier {
   bool duplicateLoginKicked = false;
   Map<String, dynamic>? spectatorGameState;
   Set<String> pendingCardViewRequests = {}; // player IDs we've requested
+  // Sent but not yet answered by the server; an error drops these again.
+  final Set<String> _unconfirmedCardViews = {};
   Set<String> approvedCardViews = {}; // player IDs that approved
 
   // Incoming card view requests (for players)
@@ -1492,6 +1494,7 @@ class GameService extends ChangeNotifier {
         final reqPlayerId = data['playerId'] as String?;
         if (reqPlayerId != null) {
           pendingCardViewRequests.add(reqPlayerId);
+          _unconfirmedCardViews.remove(reqPlayerId);
         }
         notifyListeners();
         break;
@@ -1502,6 +1505,7 @@ class GameService extends ChangeNotifier {
         final allowed = data['allowed'] == true;
         if (respPlayerId != null) {
           pendingCardViewRequests.remove(respPlayerId);
+          _unconfirmedCardViews.remove(respPlayerId);
           if (allowed) {
             approvedCardViews.add(respPlayerId);
           }
@@ -1985,6 +1989,8 @@ class GameService extends ChangeNotifier {
         break;
 
       case 'error':
+        pendingCardViewRequests.removeAll(_unconfirmedCardViews);
+        _unconfirmedCardViews.clear();
         errorMessage = data['message'] as String?;
         notifyListeners();
         // Clear error after a delay
@@ -4432,6 +4438,10 @@ class GameService extends ChangeNotifier {
 
   void requestCardView(String playerId) {
     _network.send({'type': 'request_card_view', 'playerId': playerId});
+    if (pendingCardViewRequests.add(playerId)) {
+      _unconfirmedCardViews.add(playerId);
+      notifyListeners();
+    }
   }
 
   void revokeCardView(String spectatorId) {

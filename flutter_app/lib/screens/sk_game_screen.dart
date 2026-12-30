@@ -2614,26 +2614,15 @@ class _SKGameScreenState extends State<SKGameScreen> {
         // Six players need all the width there is.
         insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
         contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-        title: Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Text(
-                    L10n.of(context).skGameScoreHistory,
-                    style: Cartoon.text(size: TypeScale.headline),
-                  ),
-                ],
-              ),
+        title: ScoreHistoryTitle(
+          L10n.of(context).skGameScoreHistory,
+          trailing: Text(
+            '${state.scoreHistory.length}R',
+            style: Cartoon.text(
+              size: TypeScale.bodyLarge,
+              color: Cartoon.ink.withValues(alpha: 0.78),
             ),
-            Text(
-              '${state.scoreHistory.length}R',
-              style: Cartoon.text(
-                size: TypeScale.bodyLarge,
-                color: Cartoon.ink.withValues(alpha: 0.78),
-              ),
-            ),
-          ],
+          ),
         ),
         content: SizedBox(
           width: double.maxFinite,
@@ -2699,7 +2688,9 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         ),
                         ...state.players.map(
                           (p) => cell(
-                            p.name.length > 4 ? p.name.substring(0, 4) : p.name,
+                            p.name.length > (state.players.length > 4 ? 3 : 4)
+    ? p.name.substring(0, state.players.length > 4 ? 3 : 4)
+    : p.name,
                             fontWeight: FontWeight.w800,
                             fontSize: TypeScale.caption,
                             color: p.position == 'self'
@@ -2773,7 +2764,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                       ),
                       children: [
                         cell(
-                          L10n.of(context).commonTotal,
+                          'Σ',
                           fontWeight: FontWeight.w800,
                           fontSize: TypeScale.caption,
                           color: Cartoon.ink,

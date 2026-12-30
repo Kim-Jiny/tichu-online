@@ -6723,36 +6723,16 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         // Six players need all the width there is.
         insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
         contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-        title: Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Text(
-                    L10n.of(context).mtScoreHistory,
-                    style: Cartoon.text(size: TypeScale.headline),
-                  ),
-                  const SizedBox(width: 8),
-                  // Spelled out, the same way Tichu's history popup does it:
-                  // "/50" beside a running total reads as a fraction.
-                  Text(
-                    L10n.of(context).spectatorTargetScore(game.roomTargetScore),
-                    style: Cartoon.text(
-                      size: TypeScale.body,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
-                    ),
-                  ),
-                ],
-              ),
+        title: ScoreHistoryTitle(
+          L10n.of(context).mtScoreHistory,
+          subtitle: L10n.of(context).spectatorTargetScore(game.roomTargetScore),
+          trailing: Text(
+            '${state.scoreHistory.length}R',
+            style: Cartoon.text(
+              size: TypeScale.bodyLarge,
+              color: Cartoon.ink.withValues(alpha: 0.78),
             ),
-            Text(
-              '${state.scoreHistory.length}R',
-              style: Cartoon.text(
-                size: TypeScale.bodyLarge,
-                color: Cartoon.ink.withValues(alpha: 0.78),
-              ),
-            ),
-          ],
+          ),
         ),
         content: state.scoreHistory.isEmpty
             ? Padding(
@@ -6853,7 +6833,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       return Table(
                         columnWidths: {
                           0: const FlexColumnWidth(0.6),
-                          1: const FlexColumnWidth(1.5),
+                          1: const FlexColumnWidth(1.25),
                           for (int i = 0; i < state.players.length; i++)
                             i + 2: const FlexColumnWidth(1),
                         },
@@ -6885,8 +6865,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                               ),
                               ...state.players.map(
                                 (p) => cell(
-                                  p.name.length > 4
-                                      ? p.name.substring(0, 4)
+                                  p.name.length >
+                                          (state.players.length > 4 ? 3 : 4)
+                                      ? p.name.substring(
+                                          0,
+                                          state.players.length > 4 ? 3 : 4,
+                                        )
                                       : p.name,
                                   fontWeight: FontWeight.w800,
                                   fontSize: TypeScale.caption,
@@ -7040,7 +7024,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                 return cell(
                                   '$total',
                                   fontWeight: FontWeight.w900,
-                                  fontSize: TypeScale.bodyLarge,
+                                  fontSize: TypeScale.caption,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 1,
+                                    vertical: 10,
+                                  ),
                                   color: total < 0 ? Cartoon.red : Cartoon.ink,
                                 );
                               }),

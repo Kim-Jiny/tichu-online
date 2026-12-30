@@ -379,6 +379,69 @@ class _SpectatorRow extends StatelessWidget {
   }
 }
 
+/// The heading every game's score history opens with: trophy, title, an
+/// optional line under it and whatever sits at the right.
+class ScoreHistoryTitle extends StatelessWidget {
+  const ScoreHistoryTitle(
+    this.title, {
+    super.key,
+    this.subtitle,
+    this.trailing,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Cartoon.yellow,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Icon(
+          Icons.emoji_events_rounded,
+          color: Cartoon.inkOn(Cartoon.yellow),
+          size: 24,
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                title,
+                maxLines: 1,
+                style: Cartoon.text(
+                  size: TypeScale.headline,
+                  color: Cartoon.ink,
+                ),
+              ),
+            ),
+            if (subtitle != null)
+              Text(
+                subtitle!,
+                style: Cartoon.text(
+                  size: TypeScale.body,
+                  color: Cartoon.ink.withValues(alpha: 0.78),
+                ),
+              ),
+          ],
+        ),
+      ),
+      ?trailing,
+    ],
+  );
+}
+
 /// 점수 기록 팝업 공통 틀: 카툰 패널 + 제목 줄(아이콘 칩·제목·오른쪽 보조 글자) + 닫기 버튼.
 Widget _historyShell(
   BuildContext ctx, {
@@ -400,37 +463,7 @@ Widget _historyShell(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Cartoon.yellow,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    Icons.emoji_events_rounded,
-                    color: Cartoon.inkOn(Cartoon.yellow),
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    // 제목은 팝업 바탕(Cartoon.paper) 위에 있다. 옆
-                    // 트로피 칩이 노랗다고 거기서 끌어내면, 어두운 한
-                    // 벌에서 어두운 팝업에 어두운 제목이 된다.
-                    style: Cartoon.text(
-                      size: TypeScale.headline,
-                      color: Cartoon.ink,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
+            ScoreHistoryTitle(title, trailing: trailing),
             const SizedBox(height: 14),
             ...children,
             const SizedBox(height: 10),
@@ -438,7 +471,11 @@ Widget _historyShell(
               onPressed: () => Navigator.of(ctx).pop(),
               style: TextButton.styleFrom(
                 foregroundColor: Cartoon.ink,
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                backgroundColor: Cartoon.popupSoft,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
               child: Text(
                 closeLabel,

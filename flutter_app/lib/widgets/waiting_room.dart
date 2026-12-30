@@ -171,8 +171,18 @@ class WaitingTable extends StatelessWidget {
                     right: seatWidth + 4,
                     top: top + avatar,
                     bottom: height - bottom + avatar / 2,
-                    child: Center(
-                      child: FittedBox(fit: BoxFit.scaleDown, child: center),
+                    child: LayoutBuilder(
+                      builder: (_, c) => Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          // The width is kept so that what is inside can
+                          // wrap; only an overflow in height shrinks it.
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: c.maxWidth),
+                            child: center,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   for (var i = 0; i < count; i++)
@@ -571,17 +581,21 @@ class WaitingTeamToggle extends StatelessWidget {
         onTap: on ? null : () => onChanged!(value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
           decoration: BoxDecoration(
             color: on ? const Color(0xFFFFF4DF) : Colors.transparent,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Text(
-            label,
-            style: Cartoon.userText(
-              size: TypeScale.body,
-              weight: FontWeight.w900,
-              color: on ? const Color(0xFF3A2A40) : const Color(0xFFE9DFF2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: Cartoon.userText(
+                size: TypeScale.body,
+                weight: FontWeight.w900,
+                color: on ? const Color(0xFF3A2A40) : const Color(0xFFE9DFF2),
+              ),
             ),
           ),
         ),
@@ -594,8 +608,8 @@ class WaitingTeamToggle extends StatelessWidget {
         color: const Color(0x47000000),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Wrap(
+        alignment: WrapAlignment.center,
         children: onChanged == null
             ? [
                 Padding(

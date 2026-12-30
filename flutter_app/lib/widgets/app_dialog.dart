@@ -40,7 +40,7 @@ class AppDialog extends StatelessWidget {
       borderRadius: BorderRadius.circular(24),
     );
     const size = Size(0, 46);
-    const padding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
+    const padding = EdgeInsets.symmetric(horizontal: 8, vertical: 10);
     final label = TextStyle(
       fontFamily: Cartoon.font,
       fontSize: TypeScale.title,
@@ -93,9 +93,14 @@ class AppDialog extends StatelessWidget {
             ? null
             // Headings are often a row of icon and words; either way it sits
             // in the middle.
-            : DefaultTextStyle.merge(
-                textAlign: TextAlign.center,
-                child: Center(heightFactor: 1, child: title),
+            : MediaQuery.withClampedTextScaling(
+                // Headings and buttons are already large; scaled further,
+                // one long German word breaks in the middle.
+                maxScaleFactor: 1.1,
+                child: DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: Center(heightFactor: 1, child: title),
+                ),
               ),
         titleTextStyle: Cartoon.text(
           size: TypeScale.headline,
@@ -114,7 +119,14 @@ class AppDialog extends StatelessWidget {
             contentPadding ?? const EdgeInsets.fromLTRB(22, 12, 22, 6),
         scrollable: scrollable,
         actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        actions: buttons.isEmpty ? null : [_actionBar(buttons)],
+        actions: buttons.isEmpty
+            ? null
+            : [
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.1,
+                  child: _actionBar(buttons),
+                ),
+              ],
       ),
     );
   }

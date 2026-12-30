@@ -3955,16 +3955,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
           ),
           if (game.currentGameType == 'tichu') ...[
             const SizedBox(height: 10),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: WaitingTeamToggle(
-                fixedLabel: l10n.lobbyRandomSeatingOff,
-                randomLabel: l10n.lobbyRandomSeatingOn,
-                random: _isRandomTeams(game),
-                onChanged: game.isHost && !game.isRankedRoom
-                    ? (value) => game.setRandomSeating(value)
-                    : null,
-              ),
+            WaitingTeamToggle(
+              fixedLabel: l10n.lobbyRandomSeatingOff,
+              randomLabel: l10n.lobbyRandomSeatingOn,
+              random: _isRandomTeams(game),
+              onChanged: game.isHost && !game.isRankedRoom
+                  ? (value) => game.setRandomSeating(value)
+                  : null,
             ),
           ],
         ],

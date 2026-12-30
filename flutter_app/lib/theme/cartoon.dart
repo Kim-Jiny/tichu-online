@@ -553,15 +553,18 @@ class CartoonButton extends StatefulWidget {
   /// 버튼 안에 넣을 기본 글자. 색은 버튼이 바탕에 맞춰 정한다.
   static Widget label(String text, {double size = TypeScale.headline}) =>
       Builder(
-        builder: (context) => Text(
-          text,
-          maxLines: 1,
-          style: TextStyle(
-            color: DefaultTextStyle.of(context).style.color,
-            fontFamily: Cartoon.font,
-            fontWeight: FontWeight.w700,
-            fontSize: size,
-            height: 1.1,
+        builder: (context) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            maxLines: 1,
+            style: TextStyle(
+              color: DefaultTextStyle.of(context).style.color,
+              fontFamily: Cartoon.font,
+              fontWeight: FontWeight.w700,
+              fontSize: size,
+              height: 1.1,
+            ),
           ),
         ),
       );

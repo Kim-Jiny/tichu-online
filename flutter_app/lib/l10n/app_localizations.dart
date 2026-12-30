@@ -267,6 +267,18 @@ abstract class L10n {
   /// **'Notices'**
   String get settingsNotices;
 
+  /// No description provided for @settingsGeneralSection.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneralSection;
+
+  /// No description provided for @settingsNewsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get settingsNewsSection;
+
   /// No description provided for @settingsMyProfile.
   ///
   /// In en, this message translates to:

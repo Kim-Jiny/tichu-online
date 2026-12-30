@@ -1630,10 +1630,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         context: context,
                         builder: (_) => const _ChangePasswordDialog(),
                       ),
-                      trailing: Icon(
-                        Icons.chevron_right,
-                        color: Cartoon.ink.withValues(alpha: 0.55),
-                      ),
                     ),
                     Divider(
                       height: 1,
@@ -1674,7 +1670,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 const SizedBox(height: 12),
-                _buildSection(L10n.of(context).settingsNotices, [
+                _buildSection(L10n.of(context).settingsNewsSection, [
                   _buildRow(
                     art: 'megaphone',
                     title: L10n.of(context).settingsNotices,
@@ -1923,20 +1919,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ]),
                 ],
                 const SizedBox(height: 12),
-                _buildSection(l10n.settingsCardViewPolicy, [
-                  _buildRow(
-                    art: 'eye',
-                    title: l10n.settingsCardViewPolicy,
-                    subtitle: _cardViewPrefLabel(l10n, game.cardViewPref),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: Cartoon.ink,
-                      size: 26,
-                    ),
-                    onTap: () => _showCardViewPrefDialog(context, game, l10n),
-                  ),
-                ]),
-                const SizedBox(height: 12),
                 Builder(
                   builder: (context) {
                     final l10n = L10n.of(context);
@@ -1948,17 +1930,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             l10n,
                             localeService.userSelectedLocale!,
                           );
-                    return _buildSection(l10n.settingsLanguage, [
+                    return _buildSection(l10n.settingsGeneralSection, [
                       _buildRow(
                         art: 'globe',
                         title: l10n.settingsLanguage,
                         subtitle: currentLabel,
                         onTap: () =>
                             _showLanguageDialog(context, localeService, l10n),
-                        trailing: Icon(
-                          Icons.chevron_right_rounded,
-                          color: Cartoon.ink,
-                          size: 26,
+                      ),
+                      Divider(
+                        height: 1,
+                        color: Cartoon.ink.withValues(alpha: 0.08),
+                      ),
+                      _buildRow(
+                        art: 'eye',
+                        title: l10n.settingsCardViewPolicy,
+                        subtitle: _cardViewPrefLabel(l10n, game.cardViewPref),
+                        onTap: () =>
+                            _showCardViewPrefDialog(context, game, l10n),
+                      ),
+                      Divider(
+                        height: 1,
+                        color: Cartoon.ink.withValues(alpha: 0.08),
+                      ),
+                      _buildRow(
+                        art: 'rulebook',
+                        title: L10n.of(context).rulesTitle,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const RulesScreen(),
+                          ),
                         ),
                       ),
                     ]);
@@ -1968,27 +1970,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   _buildSection(l10n.settingsAppIcon, const [AppIconPicker()]),
                 ],
-                const SizedBox(height: 12),
-                // Moved here from the lobby header. The rulebook is
-                // read once when a game is new to you and then never
-                // again, so it does not earn a permanent slot next
-                // to the lobby's everyday actions — the profile
-                // button took that spot.
-                _buildSection(L10n.of(context).rulesTitle, [
-                  _buildRow(
-                    art: 'rulebook',
-                    title: L10n.of(context).rulesTitle,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const RulesScreen()),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: Cartoon.ink,
-                      size: 26,
-                    ),
-                  ),
-                ]),
                 const SizedBox(height: 12),
                 _buildSection(l10n.settingsInquirySection, [
                   // Coupons sit with the support rows because that is
@@ -2000,11 +1981,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       art: 'coupon',
                       title: l10n.couponRedeemTitle,
                       onTap: () => showCouponRedeemDialog(context),
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: Cartoon.ink,
-                        size: 26,
-                      ),
                     ),
                     Divider(
                       height: 1,
@@ -2015,11 +1991,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     art: 'help',
                     title: l10n.settingsSubmitInquiry,
                     onTap: _showInquiryDialog,
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: Cartoon.ink,
-                      size: 26,
-                    ),
                   ),
                   Divider(
                     height: 1,
@@ -2117,11 +2088,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           game.eulaContent,
                           isTermsOfService: true,
                         ),
-                        trailing: Icon(
-                          Icons.chevron_right_rounded,
-                          color: Cartoon.ink,
-                          size: 26,
-                        ),
                       ),
                       Divider(
                         height: 1,
@@ -2133,11 +2099,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => _showTextViewDialog(
                           l10n.settingsPrivacyPolicy,
                           game.privacyPolicy,
-                        ),
-                        trailing: Icon(
-                          Icons.chevron_right_rounded,
-                          color: Cartoon.ink,
-                          size: 26,
                         ),
                       ),
                     ]);
@@ -2167,10 +2128,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     art: 'ban',
                     title: l10n.settingsBlockedUsers,
                     onTap: () => _showBlockedUsers(game),
-                    trailing: Icon(
-                      Icons.chevron_right,
-                      color: Cartoon.ink.withValues(alpha: 0.55),
-                    ),
                   ),
                 ]),
                 Padding(

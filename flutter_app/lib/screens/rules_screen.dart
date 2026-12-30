@@ -32,6 +32,43 @@ class _RulesScreenState extends State<RulesScreen> {
   /// 본문을 먼저 빌드한 뒤 목차를 그리므로, 섹션이 스스로를 등록한다.
   final List<({String title, GlobalKey key})> _toc = [];
   final Map<String, GlobalKey> _sectionKeys = {};
+  final Map<String, GlobalKey> _chipKeys = {};
+  final GlobalKey _bodyKey = GlobalKey();
+
+  /// Index in [_toc] of the section at the top of the page.
+  int _active = 0;
+
+  GlobalKey _chipKey(String title) =>
+      _chipKeys.putIfAbsent('$_selectedGame/$title', () => GlobalKey());
+
+  bool _onScroll(ScrollNotification note) {
+    if (note.metrics.axis != Axis.vertical) return false;
+    final body = _bodyKey.currentContext?.findRenderObject() as RenderBox?;
+    if (body == null) return false;
+    var active = 0;
+    for (final (i, e) in _toc.indexed) {
+      final box = e.key.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null) continue;
+      if (box.localToGlobal(Offset.zero, ancestor: body).dy <= 80) active = i;
+    }
+    // The last sections are too short to ever reach the top.
+    if (note.metrics.pixels >= note.metrics.maxScrollExtent - 4) {
+      active = _toc.length - 1;
+    }
+    if (active != _active) {
+      setState(() => _active = active);
+      final chip = _chipKey(_toc[active].title).currentContext;
+      if (chip != null) {
+        Scrollable.ensureVisible(
+          chip,
+          duration: const Duration(milliseconds: 200),
+          alignment: 0.5,
+        );
+      }
+    }
+    return false;
+  }
+
   int _sectionIndex = 0;
 
   void _jumpTo(GlobalKey key) {
@@ -68,50 +105,67 @@ class _RulesScreenState extends State<RulesScreen> {
             child: ScenicSegment(
               labels: [for (final g in _games) _gameLabel(g)],
               selected: _games.indexOf(_selectedGame),
-              onSelect: (i) => setState(() => _selectedGame = _games[i]),
+              onSelect: (i) => setState(() {
+                _selectedGame = _games[i];
+                _active = 0;
+              }),
             ),
           ),
           // 목차: 이 게임의 섹션으로 바로 점프.
           SizedBox(
             height: 40,
-            child: ListView(
+            child: SingleChildScrollView(
+              key: ValueKey('toc-$_selectedGame'),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
-              children: [
-                for (final e in _toc)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: CartoonPressable(
-                      scale: 0.92,
-                      onTap: () => _jumpTo(e.key),
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: Cartoon.ink.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          e.title,
-                          style: Cartoon.text(size: TypeScale.caption),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, e) in _toc.indexed)
+                    Padding(
+                      key: _chipKey(e.title),
+                      padding: const EdgeInsets.only(right: 8),
+                      child: CartoonPressable(
+                        scale: 0.92,
+                        onTap: () => _jumpTo(e.key),
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: i == _active
+                                ? Cartoon.popupAccent
+                                : Cartoon.ink.withValues(alpha: 0.07),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            e.title,
+                            style: Cartoon.text(
+                              size: TypeScale.caption,
+                              color: i == _active ? Colors.white : Cartoon.ink,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              // 게임을 바꾸면 새 스크롤로 시작해서 항상 맨 위부터 보여 준다.
-              key: ValueKey(_selectedGame),
-              padding: EdgeInsets.fromLTRB(
-                14,
-                6,
-                14,
-                24 + MediaQuery.viewPaddingOf(context).bottom,
+            key: _bodyKey,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              child: SingleChildScrollView(
+                // 게임을 바꾸면 새 스크롤로 시작해서 항상 맨 위부터 보여 준다.
+                key: ValueKey(_selectedGame),
+                padding: EdgeInsets.fromLTRB(
+                  14,
+                  6,
+                  14,
+                  24 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
+                child: body,
               ),
-              child: body,
             ),
           ),
         ],
@@ -1789,31 +1843,59 @@ class _CardGuide extends StatelessWidget {
         color: Cartoon.ink.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          leading,
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            children: [
+              leading,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: Cartoon.text(
-                          size: TypeScale.title,
-                          color: highlight
-                              ? Cartoon.onSurface(const Color(0xFFE65100))
-                              : Cartoon.onSurface(const Color(0xFF3E312A)),
-                          height: 1.25,
-                        ),
+                    Text(
+                      name,
+                      style: Cartoon.text(
+                        size: TypeScale.title,
+                        color: highlight
+                            ? Cartoon.onSurface(const Color(0xFFE65100))
+                            : Cartoon.onSurface(const Color(0xFF3E312A)),
+                        height: 1.25,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    if (highlight) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Cartoon.surface(const Color(0xFFFFE0B2)),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          L10n.of(context).rulesSkIncludedByDefault,
+                          style: Cartoon.text(
+                            size: TypeScale.caption,
+                            color: Cartoon.onSurface(const Color(0xFFE65100)),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (sub.isNotEmpty) const SizedBox(height: 4),
+                    if (sub.isNotEmpty)
+                      Text(
+                        sub,
+                        style: Cartoon.userText(
+                          size: TypeScale.body,
+                          weight: FontWeight.w600,
+                          color: Cartoon.ink.withValues(alpha: 0.78),
+                          height: 1.4,
+                        ),
+                      ),
+                    const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -1831,68 +1913,37 @@ class _CardGuide extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (highlight) ...[
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
+              ),
+            ],
+          ),
+          if (lines.isNotEmpty) const SizedBox(height: 8),
+          for (final l in lines)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 9, right: 8),
+                    child: CircleAvatar(
+                      radius: 3,
+                      backgroundColor: Color(0xFF8A7A72),
                     ),
-                    decoration: BoxDecoration(
-                      color: Cartoon.surface(const Color(0xFFFFE0B2)),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                  ),
+                  Expanded(
                     child: Text(
-                      L10n.of(context).rulesSkIncludedByDefault,
-                      style: Cartoon.text(
-                        size: TypeScale.caption,
-                        color: Cartoon.onSurface(const Color(0xFFE65100)),
+                      l,
+                      style: Cartoon.userText(
+                        size: TypeScale.body,
+                        weight: FontWeight.w500,
+                        height: 1.55,
                       ),
                     ),
                   ),
                 ],
-                if (sub.isNotEmpty) const SizedBox(height: 4),
-                if (sub.isNotEmpty)
-                  Text(
-                    sub,
-                    style: Cartoon.userText(
-                      size: TypeScale.body,
-                      weight: FontWeight.w600,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
-                      height: 1.4,
-                    ),
-                  ),
-                if (lines.isNotEmpty) const SizedBox(height: 8),
-                for (final l in lines)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 9, right: 8),
-                          child: CircleAvatar(
-                            radius: 3,
-                            backgroundColor: Color(0xFF8A7A72),
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            l,
-                            style: Cartoon.userText(
-                              size: TypeScale.body,
-                              weight: FontWeight.w500,
-                              height: 1.55,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (extra != null) ...[const SizedBox(height: 8), extra!],
-              ],
+              ),
             ),
-          ),
+          if (extra != null) ...[const SizedBox(height: 8), extra!],
         ],
       ),
     );

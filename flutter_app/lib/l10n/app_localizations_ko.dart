@@ -2219,31 +2219,31 @@ class L10nKo extends L10n {
   String get rulesSkNumberCardsSub => '4 문양 × 13장 (노랑 / 초록 / 보라 / 검정)';
 
   @override
-  String get rulesSkEscape => 'Escape (도주)';
+  String get rulesSkEscape => '도주 (Escape)';
 
   @override
   String get rulesSkEscapeSub => '트릭을 이기지 않음';
 
   @override
-  String get rulesSkPirate => 'Pirate (해적)';
+  String get rulesSkPirate => '해적 (Pirate)';
 
   @override
   String get rulesSkPirateSub => '숫자 카드를 모두 이김';
 
   @override
-  String get rulesSkMermaid => 'Mermaid (인어)';
+  String get rulesSkMermaid => '인어 (Mermaid)';
 
   @override
   String get rulesSkMermaidSub => '스컬킹을 포획 (+50 보너스)';
 
   @override
-  String get rulesSkSkullKing => 'Skull King (스컬킹)';
+  String get rulesSkSkullKing => '스컬킹 (Skull King)';
 
   @override
   String get rulesSkSkullKingSub => '해적을 이김 (해적당 +30 보너스)';
 
   @override
-  String get rulesSkTigress => 'Tigress (티그리스)';
+  String get rulesSkTigress => '티그리스 (Tigress)';
 
   @override
   String get rulesSkTigressSub => '해적 또는 도주 중 선택하여 사용';
@@ -2267,7 +2267,7 @@ class L10nKo extends L10n {
   String get rulesSkSpecialTitle => '특수 카드 규칙';
 
   @override
-  String get rulesSkSpecialEscapeTitle => 'Escape (도주)';
+  String get rulesSkSpecialEscapeTitle => '도주 (Escape)';
 
   @override
   String get rulesSkSpecialEscapeLine1 =>
@@ -2278,7 +2278,7 @@ class L10nKo extends L10n {
       '모든 플레이어가 도주만 낸 경우에는 가장 먼저 낸 플레이어(리드 플레이어)가 트릭을 가져갑니다.';
 
   @override
-  String get rulesSkSpecialPirateTitle => 'Pirate (해적)';
+  String get rulesSkSpecialPirateTitle => '해적 (Pirate)';
 
   @override
   String get rulesSkSpecialPirateLine1 =>
@@ -2288,7 +2288,7 @@ class L10nKo extends L10n {
   String get rulesSkSpecialPirateLine2 => '인어에게 이기지만 스컬킹에게는 패배합니다.';
 
   @override
-  String get rulesSkSpecialMermaidTitle => 'Mermaid (인어)';
+  String get rulesSkSpecialMermaidTitle => '인어 (Mermaid)';
 
   @override
   String get rulesSkSpecialMermaidLine1 => '해적에게는 패배하지만, 스컬킹을 포획하여 이깁니다.';
@@ -2300,7 +2300,7 @@ class L10nKo extends L10n {
   String get rulesSkSpecialMermaidLine3 => '인어만 나온 경우 숫자 카드를 이깁니다.';
 
   @override
-  String get rulesSkSpecialSkullKingTitle => 'Skull King (스컬킹)';
+  String get rulesSkSpecialSkullKingTitle => '스컬킹 (Skull King)';
 
   @override
   String get rulesSkSpecialSkullKingLine1 => '해적을 이기며, 해적 1명당 +30 보너스를 얻습니다.';
@@ -2309,7 +2309,7 @@ class L10nKo extends L10n {
   String get rulesSkSpecialSkullKingLine2 => '단, 인어에게는 포획당해 패배합니다.';
 
   @override
-  String get rulesSkSpecialTigressTitle => 'Tigress (티그리스) — 기본 1장';
+  String get rulesSkSpecialTigressTitle => '티그리스 (Tigress) — 기본 1장';
 
   @override
   String get rulesSkSpecialTigressLine1 => '카드를 낼 때 해적 또는 도주 중 하나를 선택합니다.';

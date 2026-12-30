@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'app_toast.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -39,7 +40,7 @@ class _AppIconPickerState extends State<AppIconPicker> {
     if (ok) {
       setState(() => _selected = icon);
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      messenger.showSnackBar(appToastBar(failed, tone: ToastTone.error));
     }
   }
 

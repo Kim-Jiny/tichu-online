@@ -1,4 +1,5 @@
 import '../widgets/app_dialog.dart';
+import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -57,7 +58,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
               : l10n.missionsErrGeneric);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+      ..showSnackBar(appToastBar(text));
   }
 
   @override

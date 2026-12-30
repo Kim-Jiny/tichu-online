@@ -1,4 +1,5 @@
 import '../widgets/app_dialog.dart';
+import '../widgets/app_toast.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/option_list.dart';
 import '../widgets/ui_icon.dart';
@@ -325,13 +326,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     // 실패했으면 로그인 상태를 유지한다. 다시 시도하거나 문의할 수 있어야 한다.
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          r.message == null || r.message!.isEmpty
-              ? l10n.settingsDeleteAccountFailed
-              : localizeServiceMessage(r.message!, l10n),
-        ),
+      appToastBar(
+        r.message == null || r.message!.isEmpty
+            ? l10n.settingsDeleteAccountFailed
+            : localizeServiceMessage(r.message!, l10n),
         duration: const Duration(seconds: 4),
+        tone: ToastTone.error,
       ),
     );
   }
@@ -384,9 +384,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               final content = _inquiryContentController.text.trim();
               if (title.isEmpty || content.isEmpty) return;
               if (photoUploading) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.inquiryPhotoUploading)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(appToastBar(l10n.inquiryPhotoUploading));
                 return;
               }
               final game = dialogCtx.read<GameService>();
@@ -397,9 +397,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 photoKeys: [for (final p in photos) p.key],
               );
               Navigator.pop(dialogCtx);
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(l10n.inquirySubmitted)));
+              ScaffoldMessenger.of(context).showSnackBar(
+                appToastBar(l10n.inquirySubmitted, tone: ToastTone.good),
+              );
             },
           ),
           child: Column(
@@ -473,10 +473,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               });
                               if (r.error != null) {
                                 ScaffoldMessenger.of(dialogCtx).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      _inquiryPhotoError(l10n, r.error!),
-                                    ),
+                                  appToastBar(
+                                    _inquiryPhotoError(l10n, r.error!),
+                                    tone: ToastTone.error,
                                   ),
                                 );
                               }
@@ -1059,7 +1058,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsLinkFailed(e.toString()))),
+          appToastBar(
+            l10n.settingsLinkFailed(e.toString()),
+            tone: ToastTone.error,
+          ),
         );
       }
     }
@@ -1393,9 +1395,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               game.socialLinkResultSuccess = null;
               game.socialLinkResultMessage = null;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(success ? l10n.settingsLinkComplete : message),
-                  backgroundColor: success ? Cartoon.green : Cartoon.red,
+                appToastBar(
+                  success ? l10n.settingsLinkComplete : message,
+                  tone: success ? ToastTone.good : ToastTone.error,
                 ),
               );
             }
@@ -2008,7 +2010,9 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     if (!mounted) return;
     if (result.ok) {
       navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(l10n.changePasswordDone)));
+      messenger.showSnackBar(
+        appToastBar(l10n.changePasswordDone, tone: ToastTone.good),
+      );
       return;
     }
     final message = result.message;

@@ -1,4 +1,5 @@
 import '../widgets/app_dialog.dart';
+import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -117,7 +118,10 @@ class _FriendsScreenState extends State<FriendsScreen>
         final messenger = ScaffoldMessenger.of(context);
         messenger.hideCurrentSnackBar();
         messenger.showSnackBar(
-          SnackBar(content: Text(L10n.of(context).friendsDmBlockedDuringGame)),
+          appToastBar(
+            L10n.of(context).friendsDmBlockedDuringGame,
+            tone: ToastTone.error,
+          ),
         );
       }
       return;
@@ -465,10 +469,9 @@ class _FriendsScreenState extends State<FriendsScreen>
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            l10n.friendsInviteSent(nickname),
-                                          ),
+                                        appToastBar(
+                                          l10n.friendsInviteSent(nickname),
+                                          tone: ToastTone.good,
                                         ),
                                       );
                                     },
@@ -809,9 +812,9 @@ class _FriendsScreenState extends State<FriendsScreen>
           Cartoon.surface(const Color(0xFFDCEBFF)),
           onTap: () {
             game.cancelFriendRequestAction(nickname);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.gameFriendRequestCancelled)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(appToastBar(l10n.gameFriendRequestCancelled));
           },
         );
       default:
@@ -823,8 +826,9 @@ class _FriendsScreenState extends State<FriendsScreen>
           onTap: () {
             game.addFriendAction(nickname);
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(l10n.friendsRequestSentSnackbar(nickname)),
+              appToastBar(
+                l10n.friendsRequestSentSnackbar(nickname),
+                tone: ToastTone.good,
               ),
             );
           },
@@ -933,7 +937,10 @@ class _FriendsScreenState extends State<FriendsScreen>
             onTap: () {
               game.acceptFriendRequest(nickname);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.friendsAccepted(nickname))),
+                appToastBar(
+                  l10n.friendsAccepted(nickname),
+                  tone: ToastTone.good,
+                ),
               );
             },
           ),
@@ -945,7 +952,7 @@ class _FriendsScreenState extends State<FriendsScreen>
               game.rejectFriendRequest(nickname);
               ScaffoldMessenger.of(
                 context,
-              ).showSnackBar(SnackBar(content: Text(l10n.friendsRejected)));
+              ).showSnackBar(appToastBar(l10n.friendsRejected));
             },
           ),
         ],
@@ -993,9 +1000,9 @@ class _FriendsScreenState extends State<FriendsScreen>
         outlined: true,
         onTap: () {
           game.cancelFriendRequestAction(nickname);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.gameFriendRequestCancelled)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(appToastBar(l10n.gameFriendRequestCancelled));
         },
       ),
     );
@@ -1404,9 +1411,9 @@ class _FriendsScreenState extends State<FriendsScreen>
             onPressed: () {
               Navigator.pop(ctx);
               game.removeFriendAction(nickname);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.friendsRemoved(nickname))),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(appToastBar(l10n.friendsRemoved(nickname)));
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFE57373),

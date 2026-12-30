@@ -1,4 +1,5 @@
 import '../widgets/app_dialog.dart';
+import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -464,10 +465,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                   ScaffoldMessenger.of(
                                     this.context,
                                   ).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        l10n.lobbyInviteSent(nickname),
-                                      ),
+                                    appToastBar(
+                                      l10n.lobbyInviteSent(nickname),
+                                      tone: ToastTone.good,
                                     ),
                                   );
                                 },
@@ -1663,9 +1663,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       await session.logout();
                       if (!mounted) return;
                       messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(duplicateLoginMessage),
-                          backgroundColor: Cartoon.red,
+                        appToastBar(
+                          duplicateLoginMessage,
+                          tone: ToastTone.error,
                         ),
                       );
                     });
@@ -3434,14 +3434,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   if (!mounted) return;
                   if (url == null || url.isEmpty) {
                     messenger.showSnackBar(
-                      SnackBar(content: Text(l10n.commonError)),
+                      appToastBar(l10n.commonError, tone: ToastTone.error),
                     );
                     return;
                   }
                   await Clipboard.setData(ClipboardData(text: url));
                   if (!mounted) return;
                   messenger.showSnackBar(
-                    SnackBar(content: Text(l10n.lobbyShareCopied)),
+                    appToastBar(l10n.lobbyShareCopied, tone: ToastTone.good),
                   );
                 },
               ),
@@ -3458,7 +3458,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                     } catch (error) {
                       if (!mounted) return;
                       messenger.showSnackBar(
-                        SnackBar(content: Text(error.toString())),
+                        appToastBar(error.toString(), tone: ToastTone.error),
                       );
                     }
                   },

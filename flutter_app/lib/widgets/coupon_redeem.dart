@@ -1,4 +1,5 @@
 import '../theme/type_scale.dart';
+import 'app_toast.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
@@ -673,7 +674,10 @@ class NoticeCouponBlock extends StatelessWidget {
                                 ScaffoldMessenger.of(context)
                                   ..hideCurrentSnackBar()
                                   ..showSnackBar(
-                                    SnackBar(content: Text(l10n.couponCopied)),
+                                    appToastBar(
+                                      l10n.couponCopied,
+                                      tone: ToastTone.good,
+                                    ),
                                   );
                               },
                               child: Container(

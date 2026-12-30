@@ -1,4 +1,5 @@
 import '../widgets/app_dialog.dart';
+import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -162,9 +163,9 @@ class _GoldShopScreenState extends State<GoldShopScreen> {
 
   void _toast(String msg) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), duration: const Duration(seconds: 3)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(appToastBar(msg, duration: const Duration(seconds: 3)));
   }
 
   Future<void> _buy(Map<String, dynamic> product) async {

@@ -1,4 +1,5 @@
 import 'app_dialog.dart';
+import 'app_toast.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
@@ -392,9 +393,7 @@ class PlayerProfileFooter extends StatelessWidget {
         onTap: () {
           final messenger = ScaffoldMessenger.of(context);
           messenger.hideCurrentSnackBar();
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.gameAlreadyFriendToast)),
-          );
+          messenger.showSnackBar(appToastBar(l10n.gameAlreadyFriendToast));
         },
       );
     }
@@ -405,9 +404,7 @@ class PlayerProfileFooter extends StatelessWidget {
         onTap: () {
           final messenger = ScaffoldMessenger.of(context);
           game.cancelFriendRequestAction(nickname);
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.gameFriendRequestCancelled)),
-          );
+          messenger.showSnackBar(appToastBar(l10n.gameFriendRequestCancelled));
         },
       );
     }
@@ -420,7 +417,7 @@ class PlayerProfileFooter extends StatelessWidget {
         game.addFriendAction(nickname);
         onCloseDialog();
         messenger.showSnackBar(
-          SnackBar(content: Text(l10n.gameFriendRequestSent)),
+          appToastBar(l10n.gameFriendRequestSent, tone: ToastTone.good),
         );
       },
     );
@@ -592,7 +589,9 @@ class PlayerProfileMenuButton extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     if (game.isBlocked(nickname)) {
       game.unblockUserAction(nickname);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.gameUnblocked)));
+      messenger.showSnackBar(
+        appToastBar(l10n.gameUnblocked, tone: ToastTone.good),
+      );
       return;
     }
     showDialog(
@@ -609,7 +608,7 @@ class PlayerProfileMenuButton extends StatelessWidget {
             onPressed: () {
               Navigator.pop(ctx);
               game.blockUserAction(nickname);
-              messenger.showSnackBar(SnackBar(content: Text(l10n.gameBlocked)));
+              messenger.showSnackBar(appToastBar(l10n.gameBlocked));
             },
             child: Text(l10n.gameBlock),
           ),
@@ -724,7 +723,9 @@ Future<void> confirmDeleteProfilePhoto(
   );
   if (confirmed != true) return;
   game.deleteProfilePhoto();
-  messenger.showSnackBar(SnackBar(content: Text(l10n.profilePhotoDeleted)));
+  messenger.showSnackBar(
+    appToastBar(l10n.profilePhotoDeleted, tone: ToastTone.good),
+  );
 }
 
 /// One change at a time. The upload no longer blocks the screen, so nothing
@@ -754,9 +755,7 @@ Future<void> changeProfilePhoto(
   final l10n = L10n.of(context);
   final messenger = ScaffoldMessenger.of(context);
   if (_changeInFlight) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.profilePhotoUploadBusy)),
-    );
+    messenger.showSnackBar(appToastBar(l10n.profilePhotoUploadBusy));
     return;
   }
   // Both taken before the first await: the sheet and the picker are long
@@ -920,7 +919,7 @@ Future<void> changeProfilePhoto(
   } else {
     msg = l10n.profilePhotoUploadFailed;
   }
-  messenger.showSnackBar(SnackBar(content: Text(msg)));
+  messenger.showSnackBar(appToastBar(msg));
 }
 
 /// Ask whether to jump to the system settings page for this app, and go there
@@ -1215,9 +1214,11 @@ void showProfileReportDialog(
                             cleanupTimer?.cancel();
                             final success = game.reportResultSuccess == true;
                             rootMessenger.showSnackBar(
-                              SnackBar(
-                                content: Text(game.reportResultMessage!),
-                                backgroundColor: success ? null : Cartoon.red,
+                              appToastBar(
+                                game.reportResultMessage!,
+                                tone: success
+                                    ? ToastTone.plain
+                                    : ToastTone.error,
                               ),
                             );
                             game.reportResultSuccess = null;

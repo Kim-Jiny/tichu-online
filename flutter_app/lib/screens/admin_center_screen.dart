@@ -1,4 +1,5 @@
 import '../theme/type_scale.dart';
+import '../widgets/app_toast.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -113,9 +114,9 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
                     game.adminActionSuccess = null;
                     game.adminActionMessage = null;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(message),
-                        backgroundColor: success ? Cartoon.green : Cartoon.red,
+                      appToastBar(
+                        message,
+                        tone: success ? ToastTone.good : ToastTone.error,
                       ),
                     );
                     game.requestAdminDashboard();

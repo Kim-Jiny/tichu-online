@@ -1,4 +1,5 @@
 import '../widgets/app_dialog.dart';
+import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -2689,9 +2690,9 @@ class _ShopScreenState extends State<ShopScreen> {
     game.nicknameChangeResult = null;
     game.nicknameChangeSuccess = null;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizeServiceMessage(msg, L10n.of(context))),
-        backgroundColor: ok ? Cartoon.green : Cartoon.red,
+      appToastBar(
+        localizeServiceMessage(msg, L10n.of(context)),
+        tone: ok ? ToastTone.good : ToastTone.error,
       ),
     );
   }
@@ -2742,10 +2743,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final msg = game.shopActionMessage!;
     game.clearShopActionResult();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: ok ? Cartoon.green : Cartoon.red,
-      ),
+      appToastBar(msg, tone: ok ? ToastTone.good : ToastTone.error),
     );
   }
 
@@ -2759,9 +2757,9 @@ class _ShopScreenState extends State<ShopScreen> {
     game.customTitleSuccess = null;
     game.customTitleMessage = null;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(ok ? L10n.of(context).customTitleSaved : (msg ?? '')),
-        backgroundColor: ok ? Cartoon.green : Cartoon.red,
+      appToastBar(
+        ok ? L10n.of(context).customTitleSaved : (msg ?? ''),
+        tone: ok ? ToastTone.good : ToastTone.error,
       ),
     );
   }
@@ -4189,10 +4187,9 @@ class _ShopScreenState extends State<ShopScreen> {
               final nick = controller.text.trim();
               if (nick.length < 2 || nick.length > 10) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      L10n.of(context).shopNicknameChangeValidation,
-                    ),
+                  appToastBar(
+                    L10n.of(context).shopNicknameChangeValidation,
+                    tone: ToastTone.error,
                   ),
                 );
                 return;
@@ -4777,7 +4774,10 @@ class _ShopScreenState extends State<ShopScreen> {
     if (!_attendanceAdReady.value || _attendanceAd == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(L10n.of(context).attendanceAdNotReady)),
+          appToastBar(
+            L10n.of(context).attendanceAdNotReady,
+            tone: ToastTone.error,
+          ),
         );
         _preloadAttendanceAd();
       }
@@ -4829,7 +4829,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final used = game.adRewardUsedToday;
     if (used != null && used >= AdService.maxDailyRewards) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(L10n.of(context).shopAdRewardDone)),
+        appToastBar(L10n.of(context).shopAdRewardDone, tone: ToastTone.good),
       );
       return;
     }
@@ -4849,7 +4849,10 @@ class _ShopScreenState extends State<ShopScreen> {
         if (mounted) {
           setState(() => _adLoading = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(L10n.of(context).shopAdCannotShow)),
+            appToastBar(
+              L10n.of(context).shopAdCannotShow,
+              tone: ToastTone.error,
+            ),
           );
         }
         _preloadRewardedAd();
@@ -4877,10 +4880,7 @@ class _ShopScreenState extends State<ShopScreen> {
         ? l10n.shopAdRewardDone
         : localizeServiceMessage(msg, l10n);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(displayMsg),
-        backgroundColor: success ? Cartoon.green : Cartoon.red,
-      ),
+      appToastBar(displayMsg, tone: success ? ToastTone.good : ToastTone.error),
     );
   }
 }

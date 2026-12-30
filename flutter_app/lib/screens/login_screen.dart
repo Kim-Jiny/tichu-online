@@ -1,4 +1,5 @@
 import '../theme/type_scale.dart';
+import '../widgets/app_toast.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../config/social_config.dart';
@@ -946,9 +947,9 @@ class _LoginScreenState extends State<LoginScreen> {
       onSuccess: () {
         setState(() => _showRegister = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(L10n.of(context).loginRegistrationComplete),
-            backgroundColor: Cartoon.green,
+          appToastBar(
+            L10n.of(context).loginRegistrationComplete,
+            tone: ToastTone.good,
           ),
         );
       },

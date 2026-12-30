@@ -1,4 +1,5 @@
 import '../theme/type_scale.dart';
+import '../widgets/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,9 +93,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
     final max = game.missionsState?.dailyPicks ?? 3;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(missionErrorText(l10n, reason, max))),
-      );
+      ..showSnackBar(appToastBar(missionErrorText(l10n, reason, max)));
   }
 
   @override

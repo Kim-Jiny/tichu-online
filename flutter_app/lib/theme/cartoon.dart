@@ -945,17 +945,6 @@ ThemeData cartoonTheme(ThemeData base) {
       focusedErrorBorder: border(Cartoon.red, 2),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Colors.white : Cartoon.paper,
-      ),
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? Cartoon.accent
-            : ink.withValues(alpha: 0.12),
-      ),
-      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-    ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: Cartoon.paper,
       contentTextStyle: themed(TypeScale.bodyLarge),

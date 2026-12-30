@@ -33,6 +33,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'admin_center_screen.dart';
 import 'mailbox_screen.dart';
 import 'notices_screen.dart';
+import '../widgets/game_switch.dart';
 
 class SettingsScreen extends StatefulWidget {
   /// Callback invoked when the user taps "내 프로필". The callback receives
@@ -1490,6 +1491,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+          const SizedBox(width: 10),
           if (trailing != null)
             trailing
           else if (onTap != null && enabled)
@@ -1800,7 +1802,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         art: 'vibrate',
                         title: l10n.settingsVibration,
                         subtitle: l10n.settingsVibrationDesc,
-                        trailing: Switch(
+                        trailing: GameSwitch(
                           value: game.vibrationEnabled,
                           onChanged: game.setVibrationEnabled,
                         ),
@@ -1813,7 +1815,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       art: 'bell',
                       title: l10n.settingsPushNotifications,
                       subtitle: l10n.settingsPushNotificationsDesc,
-                      trailing: Switch(
+                      trailing: GameSwitch(
                         value: game.pushEnabled,
                         onChanged: (v) => game.setPushEnabled(v),
                       ),
@@ -1842,7 +1844,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? l10n.settingsMarketingPushHint
                           : l10n.settingsMarketingPushBlocked,
                       enabled: game.pushEnabled,
-                      trailing: Switch(
+                      trailing: GameSwitch(
                         value: game.marketingPushEnabled && game.pushEnabled,
                         onChanged: game.pushEnabled
                             ? (v) => game.setMarketingConsent(v)
@@ -1867,7 +1869,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? l10n.settingsAttendancePushHint
                           : l10n.settingsAttendancePushBlocked,
                       enabled: attendancePushActive,
-                      trailing: Switch(
+                      trailing: GameSwitch(
                         value:
                             game.pushAttendanceEnabled && attendancePushActive,
                         onChanged: attendancePushActive
@@ -1884,7 +1886,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         art: 'chat',
                         title: l10n.settingsInquiryNotifications,
                         subtitle: l10n.settingsInquiryNotificationsDesc,
-                        trailing: Switch(
+                        trailing: GameSwitch(
                           value: game.pushAdminInquiryEnabled,
                           onChanged: (v) => game.setAdminAlertPush(inquiry: v),
                         ),
@@ -1897,7 +1899,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         art: 'goal',
                         title: l10n.settingsReportNotifications,
                         subtitle: l10n.settingsReportNotificationsDesc,
-                        trailing: Switch(
+                        trailing: GameSwitch(
                           value: game.pushAdminReportEnabled,
                           onChanged: (v) => game.setAdminAlertPush(report: v),
                         ),
@@ -1910,7 +1912,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         art: 'gold',
                         title: l10n.settingsPaymentNotifications,
                         subtitle: l10n.settingsPaymentNotificationsDesc,
-                        trailing: Switch(
+                        trailing: GameSwitch(
                           value: game.pushAdminPaymentEnabled,
                           onChanged: (v) => game.setAdminAlertPush(payment: v),
                         ),

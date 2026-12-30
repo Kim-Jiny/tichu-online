@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
 import 'player_profile_header.dart';
 import 'game_type_icon.dart';
+import 'game_switch.dart';
 
 /// The pseudo game type that means "all four at once".
 ///
@@ -942,10 +943,8 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
             ),
           ),
           const Spacer(),
-          Switch(
+          GameSwitch(
             value: game.profilePrivateHidePhoto,
-            activeThumbColor: Cartoon.onSurface(const Color(0xFF7E57C2)),
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             onChanged: (v) => game.setProfilePrivateHidePhoto(v),
           ),
         ],

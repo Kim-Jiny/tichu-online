@@ -50,6 +50,7 @@ import '../services/ad_service.dart';
 import '../services/kakao_invite_share_service.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../widgets/spectator_controls.dart';
+import '../widgets/game_switch.dart';
 
 /// The rooms to show for [gameType], or all of them when it is null.
 ///
@@ -610,7 +611,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 ],
                               ),
                             ),
-                            Switch(
+                            GameSwitch(
                               value: gs.roomAllowMidGameJoin,
                               onChanged: (v) => gs.setMidGameJoin(v),
                             ),
@@ -971,7 +972,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Switch(value: value, onChanged: enabled ? onChanged : null),
+                    GameSwitch(
+                      value: value,
+                      onChanged: enabled ? onChanged : null,
+                    ),
                   ],
                 ),
               ),

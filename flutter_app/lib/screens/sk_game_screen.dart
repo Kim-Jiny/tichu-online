@@ -3849,33 +3849,41 @@ class _SKGameScreenState extends State<SKGameScreen> {
           maxHeight:
               MediaQuery.of(context).size.height * (isLandscape ? 0.5 : 0.62),
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ScenicTitle(l10n.skGameRoundResult(state.round)),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 11, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+        // The heading and the footnote stay put; only the rows scroll.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ScenicTitle(l10n.skGameRoundResult(state.round)),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 11, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  heading(l10n.skGameScoreHeader, roundW),
+                  heading(l10n.skGameTotalScoreHeader, totalW),
+                ],
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    heading(l10n.skGameScoreHeader, roundW),
-                    heading(l10n.skGameTotalScoreHeader, totalW),
+                    if (scores != null)
+                      for (final (i, p) in ranked.indexed)
+                        if (scores[p.id] case final Map<String, dynamic> score)
+                          row(i + 1, p, score),
                   ],
                 ),
               ),
-              if (scores != null)
-                for (final (i, p) in ranked.indexed)
-                  if (scores[p.id] case final Map<String, dynamic> score)
-                    row(i + 1, p, score),
-              const SizedBox(height: 4),
-              Text(
-                l10n.skGameNextRoundPreparing,
-                style: Cartoon.userText(size: TypeScale.caption, color: faint),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.skGameNextRoundPreparing,
+              style: Cartoon.userText(size: TypeScale.caption, color: faint),
+            ),
+          ],
         ),
       ),
     );

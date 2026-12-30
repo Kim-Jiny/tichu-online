@@ -5672,7 +5672,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
       ],
       footer: _gameEndCountdown > 0
-          ? l10n.mtReturningIn(_gameEndCountdown)
+          ? l10n.skGameAutoReturnCountdown(_gameEndCountdown)
           : l10n.mtReturningToRoom,
     );
   }

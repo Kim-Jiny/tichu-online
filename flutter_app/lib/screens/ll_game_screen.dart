@@ -2615,8 +2615,8 @@ class _LLGameScreenState extends State<LLGameScreen> {
               ),
             ),
       footer: _gameEndCountdown > 0
-          ? '${l10n.llReturnIn} $_gameEndCountdown...'
-          : '',
+          ? l10n.skGameAutoReturnCountdown(_gameEndCountdown)
+          : l10n.mtReturningToRoom,
     );
   }
 

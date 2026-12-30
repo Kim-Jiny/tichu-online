@@ -1353,7 +1353,7 @@ class L10nKo extends L10n {
 
   @override
   String skGameAutoReturnCountdown(int seconds) {
-    return '$seconds초 후 자동으로 대기실로 돌아갑니다';
+    return '$seconds초 후 대기실로 돌아갑니다';
   }
 
   @override
@@ -1844,7 +1844,7 @@ class L10nKo extends L10n {
   String get gameScoreThem => '상대';
 
   @override
-  String get gameAutoReturnLobby => '3초 후 대기실로 이동...';
+  String get gameAutoReturnLobby => '3초 후 대기실로 돌아갑니다';
 
   @override
   String get gameAutoNextRound => '3초 후 자동 진행...';
@@ -1984,7 +1984,7 @@ class L10nKo extends L10n {
   }
 
   @override
-  String get spectatorAutoReturn => '3초 후 대기실로 이동...';
+  String get spectatorAutoReturn => '3초 후 대기실로 돌아갑니다';
 
   @override
   String get spectatorPhaseLargeTichu => '라지 티츄';
@@ -3101,11 +3101,6 @@ class L10nKo extends L10n {
   String get mtGameOver => '게임 종료';
 
   @override
-  String mtReturningIn(Object seconds) {
-    return '$seconds초 후 복귀...';
-  }
-
-  @override
   String get mtReturningToRoom => '방으로 돌아가는 중...';
 
   @override
@@ -3917,9 +3912,6 @@ class L10nKo extends L10n {
 
   @override
   String get llWins => '승리';
-
-  @override
-  String get llReturnIn => '돌아가기';
 
   @override
   String get llGuardSelectTarget => '가드: 대상과 카드를 선택하세요';

@@ -764,7 +764,7 @@
   "skGameTotalScoreHeader": "Total",
   "skGameNextRoundPreparing": "Preparing next round...",
   "skGameGameOver": "Game Over",
-  "skGameAutoReturnCountdown": "Returning to waiting room in {seconds}s",
+  "skGameAutoReturnCountdown": "Returning to the waiting room in {seconds}s",
   "@skGameAutoReturnCountdown": {
     "placeholders": {
       "seconds": {
@@ -1072,7 +1072,7 @@
   "gameTotalScore": "Total: ",
   "gameScoreUs": "Us",
   "gameScoreThem": "Them",
-  "gameAutoReturnLobby": "Returning to lobby in 3 seconds...",
+  "gameAutoReturnLobby": "Returning to the waiting room in 3s",
   "gameAutoNextRound": "Auto-continuing in 3 seconds...",
   "gameRankedScore": "Ranked Score {score}",
   "@gameRankedScore": {
@@ -1169,7 +1169,7 @@
       }
     }
   },
-  "spectatorAutoReturn": "Moving to waiting room in 3s...",
+  "spectatorAutoReturn": "Returning to the waiting room in 3s",
   "spectatorPhaseLargeTichu": "Large Tichu",
   "spectatorPhaseCardExchange": "Card Exchange",
   "spectatorPhasePlaying": "Playing",
@@ -1670,12 +1670,6 @@
   },
   "mtNextRound": "Next round preparing...",
   "mtGameOver": "Game Over",
-  "mtReturningIn": "Returning in {seconds}...",
-  "@mtReturningIn": {
-    "placeholders": {
-      "seconds": {}
-    }
-  },
   "mtReturningToRoom": "Returning to room...",
   "mtScoreHistory": "Score History",
   "mtRoundAbbr": "R",
@@ -2188,7 +2182,6 @@
   "llNextRoundAuto": "Next round starting soon...",
   "llGameEnd": "Game Over",
   "llWins": "Wins",
-  "llReturnIn": "Returning in",
   "llGuardSelectTarget": "Guard: Select a target and guess a card",
   "llGuardGuessCard": "Guess which card they hold:",
   "llSelectTargetFor": "Select target for:",

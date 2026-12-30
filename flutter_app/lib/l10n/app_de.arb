@@ -589,7 +589,7 @@
   "gameTotalScore": "Gesamt: ",
   "gameScoreUs": "Wir",
   "gameScoreThem": "Sie",
-  "gameAutoReturnLobby": "Rückkehr zur Lobby in 3 Sekunden...",
+  "gameAutoReturnLobby": "Zurück zum Warteraum in 3s",
   "gameAutoNextRound": "Weiter in 3 Sekunden...",
   "gameRankedScore": "Ranglistenpunkte {score}",
   "gameRankDiamond": "Diamant",
@@ -648,7 +648,7 @@
       }
     }
   },
-  "spectatorAutoReturn": "In 3 Sekunden zurück zum Warteraum...",
+  "spectatorAutoReturn": "Zurück zum Warteraum in 3s",
   "spectatorPhaseLargeTichu": "Large Tichu",
   "spectatorPhaseCardExchange": "Kartentausch",
   "spectatorPhasePlaying": "Spiel läuft",
@@ -1001,7 +1001,6 @@
   "mtDeclarerFails": "Alleinspieler scheitert ({points}P)",
   "mtNextRound": "Nächste Runde wird vorbereitet...",
   "mtGameOver": "Spiel vorbei",
-  "mtReturningIn": "Rückkehr in {seconds}...",
   "mtReturningToRoom": "Zurück zum Raum...",
   "mtScoreHistory": "Punkteverlauf",
   "mtRoundAbbr": "R",
@@ -1411,7 +1410,6 @@
   "llNextRoundAuto": "Nächste Runde beginnt bald...",
   "llGameEnd": "Spiel beendet",
   "llWins": "Siege",
-  "llReturnIn": "Zurück in",
   "llGuardSelectTarget": "Wache: Wähle ein Ziel und rate eine Karte",
   "llGuardGuessCard": "Rate, welche Karte der Spieler hat:",
   "llSelectTargetFor": "Wähle Ziel für:",

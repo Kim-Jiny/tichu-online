@@ -1389,7 +1389,7 @@ class L10nEn extends L10n {
 
   @override
   String skGameAutoReturnCountdown(int seconds) {
-    return 'Returning to waiting room in ${seconds}s';
+    return 'Returning to the waiting room in ${seconds}s';
   }
 
   @override
@@ -1886,7 +1886,7 @@ class L10nEn extends L10n {
   String get gameScoreThem => 'Them';
 
   @override
-  String get gameAutoReturnLobby => 'Returning to lobby in 3 seconds...';
+  String get gameAutoReturnLobby => 'Returning to the waiting room in 3s';
 
   @override
   String get gameAutoNextRound => 'Auto-continuing in 3 seconds...';
@@ -2026,7 +2026,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get spectatorAutoReturn => 'Moving to waiting room in 3s...';
+  String get spectatorAutoReturn => 'Returning to the waiting room in 3s';
 
   @override
   String get spectatorPhaseLargeTichu => 'Large Tichu';
@@ -3180,11 +3180,6 @@ class L10nEn extends L10n {
   String get mtGameOver => 'Game Over';
 
   @override
-  String mtReturningIn(Object seconds) {
-    return 'Returning in $seconds...';
-  }
-
-  @override
   String get mtReturningToRoom => 'Returning to room...';
 
   @override
@@ -4021,9 +4016,6 @@ class L10nEn extends L10n {
 
   @override
   String get llWins => 'Wins';
-
-  @override
-  String get llReturnIn => 'Returning in';
 
   @override
   String get llGuardSelectTarget => 'Guard: Select a target and guess a card';

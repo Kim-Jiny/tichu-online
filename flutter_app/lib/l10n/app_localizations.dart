@@ -2592,7 +2592,7 @@ abstract class L10n {
   /// No description provided for @skGameAutoReturnCountdown.
   ///
   /// In en, this message translates to:
-  /// **'Returning to waiting room in {seconds}s'**
+  /// **'Returning to the waiting room in {seconds}s'**
   String skGameAutoReturnCountdown(int seconds);
 
   /// No description provided for @skGameReturningToRoom.
@@ -3492,7 +3492,7 @@ abstract class L10n {
   /// No description provided for @gameAutoReturnLobby.
   ///
   /// In en, this message translates to:
-  /// **'Returning to lobby in 3 seconds...'**
+  /// **'Returning to the waiting room in 3s'**
   String get gameAutoReturnLobby;
 
   /// No description provided for @gameAutoNextRound.
@@ -3744,7 +3744,7 @@ abstract class L10n {
   /// No description provided for @spectatorAutoReturn.
   ///
   /// In en, this message translates to:
-  /// **'Moving to waiting room in 3s...'**
+  /// **'Returning to the waiting room in 3s'**
   String get spectatorAutoReturn;
 
   /// No description provided for @spectatorPhaseLargeTichu.
@@ -5733,12 +5733,6 @@ abstract class L10n {
   /// **'Game Over'**
   String get mtGameOver;
 
-  /// No description provided for @mtReturningIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Returning in {seconds}...'**
-  String mtReturningIn(Object seconds);
-
   /// No description provided for @mtReturningToRoom.
   ///
   /// In en, this message translates to:
@@ -7196,12 +7190,6 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Wins'**
   String get llWins;
-
-  /// No description provided for @llReturnIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Returning in'**
-  String get llReturnIn;
 
   /// No description provided for @llGuardSelectTarget.
   ///

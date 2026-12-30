@@ -1895,7 +1895,7 @@ class L10nDe extends L10n {
   String get gameScoreThem => 'Sie';
 
   @override
-  String get gameAutoReturnLobby => 'Rückkehr zur Lobby in 3 Sekunden...';
+  String get gameAutoReturnLobby => 'Zurück zum Warteraum in 3s';
 
   @override
   String get gameAutoNextRound => 'Weiter in 3 Sekunden...';
@@ -2037,7 +2037,7 @@ class L10nDe extends L10n {
   }
 
   @override
-  String get spectatorAutoReturn => 'In 3 Sekunden zurück zum Warteraum...';
+  String get spectatorAutoReturn => 'Zurück zum Warteraum in 3s';
 
   @override
   String get spectatorPhaseLargeTichu => 'Large Tichu';
@@ -3195,11 +3195,6 @@ class L10nDe extends L10n {
   String get mtGameOver => 'Spiel vorbei';
 
   @override
-  String mtReturningIn(Object seconds) {
-    return 'Rückkehr in $seconds...';
-  }
-
-  @override
   String get mtReturningToRoom => 'Zurück zum Raum...';
 
   @override
@@ -4056,9 +4051,6 @@ class L10nDe extends L10n {
 
   @override
   String get llWins => 'Siege';
-
-  @override
-  String get llReturnIn => 'Zurück in';
 
   @override
   String get llGuardSelectTarget => 'Wache: Wähle ein Ziel und rate eine Karte';

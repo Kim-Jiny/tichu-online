@@ -156,8 +156,8 @@ class WaitingTable extends StatelessWidget {
 
         return Center(
           child: SizedBox(
-            width: enlarge ? math.min(box.maxWidth, width * 1.5) : null,
-            height: enlarge ? math.min(box.maxHeight, height * 1.5) : null,
+            width: enlarge ? math.min(box.maxWidth, width * 1.2) : null,
+            height: enlarge ? math.min(box.maxHeight, height * 1.2) : null,
             child: FittedBox(
               fit: enlarge ? BoxFit.contain : BoxFit.scaleDown,
               child: SizedBox(

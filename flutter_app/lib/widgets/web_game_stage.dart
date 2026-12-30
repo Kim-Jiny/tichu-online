@@ -31,16 +31,16 @@ class WebGameStage extends StatelessWidget {
   static const double sideWidth = 340;
 
   /// The height the board is laid out at before it is enlarged.
-  static const double _designHeight = 620;
+  static const double _designHeight = 740;
 
   @override
   Widget build(BuildContext context) {
     if (!isWideWeb(context)) return child;
     final media = MediaQuery.of(context);
     final area = Size(media.size.width - sideWidth, media.size.height);
-    final scale = (area.height / _designHeight).clamp(1.0, 1.7);
+    final scale = (area.height / _designHeight).clamp(1.0, 1.35);
     // An ultrawide monitor gets margins rather than a board a metre across.
-    final width = math.min(area.width / scale, 1040.0);
+    final width = math.min(area.width / scale, 1200.0);
     final height = area.height / scale;
     final image =
         context.watch<AppAssetsService?>()?.backgroundImage ??

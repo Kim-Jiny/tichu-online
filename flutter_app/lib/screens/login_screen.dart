@@ -19,6 +19,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../theme/cartoon.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/choice_pill.dart';
 import '../widgets/recovery_sheet.dart';
 import '../widgets/social_logo.dart';
 
@@ -980,68 +981,58 @@ class _LoginScreenState extends State<LoginScreen> {
 
 // ─── 회원가입·닉네임 설정 팝업 공통 부품(카툰) ─────────────────────────────
 
-/// 어두운 배경 위에 뜨는 카툰 패널. 제목 줄(아이콘 칩 + 제목 + 닫기)을 갖는다.
-Widget _signupCard({
+/// The sign-up sheets. They lie over the login screen instead of being routes,
+/// so that the sign-in flow can put them up and take them down by itself.
+Widget _signupSheet({
   required BuildContext context,
-  required IconData icon,
-  required Color iconColor,
   required String title,
   required VoidCallback onClose,
   required List<Widget> children,
+  required String submitLabel,
+  required bool loading,
+  required VoidCallback onSubmit,
+  required String? error,
 }) {
   return GestureDetector(
+    behavior: HitTestBehavior.opaque,
     onTap: () => FocusScope.of(context).unfocus(),
     child: Container(
       color: Colors.black54,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: CartoonPanel(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: iconColor,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Cartoon.hairline),
-                        ),
-                        child: Icon(icon, color: Cartoon.ink, size: 26),
+      child: SafeArea(
+        bottom: false,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: AppSheet(
+            title: title,
+            onClose: onClose,
+            // The reason it did not go through stays beside the button.
+            footer: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      error,
+                      textAlign: TextAlign.center,
+                      style: Cartoon.userText(
+                        size: TypeScale.body,
+                        color: Cartoon.red,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: Cartoon.text(size: TypeScale.headline),
-                        ),
-                      ),
-                      CartoonPressable(
-                        scale: 0.88,
-                        onTap: onClose,
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: Cartoon.cream,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(Icons.close_rounded, color: Cartoon.ink),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: 18),
-                  ...children,
-                ],
-              ),
+                SheetButton(
+                  label: submitLabel,
+                  loading: loading,
+                  onPressed: onSubmit,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
             ),
           ),
         ),
@@ -1050,44 +1041,24 @@ Widget _signupCard({
   );
 }
 
-InputDecoration _signupDecoration(
-  String hint,
-  IconData icon, {
-  Widget? suffix,
-}) {
-  return Cartoon.inputDecoration(hint: hint, icon: icon, radius: 14).copyWith(
-    counterText: '',
-    suffixIcon: suffix,
-    hintStyle: Cartoon.userText(
-      size: TypeScale.bodyLarge,
-      color: Cartoon.ink.withValues(alpha: 0.4),
-      weight: FontWeight.w500,
-    ),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-  );
-}
-
-Widget _signupLabel(String text) => Padding(
-  padding: const EdgeInsets.only(bottom: 6, left: 2),
-  child: Text(text, style: Cartoon.text(size: TypeScale.bodyLarge)),
-);
+InputDecoration _signupDecoration(String hint, {Widget? suffix}) =>
+    formFieldDecoration(hint).copyWith(counterText: '', suffixIcon: suffix);
 
 Widget _signupField({
   required TextEditingController controller,
   required String label,
   required String hint,
-  required IconData icon,
   bool obscure = false,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _signupLabel(label),
+      formFieldLabel(label),
       TextField(
         controller: controller,
         obscureText: obscure,
-        style: Cartoon.userText(size: TypeScale.title),
-        decoration: _signupDecoration(hint, icon),
+        style: Cartoon.userText(size: TypeScale.bodyLarge),
+        decoration: _signupDecoration(hint),
       ),
     ],
   );
@@ -1115,10 +1086,9 @@ Widget _signupNicknameRow({
               controller: controller,
               onChanged: onChanged,
               maxLength: 10,
-              style: Cartoon.userText(size: TypeScale.title),
+              style: Cartoon.userText(size: TypeScale.bodyLarge),
               decoration: _signupDecoration(
                 hint,
-                Icons.badge_rounded,
                 suffix: checked
                     ? Icon(
                         available
@@ -1133,22 +1103,22 @@ Widget _signupNicknameRow({
           const SizedBox(width: 8),
           CartoonButton(
             expand: false,
-            height: 50,
+            height: 48,
             radius: 14,
-            color: Cartoon.blue,
+            color: Cartoon.neutralFill,
             onPressed: checking ? null : onCheck,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: checking
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        color: Colors.white,
+                        color: Cartoon.ink,
                       ),
                     )
-                  : CartoonButton.label(checkLabel, size: TypeScale.bodyLarge),
+                  : Text(checkLabel, style: Cartoon.text(size: TypeScale.body)),
             ),
           ),
         ],
@@ -1169,40 +1139,6 @@ Widget _signupNicknameRow({
     ],
   );
 }
-
-Widget _signupSubmit({
-  required String label,
-  required bool loading,
-  required VoidCallback onTap,
-  required Color color,
-}) {
-  return CartoonButton(
-    color: color,
-    height: 56,
-    onPressed: loading ? null : onTap,
-    child: loading
-        ? const SizedBox(
-            width: 26,
-            height: 26,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              color: Colors.white,
-            ),
-          )
-        : CartoonButton.label(label, size: TypeScale.headline),
-  );
-}
-
-Widget _signupError(String? error) => error == null
-    ? const SizedBox.shrink()
-    : Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Text(
-          error,
-          textAlign: TextAlign.center,
-          style: Cartoon.userText(size: TypeScale.body, color: Cartoon.red),
-        ),
-      );
 
 class RegisterDialog extends StatefulWidget {
   final String serverUrl;
@@ -1406,25 +1342,25 @@ class _RegisterDialogState extends State<RegisterDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return _signupCard(
+    return _signupSheet(
       context: context,
-      icon: Icons.person_add_rounded,
-      iconColor: Cartoon.green,
       title: l10n.loginRegisterTitle,
       onClose: widget.onClose,
+      submitLabel: l10n.loginSubmitRegister,
+      loading: _isLoading,
+      onSubmit: _register,
+      error: _error,
       children: [
         _signupField(
           controller: _usernameController,
           label: l10n.loginUsernameLabel,
           hint: l10n.loginUsernameHintRegister,
-          icon: Icons.person_rounded,
         ),
         const SizedBox(height: 14),
         _signupField(
           controller: _passwordController,
           label: l10n.loginPasswordLabel,
           hint: l10n.loginPasswordHintRegister,
-          icon: Icons.lock_rounded,
           obscure: true,
         ),
         const SizedBox(height: 14),
@@ -1432,11 +1368,10 @@ class _RegisterDialogState extends State<RegisterDialog> {
           controller: _confirmPasswordController,
           label: l10n.loginConfirmPasswordLabel,
           hint: l10n.loginConfirmPasswordHint,
-          icon: Icons.lock_rounded,
           obscure: true,
         ),
         const SizedBox(height: 14),
-        _signupLabel(l10n.loginNicknameLabel),
+        formFieldLabel(l10n.loginNicknameLabel),
         _signupNicknameRow(
           controller: _nicknameController,
           onChanged: _onNicknameChanged,
@@ -1448,14 +1383,6 @@ class _RegisterDialogState extends State<RegisterDialog> {
           status: _nicknameStatus,
           onCheck: _checkNickname,
         ),
-        const SizedBox(height: 22),
-        _signupSubmit(
-          label: l10n.loginSubmitRegister,
-          loading: _isLoading,
-          onTap: _register,
-          color: Cartoon.green,
-        ),
-        _signupError(_error),
       ],
     );
   }
@@ -1591,18 +1518,20 @@ class _SocialNicknameDialogState extends State<SocialNicknameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return _signupCard(
+    return _signupSheet(
       context: context,
-      icon: Icons.badge_rounded,
-      iconColor: Cartoon.yellow,
       title: l10n.loginSetNicknameTitle,
       onClose: widget.onClose,
+      submitLabel: l10n.loginGetStarted,
+      loading: _isLoading,
+      onSubmit: _submit,
+      error: _error,
       children: [
         Text(
           l10n.loginSetNicknameDesc,
           style: Cartoon.text(
-            size: TypeScale.bodyLarge,
-            height: 1.4,
+            size: TypeScale.body,
+            height: 1.5,
             color: Cartoon.ink.withValues(alpha: 0.78),
           ),
         ),
@@ -1618,14 +1547,6 @@ class _SocialNicknameDialogState extends State<SocialNicknameDialog> {
           status: _nicknameStatus,
           onCheck: _checkNickname,
         ),
-        const SizedBox(height: 22),
-        _signupSubmit(
-          label: l10n.loginGetStarted,
-          loading: _isLoading,
-          onTap: _submit,
-          color: Cartoon.orange,
-        ),
-        _signupError(_error),
       ],
     );
   }

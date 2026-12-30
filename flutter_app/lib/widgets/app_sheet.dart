@@ -28,7 +28,11 @@ class AppSheet extends StatelessWidget {
     required this.title,
     required this.child,
     this.footer,
+    this.onClose,
   });
+
+  /// For a sheet laid over a screen rather than pushed as a route.
+  final VoidCallback? onClose;
 
   final String title;
   final Widget child;
@@ -73,7 +77,7 @@ class AppSheet extends StatelessWidget {
                           tooltip: MaterialLocalizations.of(
                             context,
                           ).closeButtonTooltip,
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: onClose ?? () => Navigator.pop(context),
                           icon: Icon(Icons.close_rounded, color: Cartoon.ink),
                         ),
                       ],
@@ -107,6 +111,7 @@ class SheetButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.color,
+    this.loading = false,
   });
 
   final String label;
@@ -117,11 +122,23 @@ class SheetButton extends StatelessWidget {
   /// The theme's button colour unless the action is a destructive one.
   final Color? color;
 
+  /// Shows a spinner and takes no presses.
+  final bool loading;
+
   @override
   Widget build(BuildContext context) => CartoonButton(
     height: 52,
     color: color ?? Cartoon.popupAccent,
-    onPressed: onPressed,
-    child: CartoonButton.label(label, size: TypeScale.title),
+    onPressed: loading ? null : onPressed,
+    child: loading
+        ? const SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              color: Colors.white,
+            ),
+          )
+        : CartoonButton.label(label, size: TypeScale.title),
   );
 }

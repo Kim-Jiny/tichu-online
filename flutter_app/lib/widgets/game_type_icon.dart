@@ -22,7 +22,7 @@ Color gameTypeColor(String gameType) {
   }
 }
 
-/// The painted picture that stands for each game; any other key, including
+/// The picture that stands for each game; any other key, including
 /// null for "every game", gets the hand of cards.
 String gameTypeAsset(String? gameType) => switch (gameType) {
   'tichu' ||

@@ -1,3 +1,4 @@
+import '../widgets/web_nav_bar.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
@@ -402,6 +403,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 _syncInventoryNew(game);
               });
               return ScenicPage(
+      webTab: WebTab.shop,
                 title: L10n.of(context).shopTitle,
                 // On the web the engine has already shrunk its canvas to the
                 // visual viewport by the time the keyboard is up, so letting

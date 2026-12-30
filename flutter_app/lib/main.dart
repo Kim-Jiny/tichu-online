@@ -32,6 +32,7 @@ import 'services/game_service.dart';
 import 'services/invite_link_service.dart';
 import 'theme/cartoon.dart';
 import 'screens/force_update_screen.dart';
+import 'utils/desktop_web.dart';
 import 'widgets/mission_toast.dart';
 import 'widgets/draggable_chat_panel.dart';
 import 'services/session_service.dart';
@@ -1001,6 +1002,34 @@ class _EntryScreenState extends State<_EntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_showSplash && isWideWeb(context)) {
+      // The art is a portrait poster: whole in the middle, not cropped to a
+      // strip by a wide window.
+      return Scaffold(
+        backgroundColor: const Color(0xFF2B1D3B),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image(
+              image: _splashImage,
+              fit: BoxFit.cover,
+              color: const Color(0xB32B1D3B),
+              colorBlendMode: BlendMode.srcATop,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+            Center(
+              child: Image(
+                image: _splashImage,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) =>
+                    Image.asset('assets/splash.webp', fit: BoxFit.contain),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     if (_showSplash) {
       return Scaffold(
         backgroundColor: Colors.black,
@@ -1016,7 +1045,12 @@ class _EntryScreenState extends State<_EntryScreen> {
     }
 
     if (_checking) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        backgroundColor: Color(0xFF2B1D3B),
+        body: Center(
+          child: CircularProgressIndicator(color: Color(0xFFFFD86B)),
+        ),
+      );
     }
 
     if (_eulaAccepted && _forceUpdate) {
@@ -1034,135 +1068,146 @@ class _EntryScreenState extends State<_EntryScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Column(
-            children: [
-              const SizedBox(height: 24),
-              // App logo
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.asset('assets/icon.webp', width: 80, height: 80),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Tichu Online',
-                style: TextStyle(
-                  fontSize: TypeScale.headline,
-                  fontWeight: FontWeight.bold,
-                  color: Cartoon.ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                L10n.of(context).appEulaSubtitle,
-                style: const TextStyle(
-                  fontSize: TypeScale.body,
-                  color: Colors.grey,
-                ),
-              ),
-              const SizedBox(height: 16),
-              // EULA text area
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Column(
+                children: [
+                  const SizedBox(height: 24),
+                  // App logo
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/icon.webp',
+                      width: 80,
+                      height: 80,
+                    ),
                   ),
-                  child: _loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : _eulaText == null
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                L10n.of(context).appEulaLoadFailed,
-                                textAlign: TextAlign.center,
+                  const SizedBox(height: 12),
+                  Text(
+                    'Tichu Online',
+                    style: TextStyle(
+                      fontSize: TypeScale.headline,
+                      fontWeight: FontWeight.bold,
+                      color: Cartoon.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    L10n.of(context).appEulaSubtitle,
+                    style: const TextStyle(
+                      fontSize: TypeScale.body,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // EULA text area
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: _loading
+                          ? const Center(child: CircularProgressIndicator())
+                          : _eulaText == null
+                          ? Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    L10n.of(context).appEulaLoadFailed,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: TypeScale.body,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: _retryEula,
+                                    child: Text(L10n.of(context).noticeRetry),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : SingleChildScrollView(
+                              child: Text(
+                                _eulaText!,
                                 style: const TextStyle(
                                   fontSize: TypeScale.body,
+                                  height: 1.6,
                                   color: Colors.black87,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              TextButton(
-                                onPressed: _retryEula,
-                                child: Text(L10n.of(context).noticeRetry),
-                              ),
-                            ],
-                          ),
-                        )
-                      : SingleChildScrollView(
-                          child: Text(
-                            _eulaText!,
-                            style: const TextStyle(
-                              fontSize: TypeScale.body,
-                              height: 1.6,
-                              color: Colors.black87,
                             ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Checkbox
+                  GestureDetector(
+                    onTap: _eulaText == null
+                        ? null
+                        : () => setState(() => _agreed = !_agreed),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Checkbox(
+                            value: _agreed,
+                            onChanged: _eulaText == null
+                                ? null
+                                : (v) => setState(() => _agreed = v ?? false),
+                            activeColor: const Color(0xFFF28C26),
                           ),
                         ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Checkbox
-              GestureDetector(
-                onTap: _eulaText == null
-                    ? null
-                    : () => setState(() => _agreed = !_agreed),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: Checkbox(
-                        value: _agreed,
-                        onChanged: _eulaText == null
-                            ? null
-                            : (v) => setState(() => _agreed = v ?? false),
-                        activeColor: const Color(0xFFF28C26),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      L10n.of(context).appEulaAgree,
-                      style: TextStyle(
-                        fontSize: TypeScale.bodyLarge,
-                        color: Cartoon.ink,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Start button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _agreed && _eulaText != null ? _acceptEula : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF28C26),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey.shade300,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                        const SizedBox(width: 8),
+                        Text(
+                          L10n.of(context).appEulaAgree,
+                          style: TextStyle(
+                            fontSize: TypeScale.bodyLarge,
+                            color: Cartoon.ink,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Text(
-                    L10n.of(context).appEulaStart,
-                    style: const TextStyle(
-                      fontSize: TypeScale.bodyLarge,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(height: 12),
+                  // Start button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _agreed && _eulaText != null
+                          ? _acceptEula
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF28C26),
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: Colors.grey.shade300,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        L10n.of(context).appEulaStart,
+                        style: const TextStyle(
+                          fontSize: TypeScale.bodyLarge,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                ],
               ),
-              const SizedBox(height: 16),
-            ],
+            ),
           ),
         ),
       ),

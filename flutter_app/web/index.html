@@ -165,9 +165,10 @@
       align-items: center;
       justify-content: center;
       gap: 1.25rem;
-      background: #fdf8f3;
+      /* The app's sunset: the first thing seen matches what follows. */
+      background: linear-gradient(#231634 0%, #4a2a5c 45%, #a8556b 78%, #f29b6b 100%);
       font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
-      color: #143a57;
+      color: #fff4df;
       z-index: 2147483000;
       transition: opacity .35s ease;
     }
@@ -176,7 +177,8 @@
       font-size: 1.9rem;
       font-weight: 700;
       letter-spacing: .02em;
-      color: #f28c26;
+      color: #ffd86b;
+      text-shadow: 0 2px 8px rgba(0,0,0,.45);
     }
     #boot .mark { margin: 0; }
     #boot .tagline {
@@ -205,7 +207,7 @@
       list-style: none;
     }
     #boot .about li { white-space: nowrap; }
-    #boot .about b { font-weight: 700; color: #f28c26; }
+    #boot .about b { font-weight: 700; color: #ffd86b; }
     @media (max-height: 560px) {
       #boot .about p { display: none; }
     }
@@ -226,9 +228,9 @@
       height: 4.5rem;
       margin-left: -1.625rem;
       border-radius: .6rem;
-      background: #fff;
-      border: 2px solid #143a57;
-      box-shadow: 0 3px 0 #143a57;
+      background: #fffaf0;
+      border: 2px solid #2b1d3b;
+      box-shadow: 0 4px 10px rgba(0,0,0,.4);
       font-style: normal;
       font-size: 1.5rem;
       line-height: 4.3rem;

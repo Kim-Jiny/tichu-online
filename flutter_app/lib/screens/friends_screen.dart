@@ -1,3 +1,4 @@
+import '../widgets/web_nav_bar.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
@@ -206,6 +207,7 @@ class _FriendsScreenState extends State<FriendsScreen>
 
     final l10n = L10n.of(context);
     return ScenicPage(
+      webTab: WebTab.friends,
       title: l10n.friendsTitle,
       // On the web the engine has already shrunk its canvas to the visual
       // viewport by the time the keyboard is up, so letting the Scaffold

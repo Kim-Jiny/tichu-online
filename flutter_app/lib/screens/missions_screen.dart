@@ -1,3 +1,4 @@
+import '../widgets/web_nav_bar.dart';
 import '../theme/type_scale.dart';
 import '../widgets/app_toast.dart';
 import 'package:flutter/material.dart';
@@ -111,6 +112,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
     // scrolls with the list there.
     final pinStreak = MediaQuery.sizeOf(context).height >= 720;
     return ScenicPage(
+      webTab: WebTab.missions,
       title: l10n.missionsTitle,
       trailing: [
         ScenicHudChip(

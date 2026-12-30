@@ -1,3 +1,4 @@
+import '../widgets/web_nav_bar.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/app_sheet.dart';
@@ -1369,6 +1370,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     return ScenicPage(
+      webTab: WebTab.settings,
       title: l10n.settingsHeaderTitle,
       // On the web the engine has already shrunk its canvas to the visual
       // viewport by the time the keyboard is up, so letting the Scaffold

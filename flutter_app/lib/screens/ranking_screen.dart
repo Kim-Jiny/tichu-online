@@ -1,3 +1,4 @@
+import '../widgets/web_nav_bar.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -88,6 +89,7 @@ class _RankingScreenState extends State<RankingScreen> {
     // with it there.
     final pinPodium = size.height >= 500;
     return ScenicPage(
+      webTab: WebTab.ranking,
       title: l10n.rankingTitle,
       // On the web the engine has already shrunk its canvas to the visual
       // viewport by the time the keyboard is up, so letting the Scaffold

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../utils/desktop_web.dart';
+import 'web_nav_bar.dart';
 import '../services/app_assets_service.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
@@ -44,6 +46,7 @@ class ScenicPage extends StatelessWidget {
     this.bottom,
     this.onBack,
     this.resizeToAvoidBottomInset,
+    this.webTab,
   });
 
   final String title;
@@ -63,6 +66,9 @@ class ScenicPage extends StatelessWidget {
   final VoidCallback? onBack;
   final bool? resizeToAvoidBottomInset;
 
+  /// Which item of the desktop top bar this page is.
+  final WebTab? webTab;
+
   @override
   Widget build(BuildContext context) {
     final panel = scenicPanelColors(context.watch<GameService>());
@@ -72,6 +78,9 @@ class ScenicPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final short = MediaQuery.sizeOf(context).height < 500;
     final theme = cartoonTheme(Theme.of(context));
+    if (isWideWeb(context)) {
+      return Theme(data: theme, child: _buildWeb(context, panel, image));
+    }
     return Theme(
       data: theme,
       child: Scaffold(
@@ -125,20 +134,100 @@ class ScenicPage extends StatelessWidget {
       ),
     );
   }
+
+  /// A web page: the art behind, the top bar across, the content in a column
+  /// of readable width.
+  Widget _buildWeb(
+    BuildContext context,
+    List<Color> panel,
+    ImageProvider image,
+  ) {
+    final loggedIn = context.select<GameService, bool>((g) => g.isLoggedIn);
+    return Scaffold(
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      backgroundColor: panel.last,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: ScenicBackdrop(
+              image: image,
+              height: MediaQuery.sizeOf(context).height,
+              fadeTo: const Color(0x00000000),
+            ),
+          ),
+          Positioned.fill(
+            child: Column(
+              children: [
+                if (loggedIn) WebNavBar(current: webTab),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1040),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+                        child: Column(
+                          children: [
+                            ScenicHeader(
+                              title: title,
+                              trailing: trailing,
+                              onBack:
+                                  onBack ?? () => Navigator.maybePop(context),
+                            ),
+                            ?hero,
+                            Expanded(
+                              child: ScenicSheet(
+                                colors: panel,
+                                floating: true,
+                                child: child,
+                              ),
+                            ),
+                            if (bottom != null)
+                              // A card of its own here, not the screen's edge.
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: bottom,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The rounded panel the content sits in.
 class ScenicSheet extends StatelessWidget {
-  const ScenicSheet({super.key, required this.colors, required this.child});
+  const ScenicSheet({
+    super.key,
+    required this.colors,
+    required this.child,
+    this.floating = false,
+  });
+
+  /// Rounded all round, for a panel that does not reach the bottom edge.
+  final bool floating;
 
   final List<Color> colors;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final radius = floating
+        ? BorderRadius.circular(28)
+        : const BorderRadius.vertical(top: Radius.circular(28));
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: radius,
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -153,7 +242,7 @@ class ScenicSheet extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: radius,
         // Ink ripples need a Material above the gradient.
         child: Material(type: MaterialType.transparency, child: child),
       ),

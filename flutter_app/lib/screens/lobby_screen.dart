@@ -1,3 +1,4 @@
+import '../widgets/web_nav_bar.dart';
 import '../utils/desktop_web.dart';
 import '../widgets/friends_rail.dart';
 import '../widgets/app_dialog.dart';
@@ -700,31 +701,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     required VoidCallback onTap,
     required double box,
     bool flat = false,
-    String? label,
   }) {
-    if (label != null) {
-      return CartoonPressable(
-        onTap: onTap,
-        scale: 0.94,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              UiIcon(art, size: 28),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: Cartoon.text(
-                  size: TypeScale.title,
-                  color: scenicDockInk,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     if (flat) {
       return CartoonPressable(
         onTap: onTap,
@@ -1620,7 +1597,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // The desktop bar is on top, as in landscape: the bubble points up.
-      _syncMissionHint(missionGame, landscapeNow || _wideWeb(context));
+      _syncMissionHint(missionGame, landscapeNow || isWideWeb(context));
     });
     // Same call the game screen makes: the landscape variants are built for a
     // tablet held sideways, and the app no longer rotates at all, so on the web
@@ -1749,7 +1726,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ],
                     );
                   }
-                  if (_wideWeb(context)) return _buildWebLobby(game);
+                  if (isWideWeb(context)) return _buildWebLobby(game);
                   final lobby = _buildLobbyView(game, isLandscape: isLandscape);
                   Widget content = lobby;
                   if (kIsWeb) {
@@ -1790,9 +1767,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       ),
     );
   }
-
-  bool _wideWeb(BuildContext context) =>
-      isDesktopWeb && MediaQuery.sizeOf(context).width >= 1000;
 
   /// A bottom sheet on a phone, a dialog in the middle of a computer screen.
   void _presentForm(WidgetBuilder builder) {
@@ -1836,7 +1810,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
         Positioned.fill(
           child: Column(
             children: [
-              _buildWebTopBar(game),
+              WebNavBar(
+                current: WebTab.home,
+                missionLink: _missionLink,
+                onMissions: () {
+                  _hideMissionHint();
+                  WebNavBar.go(context, (_) => const MissionsScreen());
+                },
+              ),
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
@@ -1877,117 +1858,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildWebTopBar(GameService game) {
-    void open(Widget screen) =>
-        Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-    final l10n = L10n.of(context);
-    final buttons = _buildLobbyActionButtons(
-      game,
-      44,
-      dock: true,
-      labels: [
-        l10n.shopTitle,
-        l10n.friendsTitle,
-        l10n.rankingTitle,
-        l10n.missionsTitle,
-        l10n.settingsTitle,
-      ],
-    );
-    return Container(
-      color: scenicDock,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: Row(
-        children: [
-          Image.asset('assets/dragon_head.webp', width: 40, height: 40),
-          const SizedBox(width: 8),
-          Text(
-            'Tichu Online',
-            style: Cartoon.text(size: TypeScale.headline, color: scenicHudInk),
-          ),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(children: buttons),
-              ),
-            ),
-          ),
-          if (game.unreadMailCount > 0) ...[
-            const SizedBox(width: 8),
-            ScenicHudChip(
-              width: 44,
-              semanticLabel: l10n.mailboxTitle,
-              onTap: () => open(const MailboxScreen()),
-              child: Badge(
-                label: Text(
-                  game.unreadMailCount > 9 ? '9+' : '${game.unreadMailCount}',
-                ),
-                child: const UiIcon('mail', size: 28),
-              ),
-            ),
-          ],
-          const SizedBox(width: 8),
-          ScenicHudChip(
-            width: 44,
-            semanticLabel: l10n.rulesTitle,
-            onTap: () => open(const RulesScreen()),
-            child: const RulebookIcon(size: 28),
-          ),
-          const SizedBox(width: 8),
-          ScenicHudChip(
-            onTap: () => showGoldHistoryDialog(context, game),
-            padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GoldIcon(size: 26, amount: game.gold),
-                const SizedBox(width: 6),
-                Text(
-                  game.walletLoaded ? _headerGold(game.gold) : '…',
-                  style: Cartoon.text(
-                    size: TypeScale.title,
-                    color: scenicHudInk,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          ScenicHudChip(
-            semanticLabel: l10n.lobbyMyProfile,
-            onTap: () => _showUserProfileDialog(game.playerName, game),
-            padding: const EdgeInsets.fromLTRB(3, 0, 14, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipOval(
-                  child: ProfileAvatar(
-                    photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
-                    size: 36,
-                    borderRadius: 0,
-                    fallback: Image.asset(
-                      'assets/dragon_head.webp',
-                      width: 36,
-                      height: 36,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ScenicNameAndLevel(
-                  name: game.playerName,
-                  level: game.level,
-                  expTotal: game.expTotal,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -2615,7 +2485,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
     GameService game,
     double box, {
     bool dock = false,
-    List<String>? labels,
   }) {
     final attendance = game.attendanceState;
     // Never on the web: the attendance banner inside the shop is hidden there
@@ -2629,7 +2498,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           _buildIconButton(
             art: 'shop',
-            label: labels?[0],
             color: const Color(0xFFFFB74D),
             onTap: () {
               Navigator.push(
@@ -2663,7 +2531,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           _buildIconButton(
             art: 'people',
-            label: labels?[1],
             color: Cartoon.onSurface(const Color(0xFF7E57C2)),
             onTap: () {
               Navigator.push(
@@ -2700,7 +2567,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
       ),
       _buildIconButton(
         art: 'trophy',
-            label: labels?[2],
         color: const Color(0xFF81C784),
         onTap: () {
           Navigator.push(
@@ -2720,7 +2586,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
           children: [
             _buildIconButton(
               art: 'mission',
-            label: labels?[3],
               color: const Color(0xFFFF8A65),
               onTap: () {
                 _hideMissionHint();
@@ -2797,7 +2662,6 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           _buildIconButton(
             art: 'settings',
-            label: labels?[4],
             color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
             onTap: () {
               Navigator.push(

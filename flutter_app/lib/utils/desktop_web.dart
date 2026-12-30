@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Tests and render harnesses run off the web, so they set this to see the
 /// desktop layouts.
@@ -10,3 +11,9 @@ bool get isDesktopWeb =>
     (kIsWeb &&
         defaultTargetPlatform != TargetPlatform.iOS &&
         defaultTargetPlatform != TargetPlatform.android);
+
+/// Desktop layouts need this much width; a narrower window keeps the phone one.
+const double wideWebWidth = 1000;
+
+bool isWideWeb(BuildContext context) =>
+    isDesktopWeb && MediaQuery.sizeOf(context).width >= wideWebWidth;

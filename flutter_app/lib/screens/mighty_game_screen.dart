@@ -3629,9 +3629,20 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           top: topInset + 42,
           bottom: 210,
         ),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: SingleChildScrollView(child: _buildKittyUI(game, state)),
+        // Shrunk when it is taller than the room, not scrolled: the confirm
+        // button is at its foot and the turn is on a clock.
+        child: LayoutBuilder(
+          builder: (_, c) => Align(
+            alignment: Alignment.bottomCenter,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: c.maxWidth,
+                child: _buildKittyUI(game, state),
+              ),
+            ),
+          ),
         ),
       ),
     );

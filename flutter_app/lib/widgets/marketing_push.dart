@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../main.dart' show pendingCampaignTaps, pendingPushOpens;
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
+import '../utils/keep_words.dart';
 
 /// Whether to raise the first-time consent popup here.
 ///
@@ -211,9 +212,12 @@ Widget _marketingTitle(Widget leading, String text) {
       leading,
       const SizedBox(width: 12),
       Expanded(
-        child: Text(
-          text,
-          style: Cartoon.text(size: TypeScale.headline, height: 1.15),
+        child: Builder(
+          builder: (context) => Text(
+            keepWords(context, text),
+            semanticsLabel: text,
+            style: Cartoon.text(size: TypeScale.headline, height: 1.15),
+          ),
         ),
       ),
     ],
@@ -254,7 +258,8 @@ class _ConsentDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.marketingConsentBody,
+            keepWords(context, l10n.marketingConsentBody),
+            semanticsLabel: l10n.marketingConsentBody,
             style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.5),
           ),
           const SizedBox(height: 14),
@@ -266,7 +271,8 @@ class _ConsentDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
-              l10n.marketingConsentNote,
+              keepWords(context, l10n.marketingConsentNote),
+            semanticsLabel: l10n.marketingConsentNote,
               style: Cartoon.text(
                 size: TypeScale.body,
                 height: 1.45,
@@ -351,7 +357,8 @@ class _ConfirmConsentDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.marketingConfirmBody,
+            keepWords(context, l10n.marketingConfirmBody),
+            semanticsLabel: l10n.marketingConfirmBody,
             style: Cartoon.text(size: TypeScale.bodyLarge, height: 1.5),
           ),
           const SizedBox(height: 14),
@@ -398,13 +405,16 @@ class _ConfirmConsentDialog extends StatelessWidget {
   static Widget _line(String label, String value) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      SizedBox(
-        width: 80,
-        child: Text(
-          label,
-          style: Cartoon.text(
-            size: TypeScale.body,
-            color: Cartoon.ink.withValues(alpha: 0.78),
+      Builder(
+        // The label column grows with the type, or "Absender" breaks.
+        builder: (context) => SizedBox(
+          width: MediaQuery.textScalerOf(context).scale(84),
+          child: Text(
+            label,
+            style: Cartoon.text(
+              size: TypeScale.body,
+              color: Cartoon.ink.withValues(alpha: 0.78),
+            ),
           ),
         ),
       ),

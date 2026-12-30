@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
 import '../theme/type_scale.dart';
+import '../utils/keep_words.dart';
 
 /// The one shape every question and notice in the app is asked in: a warm
 /// paper card, its heading in the middle, and equal-width pill buttons along
@@ -136,17 +137,11 @@ class AppDialog extends StatelessWidget {
     );
   }
 
-  /// Korean wraps between any two syllables, which leaves "사용할까 / 요?" in a
-  /// centred question. A word joiner between them moves the break to the space.
-  /// A word wider than the card still breaks, as it must.
   static Widget _keepWords(BuildContext context, Text text) {
     final data = text.data;
-    if (data == null ||
-        Localizations.localeOf(context).languageCode != 'ko') {
-      return text;
-    }
+    if (data == null) return text;
     return Text(
-      data.replaceAllMapped(_insideKoreanWord, (m) => '${m[0]}\u2060'),
+      keepWords(context, data),
       style: text.style,
       textAlign: text.textAlign,
       maxLines: text.maxLines,
@@ -154,8 +149,6 @@ class AppDialog extends StatelessWidget {
       semanticsLabel: text.semanticsLabel ?? data,
     );
   }
-
-  static final _insideKoreanWord = RegExp(r'[가-힣](?=[가-힣?!.,~])');
 
   /// Whether one of two labels would wrap inside half of the widest card: a
   /// long German word breaks in the middle there.
@@ -178,7 +171,10 @@ class AppDialog extends StatelessWidget {
       )..layout();
       final width = painter.width;
       painter.dispose();
-      if (width > room) return true;
+      // A button that asks for its own padding has that much less room.
+      final own = (button as ButtonStyleButton).style?.padding?.resolve({});
+      final extra = own == null ? 0 : own.horizontal - 16;
+      if (width > room - extra) return true;
     }
     return false;
   }

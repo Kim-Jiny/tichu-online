@@ -2285,37 +2285,41 @@ class _GameScreenState extends State<GameScreen> {
 
           // Action buttons (stable layout). Play on the left, pass on the right:
           // where they have always been, and thumbs know it.
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: ScenicPrimaryButton(
-                  label: L10n.of(context).gamePlay,
-                  onTap:
-                      (state.phase == 'playing' &&
-                          _selectedCards.isNotEmpty &&
-                          !state.dragonPending &&
-                          _canPlaySelected(state))
-                      ? _playCards
-                      : null,
+          // Nothing can be played while the cards are being exchanged (or
+          // before the large tichu call), and the room goes to the table.
+          if (state.phase != 'large_tichu_phase' &&
+              !(state.phase == 'card_exchange' && !state.exchangeDone))
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: ScenicPrimaryButton(
+                    label: L10n.of(context).gamePlay,
+                    onTap:
+                        (state.phase == 'playing' &&
+                            _selectedCards.isNotEmpty &&
+                            !state.dragonPending &&
+                            _canPlaySelected(state))
+                        ? _playCards
+                        : null,
+                  ),
                 ),
-              ),
-              SizedBox(width: 10 * _s),
-              Expanded(
-                flex: 2,
-                child: ScenicGhostButton(
-                  label: L10n.of(context).gamePass,
-                  ink: _handInk(),
-                  onTap:
-                      (state.phase == 'playing' &&
-                          state.isMyTurn &&
-                          state.currentTrick.isNotEmpty)
-                      ? _passTurn
-                      : null,
+                SizedBox(width: 10 * _s),
+                Expanded(
+                  flex: 2,
+                  child: ScenicGhostButton(
+                    label: L10n.of(context).gamePass,
+                    ink: _handInk(),
+                    onTap:
+                        (state.phase == 'playing' &&
+                            state.isMyTurn &&
+                            state.currentTrick.isNotEmpty)
+                        ? _passTurn
+                        : null,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -3072,26 +3076,6 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  Widget _buildDialog({required Widget child}) {
-    // 판을 검게 덮는 대신 흐리게 만든다. 아래에서 벌어진 일이 비쳐 보여야
-    // 결과가 그 판의 결말로 읽히고, 검은 장막은 화면을 두 개로 갈라놨다.
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-      child: Container(
-        color: const Color(0x40000000),
-        child: Center(
-          child: Container(
-            margin: EdgeInsets.all(32 * _s),
-            padding: EdgeInsets.fromLTRB(24 * _s, 22 * _s, 24 * _s, 18 * _s),
-            constraints: const BoxConstraints(maxWidth: 320),
-            decoration: Cartoon.panelDecoration(radius: 28, shadowOffset: 4),
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
-
   String _getPhaseName(String phase) {
     final l10n = L10n.of(context);
     switch (phase) {
@@ -3280,29 +3264,47 @@ class _GameScreenState extends State<GameScreen> {
         builder: (dialogCtx) {
           return _AutoDismissDialog(
             duration: const Duration(seconds: 6),
-            child: _buildDialog(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    L10n.of(dialogCtx).gameReceivedCards,
-                    style: Cartoon.text(size: TypeScale.headline * _ts),
-                  ),
-                  SizedBox(height: 12 * _s),
-                  _buildExchangeSummaryRowLine([
-                    _ExchangeSummaryItem(leftName, receivedLeft),
-                    _ExchangeSummaryItem(partnerName, receivedPartner),
-                    _ExchangeSummaryItem(rightName, receivedRight),
-                  ]),
-                  SizedBox(height: 12 * _s),
-                  Text(
-                    L10n.of(dialogCtx).gameTapToClose,
-                    style: Cartoon.text(
-                      size: TypeScale.body * _ts,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+            child: Dialog(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+              child: ScenicCard(
+                padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ScenicTitle(L10n.of(dialogCtx).gameReceivedCards),
+                    SizedBox(height: 14 * _s),
+                    _buildExchangeSummaryRowLine([
+                      _ExchangeSummaryItem(
+                        leftName,
+                        receivedLeft,
+                        Icons.arrow_back_rounded,
+                        scenicTeamThem,
+                      ),
+                      _ExchangeSummaryItem(
+                        partnerName,
+                        receivedPartner,
+                        Icons.arrow_upward_rounded,
+                        scenicTeamUs,
+                      ),
+                      _ExchangeSummaryItem(
+                        rightName,
+                        receivedRight,
+                        Icons.arrow_forward_rounded,
+                        scenicTeamThem,
+                      ),
+                    ]),
+                    SizedBox(height: 14 * _s),
+                    Text(
+                      L10n.of(dialogCtx).gameTapToClose,
+                      style: Cartoon.text(
+                        size: TypeScale.caption * _ts,
+                        color: scenicHudInk.withValues(alpha: 0.75),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -3316,37 +3318,42 @@ class _GameScreenState extends State<GameScreen> {
     return p?.name ?? position;
   }
 
+  /// One column per giver, sitting the way they sit: left, partner, right.
   Widget _buildExchangeSummaryRowLine(List<_ExchangeSummaryItem> items) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 12 * _s,
-      runSpacing: 8 * _s,
-      children: items
-          .where((i) => i.cardId != null)
-          .map(
-            (item) => Column(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final item in items.where((i) => i.cardId != null))
+          Expanded(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  item.name.length > 4
-                      ? '${item.name.substring(0, 4)}…'
-                      : item.name,
-                  style: Cartoon.userText(
-                    size: TypeScale.body * _ts,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
+                Icon(item.from, size: 20, color: item.color),
+                const SizedBox(height: 2),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Cartoon.userText(
+                      size: TypeScale.body * _ts,
+                      weight: FontWeight.w800,
+                      color: item.color,
+                    ),
                   ),
                 ),
-                SizedBox(height: 4 * _s),
+                SizedBox(height: 8 * _s),
                 PlayingCard(
                   cardId: item.cardId!,
-                  width: 34 * _s,
-                  height: 48 * _s,
+                  width: 52 * _s,
+                  height: 74 * _s,
                   isInteractive: false,
                 ),
               ],
             ),
-          )
-          .toList(),
+          ),
+      ],
     );
   }
 
@@ -3549,9 +3556,14 @@ class _GameScreenState extends State<GameScreen> {
 enum _RankTier { bronze, silver, gold, diamond }
 
 class _ExchangeSummaryItem {
+  const _ExchangeSummaryItem(this.name, this.cardId, this.from, this.color);
+
   final String name;
   final String? cardId;
-  const _ExchangeSummaryItem(this.name, this.cardId);
+
+  /// Which way the giver sits.
+  final IconData from;
+  final Color color;
 }
 
 /// Dialog contents that close on a tap anywhere, and on their own after

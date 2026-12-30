@@ -32,6 +32,9 @@ class MailboxScreen extends StatefulWidget {
 
 class _MailboxScreenState extends State<MailboxScreen> {
   int? _claiming;
+
+  /// 지금 펼쳐 둔 편지.
+  final Set<Object?> _open = {};
   // 보상을 받을 때마다 올려서 색종이를 새로 터뜨린다.
   int _burst = 0;
 
@@ -353,6 +356,7 @@ class _MailboxScreenState extends State<MailboxScreen> {
             // person would call "reading it".
             onExpansionChanged: (open) {
               if (open && unread) game.markMailRead(id);
+              setState(() => open ? _open.add(id) : _open.remove(id));
             },
             title: Text(
               (mail['title'] ?? '').toString(),
@@ -381,7 +385,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
                     ),
                   ),
                   // 보상이 든 편지는 펼치지 않아도 뭐가 들었는지 보인다.
-                  if (hasReward && !claimed && !expired)
+                  // 펼치면 아래 보상 줄이 같은 말을 하므로 뺀다.
+                  if (hasReward && !claimed && !expired && !_open.contains(id))
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Container(
@@ -424,7 +429,8 @@ class _MailboxScreenState extends State<MailboxScreen> {
               ),
             ),
             // 한 번에 받기: 펼쳐서 버튼을 찾지 않아도 줄에서 바로.
-            trailing: _canClaim(mail)
+            // 펼친 편지에는 보상 줄에 받기가 있으니 여기서는 뺀다.
+            trailing: _canClaim(mail) && !_open.contains(id)
                 ? ScenicPill(
                     label: l10n.mailboxClaim,
                     onTap: _claiming == id ? null : () => _claim(game, id),

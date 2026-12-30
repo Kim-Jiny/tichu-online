@@ -1975,6 +1975,15 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   /// (two rows at web scale) than that.
   static const int _mightyDealSize = 10;
 
+  /// A phone too short to give the auction its full size and keep the seats.
+  bool get _shortScreen => MediaQuery.of(context).size.height < 700;
+
+  double get _auctionButtonHeight => _shortScreen ? 36 : 44;
+
+  /// Room the board leaves for the auction controls. On a short phone it gives
+  /// up less: covering a lower seat's score beats stacking the seats.
+  double get _auctionHeight => _shortScreen ? 64 : 124;
+
   double _handReserveFor(
     double boxWidth,
     int cardCount, {
@@ -2003,10 +2012,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             : game.isSpectator
             ? 110.0
             : _handReserveFor(
-                constraints.maxWidth,
-                state.myCards.length,
-                playerCount: state.players.length,
-              );
+                    constraints.maxWidth,
+                    state.myCards.length,
+                    playerCount: state.players.length,
+                  ) +
+                  (state.phase == 'bidding' ? _auctionHeight : 0);
         return Stack(
           children: [
             Positioned.fill(
@@ -3537,44 +3547,38 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   }
 
   Widget _buildSuitChip(
-    String suit,
-    String label,
-    Color color, {
-    bool enabled = true,
-    VoidCallback? onTap,
+    String suit, {
+    required bool enabled,
+    required VoidCallback onTap,
   }) {
-    final isSelected = _bidSuit == suit;
-    final on = isSelected && enabled;
-    final effectiveColor = enabled
-        ? color
-        : Cartoon.ink.withValues(alpha: 0.25);
+    final on = enabled && _bidSuit == suit;
+    final fill = _bidFillColor(suit);
+    // Fixed card-face colours: the tile is cream whatever the theme.
+    final face = on ? Colors.white : fill;
     return CartoonPressable(
       scale: 0.92,
-      onTap: enabled ? (onTap ?? () => setState(() => _bidSuit = suit)) : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        decoration:
-            gamePillDecoration(
-              radius: 14,
-              color: on ? Cartoon.tint(color, 0.75) : Cartoon.cream,
-            ).copyWith(
-              border: Border.all(
-                color: on
-                    ? color
-                    : Cartoon.ink.withValues(alpha: enabled ? 0.4 : 0.15),
-                width: on ? 2.8 : 1.8,
-              ),
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.35,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: _shortScreen ? 34 : 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? fill : const Color(0xFFFFF4DF),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: on ? scenicGold : Colors.transparent,
+              width: 2.5,
             ),
-        child: suit == 'no_trump'
-            ? Text(
-                label,
-                style: Cartoon.text(
-                  size: TypeScale.title,
-                  color: effectiveColor,
-                ),
-              )
-            : SuitIcon(suit: suit, size: 22, color: effectiveColor),
+          ),
+          child: suit == 'no_trump'
+              ? Text(
+                  'NT',
+                  style: Cartoon.text(size: TypeScale.title, color: face),
+                )
+              : SuitIcon(suit: suit, size: 22, color: face),
+        ),
       ),
     );
   }
@@ -4565,7 +4569,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       // 내 차례엔 노란 바탕과 두꺼운 윗줄, 아니면 크림 바탕(티츄와 같은 규칙).
       decoration: scenicHandDecoration(
         _bottomAreaColor(game),
-        myTurn: isPlaying,
+        myTurn: isPlaying || (state.phase == 'bidding' && state.isMyTurn),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -4826,119 +4830,64 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     );
   }
 
+  /// The auction controls sit straight on the hand panel. The standing bid is
+  /// already in the pill at the top, so only whose turn it is and the clock are
+  /// said here.
   Widget _buildCompactBiddingPanel(
     MightyGameStateData state,
     GameService game,
   ) {
-    final currentBidder = state.currentBid['bidder']?.toString();
-    final currentBidderName = currentBidder == null
-        ? null
-        : state.players
-              .where((p) => p.id == currentBidder)
-              .map((p) => p.name)
-              .firstOrNull;
+    final l10n = L10n.of(context);
+    final ink = scenicHandInk(game);
+    final waitingName =
+        state.players
+            .where((p) => p.id == state.currentPlayer)
+            .map((p) => p.name)
+            .firstOrNull ??
+        '...';
+    final line = state.isMyTurn
+        ? l10n.mtYourTurn
+        : l10n.mtWaitingFor(waitingName);
+    final clock = _remainingSeconds > 0 ? ' · ${_remainingSeconds}s' : '';
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: Cartoon.popupPaper,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: Cartoon.softShadow,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.gavel_rounded, size: 18, color: Cartoon.blue),
-              const SizedBox(width: 6),
-              Expanded(
-                child: currentBidderName == null
-                    ? Text(
-                        L10n.of(context).mtBidInProgress,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Cartoon.text(size: TypeScale.bodyLarge),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              L10n.of(context).mtCurrentBidPoints(
-                                state.currentBid['points'].toString(),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Cartoon.text(size: TypeScale.bodyLarge),
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          SuitIcon(
-                            suit: state.currentBid['suit']?.toString() ?? '',
-                            size: 15,
-                            color: _bidAccentColor(
-                              state.currentBid['suit']?.toString(),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-              if (_remainingSeconds > 0)
-                Text(
-                  '${_remainingSeconds}s',
-                  style: Cartoon.text(
-                    size: TypeScale.body,
-                    color: _remainingSeconds <= 5
-                        ? Cartoon.red
-                        : Cartoon.ink.withValues(alpha: 0.78),
-                  ),
-                ),
-            ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$line$clock',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Cartoon.userText(
+            size: TypeScale.body,
+            weight: FontWeight.w800,
+            color:
+                state.isMyTurn &&
+                    _remainingSeconds > 0 &&
+                    _remainingSeconds <= 5
+                ? scenicTeamThem
+                : ink,
           ),
-          const SizedBox(height: 8),
-          _buildCompactBidControls(state, game),
-        ],
-      ),
+        ),
+        SizedBox(height: _shortScreen ? 4 : 6),
+        _buildCompactBidControls(state, game),
+      ],
     );
   }
 
   Widget _buildCompactBidControls(MightyGameStateData state, GameService game) {
     if (!state.isMyTurn) {
-      final waitingName =
-          state.players
-              .where((p) => p.id == state.currentPlayer)
-              .map((p) => p.name)
-              .firstOrNull ??
-          '...';
       final l10n = L10n.of(context);
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.mtWaitingFor(waitingName),
-            style: Cartoon.text(
-              size: TypeScale.body,
-              color: Cartoon.ink.withValues(alpha: 0.78),
-            ),
-          ),
-          if (state.canReservePass) ...[
-            const SizedBox(height: 6),
-            Tooltip(
-              message: l10n.mtReservePassHint,
-              child: gameButton(
-                state.reservedPass ? l10n.mtReservePassed : l10n.mtReservePass,
-                () => game.mightyReservePass(),
-                color: state.reservedPass ? Cartoon.green : Cartoon.blue,
-                height: 40,
-                size: TypeScale.bodyLarge,
-                hPad: 16,
-              ),
-            ),
-          ],
-        ],
+      if (!state.canReservePass) return const SizedBox.shrink();
+      return Tooltip(
+        message: l10n.mtReservePassHint,
+        child: gameButton(
+          state.reservedPass ? l10n.mtReservePassed : l10n.mtReservePass,
+          () => game.mightyReservePass(),
+          color: state.reservedPass ? Cartoon.green : Cartoon.neutralFill,
+          height: 40,
+          size: TypeScale.bodyLarge,
+          hPad: 16,
+        ),
       );
     }
 
@@ -4993,120 +4942,109 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         _bidSuit == 'no_trump';
     final canBid = !isTrueCeiling && (currentBidPoints < 20 || canTieWithNT);
 
+    final points = _bidPoints.clamp(minBid, 20);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
+          spacing: 6,
           children: [
-            Text(
-              L10n.of(context).mtPoints,
-              style: Cartoon.text(size: TypeScale.body),
-            ),
-            if (minBid >= 20)
-              const Spacer()
-            else
+            for (final suit in const [
+              'spade',
+              'diamond',
+              'heart',
+              'club',
+              'no_trump',
+            ])
               Expanded(
-                child: Slider(
-                  value: _bidPoints.toDouble().clamp(minBid.toDouble(), 20),
-                  min: minBid.toDouble(),
-                  max: 20,
-                  divisions: 20 - minBid,
-                  label: '${_bidPoints.clamp(minBid, 20)}',
-                  onChanged: (v) => setState(() => _bidPoints = v.toInt()),
+                child: _buildSuitChip(
+                  suit,
+                  enabled: suitAvailable(suit),
+                  onTap: () => selectSuit(suit),
                 ),
               ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: gamePillDecoration(
-                radius: 10,
-                color: _bidAccentColor(_bidSuit),
-              ),
-              child: Text(
-                '${_bidPoints.clamp(minBid, 20)}',
-                style: Cartoon.text(size: TypeScale.title, color: Colors.white),
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: 6),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
+        SizedBox(height: _shortScreen ? 6 : 8),
+        Row(
           children: [
-            _buildSuitChip(
-              'spade',
-              '\u2660',
-              Cartoon.onSurface(const Color(0xFF2B2B2B)),
-              enabled: suitAvailable('spade'),
-              onTap: () => selectSuit('spade'),
-            ),
-            _buildSuitChip(
-              'diamond',
-              '\u2666',
-              const Color(0xFF6FB6E5),
-              enabled: suitAvailable('diamond'),
-              onTap: () => selectSuit('diamond'),
-            ),
-            _buildSuitChip(
-              'heart',
-              '\u2665',
-              Cartoon.onSurface(const Color(0xFFD24B4B)),
-              enabled: suitAvailable('heart'),
-              onTap: () => selectSuit('heart'),
-            ),
-            _buildSuitChip(
-              'club',
-              '\u2663',
-              Cartoon.onSurface(const Color(0xFF4BAA6A)),
-              enabled: suitAvailable('club'),
-              onTap: () => selectSuit('club'),
-            ),
-            _buildSuitChip(
-              'no_trump',
-              'NT',
-              Cartoon.onSurface(const Color(0xFF7B1FA2)),
-              enabled: suitAvailable('no_trump'),
-              onTap: () => selectSuit('no_trump'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            gameButton(
-              L10n.of(context).mtBidPoints(_bidPoints),
-              canBid ? () => game.mightySubmitBid(_bidPoints, _bidSuit) : null,
-              color: _bidAccentColor(_bidSuit),
-              height: 44,
-              size: TypeScale.bodyLarge,
-              hPad: 18,
-            ),
             gameButton(
               L10n.of(context).mtPass,
               () => game.mightyPass(),
               color: Cartoon.neutralFill,
-              height: 44,
+              height: _auctionButtonHeight,
               size: TypeScale.bodyLarge,
-              hPad: 18,
+              hPad: 14,
             ),
-            if (state.canDeclareDealMiss)
-              gameButton(
-                L10n.of(context).mtDealMiss,
-                () => _confirmDealMiss(game),
-                color: Cartoon.red,
-                height: 44,
-                size: TypeScale.bodyLarge,
-                hPad: 18,
+            const SizedBox(width: 8),
+            _bidStep(
+              Icons.remove_rounded,
+              points > minBid
+                  ? () => setState(() => _bidPoints = points - 1)
+                  : null,
+            ),
+            SizedBox(
+              width: 34,
+              child: Text(
+                '$points',
+                textAlign: TextAlign.center,
+                style: Cartoon.text(
+                  size: TypeScale.headline,
+                  color: scenicHandInk(game),
+                ),
               ),
+            ),
+            _bidStep(
+              Icons.add_rounded,
+              points < 20
+                  ? () => setState(() => _bidPoints = points + 1)
+                  : null,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: gameButton(
+                L10n.of(context).mtBidPoints(points),
+                canBid ? () => game.mightySubmitBid(points, _bidSuit) : null,
+                color: Cartoon.popupAccent,
+                height: _auctionButtonHeight,
+                size: TypeScale.bodyLarge,
+                expand: true,
+                hPad: 6,
+              ),
+            ),
           ],
         ),
+        if (state.canDeclareDealMiss) ...[
+          const SizedBox(height: 8),
+          gameButton(
+            L10n.of(context).mtDealMiss,
+            () => _confirmDealMiss(game),
+            color: Cartoon.red,
+            height: 38,
+            size: TypeScale.body,
+            hPad: 16,
+          ),
+        ],
       ],
     );
   }
+
+  Widget _bidStep(IconData icon, VoidCallback? onTap) => CartoonPressable(
+    scale: 0.9,
+    onTap: onTap,
+    child: Opacity(
+      opacity: onTap == null ? 0.35 : 1,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: const BoxDecoration(
+          color: Color(0xFFFFF4DF),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 20, color: const Color(0xFF3A2A40)),
+      ),
+    ),
+  );
 
   Widget _buildCompactKillPanel(MightyGameStateData state, GameService game) {
     final l10n = L10n.of(context);

@@ -210,8 +210,12 @@ class _CouponRedeemDialogState extends State<_CouponRedeemDialog>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CartoonFloat(amplitude: 3, child: couponIcon(size: 44)),
-                    const SizedBox(height: 10),
+                    // The picture gives way to the keyboard, so the buttons
+                    // are not pushed under it.
+                    if (MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+                      CartoonFloat(amplitude: 3, child: couponIcon(size: 44)),
+                      const SizedBox(height: 10),
+                    ],
                     Text(
                       done ? l10n.couponRedeemedTitle : l10n.couponRedeemTitle,
                       style: Cartoon.text(size: TypeScale.headline),

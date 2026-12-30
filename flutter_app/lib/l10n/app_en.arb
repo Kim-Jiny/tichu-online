@@ -2934,7 +2934,7 @@
   "marketingConsentTitle": "Get event news?",
   "marketingConsentBody": "We'll send you pushes about sales, events and coupons. Some of them pay out gold when you tap them.",
   "marketingConsentNote": "This is consent to receive promotional messages. You can turn it off any time in Settings > Notifications, and we never send between 9pm and 8am. Game alerts such as friend requests are unaffected.",
-  "marketingConsentAccept": "Yes, send them",
+  "marketingConsentAccept": "Yes, please",
   "marketingConsentDecline": "No thanks",
   "settingsMarketingPush": "Events and offers",
   "settingsMarketingPushHint": "Promotional messages. Never sent between 9pm and 8am",

@@ -1638,7 +1638,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
             // subtract viewInsets on top of that takes the keyboard height off
             // twice and leaves an empty band above the keyboard. Native keeps the
             // default, where the inset is the only thing doing the resizing.
-            resizeToAvoidBottomInset: kIsWeb ? false : null,
+            // Only the room types into the screen itself (its chat). The
+            // lobby list behind a popup has nothing to lift, and squeezed by
+            // the keyboard it overflows.
+            resizeToAvoidBottomInset: kIsWeb || !_inRoom ? false : null,
             body: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

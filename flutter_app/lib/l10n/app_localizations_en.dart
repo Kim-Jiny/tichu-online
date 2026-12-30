@@ -5048,7 +5048,7 @@ class L10nEn extends L10n {
       'This is consent to receive promotional messages. You can turn it off any time in Settings > Notifications, and we never send between 9pm and 8am. Game alerts such as friend requests are unaffected.';
 
   @override
-  String get marketingConsentAccept => 'Yes, send them';
+  String get marketingConsentAccept => 'Yes, please';
 
   @override
   String get marketingConsentDecline => 'No thanks';

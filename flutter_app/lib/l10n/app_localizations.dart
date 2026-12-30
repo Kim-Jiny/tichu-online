@@ -8904,7 +8904,7 @@ abstract class L10n {
   /// No description provided for @marketingConsentAccept.
   ///
   /// In en, this message translates to:
-  /// **'Yes, send them'**
+  /// **'Yes, please'**
   String get marketingConsentAccept;
 
   /// No description provided for @marketingConsentDecline.

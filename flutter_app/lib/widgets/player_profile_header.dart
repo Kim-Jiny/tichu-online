@@ -1073,12 +1073,10 @@ void showProfileReportDialog(
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (ctx, setLocalState) {
-        final media = MediaQuery.of(ctx);
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-          child: AppDialog(
+        return AppDialog(
+          // The whole card scrolls, so the field being typed into stays in
+          // reach above the keyboard.
+          scrollable: true,
             contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
             title: Row(
               children: [
@@ -1111,12 +1109,8 @@ void showProfileReportDialog(
               ],
             ),
             content: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 420,
-                maxHeight: media.size.height * 0.55,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1181,7 +1175,6 @@ void showProfileReportDialog(
                       ),
                     ),
                   ],
-                ),
               ),
             ),
             actions: [
@@ -1241,7 +1234,6 @@ void showProfileReportDialog(
                 size: TypeScale.bodyLarge,
               ),
             ],
-          ),
         );
       },
     ),

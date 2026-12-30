@@ -1,3 +1,4 @@
+import '../widgets/scenic_dialog.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
@@ -2445,9 +2446,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
       top: game.isSpectator ? 96 : 58,
       right: 8,
       child: Container(
-        width: 200,
+        width: 220,
         padding: const EdgeInsets.all(12),
-        decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
+        decoration: BoxDecoration(
+          color: Cartoon.popupPaper,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2574,20 +2579,6 @@ class _SKGameScreenState extends State<SKGameScreen> {
             Expanded(
               child: Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: Cartoon.yellow,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.emoji_events_rounded,
-                      size: 23,
-                      color: Cartoon.inkOn(Cartoon.yellow),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   Text(
                     L10n.of(context).skGameScoreHistory,
                     style: Cartoon.text(size: TypeScale.headline),
@@ -2648,7 +2639,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   children: [
                     TableRow(
                       decoration: BoxDecoration(
-                        color: Cartoon.cream,
+                        color: Cartoon.popupSoft,
                         border: Border(
                           bottom: BorderSide(
                             color: Cartoon.ink.withValues(alpha: 0.2),
@@ -2729,7 +2720,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                     }),
                     TableRow(
                       decoration: BoxDecoration(
-                        color: Cartoon.cream,
+                        color: Cartoon.popupSoft,
                         border: Border(
                           top: BorderSide(
                             color: Cartoon.ink.withValues(alpha: 0.2),
@@ -3136,10 +3127,13 @@ class _SKGameScreenState extends State<SKGameScreen> {
     final isMyBidTurn = !selfPlayer.hasBid;
 
     if (selfPlayer.hasBid) {
+      // The same panel as while choosing: the bid is in, the hand stays put.
       return Container(
-        padding: const EdgeInsets.all(16),
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 3),
+        padding: EdgeInsets.fromLTRB(16, 10, 16, isLandscape ? 12 : 16),
+        decoration: scenicHandDecoration(
+          scenicHandColor(game, myTurn: false),
+          myTurn: false,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -3153,20 +3147,20 @@ class _SKGameScreenState extends State<SKGameScreen> {
             ),
             Text(
               L10n.of(context).skGameBidDone(selfPlayer.bid ?? 0),
-              style: Cartoon.text(size: TypeScale.headline),
+              style: Cartoon.text(
+                size: TypeScale.headline,
+                color: scenicHandInk(game),
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               L10n.of(context).skGameWaitingOthers,
               style: Cartoon.text(
                 size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                color: scenicHandInk(game).withValues(alpha: 0.78),
               ),
             ),
             SizedBox(height: isLandscape ? 8 : 12),
-            // Keep the hand visible while waiting for other bids — the
-            // player has already locked in their bid, no reason to hide
-            // their own cards from themselves.
             _buildHandRows(
               state.myCards,
               interactive: false,
@@ -3220,41 +3214,38 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   height: isLandscape ? 42 : 46,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected
-                        ? Cartoon.orange
-                        : Cartoon.surface(Colors.white),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Cartoon.ink,
-                      width: selected ? 2.6 : 1.8,
-                    ),
+                    color: selected ? scenicGold : const Color(0xFFFFF4DF),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x55000000), offset: Offset(0, 3)),
+                    ],
                   ),
                   child: Text(
                     '$i',
                     style: Cartoon.text(
                       size: isLandscape ? TypeScale.title : TypeScale.headline,
-                      color: selected ? Colors.white : Cartoon.ink,
+                      color: const Color(0xFF3A2A40),
                     ),
                   ),
                 ),
               );
             }),
           ),
-          SizedBox(height: isLandscape ? 6 : 8),
-          gameButton(
-            _selectedBid != null
-                ? L10n.of(context).skGameBidSubmit(_selectedBid!)
-                : L10n.of(context).skGameSelectNumber,
-            _selectedBid != null
-                ? () {
-                    game.submitBid(_selectedBid!);
-                    setState(() => _selectedBid = null);
-                  }
-                : null,
-            color: Cartoon.green,
-            height: isLandscape ? 46 : 52,
-            size: isLandscape ? TypeScale.title : TypeScale.headline,
-            expand: true,
+          SizedBox(height: isLandscape ? 8 : 12),
+          SizedBox(
+            width: double.infinity,
+            child: ScenicButton(
+              label: _selectedBid != null
+                  ? L10n.of(context).skGameBidSubmit(_selectedBid!)
+                  : L10n.of(context).skGameSelectNumber,
+              height: isLandscape ? 44 : 50,
+              onTap: _selectedBid != null
+                  ? () {
+                      game.submitBid(_selectedBid!);
+                      setState(() => _selectedBid = null);
+                    }
+                  : null,
+            ),
           ),
         ],
       ),
@@ -3303,20 +3294,19 @@ class _SKGameScreenState extends State<SKGameScreen> {
           if (state.isMyTurn && selectedCard != null && isSelectedLegal)
             Padding(
               padding: const EdgeInsets.only(bottom: 6, left: 8, right: 8),
-              child: gameButton(
-                L10n.of(context).skGamePlayCardButton,
-                () {
-                  if (selectedCard.startsWith('sk_tigress')) {
-                    _showTigressDialog(game, selectedCard);
-                  } else {
-                    game.playCard(selectedCard);
-                    setState(() => _selectedCard = null);
-                  }
-                },
-                color: Cartoon.green,
-                height: isLandscape ? 40 : 44,
-                size: isLandscape ? TypeScale.title : TypeScale.title,
-                expand: true,
+              child: SizedBox(
+                width: double.infinity,
+                child: ScenicButton(
+                  label: L10n.of(context).skGamePlayCardButton,
+                  onTap: () {
+                    if (selectedCard.startsWith('sk_tigress')) {
+                      _showTigressDialog(game, selectedCard);
+                    } else {
+                      game.playCard(selectedCard);
+                      setState(() => _selectedCard = null);
+                    }
+                  },
+                ),
               ),
             )
           else if (state.isMyTurn)
@@ -3636,394 +3626,261 @@ class _SKGameScreenState extends State<SKGameScreen> {
   }
 
   void _showTigressDialog(GameService game, String cardId) {
+    final l10n = L10n.of(context);
     showDialog(
       context: context,
       barrierColor: Colors.black54,
-      builder: (ctx) => Dialog(
-        backgroundColor: Cartoon.popupPaper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        game.playCard(cardId, tigressChoice: 'escape');
-                        setState(() => _selectedCard = null);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Cartoon.paper,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Cartoon.hairline),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildCard(
-                              'sk_escape',
-                              size: 80,
-                              highlighted: false,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              L10n.of(context).skGameTigressEscape,
-                              style: Cartoon.text(size: TypeScale.title),
-                            ),
-                          ],
-                        ),
+      builder: (ctx) {
+        Widget choice(String art, String label, String value) => Expanded(
+          child: Semantics(
+            button: true,
+            child: CartoonPressable(
+              onTap: () {
+                Navigator.pop(ctx);
+                game.playCard(cardId, tigressChoice: value);
+                setState(() => _selectedCard = null);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0x2EFFF4DF),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: scenicGlassEdge),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildCard(art, size: 92, highlighted: false),
+                    const SizedBox(height: 10),
+                    Text(
+                      label,
+                      style: Cartoon.text(
+                        size: TypeScale.title,
+                        color: scenicHudInk,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        game.playCard(cardId, tigressChoice: 'pirate');
-                        setState(() => _selectedCard = null);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Cartoon.surface(const Color(0xFFFFE3E0)),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Cartoon.hairline),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildCard(
-                              'sk_pirate',
-                              size: 80,
-                              highlighted: false,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              L10n.of(context).skGameTigressPirate,
-                              style: Cartoon.text(
-                                size: TypeScale.title,
-                                color: Cartoon.red,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.all(28),
+          child: ScenicCard(
+            child: Row(
+              children: [
+                choice('sk_escape', l10n.skGameTigressEscape, 'escape'),
+                const SizedBox(width: 12),
+                choice('sk_pirate', l10n.skGameTigressPirate, 'pirate'),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   // ── Round End ──
+  /// One line a player, best total first: who, how the bid went, what the
+  /// round was worth and where that leaves them.
   Widget _buildRoundEndUI(SKGameStateData state) {
+    final l10n = L10n.of(context);
+    final game = context.read<GameService>();
     final isLandscape =
         !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
     final lastHistory = state.scoreHistory.isNotEmpty
         ? state.scoreHistory.last
         : null;
     final scores = lastHistory?['scores'] as Map<String, dynamic>?;
+    final ranked = [...state.players]
+      ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
+    final faint = scenicHudInk.withValues(alpha: 0.75);
+    const roundW = 58.0, totalW = 50.0, avatar = 32.0;
 
-    return Container(
-      padding: EdgeInsets.all(isLandscape ? 12 : 16),
-      margin: EdgeInsets.all(isLandscape ? 12 : 16),
-      decoration: Cartoon.panelDecoration(radius: 24, shadowOffset: 3),
+    Widget heading(String text, double width) => SizedBox(
+      width: width,
+      child: Text(
+        text,
+        textAlign: TextAlign.end,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Cartoon.userText(size: TypeScale.caption, color: faint),
+      ),
+    );
+
+    Widget row(int rank, SKPlayer p, Map<String, dynamic> score) {
+      final bid = score['bid'] ?? 0;
+      final tricks = score['tricks'] ?? 0;
+      final bonus = score['bonus'] ?? 0;
+      final roundScore = score['roundScore'] ?? 0;
+      final wager = (score['wager'] as num?)?.toInt() ?? 0;
+      final success = bid == 0 ? tricks == 0 : tricks == bid;
+      final blocked = game.blockedUsers.contains(p.name);
+      final mine = p.position == 'self';
+      return Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: EdgeInsets.fromLTRB(8, isLandscape ? 4 : 7, 10, 7),
+        decoration: BoxDecoration(
+          color: const Color(0x1FFFF4DF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: mine ? scenicGold : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              child: Text(
+                '$rank',
+                textAlign: TextAlign.center,
+                style: Cartoon.text(
+                  size: TypeScale.bodyLarge,
+                  color: rank == 1 ? scenicGold : faint,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            ProfileAvatar(
+              photoUrl: blocked ? null : game.resolvePhotoUrl(p.photoUrl),
+              size: avatar,
+              borderRadius: avatar / 2,
+              blocked: blocked,
+              fallback: p.isBot
+                  ? BotAvatar(size: avatar, name: p.name)
+                  : const DefaultAvatar(size: avatar),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    p.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Cartoon.userText(
+                      size: TypeScale.bodyLarge,
+                      color: scenicHudInk,
+                    ),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      children: [
+                        Icon(
+                          success
+                              ? Icons.check_circle_rounded
+                              : Icons.cancel_rounded,
+                          size: 14,
+                          color: success ? scenicTeamUs : scenicTeamThem,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          '$tricks/$bid',
+                          style: Cartoon.userText(
+                            size: TypeScale.body,
+                            color: faint,
+                          ),
+                        ),
+                        if (bonus > 0) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '${l10n.skGameBonusHeader} +$bonus',
+                            style: Cartoon.userText(
+                              size: TypeScale.caption,
+                              color: scenicGold,
+                            ),
+                          ),
+                        ],
+                        // Rascal 의 내기: 입찰을 맞히면 +, 못 맞히면 −(점수에 이미 반영됨).
+                        if (wager > 0) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '🏴‍☠️ ${success ? '+' : '-'}$wager',
+                            style: Cartoon.userText(
+                              size: TypeScale.caption,
+                              color: success ? scenicGold : scenicTeamThem,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: roundW,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${roundScore > 0 ? '+' : ''}$roundScore',
+                  style: Cartoon.text(
+                    size: TypeScale.title,
+                    color: roundScore >= 0 ? scenicTeamUs : scenicTeamThem,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: totalW,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${p.totalScore}',
+                  style: Cartoon.text(
+                    size: TypeScale.title,
+                    color: scenicHudInk,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ScenicCard(
+      margin: EdgeInsets.all(isLandscape ? 10 : 14),
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+      maxWidth: 440,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: isLandscape
-              ? MediaQuery.of(context).size.height * 0.42
-              : MediaQuery.of(context).size.height * 0.5,
+          maxHeight:
+              MediaQuery.of(context).size.height * (isLandscape ? 0.5 : 0.62),
         ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: isLandscape ? 5 : 6,
+              ScenicTitle(l10n.skGameRoundResult(state.round)),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 11, 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    heading(l10n.skGameScoreHeader, roundW),
+                    heading(l10n.skGameTotalScoreHeader, totalW),
+                  ],
                 ),
-                decoration: BoxDecoration(
-                  color: Cartoon.yellow,
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(
-                    color: Cartoon.inkOn(Cartoon.yellow),
-                    width: 1.8,
-                  ),
-                ),
-                child: Text(
-                  L10n.of(context).skGameRoundResult(state.round),
-                  style: Cartoon.userText(
-                    size: isLandscape ? TypeScale.bodyLarge : TypeScale.title,
-                    color: Cartoon.inkOn(Cartoon.yellow),
-                  ),
-                ),
-              ),
-              SizedBox(height: isLandscape ? 8 : 12),
-              // Table header — rank # / name / bid·tricks / bonus / round / total
-              Row(
-                children: [
-                  SizedBox(
-                    width: isLandscape ? 20 : 24,
-                    child: Text(
-                      '#',
-                      textAlign: TextAlign.center,
-                      style: Cartoon.userText(
-                        size: isLandscape
-                            ? TypeScale.caption
-                            : TypeScale.caption,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ),
-                  const Expanded(flex: 3, child: SizedBox.shrink()),
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      L10n.of(context).skGameBidTricks,
-                      textAlign: TextAlign.center,
-                      style: Cartoon.userText(
-                        size: isLandscape
-                            ? TypeScale.caption
-                            : TypeScale.caption,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: isLandscape ? 34 : 38,
-                    child: Text(
-                      L10n.of(context).skGameBonusHeader,
-                      textAlign: TextAlign.center,
-                      style: Cartoon.userText(
-                        size: isLandscape
-                            ? TypeScale.caption
-                            : TypeScale.caption,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: isLandscape ? 42 : 46,
-                    child: Text(
-                      L10n.of(context).skGameScoreHeader,
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: Cartoon.userText(
-                        size: isLandscape
-                            ? TypeScale.caption
-                            : TypeScale.caption,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: isLandscape ? 44 : 48,
-                    child: Text(
-                      L10n.of(context).skGameTotalScoreHeader,
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: Cartoon.userText(
-                        size: isLandscape
-                            ? TypeScale.caption
-                            : TypeScale.caption,
-                        color: Cartoon.ink.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Divider(
-                height: 8,
-                thickness: 1.5,
-                color: Cartoon.ink.withValues(alpha: 0.15),
               ),
               if (scores != null)
-                ...(() {
-                  // Sort by total score desc — keeps the leaderboard ordering
-                  // so rank is immediate. Tiebreaker keeps original order.
-                  final ranked = [...state.players]
-                    ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
-                  return ranked.asMap().entries.map((entry) {
-                    final rank = entry.key + 1;
-                    final p = entry.value;
-                    final pScore = scores[p.id] as Map<String, dynamic>?;
-                    if (pScore == null) return const SizedBox.shrink();
-                    final bid = pScore['bid'] ?? 0;
-                    final tricks = pScore['tricks'] ?? 0;
-                    final bonus = pScore['bonus'] ?? 0;
-                    final roundScore = pScore['roundScore'] ?? 0;
-                    final wager = (pScore['wager'] as num?)?.toInt() ?? 0;
-                    final success = bid == 0 ? tricks == 0 : tricks == bid;
-                    final rankColor = rank == 1
-                        ? const Color(0xFFD4A24A)
-                        : rank == 2
-                        ? Cartoon.onSurface(const Color(0xFF9A9A9A))
-                        : rank == 3
-                        ? Cartoon.onSurface(const Color(0xFFB07A4A))
-                        : Cartoon.onSurface(const Color(0xFFA89A92));
-                    return Container(
-                      padding: EdgeInsets.symmetric(
-                        vertical: isLandscape ? 3 : 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: p.position == 'self'
-                            ? Cartoon.cream
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: isLandscape ? 20 : 24,
-                            child: Text(
-                              '$rank',
-                              textAlign: TextAlign.center,
-                              style: Cartoon.userText(
-                                size: isLandscape
-                                    ? TypeScale.body
-                                    : TypeScale.bodyLarge,
-                                color: rankColor,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 3,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  p.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Cartoon.userText(
-                                    size: isLandscape
-                                        ? TypeScale.body
-                                        : TypeScale.bodyLarge,
-                                    color: Cartoon.ink,
-                                  ),
-                                ),
-                                // Rascal 의 내기: 입찰을 맞히면 +, 못 맞히면 −(점수에 이미 반영됨).
-                                if (wager > 0)
-                                  Text(
-                                    '🏴‍☠️ ${success ? '+' : '-'}$wager',
-                                    style: Cartoon.userText(
-                                      size: TypeScale.caption,
-                                      color: success
-                                          ? Cartoon.orangeDeep
-                                          : Cartoon.red,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    success
-                                        ? Icons.check_circle_rounded
-                                        : Icons.cancel_rounded,
-                                    size: 15,
-                                    color: success
-                                        ? Cartoon.green
-                                        : Cartoon.red,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '$tricks/$bid',
-                                    style: Cartoon.userText(
-                                      size: TypeScale.caption + 2,
-                                      color: Cartoon.ink,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: isLandscape ? 34 : 38,
-                            child: bonus > 0
-                                ? Text(
-                                    '+$bonus',
-                                    style: Cartoon.userText(
-                                      size: isLandscape
-                                          ? TypeScale.caption
-                                          : TypeScale.body,
-                                      color: Cartoon.orangeDeep,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                          SizedBox(
-                            width: isLandscape ? 42 : 46,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                '${roundScore > 0 ? '+' : ''}$roundScore',
-                                style: Cartoon.userText(
-                                  size: isLandscape
-                                      ? TypeScale.body
-                                      : TypeScale.bodyLarge,
-                                  color: roundScore >= 0
-                                      ? Cartoon.green
-                                      : Cartoon.red,
-                                ),
-                                textAlign: TextAlign.end,
-                                maxLines: 1,
-                                softWrap: false,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: isLandscape ? 44 : 48,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                '${p.totalScore}',
-                                style: Cartoon.userText(
-                                  size: isLandscape
-                                      ? TypeScale.body
-                                      : TypeScale.bodyLarge,
-                                  color: Cartoon.ink,
-                                ),
-                                textAlign: TextAlign.end,
-                                maxLines: 1,
-                                softWrap: false,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  });
-                })(),
-              SizedBox(height: isLandscape ? 6 : 8),
+                for (final (i, p) in ranked.indexed)
+                  if (scores[p.id] case final Map<String, dynamic> score)
+                    row(i + 1, p, score),
+              const SizedBox(height: 4),
               Text(
-                L10n.of(context).skGameNextRoundPreparing,
-                style: Cartoon.userText(
-                  size: isLandscape ? TypeScale.body : TypeScale.body,
-                  color: Cartoon.ink.withValues(alpha: 0.78),
-                ),
+                l10n.skGameNextRoundPreparing,
+                style: Cartoon.userText(size: TypeScale.caption, color: faint),
               ),
             ],
           ),

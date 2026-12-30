@@ -7,6 +7,9 @@ import '../l10n/app_localizations.dart';
 import '../models/sk_game_state.dart';
 import '../theme/cartoon.dart';
 import 'game_chrome.dart';
+import 'scenic_dialog.dart';
+import 'scenic_lobby.dart' show scenicHudInk;
+import 'scenic_table.dart' show scenicGold;
 import 'sk_card_highlight.dart';
 
 /// 해적 이름(id 의 번호 → 이름 키). 서버 `PIRATE_NAMES` 와 같아야 한다.
@@ -170,15 +173,10 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
         maxWidth: 420,
         maxHeight: MediaQuery.of(context).size.height * 0.82,
       ),
-      child: Container(
+      child: ScenicCard(
         margin: const EdgeInsets.symmetric(horizontal: 18),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        decoration: BoxDecoration(
-          color: Cartoon.paper,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Cartoon.hairline),
-          boxShadow: Cartoon.softShadow,
-        ),
+        maxWidth: 420,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -195,7 +193,10 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
                       children: [
                         Text(
                           l10n.skAbilityTitle(name),
-                          style: Cartoon.text(size: TypeScale.headline),
+                          style: Cartoon.text(
+                            size: TypeScale.headline,
+                            color: scenicGold,
+                          ),
                         ),
                         // 이 해적이 무엇을 하는 해적인지. 능력은 트릭을 이겨야
                         // 열리고 자주 나오지 않아서, 막상 창이 떴을 때 무엇을
@@ -208,7 +209,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
                           style: Cartoon.userText(
                             size: TypeScale.caption,
                             weight: FontWeight.w600,
-                            color: Cartoon.ink.withValues(alpha: 0.78),
+                            color: scenicHudInk.withValues(alpha: 0.75),
                             height: 1.35,
                           ),
                         ),
@@ -232,8 +233,9 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
       text,
       textAlign: TextAlign.center,
       style: Cartoon.userText(
-        size: TypeScale.body,
+        size: TypeScale.bodyLarge,
         weight: FontWeight.w700,
+        color: scenicHudInk,
         height: 1.4,
       ),
     ),
@@ -284,7 +286,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
         _prompt(l10n.skAbilityRosiePrompt),
         SizedBox(
           width: ringW,
-          height: ringH + seatH + 8,
+          height: ringH + 16,
           child: Stack(
             children: [
               for (int i = 0; i < opponents.length; i++)
@@ -410,7 +412,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
             gameButton(
               l10n.skAbilityRascalNone,
               _sent ? null : () => _send(wager: 0),
-              color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
+              color: Cartoon.neutralFill,
               height: 44,
               size: TypeScale.bodyLarge,
             ),
@@ -453,7 +455,7 @@ class _SkAbilityPanelState extends State<SkAbilityPanel> {
             gameButton(
               l10n.skAbilityHarryKeep,
               _sent ? null : () => _send(delta: 0),
-              color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
+              color: Cartoon.neutralFill,
               height: 44,
               size: TypeScale.bodyLarge,
             ),

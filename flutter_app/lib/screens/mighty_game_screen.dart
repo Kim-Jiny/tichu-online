@@ -2447,7 +2447,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                               right: 0,
                               // 프로필 박스 바로 밑에 붙인다. -26 은 카드 아래로
                               // 한 줄 띄운 느낌이라 좌석과 따로 노는 것처럼 보였다.
-                              bottom: -17,
+                              bottom: -24,
                               child: Center(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
@@ -2826,23 +2826,28 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   Widget _buildSeatPointCards(MightyPlayer player) {
     final cards = player.pointCards;
     if (cards.isEmpty) return const SizedBox.shrink();
-    const maxShown = 5;
+    const maxShown = 4;
     final shown = cards.take(maxShown).toList();
     final extra = cards.length - shown.length;
-    // Single row (capped at 5 cards + "+N") so a big capture doesn't make the
+    // Single row (capped at 4 cards + "+N") so a big capture doesn't make the
     // strip tall and shrink the seat profile via the FittedBox scale-down.
+    // 19x27 에서는 숫자가 안 읽혔다. 다섯 장을 네 장으로 줄이고 키웠다.
+    const w = 24.0;
+    const h = 34.0;
+    const step = 16.0;
+    const chipW = 22.0;
     final items = <Widget>[
       for (final cardId in shown)
         PlayingCard(
           cardId: _displayCardId(cardId),
-          width: 19,
-          height: 27,
+          width: w,
+          height: h,
           isInteractive: false,
         ),
       if (extra > 0)
         Container(
-          width: 18,
-          height: 27,
+          width: chipW,
+          height: h,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Cartoon.ink,
@@ -2857,18 +2862,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           ),
         ),
     ];
-    // 카드를 키우되 살짝(약 4) 겹쳐 전체 폭은 예전과 비슷하게 — 겹쳐도 왼쪽 위
-    // 숫자·무늬는 보인다. 겹치는 쪽이 뒤에 오는 카드가 위에 그려진다.
-    const w = 19.0;
-    const step = 15.0;
-    const chipW = 18.0;
+    // 겹쳐도 왼쪽 위 숫자·무늬는 보인다. 뒤에 오는 카드가 위에 그려진다.
     final cardsWidth = w + step * (shown.length - 1);
     final totalWidth = extra > 0 ? cardsWidth + 2 + chipW : cardsWidth;
     return Padding(
       padding: const EdgeInsets.only(top: 3),
       child: SizedBox(
         width: totalWidth,
-        height: 27,
+        height: h,
         child: Stack(
           children: [
             for (var i = 0; i < items.length; i++)

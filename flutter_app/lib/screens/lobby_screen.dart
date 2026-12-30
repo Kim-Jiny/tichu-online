@@ -1980,12 +1980,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Align(
+              // On a very narrow phone there is no room for the name beside the
+              // avatar, and an empty stub of a pill is worse than none.
+              child: LayoutBuilder(
+                builder: (_, c) {
+                  final named = c.maxWidth >= 96;
+                  return Align(
                 alignment: Alignment.centerLeft,
                 child: ScenicHudChip(
                   semanticLabel: l10n.lobbyMyProfile,
                   onTap: () => _showUserProfileDialog(game.playerName, game),
-                  padding: const EdgeInsets.fromLTRB(3, 0, 14, 0),
+                  padding: EdgeInsets.fromLTRB(3, 0, named ? 14 : 3, 0),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2004,17 +2009,21 @@ class _LobbyScreenState extends State<LobbyScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: ScenicNameAndLevel(
-                          name: game.playerName,
-                          level: game.level,
-                          expTotal: game.expTotal,
+                      if (named) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: ScenicNameAndLevel(
+                            name: game.playerName,
+                            level: game.level,
+                            expTotal: game.expTotal,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
+                  );
+                },
               ),
             ),
             if (game.unreadMailCount > 0) ...[

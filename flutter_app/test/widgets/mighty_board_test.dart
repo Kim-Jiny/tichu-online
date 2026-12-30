@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tichu_online/services/game_service.dart';
 import 'package:tichu_online/services/network_service.dart';
 import 'package:tichu_online/l10n/app_localizations.dart';
-import 'package:tichu_online/screens/lobby_screen.dart';
 import 'package:tichu_online/services/app_assets_service.dart';
 import 'package:tichu_online/services/locale_service.dart';
 import 'package:tichu_online/services/session_service.dart';

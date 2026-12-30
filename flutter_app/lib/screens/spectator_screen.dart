@@ -25,6 +25,7 @@ import '../widgets/chat_bubble.dart';
 import '../widgets/player_profile_dialog.dart';
 import '../widgets/seat_chat_bubble.dart';
 import '../widgets/spectator_controls.dart';
+import '../widgets/tichu_call.dart';
 import '../widgets/tichu_effects.dart';
 import '../widgets/tichu_fx_events.dart';
 import '../models/tichu_fx_detector.dart';
@@ -517,6 +518,9 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
         final seatWidth = seatWidthBase * boardScale;
         final seatHeight = seatHeightBase * boardScale;
         final playerCount = players.length;
+        final callsPending = !players.whereType<Map>().any(
+          (p) => p['finishPosition'] == 1,
+        );
         // 4인은 티츄 좌석 순서(0=아래, 1=오른, 2=위, 3=왼)를 그대로 살려 4-corner.
         // 3인/2인은 SK 관전 규칙.
         final List<double> anglesDeg = playerCount >= 4
@@ -610,6 +614,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                         p,
                         currentPlayer,
                         ringMode: true,
+                        callsPending: callsPending,
                       ),
                     ),
                   ),
@@ -653,13 +658,17 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
         ...players.whereType<Map>().where((p) => p['team']?.toString() == team),
     ];
 
+    final title = teamA > teamB
+        ? l10n.spectatorBlueTeamWin
+        : teamB > teamA
+        ? l10n.spectatorRedTeamWin
+        : l10n.spectatorDraw;
     return Positioned.fill(
       child: ScenicResult(
-        title: teamA > teamB
-            ? l10n.spectatorBlueTeamWin
-            : teamB > teamA
-            ? l10n.spectatorRedTeamWin
-            : l10n.spectatorDraw,
+        title: title,
+        headline: teamA == teamB
+            ? null
+            : TichuMatchHeadline(won: true, title: title),
         gameOver: true,
         won: teamA != teamB,
         usLabel: 'A',
@@ -814,6 +823,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     Map<String, dynamic> player,
     String currentPlayerId, {
     bool compact = false,
+    required bool callsPending,
     bool ringMode = false,
   }) {
     final playerId = (player['id'] ?? '').toString();
@@ -824,8 +834,10 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
     final finishPosition = player['finishPosition'] ?? 0;
     final cardCount = ((player['cardCount'] as num?) ?? 0).toInt();
     final trickWins = ((player['trickWins'] as num?) ?? 0).toInt();
-    final hasSmallTichu = player['hasSmallTichu'] ?? false;
-    final hasLargeTichu = player['hasLargeTichu'] ?? false;
+    final call = TichuCall.fromFlags(
+      small: player['hasSmallTichu'] == true,
+      large: player['hasLargeTichu'] == true,
+    );
     final connected = player['connected'] ?? true;
 
     // 카드 보기 상태 — SK 관전과 동일. 좌석 사진에 눈 아이콘 뱃지로 표시.
@@ -908,6 +920,8 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
+                    if (callsPending && call != null)
+                      TichuCallHalo(call: call, diameter: avatarSize),
                     ProfileAvatar(
                       photoUrl: game.resolvePhotoUrl(
                         player['photoUrl'] as String?,
@@ -1060,43 +1074,28 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
               // Badges on their own line. Sharing the name's row meant every badge
               // stole width from it — a finish rank (#1) was enough to ellipsize a
               // perfectly short nickname in the ~79dp side slots.
-              if (hasLargeTichu ||
-                  hasSmallTichu ||
-                  (hasFinished && finishPosition > 0))
+              if (call != null || (hasFinished && finishPosition > 0))
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // "LT"/"T" at 8pt read as noise — a Tichu call is the most
-                      // consequential thing a spectator can notice about a hand.
-                      // Same wording and colours as the player screen's badge
-                      // ("라지"/"스몰", red/blue), just sized for the slot.
-                      if (hasLargeTichu)
-                        _tichuCallBadge(
-                          L10n.of(context).gameBadgeLarge,
-                          Cartoon.red,
-                          Cartoon.ink,
-                        )
-                      else if (hasSmallTichu)
-                        _tichuCallBadge(
-                          L10n.of(context).gameBadgeSmall,
-                          Cartoon.blue,
-                          Cartoon.ink,
-                        ),
-                      if (hasFinished && finishPosition > 0) ...[
-                        if (hasLargeTichu || hasSmallTichu)
-                          const SizedBox(width: 4),
-                        Text(
-                          '#$finishPosition',
-                          style: Cartoon.text(
-                            size: TypeScale.caption,
-                            color: Cartoon.green,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (call != null) TichuCallBadge(call: call),
+                        if (hasFinished && finishPosition > 0) ...[
+                          if (call != null) const SizedBox(width: 4),
+                          Text(
+                            '#$finishPosition',
+                            style: Cartoon.text(
+                              size: TypeScale.caption,
+                              color: Cartoon.green,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               // 남은 장수는 카드 뒷면으로 보여준다 — 게임 화면 좌석과 같은
@@ -1189,24 +1188,6 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _tichuCallBadge(String label, Color bg, Color border) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: border, width: 1.4),
-      ),
-      child: Text(
-        label,
-        style: Cartoon.text(
-          size: TypeScale.caption,
-          color: Cartoon.surface(Colors.white),
-        ),
       ),
     );
   }

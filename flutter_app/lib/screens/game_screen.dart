@@ -20,6 +20,7 @@ import '../services/session_service.dart';
 import '../models/game_state.dart';
 import '../models/player.dart';
 import '../models/tichu_fx_detector.dart';
+import '../widgets/tichu_call.dart';
 import '../widgets/tichu_effects.dart';
 import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
@@ -1329,7 +1330,13 @@ class _GameScreenState extends State<GameScreen> {
             : L10n.of(context).gameRightPlayer);
     final teamLabel = _teamForPosition(state, positionKey);
     final isMyTeam = positionKey == 'partner';
-    final badge = _tichuBadgeForPlayer(p);
+    final call = _callFor(p);
+    final badge = call == null
+        ? null
+        : TichuCallBadge(call: call, size: TypeScale.body * _ts);
+    final pending =
+        call != null &&
+        !state.players.any((player) => player.finishPosition == 1);
     final exchangeDone =
         state.phase == 'card_exchange' && (p?.hasExchanged ?? false);
 
@@ -1391,6 +1398,8 @@ class _GameScreenState extends State<GameScreen> {
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
                       children: [
+                        if (pending)
+                          TichuCallHalo(call: call, diameter: avatarDiameter),
                         AfkKickBadge(
                           game: game,
                           nickname: p?.name ?? '',
@@ -1402,13 +1411,7 @@ class _GameScreenState extends State<GameScreen> {
                             size: avatarDiameter,
                             borderRadius: avatarDiameter / 2,
                             blocked: game.blockedUsers.contains(p?.name ?? ''),
-                            // 라지 티츄(빨강) / 스몰 티츄(파랑) > 현재 턴(노랑).
-                            // 티츄 선언은 그 판의 결정적 신호라 턴보다 우선 노출.
-                            border: (p?.hasLargeTichu ?? false)
-                                ? Border.all(color: Cartoon.red, width: 3.0)
-                                : (p?.hasSmallTichu ?? false)
-                                ? Border.all(color: Cartoon.blue, width: 3.0)
-                                : isTurn
+                            border: isTurn
                                 ? Border.all(color: scenicGold, width: 4.0)
                                 : Border.all(
                                     color: isMyTeam
@@ -1432,15 +1435,18 @@ class _GameScreenState extends State<GameScreen> {
                     if (badge != null || (p?.finishPosition ?? 0) > 0)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ?badge,
-                            if (badge != null && (p?.finishPosition ?? 0) > 0)
-                              SizedBox(width: 4 * _s),
-                            if ((p?.finishPosition ?? 0) > 0)
-                              _finishBadge(p!.finishPosition),
-                          ],
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ?badge,
+                              if (badge != null && (p?.finishPosition ?? 0) > 0)
+                                SizedBox(width: 4 * _s),
+                              if ((p?.finishPosition ?? 0) > 0)
+                                _finishBadge(p!.finishPosition),
+                            ],
+                          ),
                         ),
                       ),
                     // 이름+팀+연결상태를 SK 톤 pill 로. 현재 턴이면 노란 배경.
@@ -3304,26 +3310,10 @@ class _GameScreenState extends State<GameScreen> {
     return sameTeam ? myTeam : (myTeam == 'A' ? 'B' : 'A');
   }
 
-  Widget? _tichuBadgeForPlayer(Player? player) {
-    if (player == null) return null;
-    if (player.hasLargeTichu) {
-      return _tichuBadge(
-        label: L10n.of(context).gameBadgeLarge,
-        bg: Cartoon.red,
-        fg: Colors.white,
-        border: Cartoon.ink,
-      );
-    }
-    if (player.hasSmallTichu) {
-      return _tichuBadge(
-        label: L10n.of(context).gameBadgeSmall,
-        bg: Cartoon.blue,
-        fg: Colors.white,
-        border: Cartoon.ink,
-      );
-    }
-    return null;
-  }
+  TichuCall? _callFor(Player? player) => TichuCall.fromFlags(
+    small: player?.hasSmallTichu ?? false,
+    large: player?.hasLargeTichu ?? false,
+  );
 
   int _selfFinishPosition(GameStateData state) {
     final me = _firstWhereOrNull(state.players, (p) => p.position == 'self');
@@ -3362,7 +3352,10 @@ class _GameScreenState extends State<GameScreen> {
 
   Widget? _tichuBadgeForSelf(GameStateData state) {
     final me = _firstWhereOrNull(state.players, (p) => p.position == 'self');
-    return _tichuBadgeForPlayer(me);
+    final call = _callFor(me);
+    return call == null
+        ? null
+        : TichuCallBadge(call: call, size: TypeScale.body * _ts);
   }
 
   Widget _tichuBadge({

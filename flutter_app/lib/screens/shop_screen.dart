@@ -1,3 +1,4 @@
+import '../widgets/app_sheet.dart';
 import '../widgets/web_nav_bar.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
@@ -2816,7 +2817,7 @@ class _ShopScreenState extends State<ShopScreen> {
         (visual['gradient'] as List<Color>?) ??
         [Colors.white, Colors.grey.shade100];
 
-    showModalBottomSheet(
+    showSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

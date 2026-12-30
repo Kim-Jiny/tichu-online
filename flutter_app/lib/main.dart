@@ -1,3 +1,4 @@
+import 'dart:ui' show PointerDeviceKind;
 import 'dart:math' as math;
 import 'theme/type_scale.dart';
 import 'dart:async';
@@ -426,6 +427,13 @@ class TichuApp extends StatelessWidget {
             navigatorKey: appNavigatorKey,
             title: 'Tichu Online',
             debugShowCheckedModeBanner: false,
+            // A mouse has no flick: without this a sideways list cannot be
+            // moved with one.
+            scrollBehavior: isDesktopWeb
+                ? const MaterialScrollBehavior().copyWith(
+                    dragDevices: PointerDeviceKind.values.toSet(),
+                  )
+                : null,
             // The Korean delegate goes first so it wins for L10n: it settles
             // 이(가)/을(를) by the nickname's final consonant.
             localizationsDelegates: const [

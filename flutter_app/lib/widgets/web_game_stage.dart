@@ -278,12 +278,17 @@ class _ScoreTable extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: Cartoon.userText(size: size, color: color ?? scenicHudInk),
+            // Six narrow columns: a score is shrunk rather than cut off.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                maxLines: 1,
+                style: Cartoon.userText(
+                  size: size,
+                  color: color ?? scenicHudInk,
+                ),
+              ),
             ),
           ),
         );

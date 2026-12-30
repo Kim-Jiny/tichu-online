@@ -1,3 +1,4 @@
+import '../widgets/app_sheet.dart';
 import '../widgets/web_nav_bar.dart';
 import '../utils/desktop_web.dart';
 import '../widgets/friends_rail.dart';
@@ -1780,7 +1781,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       );
       return;
     }
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -3725,7 +3726,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void _showShareRoomSheet(GameService game, bool isKoreanUser) {
     final l10n = L10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    showModalBottomSheet(
+    showSheet(
       context: context,
       builder: (ctx) => SafeArea(
         top: false,
@@ -4517,7 +4518,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }) {
     setState(() => _roomMoreOpen = false);
     var closing = false;
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

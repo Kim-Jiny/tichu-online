@@ -3023,9 +3023,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         return Dialog(
           backgroundColor: Cartoon.popupPaper,
           surfaceTintColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 40,
+          insetPadding: dialogInsets(
+            context,
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(26),
@@ -3953,9 +3953,9 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(26),
           ),
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 48,
+          insetPadding: dialogInsets(
+            context,
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 48),
           ),
           child: Consumer<GameService>(
             builder: (_, g, _) {
@@ -6140,6 +6140,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
+        insetPadding: dialogInsets(
+          ctx,
+          const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         surfaceTintColor: Colors.transparent,
         backgroundColor: Cartoon.popupPaper,

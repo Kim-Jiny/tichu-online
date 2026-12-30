@@ -265,7 +265,7 @@ class _GameScreenState extends State<GameScreen> {
         return Dialog(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          insetPadding: const EdgeInsets.all(20),
+          insetPadding: dialogInsets(context, const EdgeInsets.all(20)),
           child: ScenicCard(
             child: SingleChildScrollView(
               child: Column(
@@ -3281,7 +3281,10 @@ class _GameScreenState extends State<GameScreen> {
             child: Dialog(
               backgroundColor: Colors.transparent,
               elevation: 0,
-              insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+              insetPadding: dialogInsets(
+                dialogCtx,
+                const EdgeInsets.symmetric(horizontal: 20),
+              ),
               child: ScenicCard(
                 padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
                 child: Column(

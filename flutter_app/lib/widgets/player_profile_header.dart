@@ -1,5 +1,6 @@
 import 'app_dialog.dart';
 import 'app_toast.dart';
+import 'app_sheet.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
@@ -768,7 +769,7 @@ Future<void> changeProfilePhoto(
   final navigator = Navigator.of(context);
   final overlay = Overlay.of(context, rootOverlay: true);
 
-  final choice = await showModalBottomSheet<Object>(
+  final choice = await showSheet<Object>(
     context: context,
     backgroundColor: Cartoon.popupPaper,
     shape: RoundedRectangleBorder(

@@ -1,3 +1,4 @@
+import 'app_sheet.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 
@@ -74,7 +75,7 @@ void showSkExpansionGuide(
   final l10n = L10n.of(context);
   final entries = skExpansionGuideEntries(l10n, expansions);
   if (entries.isEmpty) return;
-  showModalBottomSheet<void>(
+  showSheet<void>(
     context: context,
     backgroundColor: Cartoon.popupPaper,
     isScrollControlled: true,

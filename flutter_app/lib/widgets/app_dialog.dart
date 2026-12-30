@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
 import '../theme/type_scale.dart';
+import '../utils/desktop_web.dart';
 import '../utils/keep_words.dart';
 
 /// The one shape every question and notice in the app is asked in: a warm
@@ -41,6 +42,12 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final buttons = actions ?? const <Widget>[];
+    // A list that asks for all the width there is must not get a monitor's.
+    final inset = dialogInsets(
+      context,
+      insetPadding ??
+          const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+    );
     final base = Theme.of(context);
     final pill = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(24),
@@ -90,9 +97,7 @@ class AppDialog extends StatelessWidget {
         backgroundColor: paper,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        insetPadding:
-            insetPadding ??
-            const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        insetPadding: inset,
         icon: icon,
         iconPadding: const EdgeInsets.only(top: 22),
         title: title == null
@@ -140,7 +145,7 @@ class AppDialog extends StatelessWidget {
                       buttons,
                       stacked:
                           stackActions ||
-                          _tooWideToShare(context, buttons, label),
+                          _tooWideToShare(context, buttons, label, inset),
                     ),
                   ),
                 ),
@@ -168,11 +173,11 @@ class AppDialog extends StatelessWidget {
     BuildContext context,
     List<Widget> buttons,
     TextStyle style,
+    EdgeInsets inset,
   ) {
     if (buttons.length != 2) return false;
-    final inset = insetPadding?.horizontal ?? 56;
     // The card's own side padding, the gap, then each button's padding.
-    final room = (MediaQuery.sizeOf(context).width - inset - 32 - 10) / 2 - 16;
+    final room = (MediaQuery.sizeOf(context).width - inset.horizontal - 32 - 10) / 2 - 16;
     for (final button in buttons) {
       final child = button is ButtonStyleButton ? button.child : null;
       if (child is! Text || child.data == null) continue;
@@ -223,4 +228,16 @@ class AppDialog extends StatelessWidget {
       ],
     );
   }
+}
+
+/// [base], widened on a computer screen until the popup is no wider than
+/// [maxWidth]. For any [Dialog] that does not limit its own width.
+EdgeInsets dialogInsets(
+  BuildContext context,
+  EdgeInsets base, {
+  double maxWidth = 560,
+}) {
+  if (!isDesktopWeb) return base;
+  final side = (MediaQuery.sizeOf(context).width - maxWidth) / 2;
+  return side > base.left ? base.copyWith(left: side, right: side) : base;
 }

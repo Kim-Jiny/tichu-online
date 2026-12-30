@@ -1,3 +1,4 @@
+import '../widgets/app_sheet.dart';
 import '../widgets/web_game_stage.dart';
 import '../widgets/scenic_dialog.dart';
 import '../widgets/card_view_popups.dart';
@@ -2635,7 +2636,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
       ('countess', 7, 1, l10n.llDescCountess),
       ('princess', 8, 1, l10n.llDescPrincess),
     ];
-    showModalBottomSheet(
+    showSheet(
       context: context,
       backgroundColor: Cartoon.popupPaper,
       shape: RoundedRectangleBorder(

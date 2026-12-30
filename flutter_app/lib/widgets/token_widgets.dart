@@ -1,3 +1,4 @@
+import 'app_sheet.dart';
 import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'scenic_table.dart';
@@ -81,7 +82,7 @@ class TokenCoin extends StatelessWidget {
 Future<void> showTokenHistorySheet(BuildContext context) {
   final game = context.read<GameService>();
   game.requestTokenHistory();
-  return showModalBottomSheet<void>(
+  return showSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

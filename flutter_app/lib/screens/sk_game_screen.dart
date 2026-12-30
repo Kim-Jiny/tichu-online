@@ -625,24 +625,26 @@ class _SKGameScreenState extends State<SKGameScreen> {
             onTap: () => _showScoreHistoryDialog(state),
           ),
           const SizedBox(width: 6),
-          HiddenBySidePanel(child: _buildTopActionButton(
-            icon: Icons.chat_bubble_outline_rounded,
-            active: _chatOpen,
-            badgeCount: _chatOpen
-                ? 0
-                : (game.chatMessages.length - _readChatCount).clamp(0, 99),
-            onTap: () {
-              setState(() {
-                _chatOpen = !_chatOpen;
-                if (_chatOpen) {
-                  _readChatCount = game.chatMessages.length;
-                  _moreOpen = false;
-                  _soundPanelOpen = false;
-                  _viewersOpen = false;
-                }
-              });
-            },
-          )),
+          HiddenBySidePanel(
+            child: _buildTopActionButton(
+              icon: Icons.chat_bubble_outline_rounded,
+              active: _chatOpen,
+              badgeCount: _chatOpen
+                  ? 0
+                  : (game.chatMessages.length - _readChatCount).clamp(0, 99),
+              onTap: () {
+                setState(() {
+                  _chatOpen = !_chatOpen;
+                  if (_chatOpen) {
+                    _readChatCount = game.chatMessages.length;
+                    _moreOpen = false;
+                    _soundPanelOpen = false;
+                    _viewersOpen = false;
+                  }
+                });
+              },
+            ),
+          ),
           const SizedBox(width: 6),
           _buildTopActionButton(
             icon: Icons.more_horiz,
@@ -697,23 +699,25 @@ class _SKGameScreenState extends State<SKGameScreen> {
           ),
           const SizedBox(width: 6),
         ],
-        HiddenBySidePanel(child: _buildTopActionButton(
-          icon: Icons.chat_bubble_outline_rounded,
-          active: _chatOpen,
-          badgeCount: _chatOpen
-              ? 0
-              : (game.chatMessages.length - _readChatCount).clamp(0, 99),
-          onTap: () {
-            setState(() {
-              _chatOpen = !_chatOpen;
-              if (_chatOpen) {
-                _readChatCount = game.chatMessages.length;
-                _moreOpen = false;
-                _soundPanelOpen = false;
-              }
-            });
-          },
-        )),
+        HiddenBySidePanel(
+          child: _buildTopActionButton(
+            icon: Icons.chat_bubble_outline_rounded,
+            active: _chatOpen,
+            badgeCount: _chatOpen
+                ? 0
+                : (game.chatMessages.length - _readChatCount).clamp(0, 99),
+            onTap: () {
+              setState(() {
+                _chatOpen = !_chatOpen;
+                if (_chatOpen) {
+                  _readChatCount = game.chatMessages.length;
+                  _moreOpen = false;
+                  _soundPanelOpen = false;
+                }
+              });
+            },
+          ),
+        ),
         const SizedBox(width: 6),
         _buildTopActionButton(
           icon: Icons.more_horiz,
@@ -847,7 +851,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
   Widget _buildSpectatorScoreboard(SKGameStateData state, GameService game) {
     _seatChat.consume(game);
     final isLandscape =
-        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser &&
+        MediaQuery.of(context).orientation == Orientation.landscape;
     // 118 wide could not clear the 180-wide trick panel: at 4 opponents the two
     // side seats sit at 172°/368°, i.e. at full X radius and at the panel's own
     // height, and half-seat + half-panel exceeds half the board on a 360dp
@@ -1334,7 +1339,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
   Widget _buildScoreboard(SKGameStateData state, GameService game) {
     _seatChat.consume(game);
     final isLandscape =
-        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser &&
+        MediaQuery.of(context).orientation == Orientation.landscape;
     // 118 wide could not clear the 180-wide trick panel: at 4 opponents the two
     // side seats sit at 172°/368°, i.e. at full X radius and at the panel's own
     // height, and half-seat + half-panel exceeds half the board on a 360dp
@@ -2690,8 +2696,11 @@ class _SKGameScreenState extends State<SKGameScreen> {
                         ...state.players.map(
                           (p) => cell(
                             p.name.length > (state.players.length > 4 ? 3 : 4)
-    ? p.name.substring(0, state.players.length > 4 ? 3 : 4)
-    : p.name,
+                                ? p.name.substring(
+                                    0,
+                                    state.players.length > 4 ? 3 : 4,
+                                  )
+                                : p.name,
                             fontWeight: FontWeight.w800,
                             fontSize: TypeScale.caption,
                             color: p.position == 'self'
@@ -3154,7 +3163,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
   // ── Bidding UI ──
   Widget _buildBiddingUI(SKGameStateData state, GameService game) {
     final isLandscape =
-        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser &&
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final selfPlayer = state.players.firstWhere(
       (p) => p.position == 'self',
       orElse: () => state.players.first,
@@ -3293,7 +3303,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
   // ── Hand Area ──
   Widget _buildHandArea(SKGameStateData state, GameService game) {
     final isLandscape =
-        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser &&
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final selfPlayer = state.players.firstWhere(
       (p) => p.position == 'self',
       orElse: () => state.players.first,
@@ -3745,7 +3756,8 @@ class _SKGameScreenState extends State<SKGameScreen> {
     final l10n = L10n.of(context);
     final game = context.read<GameService>();
     final isLandscape =
-        !isBrowser && MediaQuery.of(context).orientation == Orientation.landscape;
+        !isBrowser &&
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final lastHistory = state.scoreHistory.isNotEmpty
         ? state.scoreHistory.last
         : null;
@@ -3905,50 +3917,55 @@ class _SKGameScreenState extends State<SKGameScreen> {
       );
     }
 
-    return ScenicCard(
-      margin: EdgeInsets.all(isLandscape ? 10 : 14),
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
-      maxWidth: 440,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight:
-              MediaQuery.of(context).size.height * (isLandscape ? 0.5 : 0.62),
-        ),
-        // The heading and the footnote stay put; only the rows scroll.
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ScenicTitle(l10n.skGameRoundResult(state.round)),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 11, 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  heading(l10n.skGameScoreHeader, roundW),
-                  heading(l10n.skGameTotalScoreHeader, totalW),
-                ],
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+    // Aligned so the card's own width limit holds on a wide board.
+    return Align(
+      heightFactor: 1,
+      child: ScenicCard(
+        margin: EdgeInsets.all(isLandscape ? 10 : 14),
+        padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+        maxWidth: 440,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight:
+                MediaQuery.of(context).size.height * (isLandscape ? 0.5 : 0.62),
+          ),
+          // The heading and the footnote stay put; only the rows scroll.
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScenicTitle(l10n.skGameRoundResult(state.round)),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 11, 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    if (scores != null)
-                      for (final (i, p) in ranked.indexed)
-                        if (scores[p.id] case final Map<String, dynamic> score)
-                          row(i + 1, p, score),
+                    heading(l10n.skGameScoreHeader, roundW),
+                    heading(l10n.skGameTotalScoreHeader, totalW),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.skGameNextRoundPreparing,
-              style: Cartoon.userText(size: TypeScale.caption, color: faint),
-            ),
-          ],
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (scores != null)
+                        for (final (i, p) in ranked.indexed)
+                          if (scores[p.id]
+                              case final Map<String, dynamic> score)
+                            row(i + 1, p, score),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.skGameNextRoundPreparing,
+                style: Cartoon.userText(size: TypeScale.caption, color: faint),
+              ),
+            ],
+          ),
         ),
       ),
     );

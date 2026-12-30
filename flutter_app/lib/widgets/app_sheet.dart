@@ -1,15 +1,65 @@
 import 'package:flutter/material.dart';
 
 import '../theme/cartoon.dart';
+import '../utils/desktop_web.dart';
 import '../theme/type_scale.dart';
 import 'app_dialog.dart';
 
-/// Opens an [AppSheet] (or anything built like one) from the bottom edge.
+/// [showModalBottomSheet] for a phone. A computer has no edge a thumb rests
+/// on, so there the same content opens as a card in the middle of the window.
+Future<T?> showSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool useSafeArea = false,
+  bool isDismissible = true,
+  bool enableDrag = true,
+  Color? backgroundColor,
+  ShapeBorder? shape,
+}) {
+  if (isDesktopWeb) {
+    final theme = Theme.of(context);
+    return showDialog<T>(
+      context: context,
+      barrierDismissible: isDismissible,
+      builder: (context) => Dialog(
+        backgroundColor:
+            backgroundColor ??
+            theme.bottomSheetTheme.backgroundColor ??
+            AppDialog.paper,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        // Clipped all round: the content only rounds its own top.
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 520,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: Builder(builder: builder),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet<T>(
+    context: context,
+    builder: builder,
+    isScrollControlled: isScrollControlled,
+    useSafeArea: useSafeArea,
+    isDismissible: isDismissible,
+    enableDrag: enableDrag,
+    backgroundColor: backgroundColor,
+    shape: shape,
+  );
+}
+
+/// Opens an [AppSheet] (or anything built like one).
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool dismissible = true,
-}) => showModalBottomSheet<T>(
+}) => showSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

@@ -142,19 +142,24 @@ class PlayerProfileHeader extends StatelessWidget {
               if (titleName != null && titleName.isNotEmpty) ...[
                 _titleLine(inner?['titleKey'] as String?, titleName, ink),
               ],
-              Text(
-                nickname,
-                style: TextStyle(
-                  fontSize: TypeScale.headline,
-                  fontWeight: FontWeight.w900,
-                  color: nameColor,
-                  // The title sits directly above with no gap of its own.
-                  // At the default line height the font's own leading put
-                  // a title's worth of air between the two, which read as
-                  // a stray label rather than as this person's title.
-                  height: titleName != null ? 1.15 : null,
+              // A name is shown whole, smaller if it has to be.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  nickname,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: TypeScale.headline,
+                    fontWeight: FontWeight.w900,
+                    color: nameColor,
+                    // The title sits directly above with no gap of its own.
+                    // At the default line height the font's own leading put
+                    // a title's worth of air between the two, which read as
+                    // a stray label rather than as this person's title.
+                    height: titleName != null ? 1.15 : null,
+                  ),
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 3),
               // Bots get the plain label in every screen: four of the six
@@ -1099,6 +1104,7 @@ void showProfileReportDialog(
                   child: Text(
                     l10n.gameReportTitle(nickname),
                     style: Cartoon.text(size: TypeScale.title),
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

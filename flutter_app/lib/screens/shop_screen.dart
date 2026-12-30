@@ -550,11 +550,11 @@ class _ShopScreenState extends State<ShopScreen> {
           Expanded(
             child: ScenicHudChip(
               onTap: () => showGoldHistoryDialog(context, game),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
                 children: [
                   GoldIcon(size: 26, amount: game.gold),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -572,12 +572,17 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          ScenicPill(
-            label: l10n.shopChargeGold,
-            icon: Icons.add_rounded,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const GoldShopScreen()),
+          // Held at normal size: grown, it squeezes the balance beside it
+          // down to something nobody can read.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1,
+            child: ScenicPill(
+              label: l10n.shopChargeGold,
+              icon: Icons.add_rounded,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const GoldShopScreen()),
+              ),
             ),
           ),
         ],
@@ -3145,7 +3150,11 @@ class _ShopScreenState extends State<ShopScreen> {
                                       l10n.shopItemOwned,
                                       size: TypeScale.title,
                                     )
-                                  : Row(
+                                  // Beside a second button there may not be
+                                  // room for the price and the word at size.
+                                  : FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         GoldIcon(size: 24, amount: price),
@@ -3162,6 +3171,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                           size: TypeScale.title,
                                         ),
                                       ],
+                                    ),
                                     ),
                             );
                             // Side by side, not stacked: a second full-width
@@ -4027,7 +4037,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     ),
                     const SizedBox(height: 6),
                     Wrap(
-                      spacing: 8,
+                      spacing: 6,
                       runSpacing: 8,
                       children: [
                         for (final entry in customTitleColors.entries)
@@ -4036,8 +4046,8 @@ class _ShopScreenState extends State<ShopScreen> {
                             onTap: () =>
                                 setSheetState(() => colorId = entry.key),
                             child: Container(
-                              width: 30,
-                              height: 30,
+                              width: 26,
+                              height: 26,
                               decoration: BoxDecoration(
                                 // 견본은 그 색으로 칭호가 실제로 그려질
                                 // 모습이어야 한다 — 원래 값이 아니라

@@ -827,7 +827,7 @@ class _PlayerProfileBodyState extends State<PlayerProfileBody> {
                     color: Cartoon.onSurface(const Color(0xFF5A4038)),
                   ),
                   overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+                  maxLines: 2,
                 ),
               ],
             ),
@@ -1196,8 +1196,9 @@ class _MatchHistoryDialogState extends State<_MatchHistoryDialog> {
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   filterChip(0, l10n.profileAllGames, Cartoon.ink),
                   filterChip(1, l10n.profileOutcomeWin, Cartoon.green),

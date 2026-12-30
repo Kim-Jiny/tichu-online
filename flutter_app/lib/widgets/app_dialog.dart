@@ -112,7 +112,7 @@ class AppDialog extends StatelessWidget {
         content: content is Text
             ? DefaultTextStyle.merge(
                 textAlign: TextAlign.center,
-                child: content!,
+                child: _keepWords(context, content! as Text),
               )
             : content,
         contentPadding:
@@ -124,16 +124,68 @@ class AppDialog extends StatelessWidget {
             : [
                 MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.1,
-                  child: _actionBar(buttons),
+                  child: Builder(
+                    builder: (context) => _actionBar(
+                      buttons,
+                      stacked: _tooWideToShare(context, buttons, label),
+                    ),
+                  ),
                 ),
               ],
       ),
     );
   }
 
+  /// Korean wraps between any two syllables, which leaves "사용할까 / 요?" in a
+  /// centred question. A word joiner between them moves the break to the space.
+  /// A word wider than the card still breaks, as it must.
+  static Widget _keepWords(BuildContext context, Text text) {
+    final data = text.data;
+    if (data == null ||
+        Localizations.localeOf(context).languageCode != 'ko') {
+      return text;
+    }
+    return Text(
+      data.replaceAllMapped(_insideKoreanWord, (m) => '${m[0]}\u2060'),
+      style: text.style,
+      textAlign: text.textAlign,
+      maxLines: text.maxLines,
+      overflow: text.overflow,
+      semanticsLabel: text.semanticsLabel ?? data,
+    );
+  }
+
+  static final _insideKoreanWord = RegExp(r'[가-힣](?=[가-힣?!.,~])');
+
+  /// Whether one of two labels would wrap inside half of the widest card: a
+  /// long German word breaks in the middle there.
+  bool _tooWideToShare(
+    BuildContext context,
+    List<Widget> buttons,
+    TextStyle style,
+  ) {
+    if (buttons.length != 2) return false;
+    final inset = insetPadding?.horizontal ?? 56;
+    // The card's own side padding, the gap, then each button's padding.
+    final room = (MediaQuery.sizeOf(context).width - inset - 32 - 10) / 2 - 16;
+    for (final button in buttons) {
+      final child = button is ButtonStyleButton ? button.child : null;
+      if (child is! Text || child.data == null) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: child.data, style: style.merge(child.style)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      if (width > room) return true;
+    }
+    return false;
+  }
+
   /// Two buttons share the width; three or more stack, the main one on top.
-  Widget _actionBar(List<Widget> buttons) {
-    if (buttons.length <= 2) {
+  Widget _actionBar(List<Widget> buttons, {bool stacked = false}) {
+    if (buttons.length <= 2 && !stacked) {
       return Row(
         children: [
           for (var i = 0; i < buttons.length; i++) ...[

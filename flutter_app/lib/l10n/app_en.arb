@@ -1964,7 +1964,8 @@
         "type": "int"
       },
       "price": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3658,7 +3659,7 @@
   "shopBuyConfirm": "{name}\n\nPrice: {price} gold\nBalance: {gold} → {after} gold",
   "shopBuyAction": "Buy",
   "tokenShopBuyConfirm": "{name}\n\nPrice: {price} tokens\nBalance: {balance} → {after}",
-  "@shopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "gold": {"type": "int"}, "after": {"type": "int"}}},
+  "@shopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int", "format": "decimalPattern"}, "gold": {"type": "int", "format": "decimalPattern"}, "after": {"type": "int", "format": "decimalPattern"}}},
   "@tokenShopBuyConfirm": {"placeholders": {"name": {"type": "String"}, "price": {"type": "int"}, "balance": {"type": "int"}, "after": {"type": "int"}}},
   "blockConfirmTitle": "Block this player?",
   "blockConfirmBody": "You won't see chat or messages from {name}. You can undo this in Settings → Blocked players.",

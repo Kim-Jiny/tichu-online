@@ -3653,7 +3653,11 @@ class L10nDe extends L10n {
 
   @override
   String shopExtendConfirm(String name, int days, int price) {
-    return 'Du besitzt diesen Gegenstand bereits.\n$name um $days Tage verlängern?\n\nKosten: $price Gold';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return 'Du besitzt diesen Gegenstand bereits.\n$name um $days Tage verlängern?\n\nKosten: $priceString Gold';
   }
 
   @override
@@ -6169,7 +6173,18 @@ class L10nDe extends L10n {
 
   @override
   String shopBuyConfirm(String name, int price, int gold, int after) {
-    return '$name\n\nPreis: $price Gold\nGuthaben: $gold → $after Gold';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+    final intl.NumberFormat goldNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String goldString = goldNumberFormat.format(gold);
+    final intl.NumberFormat afterNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String afterString = afterNumberFormat.format(after);
+
+    return '$name\n\nPreis: $priceString Gold\nGuthaben: $goldString → $afterString Gold';
   }
 
   @override

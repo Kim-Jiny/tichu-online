@@ -3551,7 +3551,11 @@ class L10nKo extends L10n {
 
   @override
   String shopExtendConfirm(String name, int days, int price) {
-    return '이미 보유하고 있는 아이템입니다.\n$name의 기간을 $days일 연장하시겠습니까?\n\n비용: $price 골드';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+
+    return '이미 보유하고 있는 아이템입니다.\n$name의 기간을 $days일 연장하시겠습니까?\n\n비용: $priceString 골드';
   }
 
   @override
@@ -5959,7 +5963,18 @@ class L10nKo extends L10n {
 
   @override
   String shopBuyConfirm(String name, int price, int gold, int after) {
-    return '$name\n\n비용: $price 골드\n보유: $gold → $after 골드';
+    final intl.NumberFormat priceNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String priceString = priceNumberFormat.format(price);
+    final intl.NumberFormat goldNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String goldString = goldNumberFormat.format(gold);
+    final intl.NumberFormat afterNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String afterString = afterNumberFormat.format(after);
+
+    return '$name\n\n비용: $priceString 골드\n보유: $goldString → $afterString 골드';
   }
 
   @override

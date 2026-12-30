@@ -415,6 +415,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                                   _buildBoardStage(
                                     board: _buildScoreboard(state, game),
                                     bottomOverlay: _buildRoundEndUI(state),
+                                    coversBoard: true,
                                   ),
                                 if (state.phase == 'game_end')
                                   _buildBoardStage(
@@ -461,7 +462,14 @@ class _SKGameScreenState extends State<SKGameScreen> {
     );
   }
 
-  Widget _buildBoardStage({required Widget board, Widget? bottomOverlay}) {
+  /// [coversBoard]: the overlay is a window laid over the table (the round
+  /// result), not the hand under it, so my played card stays where it was
+  /// instead of being pushed up to clear it.
+  Widget _buildBoardStage({
+    required Widget board,
+    Widget? bottomOverlay,
+    bool coversBoard = false,
+  }) {
     // 보드가 비우는 높이는 130 으로 둔다(좌석 크기와 위치가 여기서 나온다).
     //
     // 잰 손패 높이로 이 값을 늘리면 보드가 통째로 줄어, 손패가 두 줄인
@@ -482,16 +490,18 @@ class _SKGameScreenState extends State<SKGameScreen> {
               alignment: Alignment.bottomCenter,
               child: SizedBox(
                 width: double.infinity,
-                child: _MeasureHeight(
-                  onChange: (h) {
-                    if (!mounted) return;
-                    // 1dp 미만 변화는 무시한다 — 애니메이션 중에 매 프레임
-                    // setState 하면 보드가 떨린다.
-                    if ((h - _bottomOverlayHeight).abs() < 1) return;
-                    setState(() => _bottomOverlayHeight = h);
-                  },
-                  child: bottomOverlay,
-                ),
+                child: coversBoard
+                    ? bottomOverlay
+                    : _MeasureHeight(
+                        onChange: (h) {
+                          if (!mounted) return;
+                          // 1dp 미만 변화는 무시한다 — 애니메이션 중에 매 프레임
+                          // setState 하면 보드가 떨린다.
+                          if ((h - _bottomOverlayHeight).abs() < 1) return;
+                          setState(() => _bottomOverlayHeight = h);
+                        },
+                        child: bottomOverlay,
+                      ),
               ),
             ),
         ],

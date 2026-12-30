@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
@@ -128,9 +129,13 @@ class IapService {
     // money charged and zero recovery path — purchaseStream won't re-deliver
     // an already-consumed purchase. Manual consume is fired after a
     // successful verify in _finishAndroidConsumable below.
-    // (iOS ignores autoConsume; StoreKit finishTransaction via
-    // completePurchase plays the equivalent role.)
-    await _iap.buyConsumable(purchaseParam: param, autoConsume: false);
+    // iOS must be given TRUE: StoreKit has no consume step (finishTransaction
+    // via completePurchase plays that role), and the plugin asserts on false —
+    // a debug build could not start a purchase at all.
+    await _iap.buyConsumable(
+      purchaseParam: param,
+      autoConsume: defaultTargetPlatform == TargetPlatform.iOS,
+    );
   }
 
   Future<void> _onPurchaseUpdates(List<PurchaseDetails> purchases) async {

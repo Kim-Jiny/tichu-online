@@ -1178,7 +1178,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   decoration: gamePillDecoration(
                     radius: 10,
                     color: _bidFillColor(bidSuit?.toString()),
-                  ),
+                  ).copyWith(border: Border.all(color: scenicGlassEdge)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -1527,35 +1527,67 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   // Build the compact pass / bid chip shown on a scoreboard tile during the
   // bidding phase. p.bid is either the string 'pass' or a Map {points, suit}.
-  Widget? _bidScoreboardBadge(dynamic bid) {
+  /// A seat's call during the auction: a filled pill, so it reads over the sky
+  /// and the wood alike. The call to beat gets a gold rim.
+  Widget? _bidScoreboardBadge(dynamic bid, {bool leading = false}) {
     if (bid == 'pass') {
-      return Text(
-        'PASS',
-        style: Cartoon.text(
-          size: TypeScale.body,
-          color: Cartoon.ink.withValues(alpha: 0.4),
+      return _auctionPill(
+        color: scenicGlass,
+        child: Text(
+          'PASS',
+          style: Cartoon.text(
+            size: TypeScale.title,
+            color: scenicHudInk.withValues(alpha: 0.8),
+          ),
         ),
       );
     }
     if (bid is Map) {
-      final points = bid['points'];
       final suit = bid['suit']?.toString() ?? '';
-      final accent = _bidAccentColor(suit);
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SuitIcon(suit: suit, size: 13, color: accent),
-          const SizedBox(width: 3),
-          Text(
-            '$points',
-            style: Cartoon.text(size: TypeScale.body, color: accent),
-          ),
-        ],
+      return _auctionPill(
+        color: _bidFillColor(suit),
+        rim: leading ? scenicGold : Colors.white,
+        rimWidth: leading ? 2.5 : 1.2,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SuitIcon(suit: suit, size: 20, color: Colors.white),
+            const SizedBox(width: 4),
+            Text(
+              '${bid['points']}',
+              style: Cartoon.text(
+                size: TypeScale.headline,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
       );
     }
     return null;
   }
+
+  Widget _auctionPill({
+    required Color color,
+    required Widget child,
+    Color rim = scenicGlassEdge,
+    double rimWidth = 1,
+  }) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: rim, width: rimWidth),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x66000000),
+          blurRadius: 5,
+          offset: Offset(0, 2),
+        ),
+      ],
+    ),
+    child: child,
+  );
 
   Widget _buildTableBoard(MightyGameStateData state, GameService game) {
     _seatChat.consume(game);
@@ -2044,15 +2076,18 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     } else if (isPartner) {
       roleLabel = _rolePill(L10n.of(context).mtFriend, Cartoon.green);
     } else if (state.phase == 'bidding' && player.bid != null) {
-      roleLabel = _bidScoreboardBadge(player.bid);
+      roleLabel = _bidScoreboardBadge(
+        player.bid,
+        leading: player.id == state.currentBid['bidder'],
+      );
     } else if (state.phase == 'bidding' &&
         player.bid == null &&
         player.reservedPass) {
-      roleLabel = Text(
-        L10n.of(context).mtReservePassed,
-        style: Cartoon.text(
-          size: TypeScale.caption,
-          color: Cartoon.ink.withValues(alpha: 0.4),
+      roleLabel = _auctionPill(
+        color: scenicGlass,
+        child: Text(
+          L10n.of(context).mtReservePassed,
+          style: Cartoon.text(size: TypeScale.caption, color: scenicHudInk),
         ),
       );
     }
@@ -2160,7 +2195,16 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                                       // 줄이 이 자리까지 내려오는데, 같은 오버레이
                                       // 층이면 알약이 그 줄을 가렸다.
                                       child: (isExcluded ? photoOn : overlayOn)
-                                          ? roleLabel
+                                          // The pill is a touch taller than
+                                          // the slot; let it rise rather than
+                                          // move the photo the cards aim at.
+                                          ? OverflowBox(
+                                              maxHeight: double.infinity,
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: roleLabel,
+                                              ),
+                                            )
                                           : null,
                                     ),
                                   ),

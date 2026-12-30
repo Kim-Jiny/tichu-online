@@ -2575,10 +2575,10 @@ class _GameScreenState extends State<GameScreen> {
         : null;
     final assignedCount = _exchangeAssignments.length;
 
-    return Container(
+    return ScenicCard(
       margin: const EdgeInsets.symmetric(horizontal: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: Cartoon.panelDecoration(radius: 20, shadowOffset: 3),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      maxWidth: 520,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2590,7 +2590,10 @@ class _GameScreenState extends State<GameScreen> {
                   selectedCard != null
                       ? L10n.of(context).gameSelectRecipient
                       : L10n.of(context).gameSelectExchangeCard(assignedCount),
-                  style: Cartoon.text(size: TypeScale.bodyLarge),
+                  style: Cartoon.text(
+                    size: TypeScale.bodyLarge,
+                    color: scenicHudInk,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -2612,7 +2615,10 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                     child: Text(
                       L10n.of(context).gameReset,
-                      style: Cartoon.text(size: TypeScale.body),
+                      style: Cartoon.text(
+                        size: TypeScale.body,
+                        color: scenicGold,
+                      ),
                     ),
                   ),
                 ),
@@ -2638,7 +2644,7 @@ class _GameScreenState extends State<GameScreen> {
                         });
                       }
                     : null,
-                color: Cartoon.green,
+                color: Cartoon.popupAccent,
                 height: 36,
                 size: TypeScale.bodyLarge,
                 hPad: 12,
@@ -2707,17 +2713,14 @@ class _GameScreenState extends State<GameScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
+          // Given: filled green. Waiting for the card in hand: gold edge.
           color: isAssigned
-              ? Cartoon.surface(const Color(0xFFCDEFD6))
-              : canAssign
-              ? Cartoon.surface(const Color(0xFFD6EAFF))
-              : Cartoon.cream,
+              ? const Color(0xFF2F7D4F)
+              : scenicHudInk.withValues(alpha: canAssign ? 0.18 : 0.08),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: canAssign
-                ? Cartoon.blue
-                : Cartoon.ink.withValues(alpha: 0.35),
-            width: canAssign ? 2.4 : 1.6,
+            color: canAssign ? scenicGold : scenicGlassEdge,
+            width: canAssign ? 2 : 1,
           ),
         ),
         child: Row(
@@ -2726,7 +2729,10 @@ class _GameScreenState extends State<GameScreen> {
             Flexible(
               child: Text(
                 name,
-                style: Cartoon.userText(size: TypeScale.body * _ts),
+                style: Cartoon.userText(
+                  size: TypeScale.body * _ts,
+                  color: scenicHudInk,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -2735,7 +2741,7 @@ class _GameScreenState extends State<GameScreen> {
               Icon(
                 Icons.check_circle_rounded,
                 size: 16 * _s,
-                color: Cartoon.green,
+                color: scenicHudInk,
               ),
             ],
           ],

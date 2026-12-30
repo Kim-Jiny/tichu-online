@@ -4479,12 +4479,6 @@ class _ShopScreenState extends State<ShopScreen> {
                             decoration: BoxDecoration(
                               color: Cartoon.yellow,
                               borderRadius: BorderRadius.circular(15),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Cartoon.inkOn(Cartoon.yellow),
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
                             ),
                             child: Icon(
                               Icons.event_available_rounded,
@@ -4720,13 +4714,15 @@ class _ShopScreenState extends State<ShopScreen> {
         ? Cartoon.yellow
         : finale
         ? Cartoon.surface(const Color(0xFFFFE6B8))
-        : Colors.white;
+        : Cartoon.popupCard;
     final cell = Container(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Cartoon.ink, width: today ? 3 : 2.2),
-        boxShadow: Cartoon.softShadow,
+        border: Border.all(
+          color: today ? Cartoon.popupAccent : Cartoon.hairline,
+          width: today ? 2 : 1,
+        ),
       ),
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       // Narrow phones can squeeze the cell below the content's natural

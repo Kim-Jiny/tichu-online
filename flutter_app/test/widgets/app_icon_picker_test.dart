@@ -58,7 +58,7 @@ void main() {
   testWidgets('바꾸지 못하면 알리고 그대로 둔다', (t) async {
     await t.pumpWidget(_app(_Fake(works: false)));
     await t.pump();
-    await t.tap(find.bySemanticsLabel('파랑'));
+    await t.tap(find.bySemanticsLabel('민트'));
     await t.pump();
     await t.pump();
     expect(find.text('아이콘을 바꾸지 못했어요'), findsOneWidget);

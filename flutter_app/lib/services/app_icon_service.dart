@@ -8,7 +8,17 @@ import 'package:flutter/services.dart';
 class AppIconService {
   const AppIconService();
 
-  static const icons = ['default', 'blue', 'cream', 'gold', 'orange'];
+  static const icons = [
+    'default',
+    'gold',
+    'orange',
+    'swift',
+    'lucky',
+    'crest',
+    'hand',
+    'four',
+    'club',
+  ];
   static const _channel = MethodChannel('com.jiny.tichuOnline/app_icon');
 
   static bool get supported =>

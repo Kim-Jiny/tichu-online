@@ -43,16 +43,28 @@ class L10nDe extends L10n {
   String get settingsAppIconDefault => 'Standard';
 
   @override
-  String get settingsAppIconBlue => 'Blau';
-
-  @override
-  String get settingsAppIconCream => 'Creme';
-
-  @override
   String get settingsAppIconGold => 'Gold';
 
   @override
   String get settingsAppIconOrange => 'Orange';
+
+  @override
+  String get settingsAppIconSwift => 'Schwung';
+
+  @override
+  String get settingsAppIconLucky => 'Glücksdrache';
+
+  @override
+  String get settingsAppIconCrest => 'Wappen';
+
+  @override
+  String get settingsAppIconHand => 'Blatt';
+
+  @override
+  String get settingsAppIconFour => 'Sonderkarten';
+
+  @override
+  String get settingsAppIconClub => 'Minze';
 
   @override
   String get settingsAppInfo => 'App-Info';

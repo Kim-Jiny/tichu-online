@@ -165,18 +165,6 @@ abstract class L10n {
   /// **'Default'**
   String get settingsAppIconDefault;
 
-  /// No description provided for @settingsAppIconBlue.
-  ///
-  /// In en, this message translates to:
-  /// **'Blue'**
-  String get settingsAppIconBlue;
-
-  /// No description provided for @settingsAppIconCream.
-  ///
-  /// In en, this message translates to:
-  /// **'Cream'**
-  String get settingsAppIconCream;
-
   /// No description provided for @settingsAppIconGold.
   ///
   /// In en, this message translates to:
@@ -188,6 +176,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Orange'**
   String get settingsAppIconOrange;
+
+  /// No description provided for @settingsAppIconSwift.
+  ///
+  /// In en, this message translates to:
+  /// **'Swift'**
+  String get settingsAppIconSwift;
+
+  /// No description provided for @settingsAppIconLucky.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky'**
+  String get settingsAppIconLucky;
+
+  /// No description provided for @settingsAppIconCrest.
+  ///
+  /// In en, this message translates to:
+  /// **'Crest'**
+  String get settingsAppIconCrest;
+
+  /// No description provided for @settingsAppIconHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand'**
+  String get settingsAppIconHand;
+
+  /// No description provided for @settingsAppIconFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Specials'**
+  String get settingsAppIconFour;
+
+  /// No description provided for @settingsAppIconClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get settingsAppIconClub;
 
   /// No description provided for @settingsAppInfo.
   ///

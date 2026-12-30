@@ -42,16 +42,28 @@ class L10nKo extends L10n {
   String get settingsAppIconDefault => '기본';
 
   @override
-  String get settingsAppIconBlue => '파랑';
-
-  @override
-  String get settingsAppIconCream => '크림';
-
-  @override
   String get settingsAppIconGold => '골드';
 
   @override
   String get settingsAppIconOrange => '주황';
+
+  @override
+  String get settingsAppIconSwift => '번개';
+
+  @override
+  String get settingsAppIconLucky => '복덩이';
+
+  @override
+  String get settingsAppIconCrest => '문장';
+
+  @override
+  String get settingsAppIconHand => '손패';
+
+  @override
+  String get settingsAppIconFour => '특수 카드';
+
+  @override
+  String get settingsAppIconClub => '민트';
 
   @override
   String get settingsAppInfo => '앱 정보';

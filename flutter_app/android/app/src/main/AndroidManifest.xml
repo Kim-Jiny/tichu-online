@@ -115,28 +115,6 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IconBlue"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ic_launcher_blue"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
-            android:name=".IconCream"
-            android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ic_launcher_cream"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity-alias>
-        <activity-alias
             android:name=".IconGold"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_launcher_gold"
@@ -151,6 +129,72 @@
             android:name=".IconOrange"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_launcher_orange"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconSwift"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_swift"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconLucky"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_lucky"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconCrest"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_crest"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconHand"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_hand"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconFour"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_four"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconClub"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_club"
             android:enabled="false"
             android:exported="true">
             <intent-filter>

@@ -49,32 +49,42 @@ class _AppIconPickerState extends State<AppIconPicker> {
     final l10n = L10n.of(context);
     final names = {
       'default': l10n.settingsAppIconDefault,
-      'blue': l10n.settingsAppIconBlue,
-      'cream': l10n.settingsAppIconCream,
       'gold': l10n.settingsAppIconGold,
       'orange': l10n.settingsAppIconOrange,
+      'swift': l10n.settingsAppIconSwift,
+      'lucky': l10n.settingsAppIconLucky,
+      'crest': l10n.settingsAppIconCrest,
+      'hand': l10n.settingsAppIconHand,
+      'four': l10n.settingsAppIconFour,
+      'club': l10n.settingsAppIconClub,
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
       child: Column(
         children: [
-          Row(
-            children: [
-              for (final icon in AppIconService.icons)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: icon == _selected,
-                    label: names[icon],
-                    child: CartoonPressable(
-                      scale: 0.94,
-                      onTap: () => _select(icon),
-                      child: _tile(icon, icon == _selected),
+          // Three to a row: the first row holds the original look and the
+          // two plain colourways, the newer drawings follow.
+          for (var i = 0; i < AppIconService.icons.length; i += 3)
+            Row(
+              children: [
+                for (final icon in AppIconService.icons.skip(i).take(3))
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: icon == _selected,
+                      label: names[icon],
+                      child: CartoonPressable(
+                        scale: 0.94,
+                        onTap: () => _select(icon),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: _tile(icon, icon == _selected),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
           if (defaultTargetPlatform == TargetPlatform.android) ...[
             const SizedBox(height: 10),
             Text(

@@ -43,16 +43,28 @@ class L10nEn extends L10n {
   String get settingsAppIconDefault => 'Default';
 
   @override
-  String get settingsAppIconBlue => 'Blue';
-
-  @override
-  String get settingsAppIconCream => 'Cream';
-
-  @override
   String get settingsAppIconGold => 'Gold';
 
   @override
   String get settingsAppIconOrange => 'Orange';
+
+  @override
+  String get settingsAppIconSwift => 'Swift';
+
+  @override
+  String get settingsAppIconLucky => 'Lucky';
+
+  @override
+  String get settingsAppIconCrest => 'Crest';
+
+  @override
+  String get settingsAppIconHand => 'Hand';
+
+  @override
+  String get settingsAppIconFour => 'Specials';
+
+  @override
+  String get settingsAppIconClub => 'Mint';
 
   @override
   String get settingsAppInfo => 'App Info';

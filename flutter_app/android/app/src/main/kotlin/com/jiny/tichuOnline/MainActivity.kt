@@ -62,10 +62,14 @@ class MainActivity : FlutterActivity() {
 
     private val icons = mapOf(
         "default" to "IconDefault",
-        "blue" to "IconBlue",
-        "cream" to "IconCream",
         "gold" to "IconGold",
         "orange" to "IconOrange",
+        "swift" to "IconSwift",
+        "lucky" to "IconLucky",
+        "crest" to "IconCrest",
+        "hand" to "IconHand",
+        "four" to "IconFour",
+        "club" to "IconClub",
     )
 
     private fun iconPrefs() = getSharedPreferences("app_icon", MODE_PRIVATE)

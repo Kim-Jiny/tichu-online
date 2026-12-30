@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_bg_blue">#278BFE</color>
-    <color name="ic_bg_cream">#FDF3DF</color>
     <color name="ic_bg_gold">#171C4B</color>
     <color name="ic_bg_orange">#FE661E</color>
+    <color name="ic_bg_swift">#ED4029</color>
+    <color name="ic_bg_lucky">#FFCA54</color>
+    <color name="ic_bg_crest">#242238</color>
+    <color name="ic_bg_hand">#151D38</color>
+    <color name="ic_bg_four">#FFF3D9</color>
+    <color name="ic_bg_club">#28DCA5</color>
 </resources>

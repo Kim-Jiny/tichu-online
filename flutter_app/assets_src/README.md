@@ -7,14 +7,7 @@ anything left in there is bundled into the app — a 1.2 MB master PNG sitting
 next to its 7 KB webp would ship both. Masters live here instead, outside every
 bundled path, so they stay in the repo without riding along in the build.
 
-| source | shipped | saving |
-| --- | --- | --- |
-| `allowBotReplacement.png` (1536×1024 RGBA) | `assets/icons/allowBotReplacement.webp` (144×115) | 1.2 MB → 7.6 KB |
-| `lankIcon.png` (1536×1024 RGBA) | `assets/icons/lankIcon.webp` (144×125) | 1.4 MB → 11 KB |
-| `coupon.png` (1254×1254 **RGB**) | `assets/icons/coupon.webp` (144×92) | 830 KB → 8.7 KB |
-
 게임 아이콘(`assets/icons/lobby_*.webp`, 256×256)의 원본은 `game_tabs/` 에 있습니다.
-예전 `*Symbol.png` 네 장은 더 이상 번들에 들어가지 않습니다.
 
 ## Converting a new one
 
@@ -22,7 +15,7 @@ bundled path, so they stay in the repo without riding along in the build.
 cd flutter_app/assets_src
 python3 - <<'EOF'
 from PIL import Image
-NAME = 'allowBotReplacement'          # <- change me
+NAME = 'example'          # <- change me
 src = Image.open(f'{NAME}.png').convert('RGBA')
 mask = src.getchannel('A').point(lambda v: 255 if v > 8 else 0)
 art = src.crop(mask.getbbox())
@@ -34,7 +27,7 @@ cwebp -q 90 -alpha_q 100 _tmp.png -o ../assets/icons/<NAME>.webp
 rm _tmp.png
 ```
 
-144px on the long edge matches the existing icon set (goldIcon is 144) and
+144px on the long edge
 covers a 30px slot at 3x with room to spare.
 
 ## 변환 후에는 `flutter run` 을 다시 띄운다
@@ -44,7 +37,7 @@ covers a 30px slot at 3x with room to spare.
 
 ```
 Could not update files on device: PathNotFoundException:
-Cannot open file, path = '.../assets/icons/coupon.png'
+Cannot open file, path = '.../assets/icons/example.png'
 ```
 
 핫리로드로도 핫리스타트로도 안 되고, 세션을 껐다 켜야 한다. 두 번 겪었다

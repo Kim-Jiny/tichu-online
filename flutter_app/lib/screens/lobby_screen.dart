@@ -901,7 +901,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             Color? iconColor,
 
             /// Artwork instead of a glyph, for options that ship their own.
-            String? iconAsset,
+            Widget? art,
           }) {
             // A row with a divider, not a card. Each option used to be its own
             // bordered box whose border colour also encoded the value — a card
@@ -918,20 +918,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    if (icon != null || iconAsset != null) ...[
+                    if (icon != null || art != null) ...[
                       // No plate behind them. The artwork carries its own
                       // colour, and a tinted square under it read as a button
                       // — which these rows are not; the switch on the right is.
                       SizedBox(
                         width: 28,
                         height: 28,
-                        child: iconAsset != null
+                        child: art != null
                             // Loosened so the art scales up to the 28px slot.
-                            ? FittedBox(
-                                child:
-                                    cartoonIconForAsset(iconAsset) ??
-                                    Image.asset(iconAsset),
-                              )
+                            ? FittedBox(child: art)
                             : Icon(
                                 icon,
                                 size: 20,
@@ -1118,16 +1114,20 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                   ),
                                                 ),
                                                 const SizedBox(height: 5),
-                                                Text(
-                                                  gameTypeLabel(l10n, t),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: Cartoon.text(
-                                                    size: TypeScale.body,
-                                                    color: selectedGameType == t
-                                                        ? Colors.white
-                                                        : Cartoon.ink,
+                                                // Shrinks: "Love Letter"
+                                                // does not fit a quarter.
+                                                FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: Text(
+                                                    gameTypeLabel(l10n, t),
+                                                    maxLines: 1,
+                                                    style: Cartoon.text(
+                                                      size: TypeScale.body,
+                                                      color:
+                                                          selectedGameType == t
+                                                          ? Colors.white
+                                                          : Cartoon.ink,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -1284,7 +1284,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                                         ),
                                                         Text(
                                                           entry[2],
-                                                          maxLines: 2,
+                                                          // German needs a
+                                                          // third and fourth.
+                                                          maxLines: 4,
                                                           textAlign:
                                                               TextAlign.center,
                                                           overflow: TextOverflow
@@ -1350,7 +1352,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                 sectionTitle(l10n.lobbyRoomRules),
                                 group([
                                   optionCard(
-                                    iconAsset: 'assets/icons/private.webp',
+                                    art: const LockIcon(),
                                     iconColor: Cartoon.onSurface(
                                       const Color(0xFF7A6A62),
                                     ),
@@ -1380,8 +1382,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                       ),
                                     ),
                                   optionCard(
-                                    iconAsset:
-                                        'assets/icons/allowSpectators.webp',
+                                    art: const EyeIcon(),
                                     title: l10n.lobbyAllowSpectators,
                                     value: allowSpectators,
                                     onChanged: (v) => setState(() {
@@ -1395,8 +1396,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                     }),
                                   ),
                                   optionCard(
-                                    iconAsset:
-                                        'assets/icons/allowBotReplacement.webp',
+                                    art: const BotSwapIcon(),
                                     iconColor: Cartoon.onSurface(
                                       const Color(0xFF4A4080),
                                     ),
@@ -1417,7 +1417,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                               .authProvider !=
                                           'local')
                                     optionCard(
-                                      iconAsset: 'assets/icons/lankIcon.webp',
+                                      art: const RankedIcon(),
                                       iconColor: const Color(0xFFD9A036),
                                       title: l10n.lobbyRanked,
                                       description:
@@ -3590,8 +3590,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: Cartoon.panelDecoration(radius: 20, shadowOffset: 2.5),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            // Three to a line, so that a caption has room to be read.
+            constraints: const BoxConstraints(maxWidth: 316),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              runSpacing: 10,
               children: [
                 _roomMoreItem(
                   icon: Icons.menu_book_rounded,
@@ -3657,7 +3660,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           onTap();
         },
         child: SizedBox(
-          width: 62,
+          width: 96,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -3707,7 +3710,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               const SizedBox(height: 4),
               Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: Cartoon.userText(

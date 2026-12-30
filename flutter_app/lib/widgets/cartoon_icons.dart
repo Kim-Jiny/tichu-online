@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'host_crown.dart';
 import 'ui_icon.dart';
 
 // 예전에 벡터로 직접 그리던 자리들. 이름은 그대로 두고 그림만 새 아이콘 세트를 쓴다.
@@ -68,26 +67,6 @@ class EyeIcon extends StatelessWidget {
   Widget build(BuildContext context) => _boxed('eye', width, height);
 }
 
-/// 예전 이미지 경로로 부르던 곳을 위한 연결: 새로 그린 아이콘이 있으면 그것을 준다.
-Widget? cartoonIconForAsset(String asset, {double? width, double? height}) {
-  if (asset.endsWith('lankIcon.webp')) {
-    return RankedIcon(width: width ?? 20, height: height ?? 18);
-  }
-  if (asset.endsWith('allowBotReplacement.webp')) {
-    return BotSwapIcon(width: width ?? 20, height: height ?? 18);
-  }
-  if (asset.endsWith('private.webp')) {
-    return LockIcon(width: width ?? 20, height: height ?? 20);
-  }
-  if (asset.endsWith('allowSpectators.webp')) {
-    return EyeIcon(width: width ?? 24, height: height ?? 18);
-  }
-  if (asset.endsWith('crown.webp')) {
-    return HostCrown(size: width ?? 34);
-  }
-  return null;
-}
-
 /// 룰북.
 class RulebookIcon extends StatelessWidget {
   const RulebookIcon({super.key, this.size = 28});
@@ -99,26 +78,7 @@ class RulebookIcon extends StatelessWidget {
 }
 
 /// 룰북 섹션 제목 앞에 붙는 그림들. 이름이 곧 assets/ui/ 의 파일 이름이다.
-enum RuleGlyphKind {
-  goal,
-  cards,
-  megaphone,
-  order,
-  combos,
-  bomb,
-  score,
-  trophy,
-  eye,
-  gavel,
-  ban,
-  people,
-  swap,
-  sparkle,
-  target,
-  star,
-  puzzle,
-  check,
-}
+enum RuleGlyphKind { bomb, puzzle }
 
 class RuleGlyph extends StatelessWidget {
   const RuleGlyph(this.kind, {super.key, this.size = 28});

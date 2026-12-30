@@ -935,13 +935,15 @@ class SpectatorHeader extends StatelessWidget {
 /// the same slot Tichu uses for its tap-for-history score chips.
 class SpectatorStatusChip extends StatelessWidget {
   final IconData icon;
-  final String label;
+
+  /// Null where the row has no room for words; the icon stands alone.
+  final String? label;
   final VoidCallback onTap;
 
   const SpectatorStatusChip({
     super.key,
     required this.icon,
-    required this.label,
+    this.label,
     required this.onTap,
   });
 
@@ -956,9 +958,11 @@ class SpectatorStatusChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: Cartoon.ink),
-            const SizedBox(width: 4),
-            Text(label, style: Cartoon.text(size: TypeScale.caption)),
+            Icon(icon, size: label == null ? 17 : 14, color: Cartoon.ink),
+            if (label != null) ...[
+              const SizedBox(width: 4),
+              Text(label!, style: Cartoon.text(size: TypeScale.caption)),
+            ],
           ],
         ),
       ),

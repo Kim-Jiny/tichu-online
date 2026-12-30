@@ -15,7 +15,7 @@ import 'app_localizations_ko.dart';
 /// 앞 글자가 한글·숫자가 아니면 (영문 닉네임, 이모지, 기호) 읽는 소리를
 /// 알 수 없으니 괄호 표기를 그대로 둔다 — 틀린 조사보다 낫다.
 final RegExp _josaPattern = RegExp(
-  r'(.)(이\(가\)|\(이\)가|은\(는\)|는\(은\)|을\(를\)|를\(을\)|과\(와\)|와\(과\)|\(으\)로|으로\(로\))',
+  r'''([^"'”’」』])(["'”’」』]?)(이\(가\)|\(이\)가|은\(는\)|는\(은\)|을\(를\)|를\(을\)|과\(와\)|와\(과\)|\(으\)로|으로\(로\))''',
   unicode: true,
 );
 
@@ -54,7 +54,9 @@ String resolveKoreanJosa(String s) {
     final prev = m.group(1)!;
     final batchim = _hasBatchim(prev);
     if (batchim == null) return m.group(0)!;
-    final form = m.group(2)!;
+    // A closing quote is skipped over: the sound is the letter before it.
+    final quote = m.group(2)!;
+    final form = m.group(3)!;
     final String josa;
     if (form == '이(가)' || form == '(이)가') {
       josa = batchim ? '이' : '가';
@@ -67,7 +69,7 @@ String resolveKoreanJosa(String s) {
     } else {
       josa = (batchim && !_isRieul(prev)) ? '으로' : '로';
     }
-    return '$prev$josa';
+    return '$prev$quote$josa';
   });
 }
 

@@ -163,7 +163,7 @@
   "loginConfirmPasswordHint": "Passwort erneut eingeben",
   "loginSubmitRegister": "Registrieren",
   "loginNicknameLabel": "Spitzname",
-  "loginNicknameHint": "2-10 Zeichen, keine Leerzeichen",
+  "loginNicknameHint": "2-10, ohne Leerzeichen",
   "loginCheckAvailability": "Prüfen",
   "loginSetNicknameTitle": "Spitzname festlegen",
   "loginSetNicknameDesc": "Wähle einen Spitznamen für das Spiel",

@@ -572,7 +572,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Cartoon.userText(
                       size: TypeScale.caption,

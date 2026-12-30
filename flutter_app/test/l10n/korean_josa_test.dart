@@ -6,6 +6,12 @@ import 'package:tichu_online/l10n/app_localizations.dart';
 import 'package:tichu_online/l10n/korean_josa.dart';
 
 void main() {
+  test('a closing quote does not hide the last letter', () {
+    expect(resolveKoreanJosa('"지니"을(를)'), '"지니"를');
+    expect(resolveKoreanJosa('"홍길동"을(를)'), '"홍길동"을');
+    expect(resolveKoreanJosa('"Tom"을(를)'), '"Tom"을(를)');
+  });
+
   group('resolveKoreanJosa', () {
     test('받침 없는 이름은 가/는/를/와/로', () {
       expect(resolveKoreanJosa('홍길동이(가)'), '홍길동이'); // 동: 받침 ㅇ

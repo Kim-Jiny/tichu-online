@@ -2855,150 +2855,154 @@ class _LLGameScreenState extends State<LLGameScreen> {
       child: Column(
         children: [
           // Self info bar
-          Row(
-            children: [
-              Text(
-                selfPlayer.name,
-                style: Cartoon.userText(
-                  size: TypeScale.body,
-                  weight: FontWeight.w800,
-                  color: scenicHandInk(gs),
-                ),
-              ),
-              if (selfPlayer.protected)
-                const Padding(
-                  padding: EdgeInsets.only(left: 4),
-                  child: Icon(
-                    Icons.shield_rounded,
-                    color: Cartoon.blue,
-                    size: 16,
+          MediaQuery.withClampedTextScaling(
+            // A full line on a narrow phone; very large text is capped here.
+            maxScaleFactor: 1.1,
+            child: Row(
+              children: [
+                Text(
+                  selfPlayer.name,
+                  style: Cartoon.userText(
+                    size: TypeScale.body,
+                    weight: FontWeight.w800,
+                    color: scenicHandInk(gs),
                   ),
                 ),
-              if (selfPlayer.eliminated)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Text(
-                    'OUT',
-                    style: Cartoon.text(
-                      size: TypeScale.caption,
-                      color: Cartoon.red,
+                if (selfPlayer.protected)
+                  const Padding(
+                    padding: EdgeInsets.only(left: 4),
+                    child: Icon(
+                      Icons.shield_rounded,
+                      color: Cartoon.blue,
+                      size: 16,
                     ),
                   ),
-                ),
-              if (state.isMyTurn && _remainingSeconds > 0)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: gamePillDecoration(
-                      radius: 99,
-                      color: _remainingSeconds <= 5
-                          ? Cartoon.surface(const Color(0xFFFFD9D6))
-                          : Cartoon.cream,
-                    ),
+                if (selfPlayer.eliminated)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
                     child: Text(
-                      '${_remainingSeconds}s',
+                      'OUT',
                       style: Cartoon.text(
-                        size: TypeScale.body,
-                        color: _remainingSeconds <= 5
-                            ? Cartoon.red
-                            : Cartoon.ink,
+                        size: TypeScale.caption,
+                        color: Cartoon.red,
                       ),
                     ),
                   ),
-                ),
-              if (gs.myTimeoutCount > 0) ...[
-                const SizedBox(width: 6),
-                GestureDetector(
-                  onTap: () => gs.resetTimeout(),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                if (state.isMyTurn && _remainingSeconds > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: gamePillDecoration(
+                        radius: 99,
+                        color: _remainingSeconds <= 5
+                            ? Cartoon.surface(const Color(0xFFFFD9D6))
+                            : Cartoon.cream,
+                      ),
+                      child: Text(
+                        '${_remainingSeconds}s',
+                        style: Cartoon.text(
+                          size: TypeScale.body,
+                          color: _remainingSeconds <= 5
+                              ? Cartoon.red
+                              : Cartoon.ink,
+                        ),
+                      ),
                     ),
-                    decoration: gamePillDecoration(
-                      radius: 12,
-                      color: Cartoon.yellow,
+                  ),
+                if (gs.myTimeoutCount > 0) ...[
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: () => gs.resetTimeout(),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: gamePillDecoration(
+                        radius: 12,
+                        color: Cartoon.yellow,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${gs.myTimeoutCount}/3',
+                            style: Cartoon.text(
+                              size: TypeScale.body,
+                              color: Cartoon.inkOn(Cartoon.yellow),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            L10n.of(context).gameNotAfk,
+                            style: Cartoon.text(size: TypeScale.caption),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${gs.myTimeoutCount}/3',
-                          style: Cartoon.text(
-                            size: TypeScale.body,
-                            color: Cartoon.inkOn(Cartoon.yellow),
+                  ),
+                ],
+                // 내가 낸 카드는 이름·하트가 있는 이 줄 안에 작게 둔다. 따로 줄을 만들면
+                // 첫 카드를 내는 순간 아래 영역이 커져 보드가 밀린다.
+                Expanded(
+                  child: selfPlayer.discardPile.isEmpty
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            reverse: true,
+                            child: Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 5),
+                                  child: Text(
+                                    L10n.of(context).llPlayed,
+                                    style: Cartoon.text(
+                                      size: TypeScale.caption,
+                                      color: scenicHandInk(
+                                        gs,
+                                      ).withValues(alpha: 0.78),
+                                    ),
+                                  ),
+                                ),
+                                for (final cardId in selfPlayer.discardPile)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 2),
+                                    child: LoveLetterCard(
+                                      cardId: cardId,
+                                      width: 20,
+                                      height: 28,
+                                      borderRadius: 5,
+                                      compact: true,
+                                      isInteractive: false,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          L10n.of(context).gameNotAfk,
-                          style: Cartoon.text(size: TypeScale.caption),
-                        ),
-                      ],
+                ),
+                // Tokens
+                ...List.generate(
+                  state.targetTokens,
+                  (i) => Padding(
+                    padding: const EdgeInsets.only(right: 2),
+                    child: Icon(
+                      Icons.favorite_rounded,
+                      color: i < selfPlayer.tokens
+                          ? Cartoon.red
+                          : scenicHandInk(gs).withValues(alpha: 0.25),
+                      size: 17,
                     ),
                   ),
                 ),
               ],
-              // 내가 낸 카드는 이름·하트가 있는 이 줄 안에 작게 둔다. 따로 줄을 만들면
-              // 첫 카드를 내는 순간 아래 영역이 커져 보드가 밀린다.
-              Expanded(
-                child: selfPlayer.discardPile.isEmpty
-                    ? const SizedBox.shrink()
-                    : Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          reverse: true,
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(right: 5),
-                                child: Text(
-                                  L10n.of(context).llPlayed,
-                                  style: Cartoon.text(
-                                    size: TypeScale.caption,
-                                    color: scenicHandInk(
-                                      gs,
-                                    ).withValues(alpha: 0.78),
-                                  ),
-                                ),
-                              ),
-                              for (final cardId in selfPlayer.discardPile)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 2),
-                                  child: LoveLetterCard(
-                                    cardId: cardId,
-                                    width: 20,
-                                    height: 28,
-                                    borderRadius: 5,
-                                    compact: true,
-                                    isInteractive: false,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-              ),
-              // Tokens
-              ...List.generate(
-                state.targetTokens,
-                (i) => Padding(
-                  padding: const EdgeInsets.only(right: 2),
-                  child: Icon(
-                    Icons.favorite_rounded,
-                    color: i < selfPlayer.tokens
-                        ? Cartoon.red
-                        : scenicHandInk(gs).withValues(alpha: 0.25),
-                    size: 17,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 8),
           // My discard pile

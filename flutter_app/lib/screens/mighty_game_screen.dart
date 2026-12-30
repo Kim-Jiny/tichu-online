@@ -690,9 +690,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 ),
                 // Same slot Tichu uses for its tappable score chips.
                 const SizedBox(width: 8),
+                // Icon only: with its words the round and phase beside the
+                // target score shrank to unreadable.
                 SpectatorStatusChip(
                   icon: Icons.leaderboard_outlined,
-                  label: l10n.gameScoreHistory,
                   onTap: () => _showScoreHistoryDialog(state, game),
                 ),
               ],
@@ -6442,29 +6443,32 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       letterSpacing: 1.5,
                     ),
               )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SuitIcon(
-                    suit: suit!,
-                    size: 15,
-                    color: inHand ? dead : textColor,
-                  ),
-                  const SizedBox(width: 2),
-                  Text(
-                    rank!,
-                    style:
-                        Cartoon.text(
-                          size: TypeScale.bodyLarge,
-                          color: inHand ? dead : textColor,
-                        ).copyWith(
-                          decoration: inHand
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                        ),
-                  ),
-                ],
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SuitIcon(
+                      suit: suit!,
+                      size: 15,
+                      color: inHand ? dead : textColor,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      rank!,
+                      style:
+                          Cartoon.text(
+                            size: TypeScale.bodyLarge,
+                            color: inHand ? dead : textColor,
+                          ).copyWith(
+                            decoration: inHand
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                    ),
+                  ],
+                ),
               ),
       ),
     );

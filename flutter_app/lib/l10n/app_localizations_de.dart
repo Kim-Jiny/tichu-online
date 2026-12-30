@@ -491,7 +491,7 @@ class L10nDe extends L10n {
   String get loginNicknameLabel => 'Spitzname';
 
   @override
-  String get loginNicknameHint => '2-10 Zeichen, keine Leerzeichen';
+  String get loginNicknameHint => '2-10, ohne Leerzeichen';
 
   @override
   String get loginCheckAvailability => 'Prüfen';

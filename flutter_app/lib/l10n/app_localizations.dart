@@ -267,6 +267,12 @@ abstract class L10n {
   /// **'Notices'**
   String get settingsNotices;
 
+  /// No description provided for @legalContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get legalContents;
+
   /// No description provided for @settingsGeneralSection.
   ///
   /// In en, this message translates to:

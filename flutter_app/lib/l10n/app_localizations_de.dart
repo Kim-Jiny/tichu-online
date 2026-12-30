@@ -95,6 +95,9 @@ class L10nDe extends L10n {
   String get settingsNotices => 'Mitteilungen';
 
   @override
+  String get legalContents => 'Inhalt';
+
+  @override
   String get settingsGeneralSection => 'Allgemein';
 
   @override

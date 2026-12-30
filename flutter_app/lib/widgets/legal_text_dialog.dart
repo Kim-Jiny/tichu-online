@@ -1,128 +1,156 @@
-import '../theme/type_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
+import '../theme/type_scale.dart';
+import 'app_sheet.dart';
 import 'notice_body.dart';
-import 'ui_icon.dart';
+import 'option_list.dart';
+import 'scenic_page.dart';
 
-/// 이용약관 / 개인정보처리방침 팝업.
+/// 이용약관 / 개인정보처리방침 화면.
 ///
-/// 예전엔 400px 상자에 글자 한 덩어리였다. 약관은 길고 "그중 한 조항" 을 찾으러
-/// 여는 일이 많아서, 조항(제N조 / Article N / # 제목)을 알아보면 위에 목차 칩을
-/// 달아 바로 점프하게 하고, 읽은 만큼 차오르는 막대를 둔다. 조항 표시가 없는
-/// 글이면 목차 없이 본문만 보여 준다. 서버에서 받은 글자는 건드리지 않는다.
-void showLegalTextDialog(
+/// 긴 글이고 "그중 한 조항"을 찾으러 여는 일이 많아서, 창이 아니라 화면 전체를
+/// 쓰고 오른쪽 위의 목차에서 바로 건너뛴다. 서버에서 받은 글자는 고치지 않고,
+/// 제목과 목록만 알아보고 모양을 준다.
+void showLegalText(
   BuildContext context, {
   required String title,
   required bool isTermsOfService,
 }) {
-  showDialog(
-    context: context,
-    builder: (ctx) => Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 720),
-        child: _LegalBody(
-          title: title,
-          isTermsOfService: isTermsOfService,
-          dialogContext: ctx,
-        ),
-      ),
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          LegalTextPage(title: title, isTermsOfService: isTermsOfService),
     ),
   );
 }
 
-class _Section {
-  _Section(this.heading, this.body) : key = GlobalKey();
+/// One heading and the lines under it. The text before the first heading has
+/// none.
+class LegalSection {
+  LegalSection(this.heading, this.lines);
   final String? heading;
-  final String body;
-  final GlobalKey key;
+  final List<String> lines;
 }
 
-final RegExp _headingRe = RegExp(
+/// 제N조 · Article N · § N · 마크다운 제목.
+final _articleRe = RegExp(
   r'^(?:#{1,3}\s+.+|제\s*\d+\s*조.*|Article\s+\d+.*|Artikel\s+\d+.*|§\s*\d+.*)$',
 );
 
-List<_Section> _split(String text) {
-  final sections = <_Section>[];
-  String? heading;
-  final buf = StringBuffer();
-  void flush() {
-    final body = buf.toString().trim();
-    if (heading != null || body.isNotEmpty) {
-      sections.add(_Section(heading, body));
+/// "3. 개인정보의 보유 및 이용 기간": short, not indented, not a sentence.
+final _numberedRe = RegExp(r'^\d{1,2}\.\s+\S.{0,60}(?<![.:다])$');
+
+final _titleRe = RegExp(
+  r'약관|방침|Terms|Privacy|Datenschutz|Nutzungs',
+  caseSensitive: false,
+);
+
+/// Splits a plain document into its headed parts.
+///
+/// A document with 제N조 style headings uses those, and its numbered lines stay
+/// list items. One without them (the privacy policy) is headed by its numbers.
+List<LegalSection> splitLegalText(String text) {
+  final lines = text.replaceAll('\r\n', '\n').split('\n');
+
+  // The first line usually repeats the name already at the top of the page.
+  final first = lines.indexWhere((l) => l.trim().isNotEmpty);
+  if (first >= 0) {
+    final line = lines[first].trim();
+    if (line.length <= 40 &&
+        _titleRe.hasMatch(line) &&
+        !_articleRe.hasMatch(line)) {
+      lines.removeAt(first);
     }
-    buf.clear();
   }
 
-  for (final line in text.split('\n')) {
+  final hasArticles = lines.any((l) => _articleRe.hasMatch(l.trim()));
+  bool isHeading(String line) {
     final t = line.trim();
-    if (_headingRe.hasMatch(t)) {
+    if (hasArticles) return _articleRe.hasMatch(t) || t == '부칙';
+    return _numberedRe.hasMatch(line.trimRight());
+  }
+
+  final sections = <LegalSection>[];
+  String? heading;
+  var body = <String>[];
+  void flush() {
+    while (body.isNotEmpty && body.first.trim().isEmpty) {
+      body.removeAt(0);
+    }
+    while (body.isNotEmpty && body.last.trim().isEmpty) {
+      body.removeLast();
+    }
+    if (heading != null || body.isNotEmpty) {
+      sections.add(LegalSection(heading, body));
+    }
+    body = <String>[];
+  }
+
+  for (final line in lines) {
+    if (isHeading(line)) {
       flush();
-      heading = t.replaceFirst(RegExp(r'^#{1,3}\s+'), '');
+      heading = line.trim().replaceFirst(RegExp(r'^#{1,3}\s+'), '');
     } else {
-      buf.writeln(line);
+      body.add(line);
     }
   }
   flush();
   return sections;
 }
 
-class _LegalBody extends StatefulWidget {
-  const _LegalBody({
+class LegalTextPage extends StatefulWidget {
+  const LegalTextPage({
+    super.key,
     required this.title,
     required this.isTermsOfService,
-    required this.dialogContext,
   });
 
   final String title;
   final bool isTermsOfService;
-  final BuildContext dialogContext;
 
   @override
-  State<_LegalBody> createState() => _LegalBodyState();
+  State<LegalTextPage> createState() => _LegalTextPageState();
 }
 
-class _LegalBodyState extends State<_LegalBody> {
-  final ScrollController _scroll = ScrollController();
-  double _progress = 0;
+class _LegalTextPageState extends State<LegalTextPage> {
   String? _splitFor;
-  List<_Section> _sections = const [];
+  List<LegalSection> _sections = const [];
+  List<GlobalKey> _keys = const [];
 
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_syncProgress);
-    // 내용이 화면보다 짧으면 스크롤이 생기지 않아 리스너가 한 번도 불리지
-    // 않는다. 그러면 다 읽었는데도 진행바가 0 에 머문다 — 첫 레이아웃
-    // 뒤에 한 번 맞춰 준다.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncProgress());
-  }
-
-  void _syncProgress() {
-    if (!mounted || !_scroll.hasClients) return;
-    final max = _scroll.position.maxScrollExtent;
-    final p = max <= 0 ? 1.0 : (_scroll.offset / max).clamp(0.0, 1.0);
-    if ((p - _progress).abs() > 0.004) setState(() => _progress = p);
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _jump(GlobalKey key) {
-    final ctx = key.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeOutCubic,
-      alignment: 0.0,
+  void _showContents() {
+    final headed = [
+      for (var i = 0; i < _sections.length; i++)
+        if (_sections[i].heading != null) i,
+    ];
+    showAppSheet<void>(
+      context,
+      builder: (sheet) => AppSheet(
+        title: L10n.of(context).legalContents,
+        child: OptionList(
+          options: [
+            for (final i in headed)
+              OptionRow(
+                label: _sections[i].heading!,
+                selected: false,
+                onTap: () {
+                  Navigator.pop(sheet);
+                  final target = _keys[i].currentContext;
+                  if (target == null) return;
+                  Scrollable.ensureVisible(
+                    target,
+                    duration: const Duration(milliseconds: 400),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -133,23 +161,20 @@ class _LegalBodyState extends State<_LegalBody> {
     final text = widget.isTermsOfService
         ? game.eulaContent
         : game.privacyPolicy;
-
     if (text != null && text.isNotEmpty && text != _splitFor) {
       _splitFor = text;
-      _sections = _split(text);
+      _sections = splitLegalText(text);
+      _keys = [for (final _ in _sections) GlobalKey()];
     }
-    final headings = [
-      for (final s in _sections)
-        if (s.heading != null) s,
-    ];
+    final headings = _sections.where((s) => s.heading != null).length;
 
-    Widget bodyArea;
+    Widget body;
     if (text == null) {
-      bodyArea = const Center(
-        child: CircularProgressIndicator(color: Cartoon.orange, strokeWidth: 4),
+      body = Center(
+        child: CircularProgressIndicator(color: Cartoon.popupAccent),
       );
     } else if (text.isEmpty) {
-      bodyArea = Center(
+      body = Center(
         child: Text(
           l10n.textViewLoadFailed,
           style: Cartoon.userText(
@@ -159,142 +184,94 @@ class _LegalBodyState extends State<_LegalBody> {
         ),
       );
     } else {
-      bodyArea = SingleChildScrollView(
-        controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
+      body = SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(22, 24, 22, 40),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final s in _sections)
-              Padding(
-                key: s.key,
-                padding: const EdgeInsets.only(bottom: 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (s.heading != null)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Cartoon.cream,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Cartoon.hairline),
-                        ),
-                        child: Text(
-                          s.heading!,
-                          style: Cartoon.userText(
-                            size: TypeScale.bodyLarge,
-                            weight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    if (s.body.isNotEmpty) NoticeBody(content: s.body),
-                  ],
-                ),
-              ),
+            for (var i = 0; i < _sections.length; i++)
+              _section(_sections[i], _keys[i]),
           ],
         ),
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              UiIcon(widget.isTermsOfService ? 'document' : 'shield', size: 36),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  widget.title,
-                  style: Cartoon.text(size: TypeScale.headline),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              CartoonPressable(
-                scale: 0.88,
-                onTap: () => Navigator.pop(widget.dialogContext),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Cartoon.paper,
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: Cartoon.hairline),
-                    boxShadow: Cartoon.softShadow,
-                  ),
-                  child: Icon(Icons.close_rounded, color: Cartoon.ink),
-                ),
-              ),
-            ],
+    return ScenicPage(
+      title: widget.title,
+      trailing: [
+        if (headings >= 3)
+          ScenicRoundButton(
+            icon: Icons.format_list_bulleted_rounded,
+            onTap: _showContents,
+            label: l10n.legalContents,
+          ),
+      ],
+      child: body,
+    );
+  }
+
+  Widget _section(LegalSection section, Key key) => Padding(
+    key: key,
+    padding: const EdgeInsets.only(bottom: 28),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (section.heading != null) ...[
+          Text(
+            section.heading!,
+            style: Cartoon.userText(
+              size: TypeScale.title,
+              weight: FontWeight.w900,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            width: 28,
+            height: 3,
+            decoration: BoxDecoration(
+              color: Cartoon.popupAccent,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
           const SizedBox(height: 12),
-          // 읽은 만큼 차오르는 막대
-          Container(
-            height: 12,
-            decoration: BoxDecoration(
-              color: Cartoon.paper,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Cartoon.hairline),
-            ),
-            clipBehavior: Clip.antiAlias,
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(
-              widthFactor: _progress,
-              child: Container(color: Cartoon.popupAccent),
-            ),
-          ),
-          if (headings.length >= 2) ...[
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final s in headings)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8, bottom: 3),
-                      child: CartoonPressable(
-                        scale: 0.92,
-                        onTap: () => _jump(s.key),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Cartoon.paper,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Cartoon.hairline),
-                          ),
-                          child: Text(
-                            s.heading!,
-                            maxLines: 1,
-                            style: Cartoon.userText(size: TypeScale.body),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+        ],
+        for (final line in section.lines) _line(line),
+      ],
+    ),
+  );
+
+  /// A line keeps the number or dash it was written with, and its indent.
+  Widget _line(String raw) {
+    final line = raw.trim();
+    if (line.isEmpty) return const SizedBox(height: 10);
+    final item = RegExp(r'^([-*•]|\d{1,2}[.)])\s+(.*)$').firstMatch(line);
+    final indent = raw.length - raw.trimLeft().length;
+    if (item == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: NoticeBody(content: line),
+      );
+    }
+    final mark = item.group(1)!;
+    final bullet = !RegExp(r'\d').hasMatch(mark);
+    return Padding(
+      padding: EdgeInsets.only(left: indent > 0 ? 22 : 0, bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: bullet ? 16 : 24,
+            child: Text(
+              bullet ? '•' : mark,
+              style: Cartoon.userText(
+                size: TypeScale.bodyLarge,
+                height: 1.7,
+                color: Cartoon.ink.withValues(alpha: 0.7),
               ),
             ),
-          ],
-          const SizedBox(height: 10),
-          Expanded(child: bodyArea),
-          const SizedBox(height: 10),
-          CartoonButton(
-            height: 50,
-            color: Cartoon.popupAccent,
-            onPressed: () => Navigator.pop(widget.dialogContext),
-            child: CartoonButton.label(l10n.commonClose, size: TypeScale.title),
           ),
+          Expanded(child: NoticeBody(content: item.group(2)!)),
         ],
       ),
     );

@@ -95,6 +95,9 @@ class L10nEn extends L10n {
   String get settingsNotices => 'Notices';
 
   @override
+  String get legalContents => 'Contents';
+
+  @override
   String get settingsGeneralSection => 'General';
 
   @override

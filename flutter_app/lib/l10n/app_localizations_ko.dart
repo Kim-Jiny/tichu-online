@@ -93,6 +93,9 @@ class L10nKo extends L10n {
   String get settingsNotices => '공지사항';
 
   @override
+  String get legalContents => '목차';
+
+  @override
   String get settingsGeneralSection => '일반';
 
   @override

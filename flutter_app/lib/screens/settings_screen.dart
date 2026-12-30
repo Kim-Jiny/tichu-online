@@ -1013,11 +1013,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final locale = context.read<LocaleService>().effectiveLocale.languageCode;
       game.requestAppConfig(locale: locale);
     }
-    showLegalTextDialog(
-      context,
-      title: title,
-      isTermsOfService: isTermsOfService,
-    );
+    showLegalText(context, title: title, isTermsOfService: isTermsOfService);
   }
 
   /// 선택한 소셜 계정으로 로그인 토큰을 받아 연동 요청을 보낸다.

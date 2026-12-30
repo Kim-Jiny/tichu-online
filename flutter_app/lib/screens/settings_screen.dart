@@ -1,6 +1,6 @@
+import '../widgets/app_sheet.dart';
 import '../widgets/option_list.dart';
 import '../widgets/ui_icon.dart';
-import '../widgets/app_dialog.dart';
 import '../services/app_icon_service.dart';
 import '../widgets/app_icon_picker.dart';
 import '../theme/type_scale.dart';
@@ -168,8 +168,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     LocaleService localeService,
     L10n l10n,
   ) {
-    showDialog(
-      context: ctx,
+    showAppSheet<void>(
+      ctx,
       builder: (dialogCtx) {
         OptionRow option(Locale? locale, String label) => OptionRow(
           label: label,
@@ -182,21 +182,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Navigator.pop(dialogCtx);
           },
         );
-        return AppDialog(
-          scrollable: true,
-          icon: const UiIcon('globe', size: 44),
-          title: Text(l10n.settingsLanguage),
-          contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-          content: SizedBox(
-            width: 320,
-            child: OptionList(
-              options: [
-                option(null, l10n.languageAuto),
-                option(const Locale('en'), 'English'),
-                option(const Locale('ko'), '한국어'),
-                option(const Locale('de'), 'Deutsch'),
-              ],
-            ),
+        return AppSheet(
+          title: l10n.settingsLanguage,
+          child: OptionList(
+            options: [
+              option(null, l10n.languageAuto),
+              option(const Locale('en'), 'English'),
+              option(const Locale('ko'), '한국어'),
+              option(const Locale('de'), 'Deutsch'),
+            ],
           ),
         );
       },
@@ -222,86 +216,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = L10n.of(context);
     final nickname = context.read<GameService>().playerName;
     final controller = TextEditingController();
-    showDialog(
-      context: context,
+    showAppSheet<void>(
+      context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setState) {
           // 현재 닉네임을 똑같이 쳐야만 탈퇴 버튼이 켜진다 — 실수 탈퇴 방지.
           final matches =
               nickname.isNotEmpty && controller.text.trim() == nickname;
-          return AppDialog(
-            icon: const UiIcon('goal', size: 44),
-            title: Text(l10n.settingsDeleteAccount),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Text(
-                      l10n.settingsDeleteAccountConfirm,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Cartoon.surface(const Color(0xFFFFE3E3)),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Cartoon.hairline),
-                    ),
-                    child: Text(
-                      l10n.settingsDeleteTypeNickname(nickname),
-                      style: Cartoon.userText(
-                        size: TypeScale.body,
-                        weight: FontWeight.w700,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: controller,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    style: Cartoon.userText(size: TypeScale.bodyLarge),
-                    onChanged: (_) => setState(() {}),
-                    decoration: formFieldDecoration(
-                      l10n.settingsDeleteNicknameHint,
-                    ),
-                  ),
-                ],
-              ),
+          return AppSheet(
+            title: l10n.settingsDeleteAccount,
+            footer: SheetButton(
+              label: l10n.settingsDeleteAccountWithdraw,
+              color: Cartoon.onSurface(const Color(0xFFE5484D)),
+              onPressed: matches
+                  ? () {
+                      Navigator.pop(dialogCtx);
+                      _deleteAccount();
+                    }
+                  : null,
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogCtx),
-                child: Text(l10n.commonCancel),
-              ),
-              CartoonButton(
-                expand: false,
-                height: 46,
-                color: Cartoon.onSurface(const Color(0xFFE5484D)),
-                onPressed: matches
-                    ? () {
-                        Navigator.pop(dialogCtx);
-                        _deleteAccount();
-                      }
-                    : null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: CartoonButton.label(
-                    l10n.settingsDeleteAccountWithdraw,
-                    size: TypeScale.title,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text(
+                    l10n.settingsDeleteAccountConfirm,
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Cartoon.surface(const Color(0xFFFFE3E3)),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Cartoon.hairline),
+                  ),
+                  child: Text(
+                    l10n.settingsDeleteTypeNickname(nickname),
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      weight: FontWeight.w700,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: controller,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  style: Cartoon.userText(size: TypeScale.bodyLarge),
+                  onChanged: (_) => setState(() {}),
+                  decoration: formFieldDecoration(
+                    l10n.settingsDeleteNicknameHint,
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
@@ -371,156 +348,120 @@ class _SettingsScreenState extends State<SettingsScreen> {
     var photoUploading = false;
     const maxPhotos = 3;
 
-    showDialog(
-      context: context,
+    showAppSheet<void>(
+      context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (dialogCtx, setState) => AppDialog(
-          contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-          icon: const UiIcon('help', size: 44),
-          title: Text(l10n.inquiryTitle),
-          content: SizedBox(
-            width: 360,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+        builder: (dialogCtx, setState) => AppSheet(
+          title: l10n.inquiryTitle,
+          footer: SheetButton(
+            label: l10n.inquirySubmit,
+            onPressed: () {
+              final title = _inquiryTitleController.text.trim();
+              final content = _inquiryContentController.text.trim();
+              if (title.isEmpty || content.isEmpty) return;
+              if (photoUploading) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.inquiryPhotoUploading)),
+                );
+                return;
+              }
+              final game = dialogCtx.read<GameService>();
+              game.submitInquiry(
+                selectedCategory,
+                title,
+                content,
+                photoKeys: [for (final p in photos) p.key],
+              );
+              Navigator.pop(dialogCtx);
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.inquirySubmitted)));
+            },
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              formFieldLabel(l10n.inquiryCategory),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  formFieldLabel(l10n.inquiryCategory),
-                  // One pill style for the four categories. Material's
-                  // ChoiceChip drew its own outline and a check mark, so the
-                  // selected one grew wider than the rest and the row reflowed
-                  // as you tapped.
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final entry in <MapEntry<String, String>>[
-                        MapEntry('bug', l10n.inquiryCategoryBug),
-                        MapEntry('suggestion', l10n.inquiryCategorySuggestion),
-                        MapEntry('payment', l10n.inquiryCategoryPayment),
-                        MapEntry('other', l10n.inquiryCategoryOther),
-                      ])
-                        ChoicePill(
-                          label: entry.value,
-                          selected: selectedCategory == entry.key,
-                          onTap: () =>
-                              setState(() => selectedCategory = entry.key),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  formFieldLabel(l10n.inquiryFieldTitle),
-                  TextField(
-                    controller: _inquiryTitleController,
-                    maxLength: 60,
-                    style: TextStyle(
-                      fontSize: TypeScale.body,
-                      color: Cartoon.ink,
+                  for (final entry in <MapEntry<String, String>>[
+                    MapEntry('bug', l10n.inquiryCategoryBug),
+                    MapEntry('suggestion', l10n.inquiryCategorySuggestion),
+                    MapEntry('payment', l10n.inquiryCategoryPayment),
+                    MapEntry('other', l10n.inquiryCategoryOther),
+                  ])
+                    ChoicePill(
+                      label: entry.value,
+                      selected: selectedCategory == entry.key,
+                      onTap: () => setState(() => selectedCategory = entry.key),
                     ),
-                    decoration: formFieldDecoration(l10n.inquiryFieldTitleHint),
-                  ),
-                  const SizedBox(height: 16),
-                  formFieldLabel(l10n.inquiryFieldContent),
-                  TextField(
-                    controller: _inquiryContentController,
-                    maxLines: 6,
-                    maxLength: 1000,
-                    style: TextStyle(
-                      fontSize: TypeScale.body,
-                      color: Cartoon.ink,
-                    ),
-                    decoration: formFieldDecoration(
-                      l10n.inquiryFieldContentHint,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  formFieldLabel(l10n.inquiryPhotoLabel),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (var i = 0; i < photos.length; i++)
-                        _inquiryPhotoThumb(
-                          photos[i],
-                          onRemove: photoUploading
-                              ? null
-                              : () => setState(() => photos.removeAt(i)),
-                        ),
-                      if (photos.length < maxPhotos)
-                        _inquiryPhotoAddTile(
-                          label: l10n.inquiryPhotoAdd,
-                          busy: photoUploading,
-                          onTap: photoUploading
-                              ? null
-                              : () async {
-                                  final game = dialogCtx.read<GameService>();
-                                  setState(() => photoUploading = true);
-                                  final r = await photoSession.pickAndUpload(
-                                    game,
-                                  );
-                                  if (!dialogCtx.mounted) return;
-                                  setState(() {
-                                    photoUploading = false;
-                                    if (r.attachment != null) {
-                                      photos.add(r.attachment!);
-                                    }
-                                  });
-                                  if (r.error != null) {
-                                    ScaffoldMessenger.of(
-                                      dialogCtx,
-                                    ).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          _inquiryPhotoError(l10n, r.error!),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                },
-                        ),
-                    ],
-                  ),
                 ],
               ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: Text(l10n.commonCancel),
-            ),
-            CartoonButton(
-              expand: false,
-              height: 46,
-              color: Cartoon.popupAccent,
-              onPressed: () {
-                final title = _inquiryTitleController.text.trim();
-                final content = _inquiryContentController.text.trim();
-                if (title.isEmpty || content.isEmpty) return;
-                if (photoUploading) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.inquiryPhotoUploading)),
-                  );
-                  return;
-                }
-                final game = dialogCtx.read<GameService>();
-                game.submitInquiry(
-                  selectedCategory,
-                  title,
-                  content,
-                  photoKeys: [for (final p in photos) p.key],
-                );
-                Navigator.pop(dialogCtx);
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(l10n.inquirySubmitted)));
-              },
-              child: CartoonButton.label(
-                l10n.inquirySubmit,
-                size: TypeScale.title,
+              const SizedBox(height: 16),
+              formFieldLabel(l10n.inquiryFieldTitle),
+              TextField(
+                controller: _inquiryTitleController,
+                maxLength: 60,
+                style: TextStyle(fontSize: TypeScale.body, color: Cartoon.ink),
+                decoration: formFieldDecoration(l10n.inquiryFieldTitleHint),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              formFieldLabel(l10n.inquiryFieldContent),
+              TextField(
+                controller: _inquiryContentController,
+                maxLines: 6,
+                maxLength: 1000,
+                style: TextStyle(fontSize: TypeScale.body, color: Cartoon.ink),
+                decoration: formFieldDecoration(l10n.inquiryFieldContentHint),
+              ),
+              const SizedBox(height: 16),
+              formFieldLabel(l10n.inquiryPhotoLabel),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < photos.length; i++)
+                    _inquiryPhotoThumb(
+                      photos[i],
+                      onRemove: photoUploading
+                          ? null
+                          : () => setState(() => photos.removeAt(i)),
+                    ),
+                  if (photos.length < maxPhotos)
+                    _inquiryPhotoAddTile(
+                      label: l10n.inquiryPhotoAdd,
+                      busy: photoUploading,
+                      onTap: photoUploading
+                          ? null
+                          : () async {
+                              final game = dialogCtx.read<GameService>();
+                              setState(() => photoUploading = true);
+                              final r = await photoSession.pickAndUpload(game);
+                              if (!dialogCtx.mounted) return;
+                              setState(() {
+                                photoUploading = false;
+                                if (r.attachment != null) {
+                                  photos.add(r.attachment!);
+                                }
+                              });
+                              if (r.error != null) {
+                                ScaffoldMessenger.of(dialogCtx).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      _inquiryPhotoError(l10n, r.error!),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -625,167 +566,153 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final game = context.read<GameService>();
     final l10n = L10n.of(context);
     game.markInquiriesRead();
-    showDialog(
-      context: context,
-      builder: (ctx) => AppDialog(
-        icon: const UiIcon('chat', size: 44),
-        title: Text(l10n.inquiryHistoryTitle),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: Consumer<GameService>(
-            builder: (context, game, _) {
-              if (game.inquiriesLoading) {
-                return const SizedBox(
-                  height: 160,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (game.inquiriesError != null) {
-                return SizedBox(
-                  height: 160,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          localizeServiceMessage(
-                            game.inquiriesError!,
-                            L10n.of(context),
-                          ),
-                          style: TextStyle(
-                            color: Cartoon.onSurface(const Color(0xFFCC6666)),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 10),
-                        TextButton(
-                          onPressed: () => game.requestInquiries(),
-                          child: Text(l10n.noticeRetry),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              if (game.inquiries.isEmpty) {
-                return SizedBox(
-                  height: 140,
-                  child: Center(
-                    child: Text(
-                      l10n.inquiryEmpty,
-                      style: TextStyle(
-                        color: Cartoon.onSurface(const Color(0xFF9A8E8A)),
-                      ),
-                    ),
-                  ),
-                );
-              }
+    showAppSheet<void>(
+      context,
+      builder: (ctx) => AppSheet(
+        title: l10n.inquiryHistoryTitle,
+        child: Consumer<GameService>(
+          builder: (context, game, _) {
+            if (game.inquiriesLoading) {
+              return const SizedBox(
+                height: 160,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (game.inquiriesError != null) {
               return SizedBox(
-                height: 320,
-                child: ListView.separated(
-                  itemCount: game.inquiries.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final item = game.inquiries[index];
-                    final title = item['title']?.toString() ?? '';
-                    final category = _inquiryCategoryLabel(
-                      l10n,
-                      item['category'],
-                    );
-                    final status = item['status']?.toString() ?? 'pending';
-                    final createdAt = _formatShortDate(item['created_at']);
-                    final isResolved = status == 'resolved';
-                    return InkWell(
-                      onTap: () => _showInquiryDetailDialog(item),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
+                height: 160,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        localizeServiceMessage(
+                          game.inquiriesError!,
+                          L10n.of(context),
                         ),
-                        decoration: BoxDecoration(
-                          color: Cartoon.paper,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Cartoon.hairline),
+                        style: TextStyle(
+                          color: Cartoon.onSurface(const Color(0xFFCC6666)),
                         ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isResolved
-                                    ? Cartoon.surface(const Color(0xFFD8F5DF))
-                                    : Cartoon.surface(const Color(0xFFFFE9B8)),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Cartoon.hairline),
-                              ),
-                              child: Text(
-                                isResolved
-                                    ? l10n.inquiryStatusResolved
-                                    : l10n.inquiryStatusPending,
-                                style: Cartoon.text(
-                                  size: TypeScale.caption,
-                                  color: isResolved
-                                      ? Cartoon.onSurface(
-                                          const Color(0xFF2E8B57),
-                                        )
-                                      : Cartoon.onSurface(
-                                          const Color(0xFFE5791A),
-                                        ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: Cartoon.userText(
-                                      size: TypeScale.body,
-                                      weight: FontWeight.w800,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '$category · $createdAt',
-                                    style: Cartoon.userText(
-                                      size: TypeScale.caption,
-                                      weight: FontWeight.w500,
-                                      color: Cartoon.ink.withValues(
-                                        alpha: 0.78,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              color: Cartoon.ink,
-                              size: 26,
-                            ),
-                          ],
-                        ),
+                        textAlign: TextAlign.center,
                       ),
-                    );
-                  },
+                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: () => game.requestInquiries(),
+                        child: Text(l10n.noticeRetry),
+                      ),
+                    ],
+                  ),
                 ),
               );
-            },
-          ),
+            }
+            if (game.inquiries.isEmpty) {
+              return SizedBox(
+                height: 140,
+                child: Center(
+                  child: Text(
+                    l10n.inquiryEmpty,
+                    style: TextStyle(
+                      color: Cartoon.onSurface(const Color(0xFF9A8E8A)),
+                    ),
+                  ),
+                ),
+              );
+            }
+            return SizedBox(
+              height: 320,
+              child: ListView.separated(
+                itemCount: game.inquiries.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final item = game.inquiries[index];
+                  final title = item['title']?.toString() ?? '';
+                  final category = _inquiryCategoryLabel(
+                    l10n,
+                    item['category'],
+                  );
+                  final status = item['status']?.toString() ?? 'pending';
+                  final createdAt = _formatShortDate(item['created_at']);
+                  final isResolved = status == 'resolved';
+                  return InkWell(
+                    onTap: () => _showInquiryDetailDialog(item),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Cartoon.paper,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Cartoon.hairline),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isResolved
+                                  ? Cartoon.surface(const Color(0xFFD8F5DF))
+                                  : Cartoon.surface(const Color(0xFFFFE9B8)),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Cartoon.hairline),
+                            ),
+                            child: Text(
+                              isResolved
+                                  ? l10n.inquiryStatusResolved
+                                  : l10n.inquiryStatusPending,
+                              style: Cartoon.text(
+                                size: TypeScale.caption,
+                                color: isResolved
+                                    ? Cartoon.onSurface(const Color(0xFF2E8B57))
+                                    : Cartoon.onSurface(
+                                        const Color(0xFFE5791A),
+                                      ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: Cartoon.userText(
+                                    size: TypeScale.body,
+                                    weight: FontWeight.w800,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '$category · $createdAt',
+                                  style: Cartoon.userText(
+                                    size: TypeScale.caption,
+                                    weight: FontWeight.w500,
+                                    color: Cartoon.ink.withValues(alpha: 0.78),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: Cartoon.ink,
+                            size: 26,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonClose),
-          ),
-        ],
       ),
     );
   }
@@ -828,174 +755,165 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: child,
     );
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AppDialog(
-        scrollable: true,
-        // 제목은 잘리지 않게 여러 줄로 두고, 상태·분류·날짜는 그 위 한 줄로.
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isResolved
-                        ? Cartoon.surface(const Color(0xFFD8F5DF))
-                        : Cartoon.surface(const Color(0xFFFFE9B8)),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Cartoon.hairline),
-                  ),
-                  child: Text(
-                    isResolved
-                        ? l10n.inquiryStatusResolved
-                        : l10n.inquiryStatusPending,
-                    style: Cartoon.text(
-                      size: TypeScale.caption,
-                      color: isResolved
-                          ? Cartoon.onSurface(const Color(0xFF2E8B57))
-                          : Cartoon.onSurface(const Color(0xFFE5791A)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    '$category · $createdAt',
-                    style: Cartoon.userText(
-                      size: TypeScale.caption,
-                      weight: FontWeight.w500,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              style: Cartoon.userText(
-                size: TypeScale.title,
-                weight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    showAppSheet<void>(
+      context,
+      builder: (ctx) => AppSheet(
+        title: l10n.inquiryHistoryTitle,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sectionLabel(l10n.inquiryFieldContent, Cartoon.blue),
-            box(
-              Cartoon.cream,
-              Text(
-                content,
-                style: Cartoon.userText(
-                  size: TypeScale.body,
-                  weight: FontWeight.w500,
-                ),
-              ),
-            ),
-            if (photoUrls.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final url in photoUrls)
-                    GestureDetector(
-                      onTap: () => showDialog(
-                        context: ctx,
-                        builder: (_) => Dialog(
-                          child: InteractiveViewer(
-                            child: Image.network(url, fit: BoxFit.contain),
-                          ),
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          url,
-                          width: 72,
-                          height: 72,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            width: 72,
-                            height: 72,
-                            color: Cartoon.ink.withValues(alpha: 0.08),
-                            child: const Icon(Icons.broken_image_outlined),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 16),
-            if (hasAnswer) ...[
-              sectionLabel(l10n.inquiryAnswerLabel, Cartoon.green),
-              box(
-                Cartoon.tint(Cartoon.green, 0.8),
-                NoticeBody(content: adminNote),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  l10n.inquiryAnswerDate(resolvedAt),
-                  style: Cartoon.userText(
-                    size: TypeScale.caption,
-                    weight: FontWeight.w500,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
-                  ),
-                ),
-              ),
-            ] else if (!isResolved)
-              box(
-                Cartoon.tint(Cartoon.orange, 0.85),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.hourglass_top_rounded,
-                      size: 18,
-                      color: Cartoon.ink.withValues(alpha: 0.78),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isResolved
+                            ? Cartoon.surface(const Color(0xFFD8F5DF))
+                            : Cartoon.surface(const Color(0xFFFFE9B8)),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Cartoon.hairline),
+                      ),
+                      child: Text(
+                        isResolved
+                            ? l10n.inquiryStatusResolved
+                            : l10n.inquiryStatusPending,
+                        style: Cartoon.text(
+                          size: TypeScale.caption,
+                          color: isResolved
+                              ? Cartoon.onSurface(const Color(0xFF2E8B57))
+                              : Cartoon.onSurface(const Color(0xFFE5791A)),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(
+                    Flexible(
                       child: Text(
-                        l10n.inquiryNoAnswer,
+                        '$category · $createdAt',
                         style: Cartoon.userText(
                           size: TypeScale.caption,
                           weight: FontWeight.w500,
                           color: Cartoon.ink.withValues(alpha: 0.78),
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  style: Cartoon.userText(
+                    size: TypeScale.title,
+                    weight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sectionLabel(l10n.inquiryFieldContent, Cartoon.blue),
+                box(
+                  Cartoon.cream,
+                  Text(
+                    content,
+                    style: Cartoon.userText(
+                      size: TypeScale.body,
+                      weight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (photoUrls.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final url in photoUrls)
+                        GestureDetector(
+                          onTap: () => showDialog(
+                            context: ctx,
+                            builder: (_) => Dialog(
+                              child: InteractiveViewer(
+                                child: Image.network(url, fit: BoxFit.contain),
+                              ),
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.network(
+                              url,
+                              width: 72,
+                              height: 72,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Container(
+                                width: 72,
+                                height: 72,
+                                color: Cartoon.ink.withValues(alpha: 0.08),
+                                child: const Icon(Icons.broken_image_outlined),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 16),
+                if (hasAnswer) ...[
+                  sectionLabel(l10n.inquiryAnswerLabel, Cartoon.green),
+                  box(
+                    Cartoon.tint(Cartoon.green, 0.8),
+                    NoticeBody(content: adminNote),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      l10n.inquiryAnswerDate(resolvedAt),
+                      style: Cartoon.userText(
+                        size: TypeScale.caption,
+                        weight: FontWeight.w500,
+                        color: Cartoon.ink.withValues(alpha: 0.78),
+                      ),
+                    ),
+                  ),
+                ] else if (!isResolved)
+                  box(
+                    Cartoon.tint(Cartoon.orange, 0.85),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.hourglass_top_rounded,
+                          size: 18,
+                          color: Cartoon.ink.withValues(alpha: 0.78),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.inquiryNoAnswer,
+                            style: Cartoon.userText(
+                              size: TypeScale.caption,
+                              weight: FontWeight.w500,
+                              color: Cartoon.ink.withValues(alpha: 0.78),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
-        actions: [
-          CartoonButton(
-            expand: false,
-            height: 44,
-            color: Cartoon.popupAccent,
-            onPressed: () => Navigator.pop(ctx),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: CartoonButton.label(
-                l10n.commonClose,
-                size: TypeScale.title,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1041,8 +959,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     GameService game,
     L10n l10n,
   ) {
-    showDialog<void>(
-      context: context,
+    showAppSheet<void>(
+      context,
       builder: (ctx) {
         OptionRow option(String value, String label, String art) => OptionRow(
           label: label,
@@ -1053,40 +971,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Navigator.pop(ctx);
           },
         );
-        return AppDialog(
-          scrollable: true,
-          icon: const UiIcon('eye', size: 44),
-          title: Text(l10n.settingsCardViewPolicy),
-          contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-          content: SizedBox(
-            width: 320,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.settingsCardViewPolicyDescription,
-                  textAlign: TextAlign.center,
-                  style: Cartoon.userText(
-                    size: TypeScale.caption,
-                    weight: FontWeight.w500,
-                    color: Cartoon.ink.withValues(alpha: 0.78),
-                    height: 1.4,
-                  ),
+        return AppSheet(
+          title: l10n.settingsCardViewPolicy,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.settingsCardViewPolicyDescription,
+                textAlign: TextAlign.center,
+                style: Cartoon.userText(
+                  size: TypeScale.caption,
+                  weight: FontWeight.w500,
+                  color: Cartoon.ink.withValues(alpha: 0.78),
+                  height: 1.4,
                 ),
-                const SizedBox(height: 14),
-                OptionList(
-                  options: [
-                    option('ask', l10n.gameCardViewPolicyAsk, 'help'),
-                    option(
-                      'always_allow',
-                      l10n.gameCardViewPolicyAllow,
-                      'check',
-                    ),
-                    option('always_deny', l10n.gameCardViewPolicyDeny, 'ban'),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 14),
+              OptionList(
+                options: [
+                  option('ask', l10n.gameCardViewPolicyAsk, 'help'),
+                  option('always_allow', l10n.gameCardViewPolicyAllow, 'check'),
+                  option('always_deny', l10n.gameCardViewPolicyDeny, 'ban'),
+                ],
+              ),
+            ],
           ),
         );
       },
@@ -1197,59 +1105,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AppDialog(
-        icon: const UiIcon('link', size: 44),
-        title: Text(l10n.linkDialogTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Text(
-                  l10n.linkDialogContent,
-                  textAlign: TextAlign.center,
-                ),
+    showAppSheet<void>(
+      context,
+      builder: (ctx) => AppSheet(
+        title: l10n.linkDialogTitle,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Text(l10n.linkDialogContent, textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 16),
+            if (SocialConfig.googleEnabled)
+              provider(
+                ctx: ctx,
+                name: 'Google',
+                key: 'google',
+                bg: Colors.white,
+                fg: Cartoon.ink,
+                logo: Image.asset('assets/icons/google_logo.webp'),
               ),
-              const SizedBox(height: 16),
-              if (SocialConfig.googleEnabled)
-                provider(
-                  ctx: ctx,
-                  name: 'Google',
-                  key: 'google',
-                  bg: Colors.white,
-                  fg: Cartoon.ink,
-                  logo: Image.asset('assets/icons/google_logo.webp'),
-                ),
-              if (SocialConfig.appleEnabled)
-                provider(
-                  ctx: ctx,
-                  name: 'Apple',
-                  key: 'apple',
-                  bg: Colors.black,
-                  fg: Colors.white,
-                  logo: const Icon(Icons.apple, color: Colors.white, size: 28),
-                ),
-              if (SocialConfig.kakaoEnabled)
-                provider(
-                  ctx: ctx,
-                  name: 'Kakao',
-                  key: 'kakao',
-                  bg: const Color(0xFFFEE500),
-                  fg: Cartoon.onSurface(const Color(0xFF3C1E1E)),
-                  logo: const KakaoLogo(size: 26),
-                ),
-            ],
-          ),
+            if (SocialConfig.appleEnabled)
+              provider(
+                ctx: ctx,
+                name: 'Apple',
+                key: 'apple',
+                bg: Colors.black,
+                fg: Colors.white,
+                logo: const Icon(Icons.apple, color: Colors.white, size: 28),
+              ),
+            if (SocialConfig.kakaoEnabled)
+              provider(
+                ctx: ctx,
+                name: 'Kakao',
+                key: 'kakao',
+                bg: const Color(0xFFFEE500),
+                fg: Cartoon.onSurface(const Color(0xFF3C1E1E)),
+                logo: const KakaoLogo(size: 26),
+              ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonCancel),
-          ),
-        ],
       ),
     );
   }
@@ -1378,45 +1274,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showBlockedUsers(GameService game) {
     game.requestBlockedUsers();
     final l10n = L10n.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AppDialog(
-        icon: const UiIcon('ban', size: 44),
-        title: Text(l10n.settingsBlockedUsers),
-        content: SizedBox(
-          width: 320,
-          child: Consumer<GameService>(
-            builder: (context, game, _) {
-              final names = game.blockedUsers.toList()..sort();
-              if (names.isEmpty) {
-                return Text(
-                  l10n.settingsBlockedEmpty,
-                  textAlign: TextAlign.center,
-                );
-              }
-              return ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final name in names)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(name, overflow: TextOverflow.ellipsis),
-                      trailing: TextButton(
-                        onPressed: () => game.unblockUserAction(name),
-                        child: Text(l10n.gameUnblock),
-                      ),
-                    ),
-                ],
+    showAppSheet<void>(
+      context,
+      builder: (ctx) => AppSheet(
+        title: l10n.settingsBlockedUsers,
+        child: Consumer<GameService>(
+          builder: (context, game, _) {
+            final names = game.blockedUsers.toList()..sort();
+            if (names.isEmpty) {
+              return Text(
+                l10n.settingsBlockedEmpty,
+                textAlign: TextAlign.center,
               );
-            },
-          ),
+            }
+            return ListView(
+              shrinkWrap: true,
+              children: [
+                for (final name in names)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(name, overflow: TextOverflow.ellipsis),
+                    trailing: TextButton(
+                      onPressed: () => game.unblockUserAction(name),
+                      child: Text(l10n.gameUnblock),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonOk),
-          ),
-        ],
       ),
     );
   }
@@ -1504,8 +1390,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildRow(
                       art: 'lock',
                       title: l10n.settingsChangePassword,
-                      onTap: () => showDialog(
-                        context: context,
+                      onTap: () => showAppSheet<void>(
+                        context,
                         builder: (_) => const _ChangePasswordDialog(),
                       ),
                     ),
@@ -2114,45 +2000,40 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     });
   }
 
-  Widget _field(TextEditingController controller, String label) => TextField(
+  Widget _field(TextEditingController controller) => TextField(
     controller: controller,
     obscureText: true,
     style: Cartoon.userText(size: TypeScale.bodyLarge),
-    decoration: formFieldDecoration(label),
+    decoration: formFieldDecoration(''),
   );
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return AppDialog(
-      icon: const UiIcon('lock', size: 44),
-      title: Text(l10n.settingsChangePassword),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _field(_current, l10n.changePasswordCurrent),
-            const SizedBox(height: 10),
-            _field(_next, l10n.changePasswordNew),
-            const SizedBox(height: 10),
-            _field(_again, l10n.changePasswordAgain),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(_error!, style: const TextStyle(color: Cartoon.red)),
-            ],
-          ],
-        ),
+    return AppSheet(
+      title: l10n.settingsChangePassword,
+      footer: SheetButton(
+        label: l10n.commonConfirm,
+        onPressed: _busy ? null : _submit,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.commonCancel),
-        ),
-        ElevatedButton(
-          onPressed: _busy ? null : _submit,
-          child: Text(l10n.commonConfirm),
-        ),
-      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          formFieldLabel(l10n.changePasswordCurrent),
+          _field(_current),
+          const SizedBox(height: 14),
+          formFieldLabel(l10n.changePasswordNew),
+          _field(_next),
+          const SizedBox(height: 14),
+          formFieldLabel(l10n.changePasswordAgain),
+          _field(_again),
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Text(_error!, style: const TextStyle(color: Cartoon.red)),
+          ],
+        ],
+      ),
     );
   }
 }

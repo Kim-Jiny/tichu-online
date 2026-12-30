@@ -11,6 +11,7 @@ import '../services/app_assets_service.dart';
 import '../theme/cartoon.dart';
 import '../widgets/scenic_lobby.dart';
 import '../widgets/scenic_result.dart';
+import '../widgets/scenic_dialog.dart';
 import '../widgets/scenic_table.dart';
 import '../services/game_service.dart';
 import '../models/mighty_game_state.dart';
@@ -855,7 +856,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       child: Container(
         width: 210,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: Cartoon.panelDecoration(radius: 18, shadowOffset: 3),
+        decoration: BoxDecoration(
+          color: Cartoon.popupPaper,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -3550,7 +3555,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 4),
         padding: const EdgeInsets.all(16),
-        decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 3),
+        decoration: BoxDecoration(
+          color: Cartoon.popupPaper,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -3581,7 +3590,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.all(12),
-      decoration: Cartoon.panelDecoration(radius: 22, shadowOffset: 3),
+      decoration: BoxDecoration(
+        color: Cartoon.popupPaper,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: Cartoon.softShadow,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -3591,7 +3604,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 child: gameButton(
                   L10n.of(context).mtChangeContract,
                   () => _showContractChangeDialog(game),
-                  color: Cartoon.orange,
+                  color: Cartoon.neutralFill,
                   height: 42,
                   size: TypeScale.bodyLarge,
                   expand: true,
@@ -3833,9 +3846,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (dialogCtx) {
         return Dialog(
-          backgroundColor: Colors.transparent,
+          backgroundColor: Cartoon.popupPaper,
+          surfaceTintColor: Colors.transparent,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
           insetPadding: const EdgeInsets.symmetric(
-            horizontal: 24,
+            horizontal: 12,
             vertical: 48,
           ),
           child: Consumer<GameService>(
@@ -3870,13 +3888,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 }
               }
 
-              return Container(
-                constraints: const BoxConstraints(maxWidth: 360),
-                clipBehavior: Clip.antiAlias,
-                decoration: Cartoon.panelDecoration(
-                  radius: 26,
-                  shadowOffset: 4,
-                ),
+              return ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -3886,24 +3899,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                         padding: const EdgeInsets.fromLTRB(18, 16, 10, 12),
                         child: Row(
                           children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: Cartoon.orange,
-                                borderRadius: BorderRadius.circular(11),
-                                border: Border.all(
-                                  color: Cartoon.inkOn(Cartoon.orange),
-                                  width: 1.8,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.tune_rounded,
-                                size: 19,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 L10n.of(dialogCtx).mtChangeContract,
@@ -3922,10 +3917,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                             ),
                           ],
                         ),
-                      ),
-                      Container(
-                        height: 2,
-                        color: Cartoon.ink.withValues(alpha: 0.15),
                       ),
                       // Body. StatefulBuilder gives the popup its own rebuild
                       // channel so suit-chip taps (which update the screen-level
@@ -4793,7 +4784,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: gamePillDecoration(radius: 18),
+      decoration: BoxDecoration(
+        color: Cartoon.popupPaper,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: Cartoon.softShadow,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -5036,7 +5031,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             gameButton(
               L10n.of(context).mtPass,
               () => game.mightyPass(),
-              color: Cartoon.onSurface(const Color(0xFF9A8F86)),
+              color: Cartoon.neutralFill,
               height: 44,
               size: TypeScale.bodyLarge,
               hPad: 18,
@@ -5088,7 +5083,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: gamePillDecoration(radius: 18),
+        decoration: BoxDecoration(
+          color: Cartoon.popupPaper,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: Cartoon.softShadow,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -5120,7 +5119,11 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: gamePillDecoration(radius: 18),
+      decoration: BoxDecoration(
+        color: Cartoon.popupPaper,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: Cartoon.softShadow,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -5537,154 +5540,132 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
 
   // ── Round End ──
   Widget _buildRoundEndUI(MightyGameStateData state) {
+    final l10n = L10n.of(context);
+    final game = context.read<GameService>();
     final result = state.roundResult;
     final success = result?['success'] == true;
-    Widget head(String t, {double w = 48}) => SizedBox(
-      width: w,
-      child: Text(
-        t,
-        textAlign: TextAlign.right,
-        overflow: TextOverflow.ellipsis,
-        style: Cartoon.text(
-          size: TypeScale.caption,
-          color: Cartoon.ink.withValues(alpha: 0.78),
+    final faint = scenicHudInk.withValues(alpha: 0.75);
+    const size = 30.0;
+
+    Widget row(MightyPlayer p) {
+      final round = (result?['scores']?[p.id] as num?)?.toInt();
+      final total = state.scores[p.id] ?? 0;
+      final mine = p.position == 'self';
+      final role = p.id == state.declarer
+          ? l10n.mtDeclarer
+          : p.id == state.partner
+          ? l10n.mtFriend
+          : null;
+      final blocked = game.blockedUsers.contains(p.name);
+      return Container(
+        margin: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+        decoration: BoxDecoration(
+          color: const Color(0x14FFF0D6),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: mine ? scenicGold : Colors.transparent,
+            width: 1.5,
+          ),
         ),
-      ),
-    );
-    return CartoonEntrance(
-      from: const Offset(0, 28),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-        margin: const EdgeInsets.all(16),
-        decoration: Cartoon.panelDecoration(radius: 26, shadowOffset: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: gamePillDecoration(radius: 16, color: Cartoon.yellow),
-              child: Text(
-                L10n.of(context).mtRoundResult(state.round),
-                style: Cartoon.text(
-                  size: TypeScale.title,
-                  color: Cartoon.inkOn(Cartoon.yellow),
-                ),
-              ),
+            ProfileAvatar(
+              photoUrl: blocked ? null : game.resolvePhotoUrl(p.photoUrl),
+              size: size,
+              borderRadius: size / 2,
+              blocked: blocked,
+              fallback: p.isBot
+                  ? BotAvatar(size: size, name: p.name)
+                  : const DefaultAvatar(size: size),
             ),
-            const SizedBox(height: 10),
-            if (result != null) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 5,
-                ),
-                decoration: gamePillDecoration(
-                  radius: 14,
-                  color: success ? Cartoon.green : Cartoon.red,
-                ),
-                child: Text(
-                  success
-                      ? L10n.of(
-                          context,
-                        ).mtDeclarerWins(result['declarerPoints'])
-                      : L10n.of(
-                          context,
-                        ).mtDeclarerFails(result['declarerPoints']),
-                  style: Cartoon.text(
-                    size: TypeScale.bodyLarge,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            Container(
-              height: 2,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              color: Cartoon.ink.withValues(alpha: 0.15),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
+            const SizedBox(width: 8),
+            Expanded(
               child: Row(
                 children: [
-                  const SizedBox(width: 16),
-                  const Expanded(child: SizedBox()),
-                  head(L10n.of(context).llRound),
-                  head(L10n.of(context).mtTotal, w: 56),
-                ],
-              ),
-            ),
-            ...state.players.map((p) {
-              final roundScore = (result?['scores']?[p.id] as num?)?.toInt();
-              final totalScore = state.scores[p.id] ?? 0;
-              final isDeclarer = p.id == state.declarer;
-              final isSelf = p.position == 'self';
-              return Container(
-                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-                margin: const EdgeInsets.only(bottom: 2),
-                decoration: BoxDecoration(
-                  color: isSelf ? Cartoon.cream : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 16,
-                      child: isDeclarer
-                          ? const Icon(
-                              Icons.star_rounded,
-                              size: 16,
-                              color: Cartoon.orange,
-                            )
-                          : null,
-                    ),
-                    Expanded(
-                      child: Text(
-                        p.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: Cartoon.userText(
-                          size: TypeScale.body,
-                          weight: isSelf ? FontWeight.w800 : FontWeight.w600,
-                        ),
+                  Flexible(
+                    child: Text(
+                      p.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Cartoon.userText(
+                        size: TypeScale.body,
+                        weight: FontWeight.w800,
+                        color: scenicHudInk,
                       ),
                     ),
-                    SizedBox(
-                      width: 48,
-                      child: Text(
-                        roundScore == null ? '' : '$roundScore',
-                        textAlign: TextAlign.right,
-                        style: Cartoon.text(
-                          size: TypeScale.bodyLarge,
-                          color: (roundScore ?? 0) < 0
-                              ? Cartoon.red
-                              : Cartoon.ink,
-                        ),
+                  ),
+                  if (role != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: scenicGold),
                       ),
-                    ),
-                    SizedBox(
-                      width: 56,
                       child: Text(
-                        '$totalScore',
-                        textAlign: TextAlign.right,
+                        role,
                         style: Cartoon.text(
-                          size: TypeScale.title,
-                          color: totalScore < 0 ? Cartoon.red : Cartoon.ink,
+                          size: TypeScale.caption,
+                          color: scenicGold,
                         ),
                       ),
                     ),
                   ],
-                ),
-              );
-            }),
-            const SizedBox(height: 8),
+                ],
+              ),
+            ),
             Text(
-              L10n.of(context).mtNextRound,
+              round == null ? '' : (round > 0 ? '+$round' : '$round'),
               style: Cartoon.text(
-                size: TypeScale.body,
-                color: Cartoon.ink.withValues(alpha: 0.78),
+                size: TypeScale.bodyLarge,
+                color: (round ?? 0) < 0 ? scenicTeamThem : scenicTeamUs,
+              ),
+            ),
+            SizedBox(
+              width: 44,
+              child: Text(
+                '$total',
+                textAlign: TextAlign.right,
+                style: Cartoon.text(size: TypeScale.title, color: scenicHudInk),
               ),
             ),
           ],
+        ),
+      );
+    }
+
+    return CartoonEntrance(
+      from: const Offset(0, 28),
+      child: Center(
+        child: ScenicCard(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScenicTitle(l10n.mtRoundResult(state.round)),
+              if (result != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  success
+                      ? l10n.mtDeclarerWins(result['declarerPoints'])
+                      : l10n.mtDeclarerFails(result['declarerPoints']),
+                  textAlign: TextAlign.center,
+                  style: Cartoon.text(
+                    size: TypeScale.bodyLarge,
+                    color: success ? scenicTeamUs : scenicTeamThem,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              ...state.players.map(row),
+              const SizedBox(height: 4),
+              Text(
+                l10n.mtNextRound,
+                style: Cartoon.text(size: TypeScale.body, color: faint),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -5811,40 +5792,21 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     );
   }
 
-  /// 공개 연출 팝업의 제목 알약: 색 바탕 + 진한 테두리 + 아이콘 + 흰 글자.
-  Widget _revealTitle(
-    IconData icon,
-    String text,
-    Color color, {
-    double ts = 1,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: gamePillDecoration(radius: 18, color: color),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22 * ts, color: Colors.white),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              text,
-              style: Cartoon.text(
-                size: TypeScale.title * ts,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  /// 공개 연출 팝업의 제목: 아이콘 + 금색 글자.
+  Widget _revealTitle(IconData icon, String text, {double ts = 1}) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 22 * ts, color: scenicGold),
+      const SizedBox(width: 6),
+      Flexible(child: ScenicTitle(text, size: TypeScale.title * ts)),
+    ],
+  );
 
   Widget _revealHint(String text, {double ts = 1}) => Text(
     text,
     style: Cartoon.text(
       size: TypeScale.caption * ts,
-      color: Cartoon.ink.withValues(alpha: 0.78),
+      color: scenicHudInk.withValues(alpha: 0.75),
     ),
   );
 
@@ -5862,18 +5824,14 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           child: CartoonEntrance(
             key: ValueKey('dm-${event.round}-${event.playerId}'),
             from: const Offset(0, 20),
-            child: Container(
+            child: ScenicCard(
+              maxWidth: 460,
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-              decoration: Cartoon.panelDecoration(radius: 26, shadowOffset: 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _revealTitle(
-                    Icons.warning_amber_rounded,
-                    l10n.mtDealMiss,
-                    Cartoon.red,
-                  ),
+                  _revealTitle(Icons.warning_amber_rounded, l10n.mtDealMiss),
                   const SizedBox(height: 10),
                   Text(
                     l10n.mtDealMissReveal(
@@ -5881,7 +5839,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       _formatHandScore(event.handScore),
                     ),
                     textAlign: TextAlign.center,
-                    style: Cartoon.userText(size: TypeScale.bodyLarge),
+                    style: Cartoon.userText(
+                      size: TypeScale.bodyLarge,
+                      color: scenicHudInk,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   _buildDealMissCardRows(event.cards),
@@ -5948,7 +5909,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   // Without a ceiling the box grows with its widest row, so on
                   // a wide window it ran from edge to edge for one line.
                   constraints: BoxConstraints(maxWidth: 460 * s),
-                  child: Container(
+                  child: ScenicCard(
+                    maxWidth: 460 * s,
                     margin: EdgeInsets.symmetric(horizontal: 16 * s),
                     padding: EdgeInsets.fromLTRB(
                       18 * s,
@@ -5956,18 +5918,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       18 * s,
                       14 * s,
                     ),
-                    decoration: Cartoon.panelDecoration(
-                      color: Cartoon.surface(const Color(0xFFFFF6D0)),
-                      radius: 26,
-                      shadowOffset: 4,
-                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _revealTitle(
                           Icons.emoji_events_rounded,
                           l10n.mtSettingRevealTitle,
-                          Cartoon.orange,
                           ts: ts,
                         ),
                         SizedBox(height: 10 * s),
@@ -5976,6 +5932,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                           textAlign: TextAlign.center,
                           style: Cartoon.userText(
                             size: TypeScale.bodyLarge * ts,
+                            color: scenicHudInk,
                           ),
                         ),
                         SizedBox(height: 12 * s),
@@ -6560,7 +6517,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             event.victimName ?? '?',
           );
     final bodyParts = body.split(cardSentinel);
-    final bodyStyle = Cartoon.userText(size: TypeScale.bodyLarge);
+    final bodyStyle = Cartoon.userText(
+      size: TypeScale.bodyLarge,
+      color: scenicHudInk,
+    );
     final bodyWidget = targetSuit == null
         ? Text(
             body.replaceAll(cardSentinel, cardLabel),
@@ -6578,7 +6538,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   child: SuitIcon(
                     suit: targetSuit,
                     size: 16,
-                    color: _bidAccentColor(targetSuit),
+                    // The spade's own near-black would vanish on the dark card.
+                    color: targetSuit == 'spade'
+                        ? scenicHudInk
+                        : _bidAccentColor(targetSuit),
                   ),
                 ),
                 TextSpan(text: cardLabel),
@@ -6598,18 +6561,13 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
           child: CartoonEntrance(
             key: ValueKey('kill-${state.round}-${event.targetCardId}'),
             from: const Offset(0, 20),
-            child: Container(
+            child: ScenicCard(
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-              decoration: Cartoon.panelDecoration(radius: 26, shadowOffset: 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _revealTitle(
-                    Icons.gps_fixed_rounded,
-                    l10n.mtKillPhase,
-                    Cartoon.red,
-                  ),
+                  _revealTitle(Icons.gps_fixed_rounded, l10n.mtKillPhase),
                   const SizedBox(height: 12),
                   bodyWidget,
                   const SizedBox(height: 10),
@@ -6715,7 +6673,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
         children: [
           Text(
             L10n.of(context).mtJokerCall,
-            style: Cartoon.text(size: TypeScale.body),
+            style: Cartoon.text(
+              size: TypeScale.body,
+              color: scenicHandInk(context.read<GameService>()),
+            ),
           ),
           const SizedBox(width: 4),
           _choiceChip(
@@ -6769,20 +6730,6 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
             Expanded(
               child: Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: Cartoon.yellow,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.emoji_events_rounded,
-                      size: 23,
-                      color: Cartoon.inkOn(Cartoon.yellow),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   Text(
                     L10n.of(context).mtScoreHistory,
                     style: Cartoon.text(size: TypeScale.headline),

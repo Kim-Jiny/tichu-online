@@ -541,10 +541,7 @@ class _ShopScreenState extends State<ShopScreen> {
           Tooltip(
             message: l10n.tokenShopTitle,
             child: ScenicHudChip(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TokenShopScreen()),
-              ),
+              onTap: () => openSubPage(context, (_) => const TokenShopScreen()),
               width: 44,
               child: const TokenCoin(size: 26),
             ),
@@ -582,10 +579,7 @@ class _ShopScreenState extends State<ShopScreen> {
             child: ScenicPill(
               label: l10n.shopChargeGold,
               icon: Icons.add_rounded,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const GoldShopScreen()),
-              ),
+              onTap: () => openSubPage(context, (_) => const GoldShopScreen()),
             ),
           ),
         ],
@@ -1179,10 +1173,7 @@ class _ShopScreenState extends State<ShopScreen> {
             color: Cartoon.green,
             onPressed: () {
               Navigator.pop(sheetCtx);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const GoldShopScreen()),
-              );
+              openSubPage(context, (_) => const GoldShopScreen());
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),

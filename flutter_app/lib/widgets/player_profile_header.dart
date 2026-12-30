@@ -1,6 +1,7 @@
 import 'app_dialog.dart';
 import 'app_toast.dart';
 import 'app_sheet.dart';
+import 'scenic_page.dart';
 import '../theme/type_scale.dart';
 import 'dart:async';
 import '../theme/cartoon.dart';
@@ -874,9 +875,7 @@ Future<void> changeProfilePhoto(
       source: source,
       // Square it here rather than letting the server centre-crop blind —
       // that is what was lopping the top off portraits.
-      crop: (bytes) => navigator.push(
-        MaterialPageRoute(builder: (_) => PhotoCropScreen(bytes: bytes)),
-      ),
+      crop: (bytes) => openSubPage(navigator.context, (_) => PhotoCropScreen(bytes: bytes)),
       // Upload can take the full 30s timeout on a bad connection. Say so, or
       // the photo simply doesn't change and the user assumes it failed.
       onUploadBegin: () {

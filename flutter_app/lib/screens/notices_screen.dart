@@ -290,19 +290,14 @@ class _NoticesScreenState extends State<NoticesScreen> {
         ? ''
         : (item['coupon_code']?.toString() ?? '');
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _NoticeDetailPage(
+    openSubPage(context, (_) => _NoticeDetailPage(
           title: title,
           content: content,
           category: category,
           publishedAt: publishedAt,
           couponCode: couponCode,
           titleColor: noticeTitleColor(item['title_color']),
-        ),
-      ),
-    );
+        ));
   }
 
   String _formatShortDate(dynamic value) {

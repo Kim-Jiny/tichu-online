@@ -1,3 +1,4 @@
+import '../widgets/scenic_page.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/web_nav_bar.dart';
 import '../utils/desktop_web.dart';
@@ -3929,10 +3930,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   icon: Icons.forum_outlined,
                   label: l10n.lobbyFriendsDm,
                   badgeCount: unread,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const FriendsScreen()),
-                  ),
+                  onTap: () => openSubPage(context, (_) => const FriendsScreen()),
                 ),
                 // Changes what YOU are in the room. A spectator is already
                 // one, and their way back is the 착석 button on a seat.

@@ -502,7 +502,9 @@ class TichuApp extends StatelessWidget {
             // 팔레트가 바뀌면 다시 계산해야 한다. ThemeData 안에는 색이
             // 값으로 박히므로(다이얼로그 배경 등), 한 번 만들고 두면
             // 어두운 테마를 켰을 때 팝업만 밝은 채로 남는다.
-            theme: cartoonTheme(_buildTheme()),
+            theme: cartoonTheme(_buildTheme()).copyWith(
+              pageTransitionsTheme: isDesktopWeb ? desktopPageTransitions : null,
+            ),
             home: const _OrientationGate(child: _EntryScreen()),
           ),
         ),

@@ -338,10 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _openMailbox() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const MailboxScreen()),
-    );
+    openSubPage(context, (_) => const MailboxScreen());
   }
 
   void _openNoticesPage() {
@@ -354,10 +351,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final id = n['id'];
       if (id is int && game.isNoticeNew(n)) unreadIds.add(id);
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => NoticesScreen(unreadIds: unreadIds)),
-    );
+    openSubPage(context, (_) => NoticesScreen(unreadIds: unreadIds));
   }
 
   void _showInquiryDialog() {

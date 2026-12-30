@@ -36,6 +36,39 @@ BoxDecoration scenicCard({Color? color, Color? edge, double radius = 18}) =>
       ],
     );
 
+/// Opens a screen that sits on top of another one. A phone slides to it; on a
+/// computer it is a window over what is already there, so nothing is left.
+Future<T?> openSubPage<T>(BuildContext context, WidgetBuilder builder) {
+  if (!isDesktopWeb) {
+    return Navigator.push<T>(context, MaterialPageRoute<T>(builder: builder));
+  }
+  return showDialog<T>(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(32),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 860),
+        child: PageWindow(child: Builder(builder: builder)),
+      ),
+    ),
+  );
+}
+
+/// Tells a [ScenicPage] that it was opened by [openSubPage] as a window.
+class PageWindow extends InheritedWidget {
+  const PageWindow({super.key, required super.child});
+
+  static bool holds(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PageWindow>() != null;
+
+  @override
+  bool updateShouldNotify(PageWindow oldWidget) => false;
+}
+
 class ScenicPage extends StatelessWidget {
   const ScenicPage({
     super.key,
@@ -78,6 +111,9 @@ class ScenicPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final short = MediaQuery.sizeOf(context).height < 500;
     final theme = cartoonTheme(Theme.of(context));
+    if (PageWindow.holds(context)) {
+      return Theme(data: theme, child: _buildWindow(context, panel));
+    }
     if (isWideWeb(context)) {
       return Theme(data: theme, child: _buildWeb(context, panel, image));
     }
@@ -129,6 +165,50 @@ class ScenicPage extends StatelessWidget {
                   ),
               ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A card with its title and an X; the panel is the card itself.
+  Widget _buildWindow(BuildContext context, List<Color> panel) {
+    return Scaffold(
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      backgroundColor: Colors.transparent,
+      body: ScenicSheet(
+        colors: panel,
+        floating: true,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 12, 10, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Cartoon.text(
+                        size: TypeScale.headline,
+                        weight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  ...trailing,
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    onPressed: onBack ?? () => Navigator.maybePop(context),
+                    icon: Icon(Icons.close_rounded, color: Cartoon.ink),
+                  ),
+                ],
+              ),
+            ),
+            ?hero,
+            Expanded(child: child),
+            ?bottom,
           ],
         ),
       ),
@@ -356,7 +436,10 @@ class ScenicSegment extends StatelessWidget {
                   onTap: () => onSelect(i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
                     alignment: Alignment.center,
                     decoration: i == selected
                         ? scenicCard(radius: 14)

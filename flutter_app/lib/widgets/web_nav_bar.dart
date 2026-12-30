@@ -34,9 +34,11 @@ class WebNavBar extends StatelessWidget {
 
   /// Pages replace one another over the lobby, so back always means home.
   static void go(BuildContext context, WidgetBuilder page) {
-    final navigator = Navigator.of(context);
-    navigator.popUntil((route) => route.isFirst);
-    navigator.push(MaterialPageRoute(builder: page));
+    // One step, so the lobby does not show between the two pages.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: page),
+      (route) => route.isFirst,
+    );
   }
 
   static void home(BuildContext context) =>

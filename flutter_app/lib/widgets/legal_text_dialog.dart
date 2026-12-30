@@ -20,13 +20,8 @@ void showLegalText(
   required String title,
   required bool isTermsOfService,
 }) {
-  Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          LegalTextPage(title: title, isTermsOfService: isTermsOfService),
-    ),
-  );
+  openSubPage<void>(context, (_) =>
+          LegalTextPage(title: title, isTermsOfService: isTermsOfService));
 }
 
 /// One heading and the lines under it. The text before the first heading has

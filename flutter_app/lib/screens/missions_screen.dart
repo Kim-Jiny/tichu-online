@@ -127,10 +127,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
         ScenicRoundButton(
           icon: Icons.storefront_rounded,
           label: l10n.missionsOpenShop,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const TokenShopScreen()),
-          ),
+          onTap: () => openSubPage(context, (_) => const TokenShopScreen()),
         ),
       ],
       hero: st == null || !pinStreak

@@ -10,7 +10,6 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'token_shop_screen.dart';
 import '../widgets/scenic_lobby.dart';
 import '../widgets/scenic_page.dart';
-import '../widgets/scenic_table.dart';
 import '../widgets/token_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
@@ -3676,12 +3675,41 @@ class _ShopScreenState extends State<ShopScreen> {
       return _buildFeaturePreview(effectType);
     }
     if (category == 'theme') {
-      // 작은 게임판: 배경, 낸 카드 세 장, 손패 창. 테마가 게임에서 어떻게
-      // 보이는지가 그라데이션 띠보다 잘 읽힌다.
+      // A small menu screen: the art on top and the panel the theme paints,
+      // which is where the colours are seen. Card backs change too, but the
+      // description says so and they are not drawn here.
       final colors = g.themeGradientFor(itemKey);
-      final back = g.cardBackColorsFor(itemKey);
+      final dark = colors.first.computeLuminance() < 0.3;
+      final card = Color.lerp(colors.first, Colors.white, dark ? 0.10 : 0.6)!;
+      final line = (dark ? Colors.white : Cartoon.ink).withValues(alpha: 0.22);
+      Widget bar(double width) => Container(
+        width: width,
+        height: 6,
+        decoration: BoxDecoration(
+          color: line,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      );
+      Widget row(double first, double second) => Container(
+        height: 30,
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: card,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(radius: 8, backgroundColor: line),
+            const SizedBox(width: 8),
+            bar(first),
+            const Spacer(),
+            bar(second),
+          ],
+        ),
+      );
       return Container(
-        height: 120,
+        height: 150,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
@@ -3690,39 +3718,34 @@ class _ShopScreenState extends State<ShopScreen> {
             fit: BoxFit.cover,
           ),
         ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    Container(
-                      width: 30,
-                      height: 46,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        color: back.first,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: back.last, width: 1.5),
-                      ),
-                    ),
-                ],
-              ),
+        alignment: Alignment.bottomCenter,
+        child: Container(
+          key: const ValueKey('theme-preview-panel'),
+          height: 112,
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: colors,
             ),
-            Container(
-              height: 34,
-              decoration: BoxDecoration(
-                color: colors.last,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(14),
-                ),
-                border: const Border(
-                  top: BorderSide(color: scenicGold, width: 2),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+          ),
+          child: Column(
+            children: [
+              row(72, 28),
+              row(54, 40),
+              Container(
+                height: 20,
+                width: 120,
+                decoration: BoxDecoration(
+                  color: scenicAccent,
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }

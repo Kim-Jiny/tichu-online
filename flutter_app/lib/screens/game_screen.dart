@@ -1297,17 +1297,35 @@ class _GameScreenState extends State<GameScreen> {
                 );
               }(),
             // 중앙 트릭: Stack 마지막에 얹어 좌석 프로필 위로 그려진다.
-            // Align 대신 Positioned(top) — Align 은 자식 높이가 커지면 top 이
-            // 위로 밀려 "카드 표시할 때 트릭박스가 오히려 위로 자라는" 것처럼
-            // 보인다. top 을 고정하면 카드는 항상 아래로만 자란다.
-            Positioned(
-              left: 0,
-              right: 0,
-              top: height * 0.52,
-              child: IgnorePointer(
-                child: Center(child: _buildCenterArea(state, game)),
-              ),
-            ),
+            // 파트너 이름표 아래부터 손패 창(과 선언 버튼) 위까지가 자리다.
+            // 평소엔 top 을 고정해 카드가 아래로만 자라고, 자리가 모자라면
+            // 위로 올리고 그래도 넘치면 줄인다 — 손패 창 뒤로 숨으면 무슨
+            // 패가 나왔는지 알 수 없다.
+            () {
+              final minTop = math.max(0.0, centerY - seatRadiusY);
+              final bottomRoom = _canShowSmallTichu(state) ? 46.0 : 0.0;
+              final room = math.max(0.0, height - bottomRoom - minTop);
+              return Positioned(
+                left: 0,
+                right: 0,
+                top: minTop,
+                height: room,
+                child: IgnorePointer(
+                  child: CustomSingleChildLayout(
+                    delegate: _TrickPlacement(height * 0.52 - minTop),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      // A short board has no room for a second row.
+                      child: _buildCenterArea(
+                        state,
+                        game,
+                        oneRow: room < 270 * _s,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }(),
           ],
         );
       },
@@ -1536,7 +1554,11 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  Widget _buildCenterArea(GameStateData state, GameService game) {
+  Widget _buildCenterArea(
+    GameStateData state,
+    GameService game, {
+    bool oneRow = false,
+  }) {
     // 중앙 트릭 영역은 배경 상자 없이 내용만 얹는다 (Mighty/SK/LL 톤).
     // 다른 패가 한 번이라도 나온 뒤에는 그 개 배너를 다시 보이지 않는다. 트릭이
     // 치워져 판이 비면 아직 남아 있는 개 연출이 다시 떠오르던 것을 막는다.
@@ -1650,10 +1672,10 @@ class _GameScreenState extends State<GameScreen> {
 
             // Latest trick only
             if (state.currentTrick.isNotEmpty)
-              _buildLatestTrick(state)
+              _buildLatestTrick(state, oneRow: oneRow)
             else if (state.lastTrick.isNotEmpty &&
                 (state.phase == 'round_end' || state.phase == 'game_end'))
-              _buildLatestTrick(state, useLastTrick: true),
+              _buildLatestTrick(state, useLastTrick: true, oneRow: oneRow),
           ],
         ),
       ),
@@ -1923,7 +1945,11 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  Widget _buildLatestTrick(GameStateData state, {bool useLastTrick = false}) {
+  Widget _buildLatestTrick(
+    GameStateData state, {
+    bool useLastTrick = false,
+    bool oneRow = false,
+  }) {
     final trick = useLastTrick ? state.lastTrick : state.currentTrick;
     if (trick.isEmpty) return const SizedBox.shrink();
     final lastPlay = trick.last;
@@ -1964,13 +1990,21 @@ class _GameScreenState extends State<GameScreen> {
             overflow: TextOverflow.ellipsis,
           ),
           SizedBox(height: 4 * _s),
-          _buildOverlappedTrick(lastPlay.cards, lastPlay: lastPlay),
+          _buildOverlappedTrick(
+            lastPlay.cards,
+            lastPlay: lastPlay,
+            oneRow: oneRow,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildOverlappedTrick(List<String> cards, {TrickPlay? lastPlay}) {
+  Widget _buildOverlappedTrick(
+    List<String> cards, {
+    TrickPlay? lastPlay,
+    bool oneRow = false,
+  }) {
     // 관전 트릭과 동일 톤: 44×62, minOverlap 24, maxOverlap 34.
     // 7장 이상은 두 줄로, 4장 이상은 살짝 겹치도록 아래 LayoutBuilder 에서 처리.
     final double baseCardW = 52 * _s;
@@ -2039,7 +2073,7 @@ class _GameScreenState extends State<GameScreen> {
         final availableWidth = constraints.maxWidth - 16; // padding
 
         // 7장 이상은 한 줄에 밀어넣지 말고 두 줄로. 관전 트릭과 동일 규칙.
-        final rows = cards.length >= 7 ? 2 : 1;
+        final rows = !oneRow && cards.length >= 7 ? 2 : 1;
         final perRow = (cards.length + rows - 1) ~/ rows;
 
         // 카드 크기와 겹침은 "한 줄에 들어갈 장수" 기준으로 정한다. 예전엔
@@ -3682,4 +3716,25 @@ class _DogFlightState extends State<_DogFlight>
       },
     );
   }
+}
+
+/// Puts the trick at [preferredTop] while it fits, and lifts it when it would
+/// run past the bottom of its room.
+class _TrickPlacement extends SingleChildLayoutDelegate {
+  const _TrickPlacement(this.preferredTop);
+
+  final double preferredTop;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(
+    (size.width - childSize.width) / 2,
+    math.max(0, math.min(preferredTop, size.height - childSize.height)),
+  );
+
+  @override
+  bool shouldRelayout(_TrickPlacement old) => old.preferredTop != preferredTop;
 }

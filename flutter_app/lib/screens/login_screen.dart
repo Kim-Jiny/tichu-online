@@ -18,7 +18,8 @@ import '../widgets/scenic_table.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../theme/cartoon.dart';
-import '../widgets/recovery_dialog.dart';
+import '../widgets/app_sheet.dart';
+import '../widgets/recovery_sheet.dart';
 import '../widgets/social_logo.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -476,8 +477,7 @@ class _LoginScreenState extends State<LoginScreen> {
           alignment: Alignment.topCenter,
           gaplessPlayback: true,
           excludeFromSemantics: true,
-          errorBuilder: (_, _, _) =>
-              Image(image: bundled, fit: BoxFit.cover),
+          errorBuilder: (_, _, _) => Image(image: bundled, fit: BoxFit.cover),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
@@ -795,12 +795,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showPasswordHelp() {
-    showDialog(
-      context: context,
-      // A half-typed form should not vanish on a stray tap outside it.
-      barrierDismissible: false,
+    showAppSheet<void>(
+      context,
+      // A half-typed form should not vanish on a stray tap or swipe.
+      dismissible: false,
       builder: (_) =>
-          RecoveryDialog(initialUsername: _usernameController.text.trim()),
+          RecoverySheet(initialUsername: _usernameController.text.trim()),
     );
   }
 

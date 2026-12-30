@@ -8,10 +8,13 @@ import 'app_dialog.dart';
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool dismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  isDismissible: dismissible,
+  enableDrag: dismissible,
   backgroundColor: Colors.transparent,
   builder: builder,
 );

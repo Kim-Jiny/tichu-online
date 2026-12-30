@@ -15,6 +15,9 @@ class HostCrown extends StatelessWidget {
       width: size,
       height: size * 0.8,
       child: OverflowBox(
+        minWidth: size,
+        maxWidth: size,
+        minHeight: size,
         maxHeight: size,
         child: UiIcon('crown', size: size),
       ),

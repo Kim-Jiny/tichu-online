@@ -15,7 +15,9 @@ Widget _boxed(String art, double width, double height) {
     width: width,
     height: height,
     child: OverflowBox(
+      minWidth: side,
       maxWidth: side,
+      minHeight: side,
       maxHeight: side,
       child: UiIcon(art, size: side),
     ),

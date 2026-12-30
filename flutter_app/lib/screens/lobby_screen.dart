@@ -924,8 +924,12 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         width: 28,
                         height: 28,
                         child: iconAsset != null
-                            ? (cartoonIconForAsset(iconAsset) ??
-                                  Image.asset(iconAsset, fit: BoxFit.contain))
+                            // Loosened so the art scales up to the 28px slot.
+                            ? FittedBox(
+                                child:
+                                    cartoonIconForAsset(iconAsset) ??
+                                    Image.asset(iconAsset),
+                              )
                             : Icon(
                                 icon,
                                 size: 20,

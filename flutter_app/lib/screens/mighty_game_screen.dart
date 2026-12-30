@@ -1278,7 +1278,8 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   color: scenicGlass,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: centerContent,
+                // A long name in large text or German is wider than a phone.
+                child: FittedBox(fit: BoxFit.scaleDown, child: centerContent),
               ),
               if (showTrumpCounter)
                 Align(
@@ -5591,10 +5592,12 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                 color: (round ?? 0) < 0 ? scenicTeamThem : scenicTeamUs,
               ),
             ),
-            SizedBox(
-              width: 44,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44),
               child: Text(
                 '$total',
+                maxLines: 1,
+                softWrap: false,
                 textAlign: TextAlign.right,
                 style: Cartoon.text(size: TypeScale.title, color: scenicHudInk),
               ),

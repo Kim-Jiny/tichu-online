@@ -1731,7 +1731,12 @@ class _GameScreenState extends State<GameScreen> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          _buildScoreBar(state),
+          Positioned.fill(
+            child: CustomSingleChildLayout(
+              delegate: const _ClearOfButtons(),
+              child: _buildScoreBar(state),
+            ),
+          ),
           // Top-card counter is rendered as a floating top-left overlay
           // (see _buildPortraitGameLayout) so it doesn't compete with
           // the scoreBar for horizontal space.
@@ -1839,6 +1844,14 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Widget _buildScoreBar(GameStateData state) {
+    // Its place has a fixed size; very large text is capped there.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.1,
+      child: Builder(builder: (context) => _buildScoreBarBody(state)),
+    );
+  }
+
+  Widget _buildScoreBarBody(GameStateData state) {
     final teamA = state.totalScores['teamA'] ?? 0;
     final teamB = state.totalScores['teamB'] ?? 0;
     final myTeam = state.myTeam;
@@ -3761,4 +3774,26 @@ class _TrickPlacement extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_TrickPlacement old) => old.preferredTop != preferredTop;
+}
+
+/// Centres the score pill, and moves it left only as far as it takes to stay
+/// clear of the chat and more buttons on the right.
+class _ClearOfButtons extends SingleChildLayoutDelegate {
+  const _ClearOfButtons();
+
+  static const _buttons = 96.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: constraints.maxWidth - _buttons);
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final centred = (size.width - child.width) / 2;
+    final left = math.min(centred, size.width - _buttons - child.width);
+    return Offset(math.max(0, left), (size.height - child.height) / 2);
+  }
+
+  @override
+  bool shouldRelayout(_ClearOfButtons oldDelegate) => false;
 }

@@ -218,14 +218,16 @@ class BubblePreview extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: style.decoration(),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Cartoon.userText(
-          size: TypeScale.body,
-          weight: FontWeight.w800,
-          color: style.inkOn,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          style: Cartoon.userText(
+            size: TypeScale.body,
+            weight: FontWeight.w800,
+            color: style.inkOn,
+          ),
         ),
       ),
     );

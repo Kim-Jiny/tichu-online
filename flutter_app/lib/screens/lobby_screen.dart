@@ -301,6 +301,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         Flexible(
           child: Text(
             text,
+            maxLines: 2,
             style: Cartoon.text(size: TypeScale.headline),
             overflow: TextOverflow.ellipsis,
           ),
@@ -1952,6 +1953,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   Widget _buildScenicHud(GameService game) {
+    // Its place has a fixed size; very large text is capped there.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.1,
+      child: Builder(builder: (context) => _buildScenicHudBody(game)),
+    );
+  }
+
+  Widget _buildScenicHudBody(GameService game) {
     void open(Widget screen) =>
         Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
     final l10n = L10n.of(context);
@@ -2079,6 +2088,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
   /// 글자를 붙여, 처음 온 사람도 무엇인지 알 수 있게 했다. 누르는 동작과 배지는
   /// 예전 헤더 버튼을 그대로 가져온다.
   Widget _buildLobbyBottomNav(GameService game) {
+    // Its place has a fixed size; very large text is capped there.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.1,
+      child: Builder(builder: (context) => _buildLobbyBottomNavBody(game)),
+    );
+  }
+
+  Widget _buildLobbyBottomNavBody(GameService game) {
     final l10n = L10n.of(context);
     final buttons = _buildLobbyActionButtons(game, 40, dock: true);
     final labels = [
@@ -2105,13 +2122,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   buttons[i],
-                  Text(
-                    labels[i],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Cartoon.text(
-                      size: TypeScale.caption,
-                      color: scenicDockInk,
+                  // Shrinks rather than cuts: "Einstellungen" is long.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      labels[i],
+                      maxLines: 1,
+                      style: Cartoon.text(
+                        size: TypeScale.caption,
+                        color: scenicDockInk,
+                      ),
                     ),
                   ),
                 ],

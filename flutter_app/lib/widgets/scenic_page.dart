@@ -357,11 +357,14 @@ class ScenicPill extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Cartoon.text(size: TypeScale.body, color: ink),
+            // A button's word shrinks to fit; half a word says nothing.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: Cartoon.text(size: TypeScale.body, color: ink),
+              ),
             ),
           ),
         ],

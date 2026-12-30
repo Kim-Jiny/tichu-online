@@ -21,6 +21,7 @@
   "settingsNotLatestVersion": "Nicht die neueste Version",
   "settingsUpdate": "Aktualisieren",
   "settingsLogout": "Abmelden",
+  "settingsLogoutConfirm": "Möchtest du dich abmelden?",
   "settingsDeleteAccount": "Konto löschen",
   "settingsDeleteAccountConfirm": "Möchten Sie Ihr Konto wirklich löschen?\nAlle Daten werden dauerhaft gelöscht.",
   "settingsNickname": "Spitzname",

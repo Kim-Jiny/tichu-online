@@ -73,6 +73,9 @@ class L10nDe extends L10n {
   String get settingsLogout => 'Abmelden';
 
   @override
+  String get settingsLogoutConfirm => 'Möchtest du dich abmelden?';
+
+  @override
   String get settingsDeleteAccount => 'Konto löschen';
 
   @override

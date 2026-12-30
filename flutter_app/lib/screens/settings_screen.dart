@@ -1,3 +1,4 @@
+import '../widgets/app_dialog.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/option_list.dart';
 import '../widgets/ui_icon.dart';
@@ -210,6 +211,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _logout() async {
     await context.read<SessionService>().logout();
+  }
+
+  /// A stray tap on 로그아웃 should not throw the player out.
+  Future<void> _confirmLogout() async {
+    final l10n = L10n.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AppDialog(
+        title: Text(l10n.settingsLogout),
+        content: Text(l10n.settingsLogoutConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.settingsLogout),
+          ),
+        ],
+      ),
+    );
+    if (yes == true && mounted) _logout();
   }
 
   void _showDeleteAccountDialog() {
@@ -1896,7 +1920,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       TextButton(
-                        onPressed: _logout,
+                        onPressed: _confirmLogout,
                         child: Text(
                           l10n.settingsLogout,
                           style: Cartoon.text(

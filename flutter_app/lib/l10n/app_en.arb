@@ -21,6 +21,7 @@
   "settingsNotLatestVersion": "Not the latest version",
   "settingsUpdate": "Update",
   "settingsLogout": "Logout",
+  "settingsLogoutConfirm": "Do you want to log out?",
   "settingsDeleteAccount": "Delete Account",
   "settingsDeleteAccountConfirm": "Are you sure you want to delete your account?\nAll data will be permanently deleted.",
   "settingsNickname": "Nickname",

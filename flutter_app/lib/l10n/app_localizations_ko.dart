@@ -72,6 +72,9 @@ class L10nKo extends L10n {
   String get settingsLogout => '로그아웃';
 
   @override
+  String get settingsLogoutConfirm => '로그아웃하시겠어요?';
+
+  @override
   String get settingsDeleteAccount => '회원탈퇴';
 
   @override

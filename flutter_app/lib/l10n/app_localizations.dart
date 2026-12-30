@@ -225,6 +225,12 @@ abstract class L10n {
   /// **'Logout'**
   String get settingsLogout;
 
+  /// No description provided for @settingsLogoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to log out?'**
+  String get settingsLogoutConfirm;
+
   /// No description provided for @settingsDeleteAccount.
   ///
   /// In en, this message translates to:

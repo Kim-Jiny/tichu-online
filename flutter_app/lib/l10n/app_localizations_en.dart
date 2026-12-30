@@ -73,6 +73,9 @@ class L10nEn extends L10n {
   String get settingsLogout => 'Logout';
 
   @override
+  String get settingsLogoutConfirm => 'Do you want to log out?';
+
+  @override
   String get settingsDeleteAccount => 'Delete Account';
 
   @override

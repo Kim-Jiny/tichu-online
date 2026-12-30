@@ -663,13 +663,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                   _moreOpen = false;
                   _soundPanelOpen = false;
                 });
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const RulesScreen(initialGame: 'love_letter'),
-                  ),
-                );
+                openRules(context, initialGame: 'love_letter');
               },
             ),
             _buildTopActionButton(

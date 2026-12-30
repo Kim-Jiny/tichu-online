@@ -2287,7 +2287,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ScenicHudChip(
               width: 44,
               semanticLabel: l10n.rulesTitle,
-              onTap: () => open(const RulesScreen()),
+              onTap: () => openRules(context),
               child: const RulebookIcon(size: 28),
             ),
             const SizedBox(width: 8),
@@ -3918,13 +3918,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 _roomMoreItem(
                   icon: Icons.menu_book_rounded,
                   label: l10n.rulesTitle,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          RulesScreen(initialGame: game.currentGameType),
-                    ),
-                  ),
+                  onTap: () => openRules(context, initialGame: game.currentGameType),
                 ),
                 _roomMoreItem(
                   icon: Icons.share_rounded,

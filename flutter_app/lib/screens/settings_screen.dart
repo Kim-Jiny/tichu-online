@@ -1744,12 +1744,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _buildRow(
                         art: 'rulebook',
                         title: L10n.of(context).rulesTitle,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const RulesScreen(),
-                          ),
-                        ),
+                        onTap: () => openRules(context),
                       ),
                     ]);
                   },

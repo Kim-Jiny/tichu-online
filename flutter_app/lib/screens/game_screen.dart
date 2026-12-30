@@ -806,12 +806,7 @@ class _GameScreenState extends State<GameScreen> {
                       _moreOpen = false;
                       _soundPanelOpen = false;
                     });
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const RulesScreen(initialGame: 'tichu'),
-                      ),
-                    );
+                    openRules(context, initialGame: 'tichu');
                   },
                 ),
                 _buildMenuButton(game),

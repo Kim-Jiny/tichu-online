@@ -1041,12 +1041,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                   _moreOpen = false;
                   _soundPanelOpen = false;
                 });
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const RulesScreen(initialGame: 'mighty'),
-                  ),
-                );
+                openRules(context, initialGame: 'mighty');
               },
             ),
             _buildTopActionButton(

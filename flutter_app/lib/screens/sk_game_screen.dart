@@ -808,13 +808,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                   _moreOpen = false;
                   _soundPanelOpen = false;
                 });
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const RulesScreen(initialGame: 'skull_king'),
-                  ),
-                );
+                openRules(context, initialGame: 'skull_king');
               },
             ),
             _buildTopActionButton(

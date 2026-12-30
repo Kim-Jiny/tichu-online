@@ -1,6 +1,9 @@
 import '../theme/type_scale.dart';
 import '../widgets/tichu_special_art.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../services/game_service.dart';
+import '../utils/desktop_web.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/cartoon.dart';
 import '../widgets/cartoon_icons.dart';
@@ -9,12 +12,38 @@ import '../widgets/scenic_page.dart';
 import '../widgets/sk_number_card.dart';
 import '../widgets/sk_pirate_ability_panel.dart';
 
+/// Opens the rulebook. A page of its own on a phone; on a computer a window
+/// over whatever is on screen, so that reading a rule does not leave the table.
+Future<void> openRules(BuildContext context, {String? initialGame}) {
+  if (!isDesktopWeb) {
+    return Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => RulesScreen(initialGame: initialGame)),
+    );
+  }
+  return showDialog<void>(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(32),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: RulesScreen(initialGame: initialGame, inWindow: true),
+      ),
+    ),
+  );
+}
+
 /// Rules / "게임설명" screen — accessible from the lobby header.
 /// Shows Tichu and Skull King rules with exact card counts. The Skull King
 /// tab also lists the optional expansions (Kraken / White Whale / Loot) with
 /// their card counts so players understand what a room creator is enabling.
 class RulesScreen extends StatefulWidget {
-  const RulesScreen({super.key, this.initialGame});
+  const RulesScreen({super.key, this.initialGame, this.inWindow = false});
+
+  /// Drawn as the window [openRules] puts up, not as a page.
+  final bool inWindow;
 
   /// 'tichu' · 'skull_king' · 'love_letter' · 'mighty'
   final String? initialGame;
@@ -94,81 +123,119 @@ class _RulesScreenState extends State<RulesScreen> {
       'mighty' => _buildMightyRules(),
       _ => _buildTichuRules(),
     };
-    return ScenicPage(
-      title: L10n.of(context).rulesTitle,
-      bottom: const SizedBox.shrink(),
-      child: Column(
-        children: [
-          // 게임 선택: 드롭다운 대신 네 게임을 한눈에 — 한 번 눌러 바로 전환.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-            child: ScenicSegment(
-              labels: [for (final g in _games) _gameLabel(g)],
-              selected: _games.indexOf(_selectedGame),
-              onSelect: (i) => setState(() {
-                _selectedGame = _games[i];
-                _active = 0;
-              }),
-            ),
+    final content = Column(
+      children: [
+        // 게임 선택: 드롭다운 대신 네 게임을 한눈에 — 한 번 눌러 바로 전환.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+          child: ScenicSegment(
+            labels: [for (final g in _games) _gameLabel(g)],
+            selected: _games.indexOf(_selectedGame),
+            onSelect: (i) => setState(() {
+              _selectedGame = _games[i];
+              _active = 0;
+            }),
           ),
-          // 목차: 이 게임의 섹션으로 바로 점프.
-          SizedBox(
-            height: 40,
-            child: SingleChildScrollView(
-              key: ValueKey('toc-$_selectedGame'),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, e) in _toc.indexed)
-                    Padding(
-                      key: _chipKey(e.title),
-                      padding: const EdgeInsets.only(right: 8),
-                      child: CartoonPressable(
-                        scale: 0.92,
-                        onTap: () => _jumpTo(e.key),
-                        child: Container(
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: i == _active
-                                ? Cartoon.popupAccent
-                                : Cartoon.ink.withValues(alpha: 0.07),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            e.title,
-                            style: Cartoon.text(
-                              size: TypeScale.caption,
-                              color: i == _active ? Colors.white : Cartoon.ink,
-                            ),
+        ),
+        // 목차: 이 게임의 섹션으로 바로 점프.
+        SizedBox(
+          height: 40,
+          child: SingleChildScrollView(
+            key: ValueKey('toc-$_selectedGame'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, e) in _toc.indexed)
+                  Padding(
+                    key: _chipKey(e.title),
+                    padding: const EdgeInsets.only(right: 8),
+                    child: CartoonPressable(
+                      scale: 0.92,
+                      onTap: () => _jumpTo(e.key),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: i == _active
+                              ? Cartoon.popupAccent
+                              : Cartoon.ink.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          e.title,
+                          style: Cartoon.text(
+                            size: TypeScale.caption,
+                            color: i == _active ? Colors.white : Cartoon.ink,
                           ),
                         ),
                       ),
                     ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          key: _bodyKey,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: SingleChildScrollView(
+              // 게임을 바꾸면 새 스크롤로 시작해서 항상 맨 위부터 보여 준다.
+              key: ValueKey(_selectedGame),
+              padding: EdgeInsets.fromLTRB(
+                14,
+                6,
+                14,
+                24 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
+              child: body,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (!widget.inWindow) {
+      return ScenicPage(
+        title: L10n.of(context).rulesTitle,
+        bottom: const SizedBox.shrink(),
+        child: content,
+      );
+    }
+    return Theme(
+      data: cartoonTheme(Theme.of(context)),
+      child: ScenicSheet(
+        colors: scenicPanelColors(context.watch<GameService>()),
+        floating: true,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 12, 10, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      L10n.of(context).rulesTitle,
+                      style: Cartoon.text(
+                        size: TypeScale.headline,
+                        weight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close_rounded, color: Cartoon.ink),
+                  ),
                 ],
               ),
             ),
-          ),
-          Expanded(
-            key: _bodyKey,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _onScroll,
-              child: SingleChildScrollView(
-                // 게임을 바꾸면 새 스크롤로 시작해서 항상 맨 위부터 보여 준다.
-                key: ValueKey(_selectedGame),
-                padding: EdgeInsets.fromLTRB(
-                  14,
-                  6,
-                  14,
-                  24 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: body,
-              ),
-            ),
-          ),
-        ],
+            Expanded(child: content),
+          ],
+        ),
       ),
     );
   }

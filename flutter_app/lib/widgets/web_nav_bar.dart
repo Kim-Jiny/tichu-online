@@ -208,7 +208,7 @@ class WebNavBar extends StatelessWidget {
                 ScenicHudChip(
                   width: 44,
                   semanticLabel: l10n.rulesTitle,
-                  onTap: () => go(context, (_) => const RulesScreen()),
+                  onTap: () => openRules(context),
                   child: const RulebookIcon(size: 28),
                 ),
                 const SizedBox(width: 8),

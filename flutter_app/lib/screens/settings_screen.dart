@@ -1,3 +1,4 @@
+import '../widgets/ui_icon.dart';
 import '../widgets/app_dialog.dart';
 import '../services/app_icon_service.dart';
 import '../widgets/app_icon_picker.dart';
@@ -1435,29 +1436,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildRow({
-    required IconData icon,
+    /// A name in assets/ui/.
+    required String art,
     required String title,
-    Color? iconColor,
     String? subtitle,
     Widget? trailing,
     VoidCallback? onTap,
     bool enabled = true,
-
-    /// Drawn in place of [icon] when a row wants artwork rather than a glyph.
-    /// [icon] stays required so every row still declares a sensible fallback.
-    Widget? leading,
   }) {
-    final tone = iconColor ?? Cartoon.ink;
     final chip = SizedBox(
       width: 26,
       height: 34,
       child: Center(
-        child:
-            leading ??
-            Opacity(
-              opacity: enabled ? 1 : 0.4,
-              child: Icon(icon, color: tone, size: 21),
-            ),
+        child: Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: UiIcon(art, size: 25),
+        ),
       ),
     );
     final content = Padding(
@@ -1630,8 +1624,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _buildSection(l10n.settingsAccountSection, [
                   if (game.authProvider == 'local') ...[
                     _buildRow(
-                      icon: Icons.lock_outline,
-                      iconColor: Cartoon.onSurface(const Color(0xFF8A7A72)),
+                      art: 'lock',
                       title: l10n.settingsChangePassword,
                       onTap: () => showDialog(
                         context: context,
@@ -1648,8 +1641,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                   _buildRow(
-                    icon: Icons.link,
-                    iconColor: Cartoon.onSurface(const Color(0xFF7E57C2)),
+                    art: 'link',
                     title: l10n.settingsSocialLink,
                     subtitle: game.authProvider != 'local'
                         ? l10n.settingsSocialLinked(
@@ -1684,8 +1676,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 12),
                 _buildSection(L10n.of(context).settingsNotices, [
                   _buildRow(
-                    icon: Icons.campaign,
-                    iconColor: Cartoon.onSurface(const Color(0xFF42A5F5)),
+                    art: 'megaphone',
                     title: L10n.of(context).settingsNotices,
                     onTap: _openNoticesPage,
                     trailing: Row(
@@ -1736,8 +1727,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // waiting to be read, and a player looking for
                   // "did they get back to me" checks the same place.
                   _buildRow(
-                    icon: Icons.mark_email_unread,
-                    iconColor: Cartoon.onSurface(const Color(0xFFEF6C00)),
+                    art: 'mail',
                     title: L10n.of(context).mailboxTitle,
                     onTap: _openMailbox,
                     trailing: Row(
@@ -1789,10 +1779,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   _buildSection(l10n.settingsSoundSection, [
                     _buildRow(
-                      icon: game.sfxVolume <= 0.01
-                          ? Icons.volume_off
-                          : Icons.volume_up,
-                      iconColor: const Color(0xFF64B5F6),
+                      art: game.sfxVolume <= 0.01 ? 'volume_off' : 'volume',
                       title: l10n.settingsSoundVolume,
                       trailing: SizedBox(
                         width: 150,
@@ -1814,8 +1801,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Cartoon.ink.withValues(alpha: 0.08),
                       ),
                       _buildRow(
-                        icon: Icons.vibration,
-                        iconColor: const Color(0xFF64B5F6),
+                        art: 'vibrate',
                         title: l10n.settingsVibration,
                         subtitle: l10n.settingsVibrationDesc,
                         trailing: Switch(
@@ -1825,10 +1811,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                   ]),
+                  const SizedBox(height: 12),
                   _buildSection(l10n.settingsNotificationsSection, [
                     _buildRow(
-                      icon: Icons.notifications,
-                      iconColor: const Color(0xFF64B5F6),
+                      art: 'bell',
                       title: l10n.settingsPushNotifications,
                       subtitle: l10n.settingsPushNotificationsDesc,
                       trailing: Switch(
@@ -1854,10 +1840,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // silently come back when notifications were
                     // re-enabled — consent nobody gave a second time.
                     _buildRow(
-                      icon: Icons.campaign_outlined,
-                      iconColor: game.pushEnabled
-                          ? Cartoon.onSurface(const Color(0xFFE08A1E))
-                          : const Color(0xFFC9BFB9),
+                      art: 'gift',
                       title: l10n.settingsMarketingPush,
                       subtitle: game.pushEnabled
                           ? l10n.settingsMarketingPushHint
@@ -1882,10 +1865,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // 게 성가시다는 이유로 마케팅 동의 자체를
                     // 철회하면 되돌리는 데 다시 동의를 받아야 한다.
                     _buildRow(
-                      icon: Icons.event_available_outlined,
-                      iconColor: attendancePushActive
-                          ? Cartoon.onSurface(const Color(0xFF66A15E))
-                          : const Color(0xFFC9BFB9),
+                      art: 'attendance',
                       title: l10n.settingsAttendancePush,
                       subtitle: attendancePushActive
                           ? l10n.settingsAttendancePushHint
@@ -1905,8 +1885,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Cartoon.ink.withValues(alpha: 0.08),
                       ),
                       _buildRow(
-                        icon: Icons.support_agent,
-                        iconColor: Cartoon.onSurface(const Color(0xFFAB47BC)),
+                        art: 'chat',
                         title: l10n.settingsInquiryNotifications,
                         subtitle: l10n.settingsInquiryNotificationsDesc,
                         trailing: Switch(
@@ -1919,8 +1898,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Cartoon.ink.withValues(alpha: 0.08),
                       ),
                       _buildRow(
-                        icon: Icons.report_gmailerrorred,
-                        iconColor: Cartoon.onSurface(const Color(0xFFEF5350)),
+                        art: 'goal',
                         title: l10n.settingsReportNotifications,
                         subtitle: l10n.settingsReportNotificationsDesc,
                         trailing: Switch(
@@ -1933,8 +1911,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Cartoon.ink.withValues(alpha: 0.08),
                       ),
                       _buildRow(
-                        icon: Icons.payments_outlined,
-                        iconColor: Cartoon.onSurface(const Color(0xFF26A69A)),
+                        art: 'gold',
                         title: l10n.settingsPaymentNotifications,
                         subtitle: l10n.settingsPaymentNotificationsDesc,
                         trailing: Switch(
@@ -1948,8 +1925,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 12),
                 _buildSection(l10n.settingsCardViewPolicy, [
                   _buildRow(
-                    icon: Icons.visibility_outlined,
-                    iconColor: Cartoon.onSurface(const Color(0xFF6A6090)),
+                    art: 'eye',
                     title: l10n.settingsCardViewPolicy,
                     subtitle: _cardViewPrefLabel(l10n, game.cardViewPref),
                     trailing: Icon(
@@ -1974,8 +1950,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           );
                     return _buildSection(l10n.settingsLanguage, [
                       _buildRow(
-                        icon: Icons.language,
-                        iconColor: Cartoon.onSurface(const Color(0xFF42A5F5)),
+                        art: 'globe',
                         title: l10n.settingsLanguage,
                         subtitle: currentLabel,
                         onTap: () =>
@@ -2001,8 +1976,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // button took that spot.
                 _buildSection(L10n.of(context).rulesTitle, [
                   _buildRow(
-                    icon: Icons.menu_book_rounded,
-                    iconColor: const Color(0xFFFF8A65),
+                    art: 'rulebook',
                     title: L10n.of(context).rulesTitle,
                     onTap: () => Navigator.push(
                       context,
@@ -2023,9 +1997,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   // see couponRedeemAllowed.
                   if (couponRedeemAllowed) ...[
                     _buildRow(
-                      icon: Icons.confirmation_number_outlined,
-                      iconColor: Cartoon.onSurface(const Color(0xFFB07B2E)),
-                      leading: couponIcon(size: 22),
+                      art: 'coupon',
                       title: l10n.couponRedeemTitle,
                       onTap: () => showCouponRedeemDialog(context),
                       trailing: Icon(
@@ -2040,8 +2012,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                   _buildRow(
-                    icon: Icons.help_outline,
-                    iconColor: Cartoon.onSurface(const Color(0xFFBA68C8)),
+                    art: 'help',
                     title: l10n.settingsSubmitInquiry,
                     onTap: _showInquiryDialog,
                     trailing: Icon(
@@ -2055,8 +2026,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: Cartoon.ink.withValues(alpha: 0.08),
                   ),
                   _buildRow(
-                    icon: Icons.mark_email_read,
-                    iconColor: Cartoon.onSurface(const Color(0xFF1E88E5)),
+                    art: 'chat',
                     title: l10n.settingsInquiryHistory,
                     onTap: _showInquiryHistoryDialog,
                     trailing: Consumer<GameService>(
@@ -2094,10 +2064,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         builder: (context) {
                           final outdated = _isOutdated(game.latestVersion);
                           return _buildRow(
-                            icon: Icons.info_outline,
-                            iconColor: outdated
-                                ? Cartoon.onSurface(const Color(0xFFE53935))
-                                : Cartoon.onSurface(const Color(0xFF7E57C2)),
+                            art: 'info',
                             // "앱 버전" is wrong in a browser — there
                             // is no app to have a version, just the
                             // build being served.
@@ -2143,8 +2110,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Cartoon.ink.withValues(alpha: 0.08),
                       ),
                       _buildRow(
-                        icon: Icons.description_outlined,
-                        iconColor: Cartoon.onSurface(const Color(0xFF8A7A72)),
+                        art: 'document',
                         title: l10n.settingsTermsOfService,
                         onTap: () => _showTextViewDialog(
                           l10n.settingsTermsOfService,
@@ -2162,8 +2128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: Cartoon.ink.withValues(alpha: 0.08),
                       ),
                       _buildRow(
-                        icon: Icons.privacy_tip_outlined,
-                        iconColor: Cartoon.onSurface(const Color(0xFF8A7A72)),
+                        art: 'shield',
                         title: l10n.settingsPrivacyPolicy,
                         onTap: () => _showTextViewDialog(
                           l10n.settingsPrivacyPolicy,
@@ -2182,8 +2147,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   _buildSection(l10n.settingsAdminSection, [
                     _buildRow(
-                      icon: Icons.admin_panel_settings_outlined,
-                      iconColor: Cartoon.onSurface(const Color(0xFF7E57C2)),
+                      art: 'settings',
                       title: l10n.settingsAdminCenter,
                       subtitle: l10n.settingsAdminCenterDesc,
                       onTap: () {
@@ -2200,8 +2164,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 12),
                 _buildSection(l10n.settingsAccountManagement, [
                   _buildRow(
-                    icon: Icons.block,
-                    iconColor: Cartoon.onSurface(const Color(0xFF8A7A72)),
+                    art: 'ban',
                     title: l10n.settingsBlockedUsers,
                     onTap: () => _showBlockedUsers(game),
                     trailing: Icon(

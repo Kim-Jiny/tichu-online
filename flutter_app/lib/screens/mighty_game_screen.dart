@@ -1,4 +1,3 @@
-import '../widgets/desktop_web_shell.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
@@ -700,7 +699,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ],
             ),
             actions: [
-              HiddenBySidePanel(child: _buildTopActionButton(
+              _buildTopActionButton(
                 icon: Icons.chat_bubble_outline_rounded,
                 active: _chatOpen,
                 badgeCount: _chatOpen
@@ -718,7 +717,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                     }
                   });
                 },
-              )),
+              ),
               const SizedBox(width: 6),
               _buildTopActionButton(
                 icon: Icons.more_horiz,
@@ -810,7 +809,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: HiddenBySidePanel(child: _buildTopActionButton(
+                child: _buildTopActionButton(
                   icon: Icons.chat_bubble_outline_rounded,
                   active: _chatOpen,
                   badgeCount: _chatOpen
@@ -831,7 +830,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
                       }
                     });
                   },
-                )),
+                ),
               ),
               _buildTopActionButton(
                 icon: Icons.more_horiz,

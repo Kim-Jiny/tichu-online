@@ -1,4 +1,3 @@
-import '../widgets/desktop_web_shell.dart';
 import '../widgets/scenic_dialog.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
@@ -433,7 +432,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             },
           ),
           const SizedBox(width: 6),
-          HiddenBySidePanel(child: _buildTopActionButton(
+          _buildTopActionButton(
             icon: Icons.chat_bubble_outline_rounded,
             active: _chatOpen,
             badgeCount: _chatOpen ? 0 : unread.clamp(0, 99),
@@ -448,7 +447,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 }
               });
             },
-          )),
+          ),
           const SizedBox(width: 6),
           _buildTopActionButton(
             icon: Icons.more_horiz,
@@ -550,7 +549,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
             },
           ),
           const SizedBox(width: 6),
-          HiddenBySidePanel(child: _buildTopActionButton(
+          _buildTopActionButton(
             icon: Icons.chat_bubble_outline_rounded,
             active: _chatOpen,
             badgeCount: _chatOpen ? 0 : unread.clamp(0, 99),
@@ -565,7 +564,7 @@ class _LLGameScreenState extends State<LLGameScreen> {
                 }
               });
             },
-          )),
+          ),
           const SizedBox(width: 6),
           _buildTopActionButton(
             icon: Icons.more_horiz,

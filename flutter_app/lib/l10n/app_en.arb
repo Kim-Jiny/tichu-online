@@ -3730,5 +3730,6 @@
   "waitingKickHint": "Removes them from the room",
   "gameMenuCards": "Hands",
   "gameMenuSound": "Sound",
-  "gameMenuRules": "Rules"
+  "gameMenuRules": "Rules",
+  "lobbyWebRooms": "Open rooms"
 }

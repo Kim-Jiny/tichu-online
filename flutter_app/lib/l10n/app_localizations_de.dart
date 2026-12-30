@@ -6406,4 +6406,7 @@ class L10nDe extends L10n {
 
   @override
   String get gameMenuRules => 'Regeln';
+
+  @override
+  String get lobbyWebRooms => 'Offene Räume';
 }

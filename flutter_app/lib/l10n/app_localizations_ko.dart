@@ -6189,4 +6189,7 @@ class L10nKo extends L10n {
 
   @override
   String get gameMenuRules => '규칙';
+
+  @override
+  String get lobbyWebRooms => '열린 방';
 }

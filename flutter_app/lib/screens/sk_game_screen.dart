@@ -1,4 +1,3 @@
-import '../widgets/desktop_web_shell.dart';
 import '../widgets/scenic_dialog.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
@@ -625,7 +624,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
             onTap: () => _showScoreHistoryDialog(state),
           ),
           const SizedBox(width: 6),
-          HiddenBySidePanel(child: _buildTopActionButton(
+          _buildTopActionButton(
             icon: Icons.chat_bubble_outline_rounded,
             active: _chatOpen,
             badgeCount: _chatOpen
@@ -642,7 +641,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
                 }
               });
             },
-          )),
+          ),
           const SizedBox(width: 6),
           _buildTopActionButton(
             icon: Icons.more_horiz,
@@ -697,7 +696,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
           ),
           const SizedBox(width: 6),
         ],
-        HiddenBySidePanel(child: _buildTopActionButton(
+        _buildTopActionButton(
           icon: Icons.chat_bubble_outline_rounded,
           active: _chatOpen,
           badgeCount: _chatOpen
@@ -713,7 +712,7 @@ class _SKGameScreenState extends State<SKGameScreen> {
               }
             });
           },
-        )),
+        ),
         const SizedBox(width: 6),
         _buildTopActionButton(
           icon: Icons.more_horiz,

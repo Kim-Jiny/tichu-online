@@ -1,4 +1,3 @@
-import '../widgets/desktop_web_shell.dart';
 import '../widgets/card_view_popups.dart';
 import '../widgets/app_dialog.dart';
 import '../theme/type_scale.dart';
@@ -723,7 +722,7 @@ class _GameScreenState extends State<GameScreen> {
     }
     final unreadCount = totalMessages - _lastSeenMessageCount;
 
-    return HiddenBySidePanel(child: SpectatorActionButton(
+    return SpectatorActionButton(
       icon: Icons.chat_bubble_outline_rounded,
       glass: true,
       active: _chatOpen,
@@ -735,7 +734,7 @@ class _GameScreenState extends State<GameScreen> {
           _scrollChatToBottom();
         }
       }),
-    ));
+    );
   }
 
   Widget _buildSoundButton(GameService game) {

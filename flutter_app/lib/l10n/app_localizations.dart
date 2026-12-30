@@ -11132,6 +11132,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Rules'**
   String get gameMenuRules;
+
+  /// No description provided for @lobbyWebRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Open rooms'**
+  String get lobbyWebRooms;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

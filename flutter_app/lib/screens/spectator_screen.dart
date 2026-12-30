@@ -1,5 +1,4 @@
 import '../theme/type_scale.dart';
-import '../widgets/desktop_web_shell.dart';
 import '../widgets/spectator_bottom_fill.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -1262,7 +1261,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   }
 
   Widget _buildChatButton(GameService game) {
-    return HiddenBySidePanel(child: SpectatorActionButton(
+    return SpectatorActionButton(
       glass: true,
       icon: Icons.chat_bubble_outline_rounded,
       active: _chatOpen,
@@ -1276,7 +1275,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
           _scrollChatToBottom();
         }
       }),
-    ));
+    );
   }
 
   Widget _buildChatPanel(GameService game) {

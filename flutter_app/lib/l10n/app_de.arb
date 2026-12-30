@@ -2418,5 +2418,6 @@
   "waitingKickHint": "Entfernt die Person aus dem Raum",
   "gameMenuCards": "Karten",
   "gameMenuSound": "Ton",
-  "gameMenuRules": "Regeln"
+  "gameMenuRules": "Regeln",
+  "lobbyWebRooms": "Offene Räume"
 }

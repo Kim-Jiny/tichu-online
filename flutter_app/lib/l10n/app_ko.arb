@@ -2418,5 +2418,6 @@
   "waitingKickHint": "방에서 나가게 해요",
   "gameMenuCards": "패 보기",
   "gameMenuSound": "소리",
-  "gameMenuRules": "규칙"
+  "gameMenuRules": "규칙",
+  "lobbyWebRooms": "열린 방"
 }

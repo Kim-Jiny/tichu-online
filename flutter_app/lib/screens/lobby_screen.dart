@@ -1,4 +1,5 @@
-import '../widgets/desktop_web_shell.dart';
+import '../utils/desktop_web.dart';
+import '../widgets/friends_rail.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
@@ -699,7 +700,31 @@ class _LobbyScreenState extends State<LobbyScreen> {
     required VoidCallback onTap,
     required double box,
     bool flat = false,
+    String? label,
   }) {
+    if (label != null) {
+      return CartoonPressable(
+        onTap: onTap,
+        scale: 0.94,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              UiIcon(art, size: 28),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: Cartoon.text(
+                  size: TypeScale.title,
+                  color: scenicDockInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (flat) {
       return CartoonPressable(
         onTap: onTap,
@@ -773,15 +798,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final Set<String> skExpansionsSelected = <String>{};
     String? errorText;
     void Function(void Function())? dialogSetState;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      // Closed by the X or the barrier. A drag would skip the keyboard-first
-      // dismissal below.
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      builder: (context) => StatefulBuilder(
+    _presentForm(
+      (context) => StatefulBuilder(
         builder: (context, setState) {
           dialogSetState = setState;
 
@@ -1022,9 +1040,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   constraints: const BoxConstraints(maxWidth: 520),
                   decoration: BoxDecoration(
                     color: AppDialog.paper,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(28),
-                    ),
+                    borderRadius: isDesktopWeb
+                        ? BorderRadius.circular(28)
+                        : const BorderRadius.vertical(top: Radius.circular(28)),
                   ),
                   child: Material(
                     type: MaterialType.transparency,
@@ -1600,7 +1618,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
     final landscapeNow =
         !kIsWeb && MediaQuery.of(context).orientation == Orientation.landscape;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncMissionHint(missionGame, landscapeNow);
+      if (!mounted) return;
+      // The desktop bar is on top, as in landscape: the bubble points up.
+      _syncMissionHint(missionGame, landscapeNow || _wideWeb(context));
     });
     // Same call the game screen makes: the landscape variants are built for a
     // tablet held sideways, and the app no longer rotates at all, so on the web
@@ -1729,6 +1749,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ],
                     );
                   }
+                  if (_wideWeb(context)) return _buildWebLobby(game);
                   final lobby = _buildLobbyView(game, isLandscape: isLandscape);
                   Widget content = lobby;
                   if (kIsWeb) {
@@ -1767,6 +1788,357 @@ class _LobbyScreenState extends State<LobbyScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  bool _wideWeb(BuildContext context) =>
+      isDesktopWeb && MediaQuery.sizeOf(context).width >= 1000;
+
+  /// A bottom sheet on a phone, a dialog in the middle of a computer screen.
+  void _presentForm(WidgetBuilder builder) {
+    if (isDesktopWeb) {
+      showDialog<void>(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          child: builder(context),
+        ),
+      );
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      // Closed by the X or the barrier. A drag would skip the keyboard-first
+      // dismissal in the form.
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      builder: builder,
+    );
+  }
+
+  // ───────────── desktop browser ─────────────
+
+  /// The same art, paper panels and room cards as the phone lobby, laid out as
+  /// a web page: navigation across the top, then filters, rooms and friends.
+  Widget _buildWebLobby(GameService game) {
+    final panel = _lobbyPanel(game, BorderRadius.circular(24));
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ScenicBackdrop(
+            image: context.watch<AppAssetsService>().backgroundImage,
+            height: MediaQuery.sizeOf(context).height,
+            fadeTo: const Color(0x00000000),
+          ),
+        ),
+        Positioned.fill(
+          child: Column(
+            children: [
+              _buildWebTopBar(game),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1320),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: 230,
+                            child: _buildWebSidebar(game, panel),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(child: _buildWebRooms(game, panel)),
+                          // Friends give way first as the window narrows.
+                          if (MediaQuery.sizeOf(context).width >= 1180) ...[
+                            const SizedBox(width: 16),
+                            SizedBox(
+                              width: 270,
+                              child: _buildWebPanel(
+                                panel,
+                                title: L10n.of(context).friendsTitle,
+                                child: FriendsRail(
+                                  onTapName: (name) =>
+                                      _showUserProfileDialog(name, game),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWebTopBar(GameService game) {
+    void open(Widget screen) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    final l10n = L10n.of(context);
+    final buttons = _buildLobbyActionButtons(
+      game,
+      44,
+      dock: true,
+      labels: [
+        l10n.shopTitle,
+        l10n.friendsTitle,
+        l10n.rankingTitle,
+        l10n.missionsTitle,
+        l10n.settingsTitle,
+      ],
+    );
+    return Container(
+      color: scenicDock,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Row(
+        children: [
+          Image.asset('assets/dragon_head.webp', width: 40, height: 40),
+          const SizedBox(width: 8),
+          Text(
+            'Tichu Online',
+            style: Cartoon.text(size: TypeScale.headline, color: scenicHudInk),
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(children: buttons),
+              ),
+            ),
+          ),
+          if (game.unreadMailCount > 0) ...[
+            const SizedBox(width: 8),
+            ScenicHudChip(
+              width: 44,
+              semanticLabel: l10n.mailboxTitle,
+              onTap: () => open(const MailboxScreen()),
+              child: Badge(
+                label: Text(
+                  game.unreadMailCount > 9 ? '9+' : '${game.unreadMailCount}',
+                ),
+                child: const UiIcon('mail', size: 28),
+              ),
+            ),
+          ],
+          const SizedBox(width: 8),
+          ScenicHudChip(
+            width: 44,
+            semanticLabel: l10n.rulesTitle,
+            onTap: () => open(const RulesScreen()),
+            child: const RulebookIcon(size: 28),
+          ),
+          const SizedBox(width: 8),
+          ScenicHudChip(
+            onTap: () => showGoldHistoryDialog(context, game),
+            padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GoldIcon(size: 26, amount: game.gold),
+                const SizedBox(width: 6),
+                Text(
+                  game.walletLoaded ? _headerGold(game.gold) : '…',
+                  style: Cartoon.text(
+                    size: TypeScale.title,
+                    color: scenicHudInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ScenicHudChip(
+            semanticLabel: l10n.lobbyMyProfile,
+            onTap: () => _showUserProfileDialog(game.playerName, game),
+            padding: const EdgeInsets.fromLTRB(3, 0, 14, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipOval(
+                  child: ProfileAvatar(
+                    photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
+                    size: 36,
+                    borderRadius: 0,
+                    fallback: Image.asset(
+                      'assets/dragon_head.webp',
+                      width: 36,
+                      height: 36,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ScenicNameAndLevel(
+                  name: game.playerName,
+                  level: game.level,
+                  expTotal: game.expTotal,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWebPanel(
+    BoxDecoration decoration, {
+    required String title,
+    required Widget child,
+    Widget? trailing,
+  }) {
+    return Container(
+      decoration: decoration,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 12, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Cartoon.text(size: TypeScale.headline),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+          ),
+          Expanded(
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWebSidebar(GameService game, BoxDecoration panel) {
+    final l10n = L10n.of(context);
+    Widget filter(String? type, String label) {
+      final selected = _roomGameFilter == type;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Material(
+          color: selected ? Cartoon.orange : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => setState(() => _roomGameFilter = type),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  Image.asset(gameTypeAsset(type), width: 36, height: 36),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Cartoon.text(
+                        size: TypeScale.title,
+                        color: selected ? Colors.white : Cartoon.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: panel,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ScenicPrimaryButton(
+            label: l10n.lobbyCreateRoom,
+            onTap: _showCreateRoomDialog,
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: ListView(
+              children: [
+                filter(null, l10n.lobbyFilterAll),
+                filter('tichu', l10n.lobbyTichu),
+                filter('mighty', l10n.rankingMighty),
+                filter('skull_king', l10n.lobbySkullKing),
+                filter('love_letter', l10n.lobbyLoveLetter),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWebRooms(GameService game, BoxDecoration panel) {
+    final rooms = filterRoomsByGame(
+      game.roomList,
+      _roomGameFilter,
+      (r) => r.gameType,
+    )..sort((a, b) {
+      if (a.gameInProgress == b.gameInProgress) return 0;
+      return a.gameInProgress ? 1 : -1;
+    });
+    final Widget list;
+    if (!game.roomListReceived) {
+      list = _buildRoomListLoading();
+    } else if (rooms.isEmpty) {
+      list = game.roomList.isEmpty
+          ? _buildEmptyRoomList()
+          : _buildEmptyState(L10n.of(context).lobbyNoRoomsForFilter);
+    } else {
+      list = LayoutBuilder(
+        builder: (context, box) {
+          final columns = box.maxWidth >= 640 ? 2 : 1;
+          final width = (box.maxWidth - 28 - 12 * (columns - 1)) / columns;
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final room in rooms)
+                  SizedBox(
+                    key: ValueKey('room-${room.id}'),
+                    width: width,
+                    child: _buildRoomItem(room, scenic: true),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ..._lobbyBanners(game),
+        Expanded(
+          child: _buildWebPanel(
+            panel,
+            title: L10n.of(context).lobbyWebRooms,
+            trailing: _RefreshChip(onTap: game.requestRoomList),
+            child: list,
+          ),
+        ),
+      ],
     );
   }
 
@@ -2243,6 +2615,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     GameService game,
     double box, {
     bool dock = false,
+    List<String>? labels,
   }) {
     final attendance = game.attendanceState;
     // Never on the web: the attendance banner inside the shop is hidden there
@@ -2256,6 +2629,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           _buildIconButton(
             art: 'shop',
+            label: labels?[0],
             color: const Color(0xFFFFB74D),
             onTap: () {
               Navigator.push(
@@ -2289,6 +2663,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           _buildIconButton(
             art: 'people',
+            label: labels?[1],
             color: Cartoon.onSurface(const Color(0xFF7E57C2)),
             onTap: () {
               Navigator.push(
@@ -2325,6 +2700,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       ),
       _buildIconButton(
         art: 'trophy',
+            label: labels?[2],
         color: const Color(0xFF81C784),
         onTap: () {
           Navigator.push(
@@ -2344,6 +2720,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           children: [
             _buildIconButton(
               art: 'mission',
+            label: labels?[3],
               color: const Color(0xFFFF8A65),
               onTap: () {
                 _hideMissionHint();
@@ -2420,6 +2797,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           _buildIconButton(
             art: 'settings',
+            label: labels?[4],
             color: Cartoon.onSurface(const Color(0xFF9E9E9E)),
             onTap: () {
               Navigator.push(
@@ -4140,7 +4518,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
       }
       lines.insert(0, (sender: sender, message: message));
     }
-    return HiddenBySidePanel(child: WaitingChatStrip(
+    return WaitingChatStrip(
       lines: lines,
       placeholder: l10n.lobbyMessageHint,
       unread: math.max(0, game.chatMessages.length - _roomChatRead),
@@ -4152,7 +4530,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         });
         _scrollChatToBottom();
       },
-    ));
+    );
   }
 
   /// One button for what there is to do now; filling with bots sits beside it

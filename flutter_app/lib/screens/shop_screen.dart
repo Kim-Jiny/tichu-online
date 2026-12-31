@@ -542,7 +542,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
   /// 지갑: 토큰 상점, 보유 골드(누르면 내역), 충전.
   Widget _buildWalletRow(BuildContext context, GameService game) {
-    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final narrow = MediaQuery.sizeOf(context).width < 400;
     final l10n = L10n.of(context);
     const gold = Color(0xFFFFE29A);
     return Padding(

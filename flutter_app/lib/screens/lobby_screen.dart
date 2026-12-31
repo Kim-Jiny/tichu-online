@@ -2220,101 +2220,119 @@ class _LobbyScreenState extends State<LobbyScreen> {
       height: 72,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Expanded(
-              // On a very narrow phone there is no room for the name beside the
-              // avatar, and an empty stub of a pill is worse than none.
-              child: LayoutBuilder(
-                builder: (_, c) {
-                  final named = c.maxWidth >= 96;
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: ScenicHudChip(
-                      semanticLabel: l10n.lobbyMyProfile,
-                      onTap: () =>
-                          _showUserProfileDialog(game.playerName, game),
-                      padding: EdgeInsets.fromLTRB(3, 0, named ? 14 : 3, 0),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ClipOval(
-                            child: ColoredBox(
-                              color: const Color(0xFFFFE2A8),
-                              child: ProfileAvatar(
-                                photoUrl: game.resolvePhotoUrl(game.myPhotoUrl),
-                                size: 36,
-                                borderRadius: 0,
-                                fallback: Image.asset(
-                                  'assets/dragon_head.webp',
-                                  width: 36,
-                                  height: 36,
+        // Measured here: in landscape the header gets only part of the screen.
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // What is left once the buttons and the smallest avatar chip have
+            // had theirs.
+            final goldRoom = math.max(48.0, box.maxWidth - 212);
+            return Row(
+              children: [
+                Expanded(
+                  // On a very narrow phone there is no room for the name beside the
+                  // avatar, and an empty stub of a pill is worse than none.
+                  child: LayoutBuilder(
+                    builder: (_, c) {
+                      // Avatar, gap and the level line: about 110 at the least.
+                      final named = c.maxWidth >= 112;
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: ScenicHudChip(
+                          semanticLabel: l10n.lobbyMyProfile,
+                          onTap: () =>
+                              _showUserProfileDialog(game.playerName, game),
+                          padding: EdgeInsets.fromLTRB(3, 0, named ? 14 : 3, 0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ClipOval(
+                                child: ColoredBox(
+                                  color: const Color(0xFFFFE2A8),
+                                  child: ProfileAvatar(
+                                    photoUrl: game.resolvePhotoUrl(
+                                      game.myPhotoUrl,
+                                    ),
+                                    size: 36,
+                                    borderRadius: 0,
+                                    fallback: Image.asset(
+                                      'assets/dragon_head.webp',
+                                      width: 36,
+                                      height: 36,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                              if (named) ...[
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: ScenicNameAndLevel(
+                                    name: game.playerName,
+                                    level: game.level,
+                                    expTotal: game.expTotal,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                          if (named) ...[
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: ScenicNameAndLevel(
-                                name: game.playerName,
-                                level: game.level,
-                                expTotal: game.expTotal,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            if (game.unreadMailCount > 0) ...[
-              const SizedBox(width: 8),
-              ScenicHudChip(
-                width: 44,
-                semanticLabel: l10n.mailboxTitle,
-                onTap: () => open(const MailboxScreen()),
-                child: Badge(
-                  label: Text(
-                    game.unreadMailCount > 9 ? '9+' : '${game.unreadMailCount}',
+                        ),
+                      );
+                    },
                   ),
-                  child: const UiIcon('mail', size: 28),
                 ),
-              ),
-            ],
-            const SizedBox(width: 8),
-            ScenicHudChip(
-              width: 44,
-              semanticLabel: l10n.rulesTitle,
-              onTap: () => openRules(context),
-              child: const RulebookIcon(size: 28),
-            ),
-            const SizedBox(width: 8),
-            ScenicHudChip(
-              onTap: () => showGoldHistoryDialog(context, game),
-              padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GoldIcon(size: 26, amount: game.gold),
-                  const SizedBox(width: 6),
-                  Text(
-                    game.walletLoaded ? _headerGold(game.gold) : '…',
-                    // Larger still and the avatar has no room on a 320pt phone.
-                    textScaler: MediaQuery.textScalerOf(
-                      context,
-                    ).clamp(maxScaleFactor: 1.15),
-                    style: Cartoon.text(
-                      size: TypeScale.title,
-                      color: scenicHudInk,
+                if (game.unreadMailCount > 0) ...[
+                  const SizedBox(width: 8),
+                  ScenicHudChip(
+                    width: 44,
+                    semanticLabel: l10n.mailboxTitle,
+                    onTap: () => open(const MailboxScreen()),
+                    child: Badge(
+                      label: Text(
+                        game.unreadMailCount > 9
+                            ? '9+'
+                            : '${game.unreadMailCount}',
+                      ),
+                      child: const UiIcon('mail', size: 28),
                     ),
                   ),
                 ],
-              ),
-            ),
-          ],
+                const SizedBox(width: 8),
+                ScenicHudChip(
+                  width: 44,
+                  semanticLabel: l10n.rulesTitle,
+                  onTap: () => openRules(context),
+                  child: const RulebookIcon(size: 28),
+                ),
+                const SizedBox(width: 8),
+                ScenicHudChip(
+                  onTap: () => showGoldHistoryDialog(context, game),
+                  padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GoldIcon(size: 26, amount: game.gold),
+                      const SizedBox(width: 6),
+                      // The rest of the row is fixed, so a long balance shrinks
+                      // rather than pushing past the edge.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: goldRoom),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            game.walletLoaded ? _headerGold(game.gold) : '…',
+                            maxLines: 1,
+                            style: Cartoon.text(
+                              size: TypeScale.title,
+                              color: scenicHudInk,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -2390,6 +2408,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
         children: [
           for (var i = 0; i < buttons.length; i++)
             Expanded(
+              // A long word gets a wider slot, so it is not the one shrunk
+              // until it cannot be read.
+              flex: labels[i].length.clamp(8, 13),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -3926,7 +3947,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 _roomMoreItem(
                   icon: Icons.menu_book_rounded,
                   label: l10n.rulesTitle,
-                  onTap: () => openRules(context, initialGame: game.currentGameType),
+                  onTap: () =>
+                      openRules(context, initialGame: game.currentGameType),
                 ),
                 _roomMoreItem(
                   icon: Icons.share_rounded,
@@ -3937,7 +3959,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   icon: Icons.forum_outlined,
                   label: l10n.lobbyFriendsDm,
                   badgeCount: unread,
-                  onTap: () => openSubPage(context, (_) => const FriendsScreen()),
+                  onTap: () =>
+                      openSubPage(context, (_) => const FriendsScreen()),
                 ),
                 // Changes what YOU are in the room. A spectator is already
                 // one, and their way back is the 착석 button on a seat.
@@ -4260,19 +4283,28 @@ class _LobbyScreenState extends State<LobbyScreen> {
             textAlign: TextAlign.center,
             style: Cartoon.userText(size: TypeScale.body, color: scenicHudInk),
           ),
-          if (game.currentGameType == 'tichu') ...[
+          if (game.currentGameType == 'tichu' && !_teamToggleBelow) ...[
             const SizedBox(height: 10),
-            WaitingTeamToggle(
-              fixedLabel: l10n.lobbyRandomSeatingOff,
-              randomLabel: l10n.lobbyRandomSeatingOn,
-              random: _isRandomTeams(game),
-              onChanged: game.isHost && !game.isRankedRoom
-                  ? (value) => game.setRandomSeating(value)
-                  : null,
-            ),
+            _buildTeamToggle(game),
           ],
         ],
       ),
+    );
+  }
+
+  /// The seats of a narrow phone leave under 100pt between them, where the two
+  /// choices stacked and shrank until they could not be read.
+  bool get _teamToggleBelow => MediaQuery.sizeOf(context).width < 360;
+
+  Widget _buildTeamToggle(GameService game) {
+    final l10n = L10n.of(context);
+    return WaitingTeamToggle(
+      fixedLabel: l10n.lobbyRandomSeatingOff,
+      randomLabel: l10n.lobbyRandomSeatingOn,
+      random: _isRandomTeams(game),
+      onChanged: game.isHost && !game.isRankedRoom
+          ? (value) => game.setRandomSeating(value)
+          : null,
     );
   }
 
@@ -4303,11 +4335,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
     } else {
       return const SizedBox.shrink();
     }
-    return Wrap(
+    final legend = Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
       runSpacing: 4,
       children: pills,
+    );
+    if (!_teamToggleBelow || game.currentGameType != 'tichu') return legend;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [_buildTeamToggle(game), const SizedBox(height: 6), legend],
     );
   }
 

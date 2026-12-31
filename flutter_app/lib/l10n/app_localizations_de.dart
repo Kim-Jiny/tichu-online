@@ -5578,7 +5578,7 @@ class L10nDe extends L10n {
   String get tokenShopEquip => 'Ausrüsten';
 
   @override
-  String get tokenShopEquipped => 'Ausgerüstet';
+  String get tokenShopEquipped => 'Aktiv';
 
   @override
   String get tokenShopUnequip => 'Ablegen';

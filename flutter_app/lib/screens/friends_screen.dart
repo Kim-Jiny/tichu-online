@@ -633,20 +633,41 @@ class _FriendsScreenState extends State<FriendsScreen>
     final canJoin = !roomInGame && roomPlayerCount < 4;
 
     final l10n = L10n.of(context);
+    final label = canJoin ? l10n.friendsJoinRoom : l10n.friendsSpectateRoom;
+    void enter() {
+      Navigator.pop(context);
+      if (canJoin) {
+        game.joinRoom(roomId, password: roomPassword);
+      } else {
+        game.spectateRoom(roomId, password: roomPassword);
+      }
+    }
+
+    // On a 320pt phone the worded button left no room for the friend's name.
+    if (MediaQuery.sizeOf(context).width < 360) {
+      return Tooltip(
+        message: label,
+        child: _iconTapTarget(
+          onTap: enter,
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Cartoon.cream,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              canJoin ? Icons.login_rounded : Icons.visibility_outlined,
+              size: 18,
+              color: Cartoon.ink.withValues(alpha: 0.78),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(right: 4),
-      child: ScenicPill(
-        label: canJoin ? l10n.friendsJoinRoom : l10n.friendsSpectateRoom,
-        outlined: !canJoin,
-        onTap: () {
-          Navigator.pop(context);
-          if (canJoin) {
-            game.joinRoom(roomId, password: roomPassword);
-          } else {
-            game.spectateRoom(roomId, password: roomPassword);
-          }
-        },
-      ),
+      child: ScenicPill(label: label, outlined: !canJoin, onTap: enter),
     );
   }
 
@@ -1266,7 +1287,7 @@ class _FriendsScreenState extends State<FriendsScreen>
                           child: Container(
                             width: 44,
                             height: 44,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,

@@ -347,33 +347,49 @@ class ScenicHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final back = ScenicRoundButton(
+      icon: backIcon,
+      onTap: onBack,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+    );
+    final heading = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        title,
+        maxLines: 1,
+        style: Cartoon.text(
+          size: TypeScale.headline,
+          color: scenicHudInk,
+        ).copyWith(shadows: scenicTextShadows),
+      ),
+    );
+    final buttons = [
+      for (final widget in trailing) ...[const SizedBox(width: 8), widget],
+    ];
+    // Three buttons on a 320pt phone leave the title a few points high, so it
+    // takes a line of its own there.
+    final stacked =
+        trailing.length >= 3 && MediaQuery.sizeOf(context).width < 360;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      child: Row(
-        children: [
-          ScenicRoundButton(
-            icon: backIcon,
-            onTap: onBack,
-            label: MaterialLocalizations.of(context).backButtonTooltip,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                title,
-                maxLines: 1,
-                style: Cartoon.text(
-                  size: TypeScale.headline,
-                  color: scenicHudInk,
-                ).copyWith(shadows: scenicTextShadows),
-              ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [back, const Spacer(), ...buttons]),
+                const SizedBox(height: 8),
+                heading,
+              ],
+            )
+          : Row(
+              children: [
+                back,
+                const SizedBox(width: 10),
+                Expanded(child: heading),
+                ...buttons,
+              ],
             ),
-          ),
-          for (final widget in trailing) ...[const SizedBox(width: 8), widget],
-        ],
-      ),
     );
   }
 }

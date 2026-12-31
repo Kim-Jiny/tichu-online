@@ -171,7 +171,9 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
     return LayoutBuilder(
       builder: (context, c) {
         const gap = 10.0;
-        final cols = c.maxWidth >= 560 ? 3 : 2;
+        // Below this the two buttons of an owned card cannot be read side by
+        // side, so each card takes the whole row.
+        final cols = c.maxWidth >= 560 ? 3 : (c.maxWidth >= 300 ? 2 : 1);
         final w = (c.maxWidth - gap * (cols - 1)) / cols;
         return Wrap(
           spacing: gap,

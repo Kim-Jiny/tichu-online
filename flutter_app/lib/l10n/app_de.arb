@@ -1987,7 +1987,7 @@
     }
   },
   "tokenShopEquip": "Ausrüsten",
-  "tokenShopEquipped": "Ausgerüstet",
+  "tokenShopEquipped": "Aktiv",
   "tokenShopUnequip": "Ablegen",
   "tokenShopNotEnough": "Nicht genug Token",
   "tokenShopBought": "Gekauft",

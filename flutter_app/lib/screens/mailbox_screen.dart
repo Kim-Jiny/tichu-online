@@ -33,7 +33,7 @@ class MailboxScreen extends StatefulWidget {
 }
 
 class _MailboxScreenState extends State<MailboxScreen> {
-  int? _claiming;
+  bool _claimingAll = false;
 
   int _toastGold = 0;
   int _toastTurn = 0;
@@ -66,28 +66,24 @@ class _MailboxScreenState extends State<MailboxScreen> {
 
   /// 한꺼번에 받기: 서버에는 한 통씩 차례로 보낸다.
   Future<void> _claimAll(GameService game, List<int> ids) async {
+    if (_claimingAll) return;
+    setState(() => _claimingAll = true);
     for (final id in ids) {
       if (!mounted) return;
-      _claim(game, id);
+      game.claimMail(id);
       await Future<void>.delayed(const Duration(milliseconds: 350));
     }
-  }
-
-  void _claim(GameService game, int id) {
-    setState(() => _claiming = id);
-    game.claimMail(id);
+    if (mounted) setState(() => _claimingAll = false);
   }
 
   /// A claim's outcome arrives as a message, not a reply, so the result is
   /// picked up on the next rebuild rather than awaited.
   ///
   /// 실패도 결과로 받는다. 만료됐거나, 이미 수령했거나, 다른 기기에서 먼저
-  /// 가져간 우편은 정상적으로 실패한다 — 그걸 집어가지 않으면 버튼이
-  /// '수령 중' 인 채로 굳어서 다시 눌러볼 수도 없다.
+  /// 가져간 우편은 정상적으로 실패하고, 왜 안 됐는지는 알려 줘야 한다.
   void _drainClaimOutcome(GameService game) {
     final failed = game.takeFailedMailClaim();
     if (failed != null) {
-      _claiming = null;
       final message = failed.message;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || message == null || message.isEmpty) return;
@@ -105,21 +101,24 @@ class _MailboxScreenState extends State<MailboxScreen> {
   }
 
   void _drainReward(GameService game) {
-    final reward = game.takeMailReward();
-    if (reward == null) return;
-    _claiming = null;
+    final rewards = game.takeMailRewards();
+    if (rewards.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() => _burst++);
-      _toastReward(game, reward);
+      _toastReward(game, rewards);
     });
   }
 
   /// Says what was received. Claiming several in a row keeps one toast and
   /// adds up the gold.
-  void _toastReward(GameService game, Map<String, dynamic> reward) {
+  void _toastReward(GameService game, List<Map<String, dynamic>> rewards) {
     final l10n = L10n.of(context);
-    final gold = (reward['gold'] as num?)?.toInt() ?? 0;
+    var gold = 0;
+    for (final reward in rewards) {
+      gold += (reward['gold'] as num?)?.toInt() ?? 0;
+    }
+    final reward = rewards.last;
     _toastGold += gold;
     final turn = ++_toastTurn;
     String? what;
@@ -323,7 +322,10 @@ class _MailboxScreenState extends State<MailboxScreen> {
                       padding: const EdgeInsets.fromLTRB(40, 6, 40, 12),
                       child: ScenicPrimaryButton(
                         label: '${l10n.mailboxClaimAll} (${claimable.length})',
-                        onTap: () => _claimAll(game, claimable),
+                        onTap:
+                            _claimingAll || claimable.every(game.isClaimingMail)
+                            ? null
+                            : () => _claimAll(game, claimable),
                       ),
                     ),
                 ],
@@ -463,7 +465,9 @@ class _MailboxScreenState extends State<MailboxScreen> {
             trailing: _canClaim(mail) && !_open.contains(id)
                 ? ScenicPill(
                     label: l10n.mailboxClaim,
-                    onTap: _claiming == id ? null : () => _claim(game, id),
+                    onTap: game.isClaimingMail(id)
+                        ? null
+                        : () => game.claimMail(id),
                   )
                 : claimed && hasReward
                 ? _stateChip(l10n.mailboxClaimed, Cartoon.green)
@@ -553,9 +557,9 @@ class _MailboxScreenState extends State<MailboxScreen> {
                       else
                         ScenicPill(
                           label: l10n.mailboxClaim,
-                          onTap: _claiming == id
+                          onTap: game.isClaimingMail(id)
                               ? null
-                              : () => _claim(game, id),
+                              : () => game.claimMail(id),
                         ),
                     ],
                   ),

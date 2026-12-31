@@ -537,6 +537,42 @@ class GameService extends ChangeNotifier {
   /// 서버가 센 수와 받아온 목록에서 센 수의 차 — mailUnreadBeyondPage 참고.
   int _unreadMailBeyondPage = 0;
 
+  /// Claims still waiting for an answer, each with the timer that gives up on
+  /// it. Held here rather than by the screen: a reply can be lost, and the
+  /// button has to come back whether or not anyone was watching.
+  final Map<int, Timer> _claimingMail = {};
+  bool isClaimingMail(int mailId) => _claimingMail.containsKey(mailId);
+  Timer? _attendanceClaimTimer;
+
+  /// How long a claim is waited for before it can be tried again. The server
+  /// refuses a second payout, so trying again costs nothing.
+  static const claimTimeout = Duration(seconds: 15);
+
+  void _endMailClaim(Object? mailId) => _claimingMail.remove(mailId)?.cancel();
+
+  /// Whatever was in flight belonged to the old connection and will not be
+  /// answered on this one.
+  void _dropPendingClaims() {
+    for (final timer in _claimingMail.values) {
+      timer.cancel();
+    }
+    _claimingMail.clear();
+    _attendanceClaimTimer?.cancel();
+    _attendanceClaimTimer = null;
+    attendanceClaiming = false;
+  }
+
+  /// Letters and campaign payouts are addressed to one account.
+  void _clearMail() {
+    mailbox = [];
+    mailboxLoading = false;
+    mailboxError = null;
+    _unreadMailBeyondPage = 0;
+    _mailRewards.clear();
+    _failedMailClaim = null;
+    pendingPushReward = null;
+  }
+
   /// Count of answered inquiries the user hasn't read yet. Drives a persistent
   /// badge so the reply is discoverable — the transient lobby banner alone left
   /// users who didn't know to open 문의내역 with a notification that kept
@@ -1111,6 +1147,7 @@ class GameService extends ChangeNotifier {
         // gold ledger from another account is the kind of bug a player reports
         // as "I made a new account and my old record is still there".
         _forgetPreviousAccount(data['nickname'] as String? ?? '');
+        _dropPendingClaims();
         playerId = data['playerId'] ?? '';
         playerName = data['nickname'] ?? '';
         // Server-issued immutable account-binding token (bindingUuid of the
@@ -2836,6 +2873,7 @@ class GameService extends ChangeNotifier {
         notifyListeners();
         break;
       case 'attendance_claim_result':
+        _attendanceClaimTimer?.cancel();
         attendanceClaiming = false;
         if (data['success'] == true) {
           final st = data['state'] as Map<String, dynamic>?;
@@ -3167,6 +3205,7 @@ class GameService extends ChangeNotifier {
 
       case 'mail_claim_result':
         final claimedId = data['mailId'];
+        _endMailClaim(claimedId);
         if (data['success'] == true) {
           // Reflect it locally instead of refetching the whole box: the server
           // has already committed, and a list that visibly lags behind the
@@ -3177,7 +3216,8 @@ class GameService extends ChangeNotifier {
               m['read_at'] ??= m['claimed_at'];
             }
           }
-          lastMailReward = data['reward'] as Map<String, dynamic>?;
+          final reward = data['reward'] as Map<String, dynamic>?;
+          if (reward != null) _mailRewards.add(reward);
         } else {
           // 실패도 결과다. 화면이 이걸 집어가지 않으면 버튼이 '수령 중'
           // 상태로 굳는다 — 만료·이미 수령·다른 기기에서 먼저 수령처럼
@@ -3831,9 +3871,12 @@ class GameService extends ChangeNotifier {
     _pendingMissionToasts.clear();
     tokenHistory = const [];
     tokenHistoryHasMore = false;
+    _clearMail();
   }
 
   void reset() {
+    _dropPendingClaims();
+    _clearMail();
     _finishAdRewardStatus(null);
     _dropAdClaim();
     _network.retryOwner = null;
@@ -4388,6 +4431,11 @@ class GameService extends ChangeNotifier {
     if (attendanceClaiming) return;
     attendanceClaiming = true;
     attendanceError = null;
+    _attendanceClaimTimer?.cancel();
+    _attendanceClaimTimer = Timer(claimTimeout, () {
+      attendanceClaiming = false;
+      notifyListeners();
+    });
     notifyListeners();
     _network.send({'type': 'claim_attendance'});
   }
@@ -4672,6 +4720,16 @@ class GameService extends ChangeNotifier {
   }
 
   void claimMail(int mailId) {
+    // A second tap, or a second pass of "claim all", has nothing to add.
+    final taken = mailbox.any(
+      (m) => m['id'] == mailId && m['claimed_at'] != null,
+    );
+    if (taken || isClaimingMail(mailId)) return;
+    _claimingMail[mailId] = Timer(claimTimeout, () {
+      _claimingMail.remove(mailId);
+      notifyListeners();
+    });
+    notifyListeners();
     _network.send({'type': 'claim_mail', 'mailId': mailId});
   }
 
@@ -4694,13 +4752,13 @@ class GameService extends ChangeNotifier {
     return f;
   }
 
-  /// The reward from the most recent successful claim, for the screen to show
-  /// once. Cleared by the reader.
-  Map<String, dynamic>? lastMailReward;
-  Map<String, dynamic>? takeMailReward() {
-    final r = lastMailReward;
-    lastMailReward = null;
-    return r;
+  /// Rewards claimed and not yet shown. A list: two answers can land before
+  /// the screen has rebuilt, and both belong in the total.
+  final List<Map<String, dynamic>> _mailRewards = [];
+  List<Map<String, dynamic>> takeMailRewards() {
+    final rewards = List.of(_mailRewards);
+    _mailRewards.clear();
+    return rewards;
   }
 
   /// Tell the server a notification was opened. Statistics only — there is no
@@ -5948,6 +6006,7 @@ class GameService extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true; // C2: Mark as disposed
+    _dropPendingClaims();
     _finishAdRewardStatus(null);
     _dropAdClaim();
     _matchIncomingTimer?.cancel();

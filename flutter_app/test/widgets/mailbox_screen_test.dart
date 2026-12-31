@@ -21,7 +21,9 @@ class _FakeGame extends ChangeNotifier implements GameService {
   @override
   ({int? id, String? message})? takeFailedMailClaim() => null;
   @override
-  Map<String, dynamic>? takeMailReward() => null;
+  List<Map<String, dynamic>> takeMailRewards() => const [];
+  @override
+  bool isClaimingMail(int mailId) => false;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

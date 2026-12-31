@@ -11476,12 +11476,16 @@ async function handleGetFriends(ws) {
     let roomPlayerCount = 0;
     let roomInGame = false;
     let roomPassword = '';
+    // Room sizes differ by game and the host can lock seats, so whether there is
+    // room is answered here rather than guessed from the head count.
+    let roomCanJoin = false;
     if (friendWs && friendWs.roomId) {
       const r = lobby.getRoom(friendWs.roomId);
       if (r) {
         roomPlayerCount = r.players ? r.players.filter(p => p !== null).length : 0;
         roomInGame = !!(r.game && r.game.state && r.game.state !== 'waiting' && r.game.state !== 'game_end');
         roomPassword = r.password || '';
+        roomCanJoin = !r.game && r.getPlayerCount() < r.getEffectiveMaxPlayers();
       }
     }
     // A friend is not exempt from the two things that hide a face or a title:
@@ -11490,7 +11494,7 @@ async function handleGetFriends(ws) {
     const hideTitle = titleReported(ws, nick, row.titleName);
     return {
       nickname: nick, isOnline, roomId, roomName,
-      roomPlayerCount, roomInGame, roomPassword,
+      roomPlayerCount, roomInGame, roomPassword, roomCanJoin,
       // Only meaningful while they are away; the dot says the rest.
       lastSeenAt: isOnline || !lastSeenAt ? null : lastSeenAt,
       level: row.level,

@@ -630,7 +630,10 @@ class _FriendsScreenState extends State<FriendsScreen>
     final roomInGame = friend['roomInGame'] == true;
     final roomPlayerCount = friend['roomPlayerCount'] as int? ?? 4;
     final roomPassword = friend['roomPassword'] as String? ?? '';
-    final canJoin = !roomInGame && roomPlayerCount < 4;
+    // An older server does not say; four seats is all it can be assumed to be.
+    final canJoin =
+        friend['roomCanJoin'] as bool? ??
+        (!roomInGame && roomPlayerCount < 4);
 
     final l10n = L10n.of(context);
     final label = canJoin ? l10n.friendsJoinRoom : l10n.friendsSpectateRoom;
@@ -643,8 +646,15 @@ class _FriendsScreenState extends State<FriendsScreen>
       }
     }
 
-    // On a 320pt phone the worded button left no room for the friend's name.
-    if (MediaQuery.sizeOf(context).width < 360) {
+    // The worded button stays only while the friend's name has room beside it.
+    final words = TextPainter(
+      text: TextSpan(text: label, style: Cartoon.text(size: TypeScale.body)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final chipWidth = words.width + 32;
+    words.dispose();
+    if (chipWidth > MediaQuery.sizeOf(context).width - 296) {
       return Tooltip(
         message: label,
         child: _iconTapTarget(

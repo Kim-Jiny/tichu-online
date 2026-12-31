@@ -2302,6 +2302,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   const SizedBox(width: 6),
                   Text(
                     game.walletLoaded ? _headerGold(game.gold) : '…',
+                    // Larger still and the avatar has no room on a 320pt phone.
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 1.15),
                     style: Cartoon.text(
                       size: TypeScale.title,
                       color: scenicHudInk,
@@ -2376,9 +2380,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
     // Always there: it is the floor of the lobby, not something that arrives.
     return Container(
       padding: EdgeInsets.fromLTRB(
-        6,
+        2,
         8,
-        6,
+        2,
         6 + MediaQuery.paddingOf(context).bottom,
       ),
       color: scenicDock,
@@ -2391,14 +2395,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 children: [
                   buttons[i],
                   // Shrinks rather than cuts: "Einstellungen" is long.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      labels[i],
-                      maxLines: 1,
-                      style: Cartoon.text(
-                        size: TypeScale.caption,
-                        color: scenicDockInk,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        labels[i],
+                        maxLines: 1,
+                        style: Cartoon.text(
+                          size: TypeScale.caption,
+                          color: scenicDockInk,
+                        ),
                       ),
                     ),
                   ),

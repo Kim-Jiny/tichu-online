@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../widgets/app_dialog.dart';
 import '../widgets/app_toast.dart';
 import '../theme/type_scale.dart';
@@ -162,6 +164,9 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
   }
 
   /// 상품 격자: 폭에 따라 2칸(폰) 또는 3칸(태블릿·웹).
+  static const double _cardPadding = 10;
+  static const double _buttonGap = 6;
+
   Widget _grid(
     BuildContext context,
     GameService game,
@@ -171,9 +176,32 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
     return LayoutBuilder(
       builder: (context, c) {
         const gap = 10.0;
-        // Below this the two buttons of an owned card cannot be read side by
-        // side, so each card takes the whole row.
-        final cols = c.maxWidth >= 560 ? 3 : (c.maxWidth >= 300 ? 2 : 1);
+        // Two columns only while the two buttons of an owned card can be read
+        // side by side, which depends on the language and the text size.
+        final l10n = L10n.of(context);
+        final button =
+            (c.maxWidth - gap) / 2 / 2 - _cardPadding - _buttonGap / 2;
+        final labels = [
+          l10n.tokenShopExtend,
+          l10n.tokenShopEquip,
+          l10n.tokenShopEquipped,
+        ];
+        final widest = labels.map((label) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: label,
+              style: Cartoon.text(size: TypeScale.body),
+            ),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final width = painter.width;
+          painter.dispose();
+          return width;
+        }).reduce(math.max);
+        // 16 for the pill's own padding and edge; a tenth of shrinking is fine.
+        final fits = widest * 0.9 + 16 <= button;
+        final cols = c.maxWidth >= 560 ? 3 : (fits ? 2 : 1);
         final w = (c.maxWidth - gap * (cols - 1)) / cols;
         return Wrap(
           spacing: gap,
@@ -245,7 +273,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
       color: Cartoon.ink.withValues(alpha: 0.78),
     );
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      padding: const EdgeInsets.all(_cardPadding),
       decoration: scenicCard(),
       // 테두리는 위에 덧그린다 — 장착해도 카드 크기가 변하지 않게.
       foregroundDecoration: p.equipped
@@ -326,7 +354,7 @@ class _TokenShopScreenState extends State<TokenShopScreen> {
                               : null,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: _buttonGap),
                       Expanded(
                         child: ScenicPill(
                           label: p.equipped

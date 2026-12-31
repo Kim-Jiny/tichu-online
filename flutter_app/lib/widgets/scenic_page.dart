@@ -7,6 +7,7 @@ import '../services/app_assets_service.dart';
 import '../services/game_service.dart';
 import '../theme/cartoon.dart';
 import '../theme/type_scale.dart';
+import 'header_layout.dart';
 import 'scenic_lobby.dart';
 import 'scenic_table.dart';
 
@@ -347,49 +348,41 @@ class ScenicHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final back = ScenicRoundButton(
-      icon: backIcon,
-      onTap: onBack,
-      label: MaterialLocalizations.of(context).backButtonTooltip,
-    );
-    final heading = FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Text(
-        title,
-        maxLines: 1,
-        style: Cartoon.text(
-          size: TypeScale.headline,
-          color: scenicHudInk,
-        ).copyWith(shadows: scenicTextShadows),
-      ),
-    );
-    final buttons = [
-      for (final widget in trailing) ...[const SizedBox(width: 8), widget],
-    ];
-    // Three buttons on a 320pt phone leave the title a few points high, so it
-    // takes a line of its own there.
-    final stacked =
-        trailing.length >= 3 && MediaQuery.sizeOf(context).width < 360;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      child: stacked
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(children: [back, const Spacer(), ...buttons]),
-                const SizedBox(height: 8),
-                heading,
+      child: HeaderLayout(
+        back: ScenicRoundButton(
+          icon: backIcon,
+          onTap: onBack,
+          label: MaterialLocalizations.of(context).backButtonTooltip,
+        ),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            title,
+            maxLines: 1,
+            style: Cartoon.text(
+              size: TypeScale.headline,
+              color: scenicHudInk,
+            ).copyWith(shadows: scenicTextShadows),
+          ),
+        ),
+        // Shrunk as one piece should the buttons alone outgrow the line.
+        actions: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, widget) in trailing.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                widget,
               ],
-            )
-          : Row(
-              children: [
-                back,
-                const SizedBox(width: 10),
-                Expanded(child: heading),
-                ...buttons,
-              ],
-            ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -287,6 +287,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
   // 상점에 들어왔는데 오늘 출석을 아직 안 받았으면 출석 칩 아래에 말풍선으로 알린다.
   final LayerLink _attendanceLink = LayerLink();
+  final GlobalKey _attendanceChip = GlobalKey();
   OverlayEntry? _attendanceBubble;
   bool _attendanceBubbleShown = false;
 
@@ -306,6 +307,13 @@ class _ShopScreenState extends State<ShopScreen> {
       final reward = (a['todayRewardGold'] as num?)?.toInt() ?? 50;
       final text =
           '${l10n.attendanceBannerTitle((a['todayDay'] as num?)?.toInt() ?? 1)}\n${l10n.attendanceBannerSubtitle(reward)}';
+      // The bubble ends at the chip's right edge and grows leftwards, so it
+      // wraps within what is left of the screen on that side.
+      final chip =
+          _attendanceChip.currentContext?.findRenderObject() as RenderBox?;
+      final room = chip == null || !chip.hasSize
+          ? double.infinity
+          : chip.localToGlobal(Offset(chip.size.width, 0)).dx - 4;
       _attendanceBubble = OverlayEntry(
         builder: (ctx) => Positioned(
           left: 0,
@@ -331,6 +339,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     clipBehavior: Clip.none,
                     children: [
                       Container(
+                        constraints: BoxConstraints(maxWidth: room),
                         margin: const EdgeInsets.only(top: 9),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -481,6 +490,7 @@ class _ShopScreenState extends State<ShopScreen> {
     return [
       if (attendance != null)
         CompositedTransformTarget(
+          key: _attendanceChip,
           link: _attendanceLink,
           child: rewardChip(
             icon: attendanceClaimed
@@ -532,6 +542,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
   /// 지갑: 토큰 상점, 보유 골드(누르면 내역), 충전.
   Widget _buildWalletRow(BuildContext context, GameService game) {
+    final narrow = MediaQuery.sizeOf(context).width < 360;
     final l10n = L10n.of(context);
     const gold = Color(0xFFFFE29A);
     return Padding(
@@ -560,13 +571,17 @@ class _ShopScreenState extends State<ShopScreen> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        l10n.shopGoldAmount(game.gold),
+                        // The coin beside it says what is being counted.
+                        narrow
+                            ? formatGold(game.gold)
+                            : l10n.shopGoldAmount(game.gold),
                         maxLines: 1,
                         style: Cartoon.text(size: TypeScale.title, color: gold),
                       ),
                     ),
                   ),
-                  const Icon(Icons.history_rounded, size: 20, color: gold),
+                  if (!narrow)
+                    const Icon(Icons.history_rounded, size: 20, color: gold),
                 ],
               ),
             ),

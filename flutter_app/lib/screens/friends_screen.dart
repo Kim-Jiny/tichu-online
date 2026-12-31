@@ -634,6 +634,10 @@ class _FriendsScreenState extends State<FriendsScreen>
     final canJoin =
         friend['roomCanJoin'] as bool? ??
         (!roomInGame && roomPlayerCount < 4);
+    // Neither way in: a button would only be refused.
+    if (!canJoin && friend['roomCanSpectate'] == false) {
+      return const SizedBox.shrink();
+    }
 
     final l10n = L10n.of(context);
     final label = canJoin ? l10n.friendsJoinRoom : l10n.friendsSpectateRoom;

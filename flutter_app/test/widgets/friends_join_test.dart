@@ -87,7 +87,7 @@ void main() {
         ),
       ),
     );
-    Future<void> friend(int players, bool canJoin) async {
+    Future<void> friend(int players, bool canJoin, {bool watch = true}) async {
       network.incoming.add({
         'type': 'friends_list',
         'friends': [
@@ -99,6 +99,7 @@ void main() {
             'roomPlayerCount': players,
             'roomInGame': false,
             'roomCanJoin': canJoin,
+            'roomCanSpectate': watch,
           },
         ],
       });
@@ -111,6 +112,10 @@ void main() {
     expect(find.text(l10n.friendsJoinRoom), findsOneWidget);
     await friend(2, false);
     expect(find.text(l10n.friendsSpectateRoom), findsOneWidget);
+    expect(find.text(l10n.friendsJoinRoom), findsNothing);
+    // Full, and the host has turned watching off.
+    await friend(4, false, watch: false);
+    expect(find.text(l10n.friendsSpectateRoom), findsNothing);
     expect(find.text(l10n.friendsJoinRoom), findsNothing);
 
     await t.pumpWidget(const SizedBox());

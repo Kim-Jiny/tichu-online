@@ -30,6 +30,15 @@ class WebGameStage extends StatefulWidget {
 
   static const double sideWidth = 340;
 
+  /// Whether the side panel is holding the chat for the board at [context].
+  static bool docks(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Docked>() != null;
+
+  /// The chat line being written, shared by the panel and the board's own
+  /// chat so that resizing the window does not leave two of them.
+  static TextEditingController? draftOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_Draft>()?.controller;
+
   /// The height the board is laid out at before it is enlarged.
   static const double _designHeight = 740;
 
@@ -54,6 +63,10 @@ class _WebGameStageState extends State<WebGameStage> {
   @override
   Widget build(BuildContext context) {
     final child = KeyedSubtree(key: _board, child: widget.child);
+    return _Draft(controller: _draft, child: _layout(context, child));
+  }
+
+  Widget _layout(BuildContext context, Widget child) {
     if (!isWideWeb(context)) return child;
     final media = MediaQuery.of(context);
     final area = Size(
@@ -113,6 +126,15 @@ class _WebGameStageState extends State<WebGameStage> {
   }
 }
 
+class _Draft extends InheritedWidget {
+  const _Draft({required this.controller, required super.child});
+
+  final TextEditingController controller;
+
+  @override
+  bool updateShouldNotify(_Draft old) => controller != old.controller;
+}
+
 class _Docked extends InheritedWidget {
   const _Docked({required super.child});
 
@@ -128,9 +150,7 @@ class HiddenBySidePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Docked>() == null
-      ? child
-      : const SizedBox.shrink();
+      WebGameStage.docks(context) ? const SizedBox.shrink() : child;
 }
 
 class _SidePanel extends StatelessWidget {

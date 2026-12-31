@@ -42,7 +42,10 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   bool _isLeaving = false;
   bool _chatOpen = false;
   bool _soundPanelOpen = false;
-  final TextEditingController _chatController = TextEditingController();
+  final TextEditingController _ownChatController = TextEditingController();
+  TextEditingController get _chatController =>
+      WebGameStage.draftOf(context) ?? _ownChatController;
+  bool _chatWasDocked = false;
   final ScrollController _chatScrollController = ScrollController();
   // Currently-viewed player id — 하단 손패 영역에 이 사람의 카드를 보여준다.
   // SK 관전 화면과 동일한 모델. 승인 전이면 요청 스피너, 승인 후엔 실제 손패.
@@ -87,7 +90,7 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   void dispose() {
     _cardViewRequestTimer?.cancel();
     _seatChat.dispose();
-    _chatController.dispose();
+    _ownChatController.dispose();
     _chatScrollController.dispose();
     super.dispose();
   }
@@ -97,8 +100,20 @@ class _SpectatorScreenState extends State<SpectatorScreen> {
   /// room to grow into and looked comically small at 1.0.
   double _s = 1.0;
 
+  /// Beside the board the chat is always open, so the board's own stays shut
+  /// and what was read there is not counted as new afterwards.
+  void _yieldChatToSidePanel(BuildContext context) {
+    final docked = WebGameStage.docks(context);
+    if (docked) _chatOpen = false;
+    if (docked || _chatWasDocked) {
+      _readChatCount = context.read<GameService>().chatMessages.length;
+    }
+    _chatWasDocked = docked;
+  }
+
   @override
   Widget build(BuildContext context) {
+    _yieldChatToSidePanel(context);
     final session = context.watch<SessionService>();
     final media = MediaQuery.of(context);
     // Web takes the portrait layout, like every other screen: the app is

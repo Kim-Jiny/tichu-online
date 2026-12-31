@@ -125,7 +125,10 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   bool _viewersOpen = false;
   bool _moreOpen = false;
   int _readChatCount = 0;
-  final TextEditingController _chatController = TextEditingController();
+  final TextEditingController _ownChatController = TextEditingController();
+  TextEditingController get _chatController =>
+      WebGameStage.draftOf(context) ?? _ownChatController;
+  bool _chatWasDocked = false;
   final ScrollController _chatScrollController = ScrollController();
   int _lastChatMessageCount = 0;
 
@@ -146,7 +149,7 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
   @override
   void dispose() {
     _seatChat.dispose();
-    _chatController.dispose();
+    _ownChatController.dispose();
     _chatScrollController.dispose();
     _countdownTimer?.cancel();
     _gameEndCountdownTimer?.cancel();
@@ -208,8 +211,20 @@ class _MightyGameScreenState extends State<MightyGameScreen> {
     return id.replaceFirst('mighty_', '');
   }
 
+  /// Beside the board the chat is always open, so the board's own stays shut
+  /// and what was read there is not counted as new afterwards.
+  void _yieldChatToSidePanel(BuildContext context) {
+    final docked = WebGameStage.docks(context);
+    if (docked) _chatOpen = false;
+    if (docked || _chatWasDocked) {
+      _readChatCount = context.read<GameService>().chatMessages.length;
+    }
+    _chatWasDocked = docked;
+  }
+
   @override
   Widget build(BuildContext context) {
+    _yieldChatToSidePanel(context);
     return ConnectionOverlay(
       child: PopScope(
         canPop: false,

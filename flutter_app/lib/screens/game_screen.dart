@@ -87,7 +87,10 @@ class _GameScreenState extends State<GameScreen> {
   bool _viewersOpen = false;
   bool _soundPanelOpen = false;
   bool _moreOpen = false;
-  final TextEditingController _chatController = TextEditingController();
+  final TextEditingController _ownChatController = TextEditingController();
+  TextEditingController get _chatController =>
+      WebGameStage.draftOf(context) ?? _ownChatController;
+  bool _chatWasDocked = false;
   final ScrollController _chatScrollController = ScrollController();
   int _lastChatMessageCount = 0;
 
@@ -175,7 +178,7 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void dispose() {
     _seatChat.dispose();
-    _chatController.dispose();
+    _ownChatController.dispose();
     _chatScrollController.dispose();
     _countdownTimer?.cancel();
     super.dispose();
@@ -343,8 +346,20 @@ class _GameScreenState extends State<GameScreen> {
     context.read<GameService>().passTurn();
   }
 
+  /// Beside the board the chat is always open, so the board's own stays shut
+  /// and what was read there is not counted as new afterwards.
+  void _yieldChatToSidePanel(BuildContext context) {
+    final docked = WebGameStage.docks(context);
+    if (docked) _chatOpen = false;
+    if (docked || _chatWasDocked) {
+      _lastSeenMessageCount = context.read<GameService>().chatMessages.length;
+    }
+    _chatWasDocked = docked;
+  }
+
   @override
   Widget build(BuildContext context) {
+    _yieldChatToSidePanel(context);
     final mediaQuery = MediaQuery.of(context);
     final screenSize = mediaQuery.size;
 
